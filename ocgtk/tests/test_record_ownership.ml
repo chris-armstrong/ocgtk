@@ -210,7 +210,7 @@ let () =
           case "record outlives the call" test_out_record_outlives_the_call;
           case "array elements are separate"
             test_out_record_array_elements_are_separate;
-          test_case "widget colour is copied" `Quick
+          case "widget colour is copied"
             (Gtk_test_helpers.require_gtk_version 4 10 0
                test_widget_colour_is_copied);
         ] );
