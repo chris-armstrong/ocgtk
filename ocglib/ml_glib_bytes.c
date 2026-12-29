@@ -138,5 +138,5 @@ CAMLprim value ml_g_bytes_get_size(value ml_bytes) {
     CAMLparam1(ml_bytes);
     GBytes *bytes = GBytes_val(ml_bytes);
     gsize size = g_bytes_get_size(bytes);
-    CAMLreturn(Val_long((long)size));
+    CAMLreturn(Val_long((intnat)size));
 }

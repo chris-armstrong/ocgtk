@@ -28,7 +28,7 @@ CAMLprim value ml_gtk_orientation_get_type(value unit)
 {
     CAMLparam1(unit);
     GType t = gtk_orientation_get_type();
-    CAMLreturn(Val_long((long)t));
+    CAMLreturn(Val_long((intnat)t));
 }
 
 /* Create a GdkRectangle with the given x, y, width, height fields and wrap it
