@@ -4,19 +4,7 @@ All notable changes to **ocgtk** are documented here. Entries are grouped by
 release; the `0.1~preview*` series is the initial preview track toward a
 usable OCaml GTK 4 binding library.
 
-## Unreleased
-
-### Packaging
-
-- `ocglib` and `ocgio` are unavailable on Windows, like every other ocgtk
-  package. `conf-glib-2` has no MSYS2 depext, and the Cygwin build has no
-  `pkg-config`.
-- `conf-gdk-pixbuf-2` installs `glycin-loaders` on openSUSE Tumbleweed.
-  Without it, gdk-pixbuf cannot load or save PNG, JPEG and most other
-  formats.
-- The `conf-*` packages declare `x-maintenance-intent: ["(latest)"]`.
-
-## [0.1~preview3] — 2026-10-30
+## [0.1~preview3] — 2026-12-29
 
 ### Breaking: one package per library
 
@@ -78,6 +66,12 @@ The generated bindings now carry the upstream GTK documentation, and
   `conf-gdk-pixbuf-2` and `conf-graphene-1` install each library's
   development files through depexts. `conf-cairo-gobject` exists because
   `conf-cairo` does not install `cairo-gobject` on Fedora and CentOS.
+  On openSUSE Tumbleweed, `conf-gdk-pixbuf-2` also installs
+  `glycin-loaders`; without it, gdk-pixbuf cannot load or save PNG, JPEG
+  and most other formats.
+- **Only the latest version is maintained** — every package declares
+  `x-maintenance-intent: ["(latest)"]`, so earlier previews may be archived
+  from opam-repository.
 
 ### Platforms
 
@@ -85,7 +79,8 @@ The generated bindings now carry the upstream GTK documentation, and
   longer ships GTK 4 there, and opam cannot yet build OCaml in the UCRT64
   environment that does. The packages require the new `conf-gtk4` 3, which
   is not available on Windows, and the Windows release check is disabled
-  until opam supports UCRT64.
+  until opam supports UCRT64. `ocglib` and `ocgio`, which do not need GTK,
+  are unavailable on win32 too: `conf-glib-2` has no MSYS2 depext.
 - **Release checks** now cover Ubuntu 22.04, 24.04, 26.04 and 26.10, Debian
   12 and 13, Fedora 43 and 44, CentOS Stream 9 and 10, openSUSE Leap 16.0
   and Tumbleweed, Alpine 3.24, Arch Linux and macOS (Homebrew). Ubuntu
