@@ -1,0 +1,2 @@
+# Windows is unsupported until the opam MSYS2 UCRT64 toolchain is available.
+available: os != "win32"

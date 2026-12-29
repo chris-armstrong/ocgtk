@@ -23,7 +23,12 @@ depexts: [
   ["gdk-pixbuf2-devel"] {os-distribution = "centos"}
 
   # openSUSE
-  ["gdk-pixbuf-devel"] {os-distribution = "opensuse-leap" | os-distribution = "opensuse-tumbleweed"}
+  ["gdk-pixbuf-devel"] {os-distribution = "opensuse-leap"}
+  # gdk-pixbuf 2.44 reads and writes PNG, JPEG and most other formats
+  # through glycin, whose loaders are a separate package that nothing on
+  # Tumbleweed requires. Without it, loading or saving a PNG fails with
+  # "Unknown image format".
+  ["gdk-pixbuf-devel" "glycin-loaders"] {os-distribution = "opensuse-tumbleweed"}
 
   # Alpine Linux
   ["gdk-pixbuf-dev"] {os-distribution = "alpine"}
@@ -45,3 +50,4 @@ build: [
 # Windows is unsupported until the opam MSYS2 UCRT64 toolchain is available.
 available: os != "win32"
 flags: conf
+x-maintenance-intent: ["(latest)"]

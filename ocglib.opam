@@ -33,3 +33,5 @@ build: [
 ]
 dev-repo: "git+https://github.com/chris-armstrong/ocgtk.git"
 x-maintenance-intent: ["(latest)"]
+# Windows is unsupported until the opam MSYS2 UCRT64 toolchain is available.
+available: os != "win32"
