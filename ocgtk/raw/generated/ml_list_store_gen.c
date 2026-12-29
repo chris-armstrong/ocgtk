@@ -93,10 +93,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_list_store_prepend(value self)
 {
 CAMLparam1(self);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gtk_list_store_prepend(GtkListStore_val(self), &out1);
-CAMLreturn(Val_GtkTreeIter(&out1));
+CAMLreturn(GtkTreeIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_list_store_move_before(value self, value arg1, value arg2)
@@ -126,7 +126,7 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_list_store_insert_with_valuesv(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
     int arg2_length = Wosize_val(arg2);
     int* c_arg2 = (int*)g_malloc(sizeof(int) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
@@ -141,34 +141,34 @@ GtkTreeIter out1;
 gtk_list_store_insert_with_valuesv(GtkListStore_val(self), &out1, Int_val(arg1), c_arg2, c_arg3, Int_val(arg4));
     g_free(c_arg2);
     g_free(c_arg3);
-CAMLreturn(Val_GtkTreeIter(&out1));
+CAMLreturn(GtkTreeIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_list_store_insert_before(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gtk_list_store_insert_before(GtkListStore_val(self), &out1, Option_val(arg1, GtkTreeIter_val, NULL));
-CAMLreturn(Val_GtkTreeIter(&out1));
+CAMLreturn(GtkTreeIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_list_store_insert_after(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gtk_list_store_insert_after(GtkListStore_val(self), &out1, Option_val(arg1, GtkTreeIter_val, NULL));
-CAMLreturn(Val_GtkTreeIter(&out1));
+CAMLreturn(GtkTreeIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_list_store_insert(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gtk_list_store_insert(GtkListStore_val(self), &out1, Int_val(arg1));
-CAMLreturn(Val_GtkTreeIter(&out1));
+CAMLreturn(GtkTreeIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_list_store_clear(value self)
@@ -182,10 +182,10 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_gtk_list_store_append(value self)
 {
 CAMLparam1(self);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gtk_list_store_append(GtkListStore_val(self), &out1);
-CAMLreturn(Val_GtkTreeIter(&out1));
+CAMLreturn(GtkTreeIter_copy_to_ml(&out1));
 }
 
 GType gtk_list_store_get_type (void);

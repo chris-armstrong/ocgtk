@@ -15,18 +15,14 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GIOSchedulerJob (opaque record with hidden fields) */
-GIOSchedulerJob *GIOSchedulerJob_val(value v) {
-  return (GIOSchedulerJob *)ml_gir_record_ptr_val(v, "GIOSchedulerJob");
+value GIOSchedulerJob_adopt_to_ml(const GIOSchedulerJob *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GIOSchedulerJob(const GIOSchedulerJob *ptr) {
+value GIOSchedulerJob_static_to_ml(const GIOSchedulerJob *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_static(ptr);
 }
 
-value Val_GIOSchedulerJob_option(const GIOSchedulerJob *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GIOSchedulerJob(ptr));
-}
 

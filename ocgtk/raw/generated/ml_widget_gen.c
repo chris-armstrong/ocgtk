@@ -534,7 +534,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_widget_list_mnemonic_labels(GtkWidget_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkWidget((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, Val_GtkWidget(g_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -736,6 +736,7 @@ CAMLexport CAMLprim value ml_gtk_widget_get_template_child(value self, value arg
 CAMLparam3(self, arg1, arg2);
 
 GObject* result = gtk_widget_get_template_child(GtkWidget_val(self), GType_val(arg1), String_val(arg2));
+if (result) g_object_ref_sink(result);
 CAMLreturn(ml_gobject_val_of_ext(result));
 }
 
@@ -857,14 +858,14 @@ CAMLreturn(Val_option(result, Val_GtkWidget));
 CAMLexport CAMLprim value ml_gtk_widget_get_preferred_size(value self)
 {
 CAMLparam1(self);
-GtkRequisition out1;
-GtkRequisition out2;
+GtkRequisition out1 = {0};
+GtkRequisition out2 = {0};
 
 gtk_widget_get_preferred_size(GtkWidget_val(self), &out1, &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_GtkRequisition(&out1));
-    Store_field(ret, 1, Val_GtkRequisition(&out2));
+    Store_field(ret, 0, GtkRequisition_copy_to_ml(&out1));
+    Store_field(ret, 1, GtkRequisition_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 
@@ -1061,8 +1062,7 @@ CAMLexport CAMLprim value ml_gtk_widget_get_font_options(value self)
 CAMLparam1(self);
 
 const cairo_font_options_t* result = gtk_widget_get_font_options(GtkWidget_val(self));
-if (result) result = g_boxed_copy(cairo_gobject_font_options_get_type(), result);
-CAMLreturn(Val_option(result, Val_cairo_font_options_t));
+CAMLreturn(Val_option(result, cairo_font_options_t_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_widget_get_font_map(value self)
@@ -1166,10 +1166,10 @@ CAMLreturn(ml_result);
 CAMLexport CAMLprim value ml_gtk_widget_get_color(value self)
 {
 CAMLparam1(self);
-GdkRGBA out1;
+GdkRGBA out1 = {0};
 
 gtk_widget_get_color(GtkWidget_val(self), &out1);
-CAMLreturn(Val_GdkRGBA(&out1));
+CAMLreturn(GdkRGBA_copy_to_ml(&out1));
 }
 
 #else
@@ -1335,26 +1335,26 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_widget_compute_transform(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_matrix_t out2;
+graphene_matrix_t out2 = {0};
 
 gboolean result = gtk_widget_compute_transform(GtkWidget_val(self), GtkWidget_val(arg1), &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_graphene_matrix_t(&out2));
+    Store_field(ret, 1, graphene_matrix_t_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_gtk_widget_compute_point(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-graphene_point_t out3;
+graphene_point_t out3 = {0};
 
 gboolean result = gtk_widget_compute_point(GtkWidget_val(self), GtkWidget_val(arg1), graphene_point_t_val(arg2), &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_graphene_point_t(&out3));
+    Store_field(ret, 1, graphene_point_t_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 
@@ -1369,13 +1369,13 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_widget_compute_bounds(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_rect_t out2;
+graphene_rect_t out2 = {0};
 
 gboolean result = gtk_widget_compute_bounds(GtkWidget_val(self), GtkWidget_val(arg1), &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_graphene_rect_t(&out2));
+    Store_field(ret, 1, graphene_rect_t_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 
@@ -1391,7 +1391,7 @@ CAMLexport CAMLprim value ml_gtk_widget_allocate(value self, value arg1, value a
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 
-gtk_widget_allocate(GtkWidget_val(self), Int_val(arg1), Int_val(arg2), Int_val(arg3), Option_val(arg4, GskTransform_val, NULL));
+gtk_widget_allocate(GtkWidget_val(self), Int_val(arg1), Int_val(arg2), Int_val(arg3), Option_val(arg4, GskTransform_copy_from_ml, NULL));
 CAMLreturn(Val_unit);
 }
 

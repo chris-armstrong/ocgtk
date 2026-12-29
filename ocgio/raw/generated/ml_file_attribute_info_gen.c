@@ -15,18 +15,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GFileAttributeInfo (opaque record with hidden fields) */
-GFileAttributeInfo *GFileAttributeInfo_val(value v) {
-  return (GFileAttributeInfo *)ml_gir_record_ptr_val(v, "GFileAttributeInfo");
+value GFileAttributeInfo_adopt_to_ml(const GFileAttributeInfo *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GFileAttributeInfo(const GFileAttributeInfo *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GFileAttributeInfo_option(const GFileAttributeInfo *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GFileAttributeInfo(ptr));
-}
 

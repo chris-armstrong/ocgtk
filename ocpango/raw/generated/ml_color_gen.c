@@ -15,13 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Copy function for PangoColor (value-like record with copy method) */
-value copy_PangoColor(const PangoColor *ptr)
-{
+value PangoColor_adopt_to_ml(const PangoColor *ptr) {
   if (ptr == NULL) return Val_none;
-  PangoColor *copy = g_boxed_copy(pango_color_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(pango_color_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(pango_color_get_type(), ptr);
 }
+
+value PangoColor_copy_to_ml(const PangoColor *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(pango_color_get_type(), g_boxed_copy(pango_color_get_type(), ptr));
+}
+
+PangoColor *PangoColor_copy_from_ml(value val) {
+  return g_boxed_copy(pango_color_get_type(), PangoColor_val(val));
+}
+
 
 
 #if PANGO_VERSION_CHECK(1,16,0)

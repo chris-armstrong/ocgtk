@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkToplevelSize (opaque record with hidden fields) */
-GdkToplevelSize *GdkToplevelSize_val(value v) {
-  return (GdkToplevelSize *)ml_gir_record_ptr_val(v, "GdkToplevelSize");
+value GdkToplevelSize_adopt_to_ml(const GdkToplevelSize *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(gdk_toplevel_size_get_type(), ptr);
 }
 
-value Val_GdkToplevelSize(const GdkToplevelSize *ptr) {
+value GdkToplevelSize_copy_to_ml(const GdkToplevelSize *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(gdk_toplevel_size_get_type(), g_boxed_copy(gdk_toplevel_size_get_type(), ptr));
 }
 
-value Val_GdkToplevelSize_option(const GdkToplevelSize *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkToplevelSize(ptr));
+GdkToplevelSize *GdkToplevelSize_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_toplevel_size_get_type(), GdkToplevelSize_val(val));
 }
+
 
 
 CAMLexport CAMLprim value ml_gdk_toplevel_size_set_size(value self, value arg1, value arg2)

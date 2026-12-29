@@ -16,20 +16,20 @@
 #include "gsk_decls.h"
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Conversion functions for GskPathMeasure (opaque record with hidden fields) */
-GskPathMeasure *GskPathMeasure_val(value v) {
-  return (GskPathMeasure *)ml_gir_record_ptr_val(v, "GskPathMeasure");
-}
-
-value Val_GskPathMeasure(const GskPathMeasure *ptr) {
+value GskPathMeasure_adopt_to_ml(const GskPathMeasure *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gsk_path_measure_get_type(), ptr);
 }
 
-value Val_GskPathMeasure_option(const GskPathMeasure *ptr) {
+value GskPathMeasure_copy_to_ml(const GskPathMeasure *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GskPathMeasure(ptr));
+  return ml_gir_record_val_ptr_with_type(gsk_path_measure_get_type(), g_boxed_copy(gsk_path_measure_get_type(), ptr));
 }
+
+GskPathMeasure *GskPathMeasure_copy_from_ml(value val) {
+  return g_boxed_copy(gsk_path_measure_get_type(), GskPathMeasure_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)
@@ -41,7 +41,7 @@ CAMLparam1(arg1);
 
 GskPathMeasure *obj = gsk_path_measure_new(GskPath_val(arg1));
 
-CAMLreturn(Val_GskPathMeasure(obj));
+CAMLreturn(GskPathMeasure_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gsk_path_measure_new_with_tolerance(value arg1, value arg2)
 {
@@ -49,14 +49,14 @@ CAMLparam2(arg1, arg2);
 
 GskPathMeasure *obj = gsk_path_measure_new_with_tolerance(GskPath_val(arg1), Double_val(arg2));
 
-CAMLreturn(Val_GskPathMeasure(obj));
+CAMLreturn(GskPathMeasure_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gsk_path_measure_ref(value self)
 {
 CAMLparam1(self);
 
 GskPathMeasure* result = gsk_path_measure_ref(GskPathMeasure_val(self));
-CAMLreturn(Val_GskPathMeasure(result));
+CAMLreturn(GskPathMeasure_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_path_measure_get_tolerance(value self)
@@ -70,13 +70,13 @@ CAMLreturn(caml_copy_double(result));
 CAMLexport CAMLprim value ml_gsk_path_measure_get_point(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GskPathPoint out2;
+GskPathPoint out2 = {0};
 
 gboolean result = gsk_path_measure_get_point(GskPathMeasure_val(self), Double_val(arg1), &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GskPathPoint(&out2));
+    Store_field(ret, 1, GskPathPoint_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 
@@ -85,8 +85,7 @@ CAMLexport CAMLprim value ml_gsk_path_measure_get_path(value self)
 CAMLparam1(self);
 
 GskPath* result = gsk_path_measure_get_path(GskPathMeasure_val(self));
-if (result) result = g_boxed_copy(gsk_path_get_type(), result);
-CAMLreturn(Val_GskPath(result));
+CAMLreturn(GskPath_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_path_measure_get_length(value self)

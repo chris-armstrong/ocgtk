@@ -16,20 +16,11 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusErrorEntry (opaque record with hidden fields) */
-GDBusErrorEntry *GDBusErrorEntry_val(value v) {
-  return (GDBusErrorEntry *)ml_gir_record_ptr_val(v, "GDBusErrorEntry");
+value GDBusErrorEntry_adopt_to_ml(const GDBusErrorEntry *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GDBusErrorEntry(const GDBusErrorEntry *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GDBusErrorEntry_option(const GDBusErrorEntry *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusErrorEntry(ptr));
-}
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)

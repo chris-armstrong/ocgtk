@@ -48,6 +48,7 @@ val make_gir_method :
   ?get_property:string ->
   ?set_property:string ->
   ?version:string ->
+  ?instance_transfer:Gir_gen_lib.Types.transfer_ownership ->
   unit ->
   Gir_gen_lib.Types.gir_method
 

@@ -131,8 +131,7 @@ CAMLexport CAMLprim value ml_g_dbus_proxy_get_interface_info(value self)
 CAMLparam1(self);
 
 GDBusInterfaceInfo* result = g_dbus_proxy_get_interface_info(GDBusProxy_val(self));
-if (result) result = g_boxed_copy(g_dbus_interface_info_get_type(), result);
-CAMLreturn(Val_option(result, Val_GDBusInterfaceInfo));
+CAMLreturn(Val_option(result, GDBusInterfaceInfo_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_proxy_get_flags(value self)
@@ -294,7 +293,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "g-interface-info", &prop_gvalue);
           prop_value = (GDBusInterfaceInfo*)g_value_get_boxed(&prop_gvalue);
 
-      result = Val_GDBusInterfaceInfo(prop_value);
+      result = GDBusInterfaceInfo_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -411,9 +410,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_dbus_proxy_new_for_bus_sync(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+CAMLexport CAMLprim value ml_g_dbus_proxy_new_for_bus_sync_native(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
 {
-CAMLparam7(arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+CAMLparam5(arg1, arg2, arg3, arg4, arg5);
+CAMLxparam2(arg6, arg7);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -425,10 +425,16 @@ caml_failwith("DBusProxy requires GLib >= 2.26");
 return Val_unit;
 }
 
-
-CAMLexport CAMLprim value ml_g_dbus_proxy_new_sync(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+CAMLexport CAMLprim value ml_g_dbus_proxy_new_for_bus_sync_bytecode(value * argv, int argn)
 {
-CAMLparam7(arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+return ml_g_dbus_proxy_new_for_bus_sync_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
+}
+
+
+CAMLexport CAMLprim value ml_g_dbus_proxy_new_sync_native(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+{
+CAMLparam5(arg1, arg2, arg3, arg4, arg5);
+CAMLxparam2(arg6, arg7);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -438,6 +444,11 @@ CAMLparam7(arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 (void)arg7;
 caml_failwith("DBusProxy requires GLib >= 2.26");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_g_dbus_proxy_new_sync_bytecode(value * argv, int argn)
+{
+return ml_g_dbus_proxy_new_sync_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 
 
@@ -451,9 +462,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_dbus_proxy_call_sync(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_g_dbus_proxy_call_sync_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -462,6 +474,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg5;
 caml_failwith("DBusProxy requires GLib >= 2.26");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_g_dbus_proxy_call_sync_bytecode(value * argv, int argn)
+{
+return ml_g_dbus_proxy_call_sync_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 

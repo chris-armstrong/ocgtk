@@ -39,7 +39,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gdk_display_manager_list_displays(GdkDisplayManager_val(self));
-Val_GSList_with(c_result, result, item, cell, Val_GdkDisplay((gpointer)_tmp->data));
+Val_GSList_with(c_result, result, item, cell, Val_GdkDisplay(g_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }

@@ -327,7 +327,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GFileAttributeInfoList* result = g_file_query_writable_namespaces(GFile_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GFileAttributeInfoList(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GFileAttributeInfoList_adopt_to_ml(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 CAMLexport CAMLprim value ml_g_file_query_settable_attributes(value self, value arg1)
@@ -336,7 +336,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GFileAttributeInfoList* result = g_file_query_settable_attributes(GFile_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GFileAttributeInfoList(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GFileAttributeInfoList_adopt_to_ml(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 CAMLexport CAMLprim value ml_g_file_query_info_finish(value self, value arg1)

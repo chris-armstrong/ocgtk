@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkPopupLayout (opaque record with hidden fields) */
-GdkPopupLayout *GdkPopupLayout_val(value v) {
-  return (GdkPopupLayout *)ml_gir_record_ptr_val(v, "GdkPopupLayout");
-}
-
-value Val_GdkPopupLayout(const GdkPopupLayout *ptr) {
+value GdkPopupLayout_adopt_to_ml(const GdkPopupLayout *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_popup_layout_get_type(), ptr);
 }
 
-value Val_GdkPopupLayout_option(const GdkPopupLayout *ptr) {
+value GdkPopupLayout_copy_to_ml(const GdkPopupLayout *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkPopupLayout(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_popup_layout_get_type(), g_boxed_copy(gdk_popup_layout_get_type(), ptr));
 }
+
+GdkPopupLayout *GdkPopupLayout_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_popup_layout_get_type(), GdkPopupLayout_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gdk_popup_layout_new(value arg1, value arg2, value arg3)
@@ -37,7 +37,7 @@ CAMLparam3(arg1, arg2, arg3);
 
 GdkPopupLayout *obj = gdk_popup_layout_new(GdkRectangle_val(arg1), GdkGravity_val(arg2), GdkGravity_val(arg3));
 
-CAMLreturn(Val_GdkPopupLayout(obj));
+CAMLreturn(GdkPopupLayout_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gdk_popup_layout_set_surface_anchor(value self, value arg1)
 {
@@ -109,7 +109,7 @@ CAMLexport CAMLprim value ml_gdk_popup_layout_ref(value self)
 CAMLparam1(self);
 
 GdkPopupLayout* result = gdk_popup_layout_ref(GdkPopupLayout_val(self));
-CAMLreturn(Val_GdkPopupLayout(result));
+CAMLreturn(GdkPopupLayout_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_popup_layout_get_surface_anchor(value self)
@@ -178,8 +178,7 @@ CAMLexport CAMLprim value ml_gdk_popup_layout_get_anchor_rect(value self)
 CAMLparam1(self);
 
 const GdkRectangle* result = gdk_popup_layout_get_anchor_rect(GdkPopupLayout_val(self));
-if (result) result = g_boxed_copy(gdk_rectangle_get_type(), result);
-CAMLreturn(Val_GdkRectangle(result));
+CAMLreturn(GdkRectangle_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_popup_layout_get_anchor_hints(value self)

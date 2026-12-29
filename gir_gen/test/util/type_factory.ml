@@ -37,11 +37,13 @@ let make_gir_param ~param_name ~param_type ?direction ?nullable ?varargs
   }
 
 let make_gir_method ~method_name ~c_identifier ~return_type ?parameters ?doc
-    ?throws ?introspectable ?get_property ?set_property ?version () =
+    ?throws ?introspectable ?get_property ?set_property ?version
+    ?(instance_transfer = TransferNone) () =
   {
     method_name;
     c_identifier;
     return_type;
+    instance_transfer;
     parameters = Option.value parameters ~default:[];
     doc;
     return_doc = None;
@@ -334,7 +336,8 @@ let make_gir_repository ?(repository_includes = [])
 let make_cross_reference_type ?parent = function
   | `Class -> Crt_Class { parent; implements = [] }
   | `Interface -> Crt_Interface
-  | `Record opaque -> Crt_Record { opaque; get_type_func = None }
+  | `Record opaque ->
+      Crt_Record { opaque; get_type_func = None; plain_data = false }
   | `Enum -> Crt_Enum
   | `Bitfield -> Crt_Bitfield
   | `Constant -> Crt_Constant

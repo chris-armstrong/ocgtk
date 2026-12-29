@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gsk_decls.h"
 
-/* Conversion functions for GskParseLocation (opaque record with hidden fields) */
-GskParseLocation *GskParseLocation_val(value v) {
-  return (GskParseLocation *)ml_gir_record_ptr_val(v, "GskParseLocation");
+value GskParseLocation_adopt_to_ml(const GskParseLocation *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GskParseLocation(const GskParseLocation *ptr) {
+value GskParseLocation_copy_to_ml(const GskParseLocation *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GskParseLocation)));
 }
 
-value Val_GskParseLocation_option(const GskParseLocation *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GskParseLocation(ptr));
+GskParseLocation *GskParseLocation_copy_from_ml(value val) {
+  return ml_gir_record_dup(GskParseLocation_val(val), sizeof(GskParseLocation));
 }
+
 

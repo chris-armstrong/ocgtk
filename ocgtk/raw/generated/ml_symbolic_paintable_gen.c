@@ -64,9 +64,10 @@ CAMLprim value ml_gtk_symbolic_paintable_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_gtk_symbolic_paintable_snapshot_symbolic(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gtk_symbolic_paintable_snapshot_symbolic_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -75,6 +76,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg5;
 caml_failwith("SymbolicPaintable requires GTK >= 4.6");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gtk_symbolic_paintable_snapshot_symbolic_bytecode(value * argv, int argn)
+{
+return ml_gtk_symbolic_paintable_snapshot_symbolic_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 CAMLexport CAMLprim value ml_gtk_symbolic_paintable_from_gobject(value obj)

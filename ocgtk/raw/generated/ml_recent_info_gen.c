@@ -16,20 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkRecentInfo (opaque record with hidden fields) */
-GtkRecentInfo *GtkRecentInfo_val(value v) {
-  return (GtkRecentInfo *)ml_gir_record_ptr_val(v, "GtkRecentInfo");
-}
-
-value Val_GtkRecentInfo(const GtkRecentInfo *ptr) {
+value GtkRecentInfo_adopt_to_ml(const GtkRecentInfo *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_recent_info_get_type(), ptr);
 }
 
-value Val_GtkRecentInfo_option(const GtkRecentInfo *ptr) {
+value GtkRecentInfo_copy_to_ml(const GtkRecentInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkRecentInfo(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_recent_info_get_type(), g_boxed_copy(gtk_recent_info_get_type(), ptr));
 }
+
+GtkRecentInfo *GtkRecentInfo_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_recent_info_get_type(), GtkRecentInfo_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_recent_info_ref(value self)
@@ -37,7 +37,7 @@ CAMLexport CAMLprim value ml_gtk_recent_info_ref(value self)
 CAMLparam1(self);
 
 GtkRecentInfo* result = gtk_recent_info_ref(GtkRecentInfo_val(self));
-CAMLreturn(Val_GtkRecentInfo(result));
+CAMLreturn(GtkRecentInfo_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_recent_info_match(value self, value arg1)

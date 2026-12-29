@@ -45,7 +45,7 @@ let declare_array_out_param ~base_type ~var_name ~acc =
     C_stub_helpers.args = acc.C_stub_helpers.args @ [ Fmt.str "&%s" var_name ];
   }
 
-(* [handle_out_param ~param_index ~base_type ~acc p] processes an out-direction parameter.
+(* [handle_out_param ~param_index ~base_type ~acc ~tm p] processes an out-direction parameter.
     Generates a C variable declaration (as pointer for arrays, as value otherwise) and
     adds the variable's address to the C function arguments list.
     
@@ -57,7 +57,11 @@ let declare_array_out_param ~base_type ~var_name ~acc =
     heap allocation, and pass `var` directly (not `&var`) since the array decays to a pointer.
     
     Returns the updated accumulator with new declarations and arguments. *)
-let handle_out_param ~param_index ~base_type ~acc (p : gir_param) =
+let handle_out_param ~param_index ~base_type ~acc ~(tm : type_mapping option)
+    (p : gir_param) =
+  let is_record =
+    Option.exists (fun (m : type_mapping) -> m.is_value_type_record) tm
+  in
   let var_name = var_name_for_direction Out param_index in
   (* For array out params: base_type already stripped one *, so just use it (it's T*, not T** ).
      For non-array out params: declare as value type. *)
@@ -72,8 +76,11 @@ let handle_out_param ~param_index ~base_type ~acc (p : gir_param) =
       (* Regular array out param: declare as "T* var = NULL" and pass &var *)
       declare_array_out_param ~base_type ~var_name ~acc
   | None ->
-      (* Non-array out param: declare as value type *)
-      bprintf acc.C_stub_helpers.decls "%s %s;\n" base_type var_name;
+      (* Non-array out param: declare as value type. A record is zeroed because
+         it is copied after the call even if the function left it unset. *)
+      let initializer_ = if is_record then " = {0}" else "" in
+      bprintf acc.C_stub_helpers.decls "%s %s%s;\n" base_type var_name
+        initializer_;
       {
         acc with
         C_stub_helpers.args =
@@ -125,8 +132,8 @@ let handle_inout_param ~ctx ~param_index ~base_type ~acc ~tm (p : gir_param) =
           let param_type =
             { p.param_type with nullable = p.nullable || p.param_type.nullable }
           in
-          C_stub_helpers.nullable_ml_to_c_expr ~var:arg_name
-            ~gir_type:param_type ~mapping
+          C_stub_helpers.nullable_ml_to_c_expr ~consumed:false ~var:arg_name
+            ~gir_type:param_type ~mapping ()
       | None -> arg_name
     in
     let val_name = var_name ^ "_val" in
@@ -151,7 +158,7 @@ let handle_inout_param ~ctx ~param_index ~base_type ~acc ~tm (p : gir_param) =
             { p.param_type with nullable = p.nullable || p.param_type.nullable }
           in
           C_stub_helpers.nullable_ml_to_c_expr ~var:arg_name
-            ~gir_type:param_type ~mapping
+            ~gir_type:param_type ~mapping ()
       | None -> arg_name
     in
     bprintf acc.decls "%s %s = %s;\n" base_type var_name init_expr;
@@ -204,7 +211,7 @@ let handle_scalar_param ~arg_name ~ocaml_idx ~length_param_map ~p ~tm =
             { p.param_type with nullable = p.nullable || p.param_type.nullable }
           in
           C_stub_helpers.nullable_ml_to_c_expr ~var:arg_name
-            ~gir_type:param_type ~mapping
+            ~gir_type:param_type ~mapping ()
       | None -> arg_name)
 
 (* [handle_in_list_param ~ctx ~acc ~arg_name p] processes an in-direction GList/GSList parameter.
@@ -276,7 +283,7 @@ let handle_in_param ~ctx ~acc ~length_param_map ~base_type ~tm (p : gir_param) =
 (* Out parameter conversion functions moved to C_stub_method_out module *)
 
 (* [generate_ref_sink_stmt ~transfer_ownership mapping] generates a ref_sink statement
-   for GObject types. Returns a newline + g_object_ref_sink call for TransferNone/Floating
+   for GObject types. Records need none: their converter copies or adopts. Returns a newline + g_object_ref_sink call for TransferNone/Floating
    transfer modes (to ensure proper reference counting). Returns empty string for
    TransferFull/TransferContainer (already owned) or if not a GObject type. *)
 let generate_ref_sink_stmt ~transfer_ownership (mapping : Types.type_mapping) =
@@ -286,19 +293,14 @@ let generate_ref_sink_stmt ~transfer_ownership (mapping : Types.type_mapping) =
       | Types.TransferNone | Types.TransferFloating ->
           "\nif (result) g_object_ref_sink(result);"
       | Types.TransferFull | Types.TransferContainer -> "")
-  | Types.Ts_boxed get_type_func -> (
-      match transfer_ownership with
-      | Types.TransferNone ->
-          Fmt.str "\nif (result) result = g_boxed_copy(%s(), result);"
-            get_type_func
-      | Types.TransferFull | Types.TransferContainer | Types.TransferFloating ->
-          "")
   | Types.Ts_gvariant -> (
       match transfer_ownership with
       | Types.TransferNone -> "\nif (result) g_variant_ref(result);"
       | Types.TransferFull | Types.TransferContainer | Types.TransferFloating ->
           "")
-  | Types.Ts_none -> ""
+  | Types.Ts_none | Types.Ts_boxed _ | Types.Ts_plain_data
+  | Types.Ts_plain_pointers | Types.Ts_c_owned ->
+      ""
 
 (* [handle_void_return ~c_name ~args ~out_array_conv_code ~out_array_cleanup_list]
    generates the C call, return statement, and cleanup list for void return functions.
@@ -555,7 +557,7 @@ let build_method_params ~ctx ~(meth : gir_method) =
     let base_type = C_stub_helpers.base_c_type_of c_type_str in
     let new_acc =
       match p.direction with
-      | Out -> handle_out_param ~param_index ~base_type ~acc p
+      | Out -> handle_out_param ~param_index ~base_type ~acc ~tm p
       | InOut -> handle_inout_param ~ctx ~param_index ~base_type ~acc ~tm p
       | In -> handle_in_param ~ctx ~acc ~length_param_map ~base_type ~tm p
     in
@@ -612,6 +614,21 @@ let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args =
   in
   (c_call_code, ret_conv, return_cleanups)
 
+(* [instance_converter ~ctx ~c_type meth] is the converter for [self]. A record
+   method that consumes its instance gets a copy, since OCaml still frees the
+   original. *)
+let instance_converter ~ctx ~c_type (meth : gir_method) =
+  let is_copyable_record =
+    List.find_opt ctx.records ~f:(fun (r : gir_record) ->
+        String.equal r.c_type c_type)
+    |> Option.exists (fun r ->
+        Record_ownership.(can_copy (strategy_of_record ~ctx r)))
+  in
+  match meth.instance_transfer with
+  | TransferFull when is_copyable_record -> Record_ownership.copy_from_ml c_type
+  | TransferFull | TransferNone | TransferContainer | TransferFloating ->
+      c_type ^ "_val"
+
 (* [generate_c_method ~ctx ~c_type meth class_name] generates a C wrapper function for a GIR method.
     Takes self parameter (instance) and processes in/out/inout parameter conversions to/from OCaml.
     Handles C method invocation with proper argument passing, return value conversion (void/array/scalar),
@@ -636,8 +653,7 @@ let generate_c_method ~ctx ~c_type (meth : gir_method) class_name =
     "self" :: List.mapi ~f:(fun i _ -> Fmt.str "arg%d" (i + 1)) in_params
   in
 
-  let type_val_macro = Fmt.str "%s_val" c_type in
-  let self_cast = Fmt.str "%s(self)" type_val_macro in
+  let self_cast = Fmt.str "%s(self)" (instance_converter ~ctx ~c_type meth) in
 
   (* Build C call - handle nullable parameters *)
   let out_decls, c_args, param_cleanups = build_method_params ~ctx ~meth in

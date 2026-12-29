@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,32,0)
-/* Conversion functions for GSettingsSchema (opaque record with hidden fields) */
-GSettingsSchema *GSettingsSchema_val(value v) {
-  return (GSettingsSchema *)ml_gir_record_ptr_val(v, "GSettingsSchema");
-}
-
-value Val_GSettingsSchema(const GSettingsSchema *ptr) {
+value GSettingsSchema_adopt_to_ml(const GSettingsSchema *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_settings_schema_get_type(), ptr);
 }
 
-value Val_GSettingsSchema_option(const GSettingsSchema *ptr) {
+value GSettingsSchema_copy_to_ml(const GSettingsSchema *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GSettingsSchema(ptr));
+  return ml_gir_record_val_ptr_with_type(g_settings_schema_get_type(), g_boxed_copy(g_settings_schema_get_type(), ptr));
 }
+
+GSettingsSchema *GSettingsSchema_copy_from_ml(value val) {
+  return g_boxed_copy(g_settings_schema_get_type(), GSettingsSchema_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_g_settings_schema_ref(value self)
 CAMLparam1(self);
 
 GSettingsSchema* result = g_settings_schema_ref(GSettingsSchema_val(self));
-CAMLreturn(Val_GSettingsSchema(result));
+CAMLreturn(GSettingsSchema_adopt_to_ml(result));
 }
 
 #if GLIB_CHECK_VERSION(2,46,0)
@@ -144,7 +144,7 @@ CAMLexport CAMLprim value ml_g_settings_schema_get_key(value self, value arg1)
 CAMLparam2(self, arg1);
 
 GSettingsSchemaKey* result = g_settings_schema_get_key(GSettingsSchema_val(self), String_val(arg1));
-CAMLreturn(Val_GSettingsSchemaKey(result));
+CAMLreturn(GSettingsSchemaKey_adopt_to_ml(result));
 }
 
 #else

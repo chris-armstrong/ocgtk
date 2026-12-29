@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkKeymapKey (opaque record with hidden fields) */
-GdkKeymapKey *GdkKeymapKey_val(value v) {
-  return (GdkKeymapKey *)ml_gir_record_ptr_val(v, "GdkKeymapKey");
+value GdkKeymapKey_adopt_to_ml(const GdkKeymapKey *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GdkKeymapKey(const GdkKeymapKey *ptr) {
+value GdkKeymapKey_copy_to_ml(const GdkKeymapKey *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GdkKeymapKey)));
 }
 
-value Val_GdkKeymapKey_option(const GdkKeymapKey *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkKeymapKey(ptr));
+GdkKeymapKey *GdkKeymapKey_copy_from_ml(value val) {
+  return ml_gir_record_dup(GdkKeymapKey_val(val), sizeof(GdkKeymapKey));
 }
+
 

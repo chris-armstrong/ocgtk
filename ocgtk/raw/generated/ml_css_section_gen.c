@@ -16,20 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkCssSection (opaque record with hidden fields) */
-GtkCssSection *GtkCssSection_val(value v) {
-  return (GtkCssSection *)ml_gir_record_ptr_val(v, "GtkCssSection");
-}
-
-value Val_GtkCssSection(const GtkCssSection *ptr) {
+value GtkCssSection_adopt_to_ml(const GtkCssSection *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_css_section_get_type(), ptr);
 }
 
-value Val_GtkCssSection_option(const GtkCssSection *ptr) {
+value GtkCssSection_copy_to_ml(const GtkCssSection *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkCssSection(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_css_section_get_type(), g_boxed_copy(gtk_css_section_get_type(), ptr));
 }
+
+GtkCssSection *GtkCssSection_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_css_section_get_type(), GtkCssSection_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_css_section_new(value arg1, value arg2, value arg3)
@@ -38,7 +38,7 @@ CAMLparam3(arg1, arg2, arg3);
 
 GtkCssSection *obj = gtk_css_section_new(Option_val(arg1, GFile_val, NULL), GtkCssLocation_val(arg2), GtkCssLocation_val(arg3));
 
-CAMLreturn(Val_GtkCssSection(obj));
+CAMLreturn(GtkCssSection_adopt_to_ml(obj));
 }
 #if GTK_CHECK_VERSION(4,16,0)
 
@@ -48,7 +48,7 @@ CAMLparam4(arg1, arg2, arg3, arg4);
 
 GtkCssSection *obj = gtk_css_section_new_with_bytes(Option_val(arg1, GFile_val, NULL), Option_val(arg2, GBytes_val, NULL), GtkCssLocation_val(arg3), GtkCssLocation_val(arg4));
 
-CAMLreturn(Val_GtkCssSection(obj));
+CAMLreturn(GtkCssSection_adopt_to_ml(obj));
 }
 #else
 
@@ -77,7 +77,7 @@ CAMLexport CAMLprim value ml_gtk_css_section_ref(value self)
 CAMLparam1(self);
 
 GtkCssSection* result = gtk_css_section_ref(GtkCssSection_val(self));
-CAMLreturn(Val_GtkCssSection(result));
+CAMLreturn(GtkCssSection_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_css_section_get_start_location(value self)
@@ -85,7 +85,7 @@ CAMLexport CAMLprim value ml_gtk_css_section_get_start_location(value self)
 CAMLparam1(self);
 
 const GtkCssLocation* result = gtk_css_section_get_start_location(GtkCssSection_val(self));
-CAMLreturn(Val_GtkCssLocation(result));
+CAMLreturn(GtkCssLocation_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_css_section_get_parent(value self)
@@ -93,8 +93,7 @@ CAMLexport CAMLprim value ml_gtk_css_section_get_parent(value self)
 CAMLparam1(self);
 
 GtkCssSection* result = gtk_css_section_get_parent(GtkCssSection_val(self));
-if (result) result = g_boxed_copy(gtk_css_section_get_type(), result);
-CAMLreturn(Val_option(result, Val_GtkCssSection));
+CAMLreturn(Val_option(result, GtkCssSection_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_css_section_get_file(value self)
@@ -111,7 +110,7 @@ CAMLexport CAMLprim value ml_gtk_css_section_get_end_location(value self)
 CAMLparam1(self);
 
 const GtkCssLocation* result = gtk_css_section_get_end_location(GtkCssSection_val(self));
-CAMLreturn(Val_GtkCssLocation(result));
+CAMLreturn(GtkCssLocation_copy_to_ml(result));
 }
 
 #if GTK_CHECK_VERSION(4,16,0)

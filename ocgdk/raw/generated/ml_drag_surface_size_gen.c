@@ -16,20 +16,20 @@
 #include "gdk_decls.h"
 
 #if GTK_CHECK_VERSION(4,12,0)
-/* Conversion functions for GdkDragSurfaceSize (opaque record with hidden fields) */
-GdkDragSurfaceSize *GdkDragSurfaceSize_val(value v) {
-  return (GdkDragSurfaceSize *)ml_gir_record_ptr_val(v, "GdkDragSurfaceSize");
+value GdkDragSurfaceSize_adopt_to_ml(const GdkDragSurfaceSize *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(gdk_drag_surface_size_get_type(), ptr);
 }
 
-value Val_GdkDragSurfaceSize(const GdkDragSurfaceSize *ptr) {
+value GdkDragSurfaceSize_copy_to_ml(const GdkDragSurfaceSize *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(gdk_drag_surface_size_get_type(), g_boxed_copy(gdk_drag_surface_size_get_type(), ptr));
 }
 
-value Val_GdkDragSurfaceSize_option(const GdkDragSurfaceSize *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkDragSurfaceSize(ptr));
+GdkDragSurfaceSize *GdkDragSurfaceSize_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_drag_surface_size_get_type(), GdkDragSurfaceSize_val(val));
 }
+
 #endif
 
 #if GTK_CHECK_VERSION(4,12,0)

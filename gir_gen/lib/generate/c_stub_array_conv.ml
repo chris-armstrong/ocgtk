@@ -350,54 +350,47 @@ module Array_conv = struct
         let addr_prefix =
           if is_pointer_array || is_value_type then "" else "&"
         in
+        (* A struct stored inside the C array goes away with the array, so it is
+           borrowed whatever the transfer. *)
+        let is_element_owned =
+          is_pointer_array
+          &&
+          match transfer_ownership with
+          | Types.TransferFull | Types.TransferFloating -> true
+          | Types.TransferNone | Types.TransferContainer -> false
+        in
+        let element_expr =
+          (if is_gptr_array then Fmt.str "(%s)%s[i]" element_c_type data_var
+           else Fmt.str "%s%s[i]" addr_prefix data_var)
+          |> Record_ownership.element_to_ml ~owned:is_element_owned element_tm
+        in
 
         (* Inner body: array alloc + loop, WITHOUT the CAMLlocal1 declaration.
            Used inside the nullable else-branch where ml_array_var is already
            declared by CAMLlocal2. *)
         let inner_body_code =
-          if is_gptr_array then
-            Fmt.str
-              "%s\n\
-              \      %s = caml_alloc(%s, 0);\n\
-              \      for (int i = 0; i < %s; i++) {\n\
-              \        Store_field(%s, i, %s((%s)%s[i]));\n\
-              \      }"
-              length_code ml_array_var length_var length_var ml_array_var
-              element_tm.c_to_ml element_c_type data_var
-          else
-            Fmt.str
-              "%s\n\
-              \      %s = caml_alloc(%s, 0);\n\
-              \      for (int i = 0; i < %s; i++) {\n\
-              \        Store_field(%s, i, %s(%s%s[i]));\n\
-              \      }"
-              length_code ml_array_var length_var length_var ml_array_var
-              element_tm.c_to_ml addr_prefix data_var
+          Fmt.str
+            "%s\n\
+            \      %s = caml_alloc(%s, 0);\n\
+            \      for (int i = 0; i < %s; i++) {\n\
+            \        Store_field(%s, i, %s);\n\
+            \      }"
+            length_code ml_array_var length_var length_var ml_array_var
+            element_expr
         in
 
         (* Inner conversion WITH CAMLlocal1: used in the non-nullable path where
            no outer CAMLlocal declaration exists for ml_array_var. *)
         let inner_conversion_code_with_local =
-          if is_gptr_array then
-            Fmt.str
-              "%s\n\
-              \    CAMLlocal1(%s);\n\
-              \    %s = caml_alloc(%s, 0);\n\
-              \    for (int i = 0; i < %s; i++) {\n\
-              \      Store_field(%s, i, %s((%s)%s[i]));\n\
-              \    }"
-              length_code ml_array_var ml_array_var length_var length_var
-              ml_array_var element_tm.c_to_ml element_c_type data_var
-          else
-            Fmt.str
-              "%s\n\
-              \    CAMLlocal1(%s);\n\
-              \    %s = caml_alloc(%s, 0);\n\
-              \    for (int i = 0; i < %s; i++) {\n\
-              \      Store_field(%s, i, %s(%s%s[i]));\n\
-              \    }"
-              length_code ml_array_var ml_array_var length_var length_var
-              ml_array_var element_tm.c_to_ml addr_prefix data_var
+          Fmt.str
+            "%s\n\
+            \    CAMLlocal1(%s);\n\
+            \    %s = caml_alloc(%s, 0);\n\
+            \    for (int i = 0; i < %s; i++) {\n\
+            \      Store_field(%s, i, %s);\n\
+            \    }"
+            length_code ml_array_var ml_array_var length_var length_var
+            ml_array_var element_expr
         in
 
         (* Cleanup expression for non-nullable path (appended after the call) *)

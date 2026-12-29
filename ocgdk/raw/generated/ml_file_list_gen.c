@@ -16,20 +16,20 @@
 #include "gdk_decls.h"
 
 #if GTK_CHECK_VERSION(4,6,0)
-/* Conversion functions for GdkFileList (opaque record with hidden fields) */
-GdkFileList *GdkFileList_val(value v) {
-  return (GdkFileList *)ml_gir_record_ptr_val(v, "GdkFileList");
-}
-
-value Val_GdkFileList(const GdkFileList *ptr) {
+value GdkFileList_adopt_to_ml(const GdkFileList *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_file_list_get_type(), ptr);
 }
 
-value Val_GdkFileList_option(const GdkFileList *ptr) {
+value GdkFileList_copy_to_ml(const GdkFileList *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkFileList(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_file_list_get_type(), g_boxed_copy(gdk_file_list_get_type(), ptr));
 }
+
+GdkFileList *GdkFileList_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_file_list_get_type(), GdkFileList_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,6,0)
@@ -49,7 +49,7 @@ CAMLparam2(arg1, arg2);
 GdkFileList *obj = gdk_file_list_new_from_array(c_arg1, Gsize_val(arg2));
 
     g_free(c_arg1);
-CAMLreturn(Val_GdkFileList(obj));
+CAMLreturn(GdkFileList_adopt_to_ml(obj));
 }
 #else
 
@@ -74,7 +74,7 @@ CAMLparam1(arg1);
 GdkFileList *obj = gdk_file_list_new_from_list(arg1_list);
 
     g_slist_free(arg1_list);
-CAMLreturn(Val_GdkFileList(obj));
+CAMLreturn(GdkFileList_adopt_to_ml(obj));
 }
 #else
 
@@ -93,7 +93,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gdk_file_list_get_files(GdkFileList_val(self));
-Val_GSList_with(c_result, result, item, cell, Val_GFile((gpointer)_tmp->data));
+Val_GSList_with(c_result, result, item, cell, Val_GFile(g_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }

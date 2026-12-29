@@ -110,7 +110,7 @@ GdkTimeCoord* result = gdk_event_get_history(GdkEvent_val(self), &out1);
       int result_length = out1;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
-        Store_field(ml_result, i, Val_GdkTimeCoord(&result[i]));
+        Store_field(ml_result, i, GdkTimeCoord_copy_to_ml(&result[i]));
       }
       ml_result_opt = Val_some(ml_result);
             g_free(result);
@@ -135,8 +135,7 @@ CAMLexport CAMLprim value ml_gdk_event_get_event_sequence(value self)
 CAMLparam1(self);
 
 GdkEventSequence* result = gdk_event_get_event_sequence(GdkEvent_val(self));
-if (result) result = g_boxed_copy(gdk_event_sequence_get_type(), result);
-CAMLreturn(Val_GdkEventSequence(result));
+CAMLreturn(GdkEventSequence_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_event_get_display(value self)

@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusSignalInfo (opaque record with hidden fields) */
-GDBusSignalInfo *GDBusSignalInfo_val(value v) {
-  return (GDBusSignalInfo *)ml_gir_record_ptr_val(v, "GDBusSignalInfo");
-}
-
-value Val_GDBusSignalInfo(const GDBusSignalInfo *ptr) {
+value GDBusSignalInfo_adopt_to_ml(const GDBusSignalInfo *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_dbus_signal_info_get_type(), ptr);
 }
 
-value Val_GDBusSignalInfo_option(const GDBusSignalInfo *ptr) {
+value GDBusSignalInfo_copy_to_ml(const GDBusSignalInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusSignalInfo(ptr));
+  return ml_gir_record_val_ptr_with_type(g_dbus_signal_info_get_type(), g_boxed_copy(g_dbus_signal_info_get_type(), ptr));
 }
+
+GDBusSignalInfo *GDBusSignalInfo_copy_from_ml(value val) {
+  return g_boxed_copy(g_dbus_signal_info_get_type(), GDBusSignalInfo_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_g_dbus_signal_info_ref(value self)
 CAMLparam1(self);
 
 GDBusSignalInfo* result = g_dbus_signal_info_ref(GDBusSignalInfo_val(self));
-CAMLreturn(Val_GDBusSignalInfo(result));
+CAMLreturn(GDBusSignalInfo_adopt_to_ml(result));
 }
 
 GType g_dbus_signal_info_get_type (void);

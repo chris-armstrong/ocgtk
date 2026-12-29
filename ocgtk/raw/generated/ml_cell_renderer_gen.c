@@ -179,14 +179,14 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_preferred_size(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkRequisition out2;
-GtkRequisition out3;
+GtkRequisition out2 = {0};
+GtkRequisition out3 = {0};
 
 gtk_cell_renderer_get_preferred_size(GtkCellRenderer_val(self), GtkWidget_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_GtkRequisition(&out2));
-    Store_field(ret, 1, Val_GtkRequisition(&out3));
+    Store_field(ret, 0, GtkRequisition_copy_to_ml(&out2));
+    Store_field(ret, 1, GtkRequisition_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 
@@ -279,10 +279,10 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_aligned_area(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-GdkRectangle out4;
+GdkRectangle out4 = {0};
 
 gtk_cell_renderer_get_aligned_area(GtkCellRenderer_val(self), GtkWidget_val(arg1), GtkCellRendererState_val(arg2), GdkRectangle_val(arg3), &out4);
-CAMLreturn(Val_GdkRectangle(&out4));
+CAMLreturn(GdkRectangle_copy_to_ml(&out4));
 }
 
 CAMLexport CAMLprim value ml_gtk_cell_renderer_activate_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
@@ -326,7 +326,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "cell-background-rgba", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_GdkRGBA(prop_value);
+      result = GdkRGBA_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 

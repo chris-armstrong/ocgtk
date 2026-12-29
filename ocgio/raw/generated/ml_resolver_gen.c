@@ -69,7 +69,7 @@ GError *error = NULL;
 CAMLlocal3(result, item, cell);
     GList* c_result = g_resolver_lookup_service_finish(GResolver_val(self), GAsyncResult_val(arg1), &error);
 if (error == NULL) {
-        Val_GList_with(c_result, result, item, cell, Val_GSrvTarget((gpointer)_tmp->data));
+        Val_GList_with(c_result, result, item, cell, GSrvTarget_adopt_to_ml((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
     } else CAMLreturn(Res_Error(Val_GError(error)));
@@ -97,7 +97,7 @@ GError *error = NULL;
 CAMLlocal3(result, item, cell);
     GList* c_result = g_resolver_lookup_service(GResolver_val(self), String_val(arg1), String_val(arg2), String_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
 if (error == NULL) {
-        Val_GList_with(c_result, result, item, cell, Val_GSrvTarget((gpointer)_tmp->data));
+        Val_GList_with(c_result, result, item, cell, GSrvTarget_adopt_to_ml((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
     } else CAMLreturn(Res_Error(Val_GError(error)));

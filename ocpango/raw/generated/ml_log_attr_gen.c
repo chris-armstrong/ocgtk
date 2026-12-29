@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoLogAttr (opaque record with hidden fields) */
-PangoLogAttr *PangoLogAttr_val(value v) {
-  return (PangoLogAttr *)ml_gir_record_ptr_val(v, "PangoLogAttr");
+value PangoLogAttr_adopt_to_ml(const PangoLogAttr *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoLogAttr(const PangoLogAttr *ptr) {
+value PangoLogAttr_copy_to_ml(const PangoLogAttr *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(PangoLogAttr)));
 }
 
-value Val_PangoLogAttr_option(const PangoLogAttr *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoLogAttr(ptr));
+PangoLogAttr *PangoLogAttr_copy_from_ml(value val) {
+  return ml_gir_record_dup(PangoLogAttr_val(val), sizeof(PangoLogAttr));
 }
+
 

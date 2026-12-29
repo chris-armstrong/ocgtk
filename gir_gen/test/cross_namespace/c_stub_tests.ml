@@ -202,7 +202,7 @@ let test_non_introspectable_method_skipped () =
    See ocgtk/docs/plans/fix_codegen_bugs.md lines 553-592 *)
 let test_copy_function_returns_copy_result () =
   let open Gir_gen_lib.Types in
-  let _ctx = Helpers.create_test_context () in
+  let ctx = Helpers.create_test_context () in
 
   (* Create a record with a copy method - simulates GdkPixbufFormat-like record *)
   let copy_method =
@@ -221,16 +221,15 @@ let test_copy_function_returns_copy_result () =
 
   (* Generate the copy function C code *)
   let buf = Buffer.create 1024 in
-  Gir_gen_lib.Generate.C_stub_record.generate_record_converters
-    ~namespace_prefix:"test" ~buf record;
+  Gir_gen_lib.Generate.C_stub_record.generate_record_converters ~ctx ~buf record;
   let c_code = Buffer.contents buf in
   Helpers.log_generated_c_code "copy_function" c_code;
 
   (* Parse the generated C code *)
   let functions = C_parser.parse_c_code c_code in
   let copy_func =
-    assert_some_value "copy_TestFormat"
-      (C_ast.find_function functions "copy_TestFormat")
+    assert_some_value "TestFormat_copy_to_ml"
+      (C_ast.find_function functions "TestFormat_copy_to_ml")
   in
 
   (* Positive: copy function uses g_boxed_copy via the registered GType, not the
@@ -245,34 +244,23 @@ let test_copy_function_returns_copy_result () =
     "Does not call test_format_copy directly" false
     (C_validation.calls_c_function copy_func "test_format_copy");
 
-  (* Positive: return expression wraps the copy variable, not g_new0 *)
+  (* Positive: return expression wraps the copy, not g_new0 *)
   Helpers.expect_some "Copy function has no return statement"
     (C_ast.return_expr copy_func)
   @@ fun expr ->
-  (* The return should reference 'copy' variable *)
-  Alcotest.(check bool)
-    "Return uses copy variable" true
-    (C_ast.expr_uses_var expr "copy");
   (* The return should NOT call g_new0 *)
   let calls = C_ast.get_function_calls expr in
   Alcotest.(check bool)
     "Return does not call g_new0" false
     (List.exists (fun s -> String.equal s "g_new0") calls)
 
-(* Bug 7: Record copy function should have balanced parentheses in generated C code
-   See ocgtk/docs/plans/fix_codegen_bugs.md lines 743-768 *)
+(* A plain struct's converters should be valid C that wraps the byte copy. *)
 let test_record_copy_parses_successfully () =
   let open Gir_gen_lib.Types in
-  let _ctx = Helpers.create_test_context () in
-
-  (* Create a record with a copy method where c_identifier ends with _copy
-     but method_name is NOT "copy". This triggers the fallback copy function.
-     The fallback generates: return ml_gir_record_val_ptr(copy));
-     which has an extra parenthesis causing a syntax error. *)
+  let ctx = Helpers.create_test_context () in
   let copy_method =
-    Type_factory.make_gir_method
-      ~method_name:"clone" (* Not "copy" - triggers fallback *)
-      ~c_identifier:"test_record_copy" (* Ends with _copy *)
+    Type_factory.make_gir_method ~method_name:"clone"
+      ~c_identifier:"test_record_copy"
       ~return_type:
         (Type_factory.make_gir_type ~name:"TestRecord" ~c_type:"TestRecord*"
            ~transfer_ownership:TransferFull ())
@@ -288,20 +276,18 @@ let test_record_copy_parses_successfully () =
               (Type_factory.make_gir_type ~name:"gint" ~c_type:"int" ())
             ~writable:true ();
         ]
-      ~methods:[ copy_method ] (* Has copy method via c_identifier *)
-      ()
+      ~methods:[ copy_method ] ()
   in
 
   (* Generate the copy function C code *)
   let buf = Buffer.create 1024 in
-  Gir_gen_lib.Generate.C_stub_record.generate_record_converters
-    ~namespace_prefix:"test" ~buf record;
+  Gir_gen_lib.Generate.C_stub_record.generate_record_converters ~ctx ~buf record;
   let c_code = Buffer.contents buf in
   Helpers.log_generated_c_code "record_copy_syntax" c_code;
 
   (* Positive: code parses without error - this catches unbalanced parens *)
   let functions = C_parser.parse_c_code c_code in
-  let copy_func = C_ast.find_function functions "copy_TestRecord" in
+  let copy_func = C_ast.find_function functions "TestRecord_copy_to_ml" in
   Alcotest.(check bool)
     "copy function parses to valid AST" true (Option.is_some copy_func);
 
@@ -311,14 +297,13 @@ let test_record_copy_parses_successfully () =
     "Has return statement" true
     (Option.is_some (C_ast.return_expr func));
 
-  (* Positive: return expression wraps copy in ml_gir_record_val_ptr *)
-  Helpers.expect_some "Copy function missing return expression"
-    (C_ast.return_expr func)
-  @@ fun expr ->
-  let calls = C_ast.get_function_calls expr in
-  Alcotest.(check bool)
-    "Return wraps in ml_gir_record_val_ptr" true
-    (List.mem "ml_gir_record_val_ptr" calls)
+  (* Positive: the copy is what gets wrapped in a custom block *)
+  List.iter
+    (fun callee ->
+      Alcotest.(check bool)
+        callee true
+        (C_ast.function_calls_function func callee))
+    [ "ml_gir_record_val_ptr_with_type"; "ml_gir_record_dup" ]
 
 (* Bug 10: Module name capitalization must match dune convention
    Dune lowercases all characters after the first in module names, and the
@@ -735,11 +720,8 @@ let test_inout_record_param_pointer_type () =
   | Some (_, _, None) -> Alcotest.fail "Pointer should have initialization"
   | None -> Alcotest.fail "Pointer declaration not found"
 
-(* Bug 6: Value-like records must have complete forward declarations.
-    The copy function declaration AND the Val_/val_ macros must both be emitted.
-    Bug: generate_forward_decls uses inconsistent copy method detection -
-    is_value_like_record uses is_copy_method (method_name OR c_identifier ends with _copy),
-    but the macro generation only checks method_name = "copy". *)
+(* A record's converters should not depend on what its copy method is called:
+   GskRoundedRect's is [init_copy]. *)
 let test_value_record_has_complete_forward_decls () =
   (* Create a GIR with a value-like record where the copy method's method_name
      is NOT "copy" but c_identifier ends with "_copy". This simulates GskRoundedRect. *)
@@ -774,9 +756,7 @@ let test_value_record_has_complete_forward_decls () =
   (* Positive: copy function is declared *)
   C_validation.assert_copy_func_decl_exists header "TestNsRect";
 
-  (* Critical: Val_ macro MUST be defined using copy function.
-     This is the bug - the macro was missing when method_name != "copy". *)
-  C_validation.assert_forward_decl_exists header "TestNsRect" "Val_";
+  C_validation.assert_forward_decl_exists header "TestNsRect_copy_to_ml" "";
 
   (* Positive: _val macro is defined *)
   C_validation.assert_forward_decl_exists header "TestNsRect_val" "";
@@ -786,9 +766,9 @@ let test_value_record_has_complete_forward_decls () =
   if file_exists c_file_path then begin
     let c_file = read_file c_file_path in
     let functions = C_parser.parse_c_code c_file in
-    let copy_func = C_ast.find_function functions "copy_TestNsRect" in
+    let copy_func = C_ast.find_function functions "TestNsRect_copy_to_ml" in
     Alcotest.(check bool)
-      "copy_TestNsRect function exists in C stub" true
+      "TestNsRect_copy_to_ml function exists in C stub" true
       (Option.is_some copy_func)
   end
 

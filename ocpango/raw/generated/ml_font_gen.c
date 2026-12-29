@@ -64,20 +64,20 @@ CAMLexport CAMLprim value ml_pango_font_get_metrics(value self, value arg1)
 CAMLparam2(self, arg1);
 
 PangoFontMetrics* result = pango_font_get_metrics(PangoFont_val(self), Option_val(arg1, PangoLanguage_val, NULL));
-CAMLreturn(Val_PangoFontMetrics(result));
+CAMLreturn(PangoFontMetrics_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_pango_font_get_glyph_extents(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-PangoRectangle out2;
-PangoRectangle out3;
+PangoRectangle out2 = {0};
+PangoRectangle out3 = {0};
 
 pango_font_get_glyph_extents(PangoFont_val(self), Int_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_PangoRectangle(&out2));
-    Store_field(ret, 1, Val_PangoRectangle(&out3));
+    Store_field(ret, 0, PangoRectangle_copy_to_ml(&out2));
+    Store_field(ret, 1, PangoRectangle_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 
@@ -140,7 +140,7 @@ CAMLexport CAMLprim value ml_pango_font_describe_with_absolute_size(value self)
 CAMLparam1(self);
 
 PangoFontDescription* result = pango_font_describe_with_absolute_size(PangoFont_val(self));
-CAMLreturn(Val_PangoFontDescription(result));
+CAMLreturn(PangoFontDescription_adopt_to_ml(result));
 }
 
 #else
@@ -159,7 +159,7 @@ CAMLexport CAMLprim value ml_pango_font_describe(value self)
 CAMLparam1(self);
 
 PangoFontDescription* result = pango_font_describe(PangoFont_val(self));
-CAMLreturn(Val_PangoFontDescription(result));
+CAMLreturn(PangoFontDescription_adopt_to_ml(result));
 }
 
 GType pango_font_get_type (void);

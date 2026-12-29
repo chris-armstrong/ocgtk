@@ -182,6 +182,7 @@ CAMLexport CAMLprim value ml_gtk_drop_down_get_selected_item(value self)
 CAMLparam1(self);
 
 gpointer result = gtk_drop_down_get_selected_item(GtkDropDown_val(self));
+if (result) g_object_ref_sink(result);
 CAMLreturn(ml_gobject_val_of_ext(result));
 }
 

@@ -297,21 +297,30 @@ let default_type_mapping = Code_gen.default_type_mapping
 (* Nullable conversion expressions - these depend on Type_analysis.analyze_property_type *)
 let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
     ~(mapping : type_mapping) ?(direction : Types.gir_direction = In) () =
-  (* out parameters that are record types are stack allocated, so we need to pass by reference
-     to their Val_x function, which will copy them into the OCaml heap.
-     Check both the type_mapping flag (works for cross-namespace) and analyze_property_type
-     (works for current namespace records with full record info). *)
+  (* Check both the type_mapping flag (works for cross-namespace) and
+     analyze_property_type (works for current namespace records with full record
+     info). *)
+  let is_struct_record =
+    mapping.is_value_type_record
+    ||
+    match analyze_property_type ~ctx gir_type with
+    | { record_info = Some ({ opaque = false; _ }, _, _); _ } -> true
+    | _ -> false
+  in
+  (* An out record is a struct on the C stack, so it is passed by address and
+     copied. An inout record is already a pointer to one. *)
   let var_expr =
     match direction with
-    | (Out | InOut) when mapping.is_value_type_record -> Fmt.str "&%s" var
-    | Out | InOut -> (
-        match analyze_property_type ~ctx gir_type with
-        | { record_info = Some ({ opaque = false; _ }, _, _); _ } ->
-            Fmt.str "&%s" var
-        | _ -> var)
-    | In -> var
+    | Out when is_struct_record -> Fmt.str "&%s" var
+    | Out | InOut | In -> var
   in
-  if not gir_type.nullable then Fmt.str "%s(%s)" mapping.c_to_ml var_expr
+  let owned =
+    match direction with
+    | In -> Record_ownership.is_owned gir_type.transfer_ownership
+    | Out | InOut -> not is_struct_record
+  in
+  let converter = Record_ownership.c_to_ml_converter ~owned mapping in
+  if not gir_type.nullable then Fmt.str "%s(%s)" converter var_expr
   else
     match gir_type with
     | { c_type; _ } when is_string_type c_type ->
@@ -321,11 +330,22 @@ let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
            && String.equal
                 (String.sub c_type ~pos:(String.length c_type - 1) ~len:1)
                 "*" ->
-        Fmt.str "Val_option(%s, %s)" var_expr mapping.c_to_ml
-    | _ -> Fmt.str "%s(%s)" mapping.c_to_ml var_expr
+        Fmt.str "Val_option(%s, %s)" var_expr converter
+    | _ -> Fmt.str "%s(%s)" converter var_expr
 
-let nullable_ml_to_c_expr ~var ~(gir_type : gir_type) ~(mapping : type_mapping)
-    =
+let nullable_ml_to_c_expr ?consumed ~var ~(gir_type : gir_type)
+    ~(mapping : type_mapping) () =
+  let is_consumed =
+    Option.get_lazy
+      (fun () ->
+        match gir_type.transfer_ownership with
+        | TransferFull -> true
+        | TransferNone | TransferContainer | TransferFloating -> false)
+      consumed
+  in
+  let ml_to_c =
+    Record_ownership.ml_to_c_converter ~consumed:is_consumed mapping
+  in
   (* Handle LIST_INLINE marker - should not reach here, handled by caller *)
   if String.equal mapping.ml_to_c "LIST_INLINE" then
     failwith
@@ -342,7 +362,7 @@ let nullable_ml_to_c_expr ~var ~(gir_type : gir_type) ~(mapping : type_mapping)
         if
           (* Normal case - no copy needed *)
           not gir_type.nullable
-        then Fmt.str "%s(%s)" mapping.ml_to_c var
+        then Fmt.str "%s(%s)" ml_to_c var
         else
           match gir_type with
           | { c_type; _ } when is_string_type c_type ->
@@ -352,28 +372,13 @@ let nullable_ml_to_c_expr ~var ~(gir_type : gir_type) ~(mapping : type_mapping)
                  && String.equal
                       (String.sub c_type ~pos:(String.length c_type - 1) ~len:1)
                       "*" ->
-              Fmt.str "Option_val(%s, %s, NULL)" var mapping.ml_to_c
-          | _ -> Fmt.str "%s(%s)" mapping.ml_to_c var)
+              Fmt.str "Option_val(%s, %s, NULL)" var ml_to_c
+          | _ -> Fmt.str "%s(%s)" ml_to_c var)
 
 (* Re-export forward declaration helper *)
 let generate_forward_decl_section = Forward_decl.generate_section
 
 (* {1 Version Guard Support} *)
-
-(** Build a CAMLprim failwith stub. [params] and [param_names] must correspond.
-    [param_count_for_caml] controls how many names appear in CAMLparam. *)
-let emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
-    ~failwith_msg =
-  let param_names_for_caml = CCList.take param_count_for_caml param_names in
-  let buf = Buffer.create 256 in
-  bprintf buf "\nCAMLexport CAMLprim value %s(%s)\n{\n" ml_name
-    (String.concat ~sep:", " params);
-  bprintf buf "CAMLparam%d(%s);\n" param_count_for_caml
-    (String.concat ~sep:", " param_names_for_caml);
-  List.iter ~f:(fun pname -> bprintf buf "(void)%s;\n" pname) param_names;
-  bprintf buf "caml_failwith(\"%s\");\n" failwith_msg;
-  bprintf buf "return Val_unit;\n}\n";
-  Buffer.contents buf
 
 (** Build params and param_names for a constructor with [n] parameters. *)
 let make_constructor_params param_count =
@@ -453,6 +458,27 @@ let generate_multi_param_function ~ml_name ~params ~param_names body_code =
   in
 
   native_func ^ bytecode_func
+
+(** Build a CAMLprim failwith stub. [params] and [param_names] must correspond.
+    [param_count_for_caml] controls how many names appear in CAMLparam. With
+    more than five parameters the stub is a native and bytecode pair, because
+    those are the names its OCaml external refers to. *)
+let emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
+    ~failwith_msg =
+  let body =
+    String.concat ~sep:""
+      (List.map ~f:(Fmt.str "(void)%s;\n") param_names
+      @ [ Fmt.str "caml_failwith(\"%s\");\nreturn Val_unit;\n" failwith_msg ])
+  in
+  if List.length params > 5 then
+    generate_multi_param_function ~ml_name ~params ~param_names body
+  else
+    Fmt.str "\nCAMLexport CAMLprim value %s(%s)\n{\nCAMLparam%d(%s);\n%s}\n"
+      ml_name
+      (String.concat ~sep:", " params)
+      param_count_for_caml
+      (String.concat ~sep:", " (CCList.take param_count_for_caml param_names))
+      body
 
 (** Get the display name for a namespace for use in failwith messages *)
 let namespace_display_name namespace_name =

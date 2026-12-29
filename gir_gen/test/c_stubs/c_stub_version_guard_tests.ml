@@ -227,6 +227,31 @@ let test_fallback_method_suppresses_unused_params () =
   in
   assert_contains ~label:"(void) suppression" ~expected:"(void)" output
 
+(* An external with more than five arguments names a _native and a _bytecode
+   function, so a program only links if the fallback defines both. *)
+let test_fallback_with_many_params_defines_both_variants () =
+  let parameters =
+    List.init 6 (fun i ->
+        Type_factory.make_gir_param ~param_name:(Printf.sprintf "p%d" i)
+          ~param_type:Type_factory.gint_type ())
+  in
+  let meth =
+    Type_factory.make_gir_method ~method_name:"set_foo"
+      ~c_identifier:"gtk_w_set_foo" ~return_type:Type_factory.void_type
+      ~parameters ()
+  in
+  let functions =
+    emit_fallback_method_stub ~ctx:gtk_ctx ~c_type:"GtkW" ~class_name:"W"
+      ~ml_name:"ml_gtk_w_set_foo" ~c_identifier:"gtk_w_set_foo"
+      ~version:{ major = 4; minor = 20; micro = 0 }
+      meth
+    |> C_parser.parse_c_code
+  in
+  let defines name = Option.is_some (C_ast.find_function functions name) in
+  Alcotest.(check bool) "native" true (defines "ml_gtk_w_set_foo_native");
+  Alcotest.(check bool) "bytecode" true (defines "ml_gtk_w_set_foo_bytecode");
+  Alcotest.(check bool) "plain name" false (defines "ml_gtk_w_set_foo")
+
 let cairo_ctx =
   Type_factory.make_generation_context
     ~namespace:(Type_factory.make_gir_namespace ~namespace_name:"cairo" ())
@@ -277,6 +302,9 @@ let test_suite =
     ( "fallback_method_suppresses_unused_params",
       `Quick,
       test_fallback_method_suppresses_unused_params );
+    ( "fallback_with_many_params_defines_both_variants",
+      `Quick,
+      test_fallback_with_many_params_defines_both_variants );
     ( "fallback_get_type_defines_stub_and_message",
       `Quick,
       test_fallback_get_type_defines_stub_and_message );

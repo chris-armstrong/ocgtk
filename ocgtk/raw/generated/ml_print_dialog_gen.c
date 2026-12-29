@@ -34,7 +34,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GtkPrintSetup* result = gtk_print_dialog_setup_finish(GtkPrintDialog_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GtkPrintSetup(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GtkPrintSetup_adopt_to_ml(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_dialog_set_title(value self, value arg1)

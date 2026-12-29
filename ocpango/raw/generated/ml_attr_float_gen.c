@@ -15,18 +15,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoAttrFloat (opaque record with hidden fields) */
-PangoAttrFloat *PangoAttrFloat_val(value v) {
-  return (PangoAttrFloat *)ml_gir_record_ptr_val(v, "PangoAttrFloat");
+value PangoAttrFloat_adopt_to_ml(const PangoAttrFloat *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoAttrFloat(const PangoAttrFloat *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_PangoAttrFloat_option(const PangoAttrFloat *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoAttrFloat(ptr));
-}
 

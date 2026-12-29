@@ -16,20 +16,20 @@
 #include "graphene_decls.h"
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Conversion functions for graphene_frustum_t (opaque record with hidden fields) */
-graphene_frustum_t *graphene_frustum_t_val(value v) {
-  return (graphene_frustum_t *)ml_gir_record_ptr_val(v, "graphene_frustum_t");
-}
-
-value Val_graphene_frustum_t(const graphene_frustum_t *ptr) {
+value graphene_frustum_t_adopt_to_ml(const graphene_frustum_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(graphene_frustum_get_type(), ptr);
 }
 
-value Val_graphene_frustum_t_option(const graphene_frustum_t *ptr) {
+value graphene_frustum_t_copy_to_ml(const graphene_frustum_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_frustum_t(ptr));
+  return ml_gir_record_val_ptr_with_type(graphene_frustum_get_type(), g_boxed_copy(graphene_frustum_get_type(), ptr));
 }
+
+graphene_frustum_t *graphene_frustum_t_copy_from_ml(value val) {
+  return g_boxed_copy(graphene_frustum_get_type(), graphene_frustum_t_val(val));
+}
+
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
@@ -41,7 +41,7 @@ CAMLparam1(unit);
 
 graphene_frustum_t *obj = graphene_frustum_alloc();
 
-CAMLreturn(Val_graphene_frustum_t(obj));
+CAMLreturn(graphene_frustum_t_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_graphene_frustum_intersects_sphere(value self, value arg1)
 {
@@ -64,8 +64,7 @@ CAMLexport CAMLprim value ml_graphene_frustum_init_from_matrix(value self, value
 CAMLparam2(self, arg1);
 
 graphene_frustum_t* result = graphene_frustum_init_from_matrix(graphene_frustum_t_val(self), graphene_matrix_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_frustum_get_type(), result);
-CAMLreturn(Val_graphene_frustum_t(result));
+CAMLreturn(graphene_frustum_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_frustum_init_from_frustum(value self, value arg1)
@@ -73,8 +72,7 @@ CAMLexport CAMLprim value ml_graphene_frustum_init_from_frustum(value self, valu
 CAMLparam2(self, arg1);
 
 graphene_frustum_t* result = graphene_frustum_init_from_frustum(graphene_frustum_t_val(self), graphene_frustum_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_frustum_get_type(), result);
-CAMLreturn(Val_graphene_frustum_t(result));
+CAMLreturn(graphene_frustum_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_frustum_init_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
@@ -83,8 +81,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 CAMLxparam2(arg5, arg6);
 
 graphene_frustum_t* result = graphene_frustum_init(graphene_frustum_t_val(self), graphene_plane_t_val(arg1), graphene_plane_t_val(arg2), graphene_plane_t_val(arg3), graphene_plane_t_val(arg4), graphene_plane_t_val(arg5), graphene_plane_t_val(arg6));
-if (result) result = g_boxed_copy(graphene_frustum_get_type(), result);
-CAMLreturn(Val_graphene_frustum_t(result));}
+CAMLreturn(graphene_frustum_t_copy_to_ml(result));}
 
 CAMLexport CAMLprim value ml_graphene_frustum_init_bytecode(value * argv, int argn)
 {
@@ -101,7 +98,7 @@ graphene_frustum_get_planes(graphene_frustum_t_val(self), out1);
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {
-      Store_field(ml_out1, i, Val_graphene_plane_t(&out1[i]));
+      Store_field(ml_out1, i, graphene_plane_t_copy_to_ml(&out1[i]));
     }
 
 CAMLreturn(ml_out1);
@@ -187,9 +184,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_frustum_init(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
+CAMLexport CAMLprim value ml_graphene_frustum_init_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam2(arg5, arg6);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -199,6 +197,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg6;
 caml_failwith("Frustum requires Graphene >= 1.2");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_graphene_frustum_init_bytecode(value * argv, int argn)
+{
+return ml_graphene_frustum_init_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 
 

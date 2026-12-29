@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoLayoutLine (opaque record with hidden fields) */
-PangoLayoutLine *PangoLayoutLine_val(value v) {
-  return (PangoLayoutLine *)ml_gir_record_ptr_val(v, "PangoLayoutLine");
-}
-
-value Val_PangoLayoutLine(const PangoLayoutLine *ptr) {
+value PangoLayoutLine_adopt_to_ml(const PangoLayoutLine *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(pango_layout_line_get_type(), ptr);
 }
 
-value Val_PangoLayoutLine_option(const PangoLayoutLine *ptr) {
+value PangoLayoutLine_copy_to_ml(const PangoLayoutLine *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoLayoutLine(ptr));
+  return ml_gir_record_val_ptr_with_type(pango_layout_line_get_type(), g_boxed_copy(pango_layout_line_get_type(), ptr));
 }
+
+PangoLayoutLine *PangoLayoutLine_copy_from_ml(value val) {
+  return g_boxed_copy(pango_layout_line_get_type(), PangoLayoutLine_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_pango_layout_line_x_to_index(value self, value arg1)
@@ -53,7 +53,7 @@ CAMLexport CAMLprim value ml_pango_layout_line_ref(value self)
 CAMLparam1(self);
 
 PangoLayoutLine* result = pango_layout_line_ref(PangoLayoutLine_val(self));
-CAMLreturn(Val_option(result, Val_PangoLayoutLine));
+CAMLreturn(Val_option(result, PangoLayoutLine_adopt_to_ml));
 }
 
 #else
@@ -164,14 +164,14 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_line_get_pixel_extents(value self)
 {
 CAMLparam1(self);
-PangoRectangle out1;
-PangoRectangle out2;
+PangoRectangle out1 = {0};
+PangoRectangle out2 = {0};
 
 pango_layout_line_get_pixel_extents(PangoLayoutLine_val(self), &out1, &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_PangoRectangle(&out1));
-    Store_field(ret, 1, Val_PangoRectangle(&out2));
+    Store_field(ret, 0, PangoRectangle_copy_to_ml(&out1));
+    Store_field(ret, 1, PangoRectangle_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 
@@ -221,14 +221,14 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_line_get_extents(value self)
 {
 CAMLparam1(self);
-PangoRectangle out1;
-PangoRectangle out2;
+PangoRectangle out1 = {0};
+PangoRectangle out2 = {0};
 
 pango_layout_line_get_extents(PangoLayoutLine_val(self), &out1, &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_PangoRectangle(&out1));
-    Store_field(ret, 1, Val_PangoRectangle(&out2));
+    Store_field(ret, 0, PangoRectangle_copy_to_ml(&out1));
+    Store_field(ret, 1, PangoRectangle_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 

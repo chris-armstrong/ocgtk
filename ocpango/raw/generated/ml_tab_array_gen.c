@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoTabArray (opaque record with hidden fields) */
-PangoTabArray *PangoTabArray_val(value v) {
-  return (PangoTabArray *)ml_gir_record_ptr_val(v, "PangoTabArray");
-}
-
-value Val_PangoTabArray(const PangoTabArray *ptr) {
+value PangoTabArray_adopt_to_ml(const PangoTabArray *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(pango_tab_array_get_type(), ptr);
 }
 
-value Val_PangoTabArray_option(const PangoTabArray *ptr) {
+value PangoTabArray_copy_to_ml(const PangoTabArray *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoTabArray(ptr));
+  return ml_gir_record_val_ptr_with_type(pango_tab_array_get_type(), g_boxed_copy(pango_tab_array_get_type(), ptr));
 }
+
+PangoTabArray *PangoTabArray_copy_from_ml(value val) {
+  return g_boxed_copy(pango_tab_array_get_type(), PangoTabArray_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_pango_tab_array_new(value arg1, value arg2)
@@ -37,7 +37,7 @@ CAMLparam2(arg1, arg2);
 
 PangoTabArray *obj = pango_tab_array_new(Int_val(arg1), Bool_val(arg2));
 
-CAMLreturn(Val_PangoTabArray(obj));
+CAMLreturn(PangoTabArray_adopt_to_ml(obj));
 }
 #if PANGO_VERSION_CHECK(1,50,0)
 

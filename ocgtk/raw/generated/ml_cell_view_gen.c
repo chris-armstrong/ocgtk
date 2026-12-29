@@ -124,7 +124,7 @@ CAMLexport CAMLprim value ml_gtk_cell_view_get_displayed_row(value self)
 CAMLparam1(self);
 
 GtkTreePath* result = gtk_cell_view_get_displayed_row(GtkCellView_val(self));
-CAMLreturn(Val_option(result, Val_GtkTreePath));
+CAMLreturn(Val_option(result, GtkTreePath_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_cell_view_get_cell_area(value self)

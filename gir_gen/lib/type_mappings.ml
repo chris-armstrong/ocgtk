@@ -31,6 +31,13 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
   let layer2_module =
     Module_paths.cross_ns_layer2_module ~namespace cr.cr_name
   in
+  let transfer_strategy =
+    match cr.cr_type with
+    | Crt_Class _ | Crt_Interface -> Ts_gobject
+    | Crt_Record { opaque; get_type_func; plain_data } ->
+        Record_ownership.strategy ~opaque ~get_type_func ~plain_data
+    | Crt_Enum | Crt_Bitfield | Crt_Constant -> Ts_none
+  in
   {
     ocaml_type =
       (match cr.cr_type with
@@ -45,7 +52,9 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
       (match cr.cr_type with
       | Crt_Enum | Crt_Bitfield -> Fmt.str "Val_%s%s" namespace cr.cr_name
       | Crt_Constant -> Fmt.str "Val_%s" cr.cr_c_type
-      | Crt_Class _ | Crt_Interface | Crt_Record _ -> "Val_" ^ cr.cr_c_type);
+      | Crt_Class _ | Crt_Interface -> "Val_" ^ cr.cr_c_type
+      | Crt_Record _ ->
+          Record_ownership.borrowed_to_ml ~c_type:cr.cr_c_type transfer_strategy);
     ml_to_c =
       (match cr.cr_type with
       | Crt_Enum | Crt_Bitfield -> Fmt.str "%s%s_val" namespace cr.cr_name
@@ -87,13 +96,7 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
       | Crt_Class _ | Crt_Interface | Crt_Record _ | Crt_Enum | Crt_Bitfield
       | Crt_Constant ->
           false);
-    transfer_strategy =
-      (match cr.cr_type with
-      | Crt_Class _ | Crt_Interface -> Ts_gobject
-      | Crt_Record { get_type_func = Some f; _ } -> Ts_boxed f
-      | Crt_Enum | Crt_Bitfield | Crt_Constant
-      | Crt_Record { get_type_func = None; _ } ->
-          Ts_none);
+    transfer_strategy;
   }
 
 (** Type mappings for built-in / primitive types (integers, strings, etc.) *)
@@ -240,7 +243,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "GObject*";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_gobject;
       } );
     (* GObject.Value — returned as a borrowed const GValue* by functions like
        gtk_drop_target_get_value.  Val_GValue_copy takes an owned copy so the
@@ -266,7 +269,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "GInitiallyUnowned*";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_gobject;
       } );
     (* GLib.List - GList* container type, elements resolved at generation time
        c_to_ml/ml_to_c use LIST_INLINE marker for generator to handle specially *)
@@ -631,18 +634,17 @@ let find_record_mapping ~ctx ~lookup_str =
     in
     module_name ^ ".t"
   in
+  let transfer_strategy = Record_ownership.strategy_of_record ~ctx record in
   Some
     {
       ocaml_type;
-      c_to_ml = Fmt.str "Val_%s" record.c_type;
+      c_to_ml =
+        Record_ownership.borrowed_to_ml ~c_type:record.c_type transfer_strategy;
       ml_to_c = Fmt.str "%s_val" record.c_type;
       layer2_class = None;
       c_type = record.c_type;
       is_value_type_record = not record.opaque;
-      transfer_strategy =
-        (match record.glib_get_type with
-        | Some f -> Ts_boxed f
-        | None -> Ts_none);
+      transfer_strategy;
     }
 
 let find_enum_mapping ~ctx ~lookup_str =

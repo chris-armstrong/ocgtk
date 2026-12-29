@@ -17,20 +17,20 @@
 #include "gtk_decls.h"
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Conversion functions for GtkPrintSetup (opaque record with hidden fields) */
-GtkPrintSetup *GtkPrintSetup_val(value v) {
-  return (GtkPrintSetup *)ml_gir_record_ptr_val(v, "GtkPrintSetup");
-}
-
-value Val_GtkPrintSetup(const GtkPrintSetup *ptr) {
+value GtkPrintSetup_adopt_to_ml(const GtkPrintSetup *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_print_setup_get_type(), ptr);
 }
 
-value Val_GtkPrintSetup_option(const GtkPrintSetup *ptr) {
+value GtkPrintSetup_copy_to_ml(const GtkPrintSetup *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkPrintSetup(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_print_setup_get_type(), g_boxed_copy(gtk_print_setup_get_type(), ptr));
 }
+
+GtkPrintSetup *GtkPrintSetup_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_print_setup_get_type(), GtkPrintSetup_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)
@@ -41,7 +41,7 @@ CAMLexport CAMLprim value ml_gtk_print_setup_ref(value self)
 CAMLparam1(self);
 
 GtkPrintSetup* result = gtk_print_setup_ref(GtkPrintSetup_val(self));
-CAMLreturn(Val_GtkPrintSetup(result));
+CAMLreturn(GtkPrintSetup_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_setup_get_print_settings(value self)

@@ -4,6 +4,35 @@ All notable changes to **ocgtk** are documented here. Entries are grouped by
 release; the `0.1~preview*` series is the initial preview track toward a
 usable OCaml GTK 4 binding library.
 
+## [Unreleased]
+
+### Fixed: record ownership
+
+- **Records are copied or taken over according to their GIR annotations.**
+  Stubs used to take ownership of records that GTK still owned, and to share
+  ones that GTK had taken over. This crashed or returned overwritten values
+  for records returned through out parameters (`Graphene.Rect.get_center`),
+  borrowed lists and arrays (`Pango.Layout.get_lines`,
+  `Gtk.PrintSettings.get_page_ranges`), and calls that consume a record
+  (`Gsk.Transform.translate`, `Pango.AttrList.insert`). Record constructors
+  such as `Gtk.Border.new_` leaked what they allocated.
+- **Objects in borrowed lists and arrays are referenced**, so collecting the
+  result of `Pango.Context.list_families` or `Gtk.Application.get_windows` no
+  longer releases objects that GTK still uses.
+- **Programs link against older libraries** when they use a module with a
+  function of six or more arguments that the installed library lacks, such as
+  `Gsk.Transform.matrix_2d` before GTK 4.20.
+
+### Removed
+
+- Functions that return a pointer into another record which cannot be copied
+  safely: `Pango.Attribute.as_color`, `as_float`, `as_font_desc`,
+  `as_font_features`, `as_int`, `as_language`, `as_shape`, `as_size` and
+  `as_string`, `Gio.DBusInterfaceSkeleton.get_vtable` and
+  `Gio.FileAttributeInfoList.lookup`.
+- `Pango.Attribute.destroy` and `Pango.AttrIterator.destroy`. The garbage
+  collector frees these, so calling them freed the memory twice.
+
 ## [0.1~preview3] — 2026-10-30
 
 ### Breaking: one package per library

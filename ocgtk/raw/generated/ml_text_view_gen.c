@@ -334,10 +334,10 @@ CAMLreturn(Val_GtkWrapMode(result));
 CAMLexport CAMLprim value ml_gtk_text_view_get_visible_rect(value self)
 {
 CAMLparam1(self);
-GdkRectangle out1;
+GdkRectangle out1 = {0};
 
 gtk_text_view_get_visible_rect(GtkTextView_val(self), &out1);
-CAMLreturn(Val_GdkRectangle(&out1));
+CAMLreturn(GdkRectangle_copy_to_ml(&out1));
 }
 
 #if GTK_CHECK_VERSION(4,18,0)
@@ -380,7 +380,7 @@ CAMLexport CAMLprim value ml_gtk_text_view_get_tabs(value self)
 CAMLparam1(self);
 
 PangoTabArray* result = gtk_text_view_get_tabs(GtkTextView_val(self));
-CAMLreturn(Val_option(result, Val_PangoTabArray));
+CAMLreturn(Val_option(result, PangoTabArray_adopt_to_ml));
 }
 
 #if GTK_CHECK_VERSION(4,4,0)
@@ -492,13 +492,13 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_text_view_get_line_at_y(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 int out3;
 
 gtk_text_view_get_line_at_y(GtkTextView_val(self), &out1, Int_val(arg1), &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_GtkTextIter(&out1));
+    Store_field(ret, 0, GtkTextIter_copy_to_ml(&out1));
     Store_field(ret, 1, Val_int(out3));
     CAMLreturn(ret);
 }
@@ -522,23 +522,23 @@ CAMLreturn(Val_GtkJustification(result));
 CAMLexport CAMLprim value ml_gtk_text_view_get_iter_location(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GdkRectangle out2;
+GdkRectangle out2 = {0};
 
 gtk_text_view_get_iter_location(GtkTextView_val(self), GtkTextIter_val(arg1), &out2);
-CAMLreturn(Val_GdkRectangle(&out2));
+CAMLreturn(GdkRectangle_copy_to_ml(&out2));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_view_get_iter_at_position(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 int out2;
 
 gboolean result = gtk_text_view_get_iter_at_position(GtkTextView_val(self), &out1, &out2, Int_val(arg1), Int_val(arg2));
 CAMLlocal1(ret);
     ret = caml_alloc(3, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTextIter(&out1));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out1));
     Store_field(ret, 2, Val_int(out2));
     CAMLreturn(ret);
 }
@@ -546,13 +546,13 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_text_view_get_iter_at_location(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gboolean result = gtk_text_view_get_iter_at_location(GtkTextView_val(self), &out1, Int_val(arg1), Int_val(arg2));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTextIter(&out1));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
@@ -617,14 +617,14 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_view_get_cursor_locations(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GdkRectangle out2;
-GdkRectangle out3;
+GdkRectangle out2 = {0};
+GdkRectangle out3 = {0};
 
 gtk_text_view_get_cursor_locations(GtkTextView_val(self), Option_val(arg1, GtkTextIter_val, NULL), &out2, &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_GdkRectangle(&out2));
-    Store_field(ret, 1, Val_GdkRectangle(&out3));
+    Store_field(ret, 0, GdkRectangle_copy_to_ml(&out2));
+    Store_field(ret, 1, GdkRectangle_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 

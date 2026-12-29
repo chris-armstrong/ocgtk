@@ -48,7 +48,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_size_group_get_widgets(GtkSizeGroup_val(self));
-Val_GSList_with(c_result, result, item, cell, Val_GtkWidget((gpointer)_tmp->data));
+Val_GSList_with(c_result, result, item, cell, Val_GtkWidget(g_object_ref((gpointer)_tmp->data)));
     CAMLreturn(result);
 }
 

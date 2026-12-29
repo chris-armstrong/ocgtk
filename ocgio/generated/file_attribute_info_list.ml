@@ -9,9 +9,6 @@ class type file_attribute_info_list_t = object
   method dup : unit -> Raw.File_attribute_info_list.t
   (** Makes a duplicate of a file attribute info list. *)
 
-  method lookup : string -> Raw.File_attribute_info.t
-  (** Gets the file attribute with the name [name] from [list]. *)
-
   method ref : unit -> Raw.File_attribute_info_list.t
   (** References a file attribute info list. *)
 
@@ -34,9 +31,6 @@ class file_attribute_info_list (obj : Raw.File_attribute_info_list.t) :
 
     method dup : unit -> Raw.File_attribute_info_list.t =
       fun () -> Raw.File_attribute_info_list.dup obj
-
-    method lookup : string -> Raw.File_attribute_info.t =
-      fun name -> Raw.File_attribute_info_list.lookup obj name
 
     method ref : unit -> Raw.File_attribute_info_list.t =
       fun () -> Raw.File_attribute_info_list.ref obj

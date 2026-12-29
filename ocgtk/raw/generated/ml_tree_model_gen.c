@@ -90,26 +90,26 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_tree_model_iter_parent(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_tree_model_iter_parent(GtkTreeModel_val(self), &out1, GtkTreeIter_val(arg1));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_iter_nth_child(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_tree_model_iter_nth_child(GtkTreeModel_val(self), &out1, Option_val(arg1, GtkTreeIter_val, NULL), Int_val(arg2));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
@@ -140,20 +140,20 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_tree_model_iter_children(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_tree_model_iter_children(GtkTreeModel_val(self), &out1, Option_val(arg1, GtkTreeIter_val, NULL));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_get_value(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-GValue out3;
+GValue out3 = {0};
 
 gtk_tree_model_get_value(GtkTreeModel_val(self), GtkTreeIter_val(arg1), Int_val(arg2), &out3);
 CAMLreturn(Val_GValue_copy(&out3));
@@ -172,7 +172,7 @@ CAMLexport CAMLprim value ml_gtk_tree_model_get_path(value self, value arg1)
 CAMLparam2(self, arg1);
 
 GtkTreePath* result = gtk_tree_model_get_path(GtkTreeModel_val(self), GtkTreeIter_val(arg1));
-CAMLreturn(Val_GtkTreePath(result));
+CAMLreturn(GtkTreePath_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_get_n_columns(value self)
@@ -186,39 +186,39 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_gtk_tree_model_get_iter_from_string(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_tree_model_get_iter_from_string(GtkTreeModel_val(self), &out1, String_val(arg1));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_get_iter_first(value self)
 {
 CAMLparam1(self);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_tree_model_get_iter_first(GtkTreeModel_val(self), &out1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_get_iter(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_tree_model_get_iter(GtkTreeModel_val(self), &out1, GtkTreePath_val(arg1));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 

@@ -314,7 +314,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_icon_view_get_selected_items(GtkIconView_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkTreePath((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, GtkTreePath_adopt_to_ml((gpointer)_tmp->data));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -348,7 +348,7 @@ CAMLexport CAMLprim value ml_gtk_icon_view_get_path_at_pos(value self, value arg
 CAMLparam3(self, arg1, arg2);
 
 GtkTreePath* result = gtk_icon_view_get_path_at_pos(GtkIconView_val(self), Int_val(arg1), Int_val(arg2));
-CAMLreturn(Val_option(result, Val_GtkTreePath));
+CAMLreturn(Val_option(result, GtkTreePath_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_icon_view_get_model(value self)
@@ -435,13 +435,13 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_gtk_icon_view_get_cell_rect(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-GdkRectangle out3;
+GdkRectangle out3 = {0};
 
 gboolean result = gtk_icon_view_get_cell_rect(GtkIconView_val(self), GtkTreePath_val(arg1), Option_val(arg2, GtkCellRenderer_val, NULL), &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GdkRectangle(&out3));
+    Store_field(ret, 1, GdkRectangle_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 

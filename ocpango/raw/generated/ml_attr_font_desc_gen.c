@@ -15,18 +15,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoAttrFontDesc (opaque record with hidden fields) */
-PangoAttrFontDesc *PangoAttrFontDesc_val(value v) {
-  return (PangoAttrFontDesc *)ml_gir_record_ptr_val(v, "PangoAttrFontDesc");
+value PangoAttrFontDesc_adopt_to_ml(const PangoAttrFontDesc *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoAttrFontDesc(const PangoAttrFontDesc *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_PangoAttrFontDesc_option(const PangoAttrFontDesc *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoAttrFontDesc(ptr));
-}
 

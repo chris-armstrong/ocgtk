@@ -78,14 +78,6 @@ return Val_unit;
 }
 #endif
 
-CAMLexport CAMLprim value ml_g_dbus_interface_skeleton_get_vtable(value self)
-{
-CAMLparam1(self);
-
-GDBusInterfaceVTable* result = g_dbus_interface_skeleton_get_vtable(GDBusInterfaceSkeleton_val(self));
-CAMLreturn(Val_GDBusInterfaceVTable(result));
-}
-
 CAMLexport CAMLprim value ml_g_dbus_interface_skeleton_get_properties(value self)
 {
 CAMLparam1(self);
@@ -107,8 +99,7 @@ CAMLexport CAMLprim value ml_g_dbus_interface_skeleton_get_info(value self)
 CAMLparam1(self);
 
 GDBusInterfaceInfo* result = g_dbus_interface_skeleton_get_info(GDBusInterfaceSkeleton_val(self));
-if (result) result = g_boxed_copy(g_dbus_interface_info_get_type(), result);
-CAMLreturn(Val_GDBusInterfaceInfo(result));
+CAMLreturn(GDBusInterfaceInfo_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_interface_skeleton_get_flags(value self)
@@ -279,15 +270,6 @@ return Val_unit;
 
 
 CAMLexport CAMLprim value ml_g_dbus_interface_skeleton_get_properties(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("DBusInterfaceSkeleton requires GLib >= 2.30");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_g_dbus_interface_skeleton_get_vtable(value self)
 {
 CAMLparam1(self);
 (void)self;

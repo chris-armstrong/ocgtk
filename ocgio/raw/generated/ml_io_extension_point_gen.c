@@ -15,20 +15,16 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GIOExtensionPoint (opaque record with hidden fields) */
-GIOExtensionPoint *GIOExtensionPoint_val(value v) {
-  return (GIOExtensionPoint *)ml_gir_record_ptr_val(v, "GIOExtensionPoint");
+value GIOExtensionPoint_adopt_to_ml(const GIOExtensionPoint *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GIOExtensionPoint(const GIOExtensionPoint *ptr) {
+value GIOExtensionPoint_static_to_ml(const GIOExtensionPoint *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_static(ptr);
 }
 
-value Val_GIOExtensionPoint_option(const GIOExtensionPoint *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GIOExtensionPoint(ptr));
-}
 
 
 CAMLexport CAMLprim value ml_g_io_extension_point_set_required_type(value self, value arg1)
@@ -53,7 +49,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = g_io_extension_point_get_extensions(GIOExtensionPoint_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GIOExtension((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, GIOExtension_static_to_ml((gpointer)_tmp->data));
     CAMLreturn(result);
 }
 
@@ -62,5 +58,5 @@ CAMLexport CAMLprim value ml_g_io_extension_point_get_extension_by_name(value se
 CAMLparam2(self, arg1);
 
 GIOExtension* result = g_io_extension_point_get_extension_by_name(GIOExtensionPoint_val(self), String_val(arg1));
-CAMLreturn(Val_GIOExtension(result));
+CAMLreturn(GIOExtension_static_to_ml(result));
 }

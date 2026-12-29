@@ -15,14 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gsk_decls.h"
 
-/* Copy function for GskRoundedRect (value-like record with copy method) */
-value copy_GskRoundedRect(const GskRoundedRect *ptr)
-{
+value GskRoundedRect_adopt_to_ml(const GskRoundedRect *ptr) {
   if (ptr == NULL) return Val_none;
-  GskRoundedRect *copy = g_malloc(sizeof(GskRoundedRect));
-  memcpy(copy, ptr, sizeof(GskRoundedRect));
-  return ml_gir_record_val_ptr(copy);
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
+
+value GskRoundedRect_copy_to_ml(const GskRoundedRect *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GskRoundedRect)));
+}
+
+GskRoundedRect *GskRoundedRect_copy_from_ml(value val) {
+  return ml_gir_record_dup(GskRoundedRect_val(val), sizeof(GskRoundedRect));
+}
+
 
 
 CAMLexport CAMLprim value ml_gsk_rounded_rect_shrink(value self, value arg1, value arg2, value arg3, value arg4)
@@ -30,7 +36,7 @@ CAMLexport CAMLprim value ml_gsk_rounded_rect_shrink(value self, value arg1, val
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 
 GskRoundedRect* result = gsk_rounded_rect_shrink(GskRoundedRect_val(self), Double_val(arg1), Double_val(arg2), Double_val(arg3), Double_val(arg4));
-CAMLreturn(Val_GskRoundedRect(result));
+CAMLreturn(GskRoundedRect_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_rounded_rect_offset(value self, value arg1, value arg2)
@@ -38,7 +44,7 @@ CAMLexport CAMLprim value ml_gsk_rounded_rect_offset(value self, value arg1, val
 CAMLparam3(self, arg1, arg2);
 
 GskRoundedRect* result = gsk_rounded_rect_offset(GskRoundedRect_val(self), Double_val(arg1), Double_val(arg2));
-CAMLreturn(Val_GskRoundedRect(result));
+CAMLreturn(GskRoundedRect_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_rounded_rect_normalize(value self)
@@ -46,7 +52,7 @@ CAMLexport CAMLprim value ml_gsk_rounded_rect_normalize(value self)
 CAMLparam1(self);
 
 GskRoundedRect* result = gsk_rounded_rect_normalize(GskRoundedRect_val(self));
-CAMLreturn(Val_GskRoundedRect(result));
+CAMLreturn(GskRoundedRect_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_rounded_rect_is_rectilinear(value self)
@@ -70,7 +76,7 @@ CAMLexport CAMLprim value ml_gsk_rounded_rect_init_from_rect(value self, value a
 CAMLparam3(self, arg1, arg2);
 
 GskRoundedRect* result = gsk_rounded_rect_init_from_rect(GskRoundedRect_val(self), graphene_rect_t_val(arg1), Double_val(arg2));
-CAMLreturn(Val_GskRoundedRect(result));
+CAMLreturn(GskRoundedRect_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_rounded_rect_init_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
@@ -79,7 +85,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 CAMLxparam1(arg5);
 
 GskRoundedRect* result = gsk_rounded_rect_init(GskRoundedRect_val(self), graphene_rect_t_val(arg1), graphene_size_t_val(arg2), graphene_size_t_val(arg3), graphene_size_t_val(arg4), graphene_size_t_val(arg5));
-CAMLreturn(Val_GskRoundedRect(result));}
+CAMLreturn(GskRoundedRect_copy_to_ml(result));}
 
 CAMLexport CAMLprim value ml_gsk_rounded_rect_init_bytecode(value * argv, int argn)
 {

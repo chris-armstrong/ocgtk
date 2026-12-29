@@ -16,18 +16,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkCssLocation (opaque record with hidden fields) */
-GtkCssLocation *GtkCssLocation_val(value v) {
-  return (GtkCssLocation *)ml_gir_record_ptr_val(v, "GtkCssLocation");
+value GtkCssLocation_adopt_to_ml(const GtkCssLocation *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GtkCssLocation(const GtkCssLocation *ptr) {
+value GtkCssLocation_copy_to_ml(const GtkCssLocation *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GtkCssLocation)));
 }
 
-value Val_GtkCssLocation_option(const GtkCssLocation *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkCssLocation(ptr));
+GtkCssLocation *GtkCssLocation_copy_from_ml(value val) {
+  return ml_gir_record_dup(GtkCssLocation_val(val), sizeof(GtkCssLocation));
 }
+
 

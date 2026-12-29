@@ -32,8 +32,7 @@ CAMLexport CAMLprim value ml_gsk_component_transfer_node_get_transfer(value self
 CAMLparam2(self, arg1);
 
 const GskComponentTransfer* result = gsk_component_transfer_node_get_transfer(GskComponentTransferNode_val(self), Int_val(arg1));
-if (result) result = g_boxed_copy(gsk_component_transfer_get_type(), result);
-CAMLreturn(Val_GskComponentTransfer(result));
+CAMLreturn(GskComponentTransfer_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_component_transfer_node_get_child(value self)

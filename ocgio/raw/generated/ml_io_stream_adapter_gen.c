@@ -15,18 +15,14 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GIOStreamAdapter (opaque record with hidden fields) */
-GIOStreamAdapter *GIOStreamAdapter_val(value v) {
-  return (GIOStreamAdapter *)ml_gir_record_ptr_val(v, "GIOStreamAdapter");
+value GIOStreamAdapter_adopt_to_ml(const GIOStreamAdapter *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GIOStreamAdapter(const GIOStreamAdapter *ptr) {
+value GIOStreamAdapter_static_to_ml(const GIOStreamAdapter *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_static(ptr);
 }
 
-value Val_GIOStreamAdapter_option(const GIOStreamAdapter *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GIOStreamAdapter(ptr));
-}
 

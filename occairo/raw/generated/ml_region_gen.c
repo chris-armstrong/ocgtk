@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "cairo_decls.h"
 
-/* Conversion functions for cairo_region_t (opaque record with hidden fields) */
-cairo_region_t *cairo_region_t_val(value v) {
-  return (cairo_region_t *)ml_gir_record_ptr_val(v, "cairo_region_t");
-}
-
-value Val_cairo_region_t(const cairo_region_t *ptr) {
+value cairo_region_t_adopt_to_ml(const cairo_region_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(cairo_gobject_region_get_type(), ptr);
 }
 
-value Val_cairo_region_t_option(const cairo_region_t *ptr) {
+value cairo_region_t_copy_to_ml(const cairo_region_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_cairo_region_t(ptr));
+  return ml_gir_record_val_ptr_with_type(cairo_gobject_region_get_type(), g_boxed_copy(cairo_gobject_region_get_type(), ptr));
 }
+
+cairo_region_t *cairo_region_t_copy_from_ml(value val) {
+  return g_boxed_copy(cairo_gobject_region_get_type(), cairo_region_t_val(val));
+}
+
 
 
 GType cairo_gobject_region_get_type (void);

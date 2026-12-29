@@ -544,6 +544,7 @@ CAMLexport CAMLprim value ml_g_file_info_get_attribute_object(value self, value 
 CAMLparam2(self, arg1);
 
 GObject* result = g_file_info_get_attribute_object(GFileInfo_val(self), String_val(arg1));
+if (result) g_object_ref_sink(result);
 CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 

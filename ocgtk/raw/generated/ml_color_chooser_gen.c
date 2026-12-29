@@ -44,10 +44,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_color_chooser_get_rgba(value self)
 {
 CAMLparam1(self);
-GdkRGBA out1;
+GdkRGBA out1 = {0};
 
 gtk_color_chooser_get_rgba(GtkColorChooser_val(self), &out1);
-CAMLreturn(Val_GdkRGBA(&out1));
+CAMLreturn(GdkRGBA_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_color_chooser_add_palette(value self, value arg1, value arg2, value arg3, value arg4)

@@ -173,13 +173,14 @@ CAMLreturn(Val_bool(c_out_writable));
 them. The conversion function receives the struct by pointer:
 
 ```c
-GdkRectangle out_rect;
+GdkRectangle out_rect = {0};
 gdk_monitor_get_geometry(self, &out_rect);
-CAMLreturn(Val_GdkRectangle(&out_rect));
+CAMLreturn(GdkRectangle_copy_to_ml(&out_rect));
 ```
 
-The `Val_<Struct>` macro copies the struct value, so the returned value is not a
-pointer to the stack-allocated local.
+`<Struct>_copy_to_ml` copies the struct, so the returned value is not a pointer to
+the stack-allocated local. See
+[Record ownership](./FFI_GUIDELINES.md#record-ownership) for the other converters.
 
 When a method has both a primary return value and out parameters, both are returned
 as a tuple.

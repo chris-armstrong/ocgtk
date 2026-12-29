@@ -16,20 +16,20 @@
 #include "graphene_decls.h"
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Conversion functions for graphene_quad_t (opaque record with hidden fields) */
-graphene_quad_t *graphene_quad_t_val(value v) {
-  return (graphene_quad_t *)ml_gir_record_ptr_val(v, "graphene_quad_t");
-}
-
-value Val_graphene_quad_t(const graphene_quad_t *ptr) {
+value graphene_quad_t_adopt_to_ml(const graphene_quad_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(graphene_quad_get_type(), ptr);
 }
 
-value Val_graphene_quad_t_option(const graphene_quad_t *ptr) {
+value graphene_quad_t_copy_to_ml(const graphene_quad_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_quad_t(ptr));
+  return ml_gir_record_val_ptr_with_type(graphene_quad_get_type(), g_boxed_copy(graphene_quad_get_type(), ptr));
 }
+
+graphene_quad_t *graphene_quad_t_copy_from_ml(value val) {
+  return g_boxed_copy(graphene_quad_get_type(), graphene_quad_t_val(val));
+}
+
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
@@ -41,15 +41,14 @@ CAMLparam1(unit);
 
 graphene_quad_t *obj = graphene_quad_alloc();
 
-CAMLreturn(Val_graphene_quad_t(obj));
+CAMLreturn(graphene_quad_t_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_graphene_quad_init_from_rect(value self, value arg1)
 {
 CAMLparam2(self, arg1);
 
 graphene_quad_t* result = graphene_quad_init_from_rect(graphene_quad_t_val(self), graphene_rect_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_quad_get_type(), result);
-CAMLreturn(Val_graphene_quad_t(result));
+CAMLreturn(graphene_quad_t_copy_to_ml(result));
 }
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
@@ -64,9 +63,8 @@ CAMLparam2(self, arg1);
     }
 
 graphene_quad_t* result = graphene_quad_init_from_points(graphene_quad_t_val(self), c_arg1);
-if (result) result = g_boxed_copy(graphene_quad_get_type(), result);
     g_free(c_arg1);
-CAMLreturn(Val_graphene_quad_t(result));
+CAMLreturn(graphene_quad_t_copy_to_ml(result));
 }
 
 #else
@@ -86,8 +84,7 @@ CAMLexport CAMLprim value ml_graphene_quad_init(value self, value arg1, value ar
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 
 graphene_quad_t* result = graphene_quad_init(graphene_quad_t_val(self), graphene_point_t_val(arg1), graphene_point_t_val(arg2), graphene_point_t_val(arg3), graphene_point_t_val(arg4));
-if (result) result = g_boxed_copy(graphene_quad_get_type(), result);
-CAMLreturn(Val_graphene_quad_t(result));
+CAMLreturn(graphene_quad_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_quad_get_point(value self, value arg1)
@@ -95,8 +92,7 @@ CAMLexport CAMLprim value ml_graphene_quad_get_point(value self, value arg1)
 CAMLparam2(self, arg1);
 
 const graphene_point_t* result = graphene_quad_get_point(graphene_quad_t_val(self), Int_val(arg1));
-if (result) result = g_boxed_copy(graphene_point_get_type(), result);
-CAMLreturn(Val_graphene_point_t(result));
+CAMLreturn(graphene_point_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_quad_contains(value self, value arg1)
@@ -110,10 +106,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_graphene_quad_bounds(value self)
 {
 CAMLparam1(self);
-graphene_rect_t out1;
+graphene_rect_t out1 = {0};
 
 graphene_quad_bounds(graphene_quad_t_val(self), &out1);
-CAMLreturn(Val_graphene_rect_t(&out1));
+CAMLreturn(graphene_rect_t_copy_to_ml(&out1));
 }
 
 GType graphene_quad_get_type (void);

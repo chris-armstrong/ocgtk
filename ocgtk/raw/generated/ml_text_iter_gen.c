@@ -16,13 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Copy function for GtkTextIter (value-like record with copy method) */
-value copy_GtkTextIter(const GtkTextIter *ptr)
-{
+value GtkTextIter_adopt_to_ml(const GtkTextIter *ptr) {
   if (ptr == NULL) return Val_none;
-  GtkTextIter *copy = g_boxed_copy(gtk_text_iter_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(gtk_text_iter_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(gtk_text_iter_get_type(), ptr);
 }
+
+value GtkTextIter_copy_to_ml(const GtkTextIter *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(gtk_text_iter_get_type(), g_boxed_copy(gtk_text_iter_get_type(), ptr));
+}
+
+GtkTextIter *GtkTextIter_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_text_iter_get_type(), GtkTextIter_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_text_iter_toggles_tag(value self, value arg1)
@@ -215,7 +222,7 @@ CAMLparam2(self, arg1);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_text_iter_get_toggled_tags(GtkTextIter_val(self), Bool_val(arg1));
-Val_GSList_with(c_result, result, item, cell, Val_GtkTextTag((gpointer)_tmp->data));
+Val_GSList_with(c_result, result, item, cell, Val_GtkTextTag(g_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -234,7 +241,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_text_iter_get_tags(GtkTextIter_val(self));
-Val_GSList_with(c_result, result, item, cell, Val_GtkTextTag((gpointer)_tmp->data));
+Val_GSList_with(c_result, result, item, cell, Val_GtkTextTag(g_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -270,7 +277,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_text_iter_get_marks(GtkTextIter_val(self));
-Val_GSList_with(c_result, result, item, cell, Val_GtkTextMark((gpointer)_tmp->data));
+Val_GSList_with(c_result, result, item, cell, Val_GtkTextMark(g_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -304,7 +311,7 @@ CAMLexport CAMLprim value ml_gtk_text_iter_get_language(value self)
 CAMLparam1(self);
 
 PangoLanguage* result = gtk_text_iter_get_language(GtkTextIter_val(self));
-CAMLreturn(Val_PangoLanguage(result));
+CAMLreturn(PangoLanguage_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_iter_get_child_anchor(value self)
@@ -456,15 +463,15 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_iter_forward_search(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-GtkTextIter out3;
-GtkTextIter out4;
+GtkTextIter out3 = {0};
+GtkTextIter out4 = {0};
 
 gboolean result = gtk_text_iter_forward_search(GtkTextIter_val(self), String_val(arg1), GtkTextSearchFlags_val(arg2), &out3, &out4, Option_val(arg3, GtkTextIter_val, NULL));
 CAMLlocal1(ret);
     ret = caml_alloc(3, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTextIter(&out3));
-    Store_field(ret, 2, Val_GtkTextIter(&out4));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out3));
+    Store_field(ret, 2, GtkTextIter_copy_to_ml(&out4));
     CAMLreturn(ret);
 }
 
@@ -671,15 +678,15 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_iter_backward_search(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-GtkTextIter out3;
-GtkTextIter out4;
+GtkTextIter out3 = {0};
+GtkTextIter out4 = {0};
 
 gboolean result = gtk_text_iter_backward_search(GtkTextIter_val(self), String_val(arg1), GtkTextSearchFlags_val(arg2), &out3, &out4, Option_val(arg3, GtkTextIter_val, NULL));
 CAMLlocal1(ret);
     ret = caml_alloc(3, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTextIter(&out3));
-    Store_field(ret, 2, Val_GtkTextIter(&out4));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out3));
+    Store_field(ret, 2, GtkTextIter_copy_to_ml(&out4));
     CAMLreturn(ret);
 }
 

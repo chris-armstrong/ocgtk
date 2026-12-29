@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GSrvTarget (opaque record with hidden fields) */
-GSrvTarget *GSrvTarget_val(value v) {
-  return (GSrvTarget *)ml_gir_record_ptr_val(v, "GSrvTarget");
-}
-
-value Val_GSrvTarget(const GSrvTarget *ptr) {
+value GSrvTarget_adopt_to_ml(const GSrvTarget *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_srv_target_get_type(), ptr);
 }
 
-value Val_GSrvTarget_option(const GSrvTarget *ptr) {
+value GSrvTarget_copy_to_ml(const GSrvTarget *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GSrvTarget(ptr));
+  return ml_gir_record_val_ptr_with_type(g_srv_target_get_type(), g_boxed_copy(g_srv_target_get_type(), ptr));
 }
+
+GSrvTarget *GSrvTarget_copy_from_ml(value val) {
+  return g_boxed_copy(g_srv_target_get_type(), GSrvTarget_val(val));
+}
+
 
 
 #if GLIB_CHECK_VERSION(2,22,0)
@@ -39,7 +39,7 @@ CAMLparam4(arg1, arg2, arg3, arg4);
 
 GSrvTarget *obj = g_srv_target_new(String_val(arg1), UInt16_val(arg2), UInt16_val(arg3), UInt16_val(arg4));
 
-CAMLreturn(Val_GSrvTarget(obj));
+CAMLreturn(GSrvTarget_adopt_to_ml(obj));
 }
 #else
 

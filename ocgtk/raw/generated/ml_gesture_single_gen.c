@@ -62,7 +62,7 @@ CAMLexport CAMLprim value ml_gtk_gesture_single_get_current_sequence(value self)
 CAMLparam1(self);
 
 GdkEventSequence* result = gtk_gesture_single_get_current_sequence(GtkGestureSingle_val(self));
-CAMLreturn(Val_option(result, Val_GdkEventSequence));
+CAMLreturn(Val_option(result, GdkEventSequence_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_gesture_single_get_current_button(value self)

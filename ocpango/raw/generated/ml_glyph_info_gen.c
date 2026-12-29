@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoGlyphInfo (opaque record with hidden fields) */
-PangoGlyphInfo *PangoGlyphInfo_val(value v) {
-  return (PangoGlyphInfo *)ml_gir_record_ptr_val(v, "PangoGlyphInfo");
+value PangoGlyphInfo_adopt_to_ml(const PangoGlyphInfo *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoGlyphInfo(const PangoGlyphInfo *ptr) {
+value PangoGlyphInfo_copy_to_ml(const PangoGlyphInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(PangoGlyphInfo)));
 }
 
-value Val_PangoGlyphInfo_option(const PangoGlyphInfo *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoGlyphInfo(ptr));
+PangoGlyphInfo *PangoGlyphInfo_copy_from_ml(value val) {
+  return ml_gir_record_dup(PangoGlyphInfo_val(val), sizeof(PangoGlyphInfo));
 }
+
 

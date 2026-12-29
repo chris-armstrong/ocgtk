@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gsk_decls.h"
 
-/* Conversion functions for GskShadow (opaque record with hidden fields) */
-GskShadow *GskShadow_val(value v) {
-  return (GskShadow *)ml_gir_record_ptr_val(v, "GskShadow");
+value GskShadow_adopt_to_ml(const GskShadow *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GskShadow(const GskShadow *ptr) {
+value GskShadow_copy_to_ml(const GskShadow *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GskShadow)));
 }
 
-value Val_GskShadow_option(const GskShadow *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GskShadow(ptr));
+GskShadow *GskShadow_copy_from_ml(value val) {
+  return ml_gir_record_dup(GskShadow_val(val), sizeof(GskShadow));
 }
+
 

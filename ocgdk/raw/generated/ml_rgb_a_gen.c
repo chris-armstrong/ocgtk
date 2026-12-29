@@ -15,13 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Copy function for GdkRGBA (value-like record with copy method) */
-value copy_GdkRGBA(const GdkRGBA *ptr)
-{
+value GdkRGBA_adopt_to_ml(const GdkRGBA *ptr) {
   if (ptr == NULL) return Val_none;
-  GdkRGBA *copy = g_boxed_copy(gdk_rgba_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(gdk_rgba_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(gdk_rgba_get_type(), ptr);
 }
+
+value GdkRGBA_copy_to_ml(const GdkRGBA *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(gdk_rgba_get_type(), g_boxed_copy(gdk_rgba_get_type(), ptr));
+}
+
+GdkRGBA *GdkRGBA_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_rgba_get_type(), GdkRGBA_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gdk_rgba_to_string(value self)

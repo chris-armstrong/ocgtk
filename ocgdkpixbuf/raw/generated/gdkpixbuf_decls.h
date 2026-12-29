@@ -42,21 +42,17 @@
 #endif /* Val_GdkPixbufSimpleAnimIter */
 
 /* Interface-specific conversion macros (shared) */
-/* Value-returning structs copied into OCaml */
+/* Record converters. X_copy_to_ml copies a record C keeps, X_adopt_to_ml
+   takes over one the caller owns, and X_static_to_ml wraps one that C owns
+   for the life of the program. X_val lends a record to C, and
+   X_copy_from_ml gives C a copy to keep. */
 #if GDK_PIXBUF_CHECK_VERSION(2,2,0)
-value copy_GdkPixbufFormat(const GdkPixbufFormat *ptr);
-#endif
-
-#if GDK_PIXBUF_CHECK_VERSION(2,2,0)
-#ifndef Val_GdkPixbufFormat
 #define GdkPixbufFormat_val(val) ((GdkPixbufFormat*)ml_gir_record_ptr_val((val), "GdkPixbufFormat"))
-#define Val_GdkPixbufFormat(obj) copy_GdkPixbufFormat((obj))
-#define Val_GdkPixbufFormat_option(ptr) ((ptr) ? Val_some(copy_GdkPixbufFormat(ptr)) : Val_none)
-#endif /* Val_GdkPixbufFormat */
-
+value GdkPixbufFormat_adopt_to_ml(const GdkPixbufFormat *ptr);
+value GdkPixbufFormat_copy_to_ml(const GdkPixbufFormat *ptr);
+GdkPixbufFormat *GdkPixbufFormat_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for record converters (non-opaque records) */
 /* Const-safe string extraction for setters */
 #define ML_DECL_CONST_STRING(name, expr) const gchar *name = (const gchar *)(expr)
 

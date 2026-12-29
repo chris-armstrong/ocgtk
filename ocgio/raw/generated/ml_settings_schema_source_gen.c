@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,32,0)
-/* Conversion functions for GSettingsSchemaSource (opaque record with hidden fields) */
-GSettingsSchemaSource *GSettingsSchemaSource_val(value v) {
-  return (GSettingsSchemaSource *)ml_gir_record_ptr_val(v, "GSettingsSchemaSource");
-}
-
-value Val_GSettingsSchemaSource(const GSettingsSchemaSource *ptr) {
+value GSettingsSchemaSource_adopt_to_ml(const GSettingsSchemaSource *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_settings_schema_source_get_type(), ptr);
 }
 
-value Val_GSettingsSchemaSource_option(const GSettingsSchemaSource *ptr) {
+value GSettingsSchemaSource_copy_to_ml(const GSettingsSchemaSource *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GSettingsSchemaSource(ptr));
+  return ml_gir_record_val_ptr_with_type(g_settings_schema_source_get_type(), g_boxed_copy(g_settings_schema_source_get_type(), ptr));
 }
+
+GSettingsSchemaSource *GSettingsSchemaSource_copy_from_ml(value val) {
+  return g_boxed_copy(g_settings_schema_source_get_type(), GSettingsSchemaSource_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -42,14 +42,14 @@ GError *error = NULL;
     
 GSettingsSchemaSource *obj = g_settings_schema_source_new_from_directory(String_val(arg1), Option_val(arg2, GSettingsSchemaSource_val, NULL), Bool_val(arg3), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSettingsSchemaSource(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GSettingsSchemaSource_adopt_to_ml(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 CAMLexport CAMLprim value ml_g_settings_schema_source_ref(value self)
 {
 CAMLparam1(self);
 
 GSettingsSchemaSource* result = g_settings_schema_source_ref(GSettingsSchemaSource_val(self));
-CAMLreturn(Val_GSettingsSchemaSource(result));
+CAMLreturn(GSettingsSchemaSource_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_g_settings_schema_source_lookup(value self, value arg1, value arg2)
@@ -57,7 +57,7 @@ CAMLexport CAMLprim value ml_g_settings_schema_source_lookup(value self, value a
 CAMLparam3(self, arg1, arg2);
 
 GSettingsSchema* result = g_settings_schema_source_lookup(GSettingsSchemaSource_val(self), String_val(arg1), Bool_val(arg2));
-CAMLreturn(Val_option(result, Val_GSettingsSchema));
+CAMLreturn(Val_option(result, GSettingsSchema_adopt_to_ml));
 }
 
 GType g_settings_schema_source_get_type (void);

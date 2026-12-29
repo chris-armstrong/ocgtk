@@ -10,7 +10,7 @@ or reading existing ones.
 | Kind | ops struct (extern) | identifier | Allocator | Reader |
 |------|---------------------|------------|-----------|--------|
 | GObject | `ocgtk_gobject_ops` | `"ocgtk.gobject"` | `ml_gobject_val_of_ext` | `ml_gobject_ext_of_val` (or per-class `<X>_val` macros from generated `<ns>_decls.h`) |
-| GIR record (opaque or boxed) | `ocgtk_gir_record_ops` | `"ocgtk.gir_record"` | `ml_gir_record_val_ptr` / `ml_gir_record_val_ptr_with_type` | `ml_gir_record_ptr_val(v, "<TypeName>")` (or per-record `<X>_val` macros) |
+| GIR record (opaque or boxed) | `ocgtk_gir_record_ops` | `"ocgtk.gir_record"` | `ml_gir_record_val_ptr` / `ml_gir_record_val_ptr_with_type` / `ml_gir_record_val_static`, normally through a per-record converter (see [Record ownership](#record-ownership)) | `ml_gir_record_ptr_val(v, "<TypeName>")` (or per-record `<X>_val` macros) |
 | GVariant | `ocgtk_gvariant_ops` | `"ocgtk.gvariant"` | `Val_GVariant` | `GVariant_val` |
 | GVariantType | `ocgtk_gvariant_type_ops` | `"ocgtk.gvariant_type"` | `Val_GVariantType` | `GVariantType_val` |
 | GBytes | `ocgtk_gbytes_ops` | `"ocgtk.gbytes"` | `Val_GBytes` | `GBytes_val` |
@@ -19,6 +19,49 @@ or reading existing ones.
 
 All seven `extern struct custom_operations ocgtk_<kind>_ops` declarations are
 in `ocglib/value_kinds.h`.  Include that header to access them.
+
+## Record ownership
+
+A record's custom block frees its C memory when it is finalised, so a stub must
+say who owns the pointer it is wrapping. Each generated `<ns>_decls.h` declares
+a converter for each answer:
+
+| Converter | Use it for | What it does |
+|-----------|------------|--------------|
+| `<X>_adopt_to_ml(ptr)` | memory the caller must free (`transfer-ownership="full"`, constructors) | wraps the pointer; the finaliser frees it |
+| `<X>_copy_to_ml(ptr)` | memory that belongs to C: `transfer-ownership="none"`, a struct on the stub's stack, a struct embedded in an array | copies, then wraps the copy |
+| `<X>_static_to_ml(ptr)` | records C allocates once and never frees, such as `GIOExtension` | wraps the pointer; the finaliser does nothing |
+| `<X>_val(v)` | an argument C only reads during the call | the pointer inside the block, which stays the block's |
+| `<X>_copy_from_ml(v)` | an argument or instance C takes over (`transfer-ownership="full"`) | a copy for C to free |
+
+Not every record has every converter. `gir_gen/lib/record_ownership.ml` sorts
+records into four kinds, and generates only the converters that are safe for
+each kind:
+
+- **Boxed records** have a GType, such as `GtkTreePath`.
+  - Converters: `<X>_adopt_to_ml`, `<X>_copy_to_ml`, `<X>_copy_from_ml` and
+    `<X>_val`.
+  - Copies are made with `g_boxed_copy`, and the finaliser calls
+    `g_boxed_free`. For a reference-counted record, such as `PangoAttrList`,
+    the copy is a new reference to the same record.
+- **Plain data records** have no GType, and their fields are only numbers,
+  enums and other plain data records, such as `PangoRectangle`.
+  - Converters: `<X>_adopt_to_ml`, `<X>_copy_to_ml`, `<X>_copy_from_ml` and
+    `<X>_val`.
+  - Copies duplicate the bytes of the struct, and the finaliser calls `g_free`.
+- **Plain records with pointers** have no GType, and have fields that point to
+  other memory (or that the GIR does not describe), such as `PangoAttrString`.
+  - Converters: `<X>_adopt_to_ml` and `<X>_val`.
+  - The finaliser calls `g_free`. There are no copy converters, because a copy
+    of the bytes would share the memory the fields point to. Functions that
+    return a borrowed record of this kind are not generated.
+- **Records owned by C** have no GType and no public fields, such as
+  `GIOExtension`.
+  - Converters: `<X>_static_to_ml`, `<X>_adopt_to_ml` and `<X>_val`.
+  - A borrowed record uses `<X>_static_to_ml`. Its finaliser does nothing,
+    because C keeps the record for the life of the program. A
+    function that hands one over would use `<X>_adopt_to_ml`, whose finaliser
+    calls `g_free`; no bound function does at present.
 
 ## The Registry and `ocgtk_classify`
 

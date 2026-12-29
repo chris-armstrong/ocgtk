@@ -15,18 +15,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "cairo_decls.h"
 
-/* Conversion functions for cairo_path_t (opaque record with hidden fields) */
-cairo_path_t *cairo_path_t_val(value v) {
-  return (cairo_path_t *)ml_gir_record_ptr_val(v, "cairo_path_t");
+value cairo_path_t_adopt_to_ml(const cairo_path_t *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_cairo_path_t(const cairo_path_t *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_cairo_path_t_option(const cairo_path_t *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_cairo_path_t(ptr));
-}
 

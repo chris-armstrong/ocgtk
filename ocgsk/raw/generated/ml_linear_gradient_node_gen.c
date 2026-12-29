@@ -36,8 +36,7 @@ CAMLexport CAMLprim value ml_gsk_linear_gradient_node_get_start(value self)
 CAMLparam1(self);
 
 const graphene_point_t* result = gsk_linear_gradient_node_get_start(GskLinearGradientNode_val(self));
-if (result) result = g_boxed_copy(graphene_point_get_type(), result);
-CAMLreturn(Val_graphene_point_t(result));
+CAMLreturn(graphene_point_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_linear_gradient_node_get_n_color_stops(value self)
@@ -53,8 +52,7 @@ CAMLexport CAMLprim value ml_gsk_linear_gradient_node_get_end(value self)
 CAMLparam1(self);
 
 const graphene_point_t* result = gsk_linear_gradient_node_get_end(GskLinearGradientNode_val(self));
-if (result) result = g_boxed_copy(graphene_point_get_type(), result);
-CAMLreturn(Val_graphene_point_t(result));
+CAMLreturn(graphene_point_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_linear_gradient_node_get_color_stops(value self)
@@ -67,7 +65,7 @@ const GskColorStop* result = gsk_linear_gradient_node_get_color_stops(GskLinearG
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
-      Store_field(ml_result, i, Val_GskColorStop(&result[i]));
+      Store_field(ml_result, i, GskColorStop_copy_to_ml(&result[i]));
     }
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);

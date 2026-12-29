@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoGlyphVisAttr (opaque record with hidden fields) */
-PangoGlyphVisAttr *PangoGlyphVisAttr_val(value v) {
-  return (PangoGlyphVisAttr *)ml_gir_record_ptr_val(v, "PangoGlyphVisAttr");
+value PangoGlyphVisAttr_adopt_to_ml(const PangoGlyphVisAttr *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoGlyphVisAttr(const PangoGlyphVisAttr *ptr) {
+value PangoGlyphVisAttr_copy_to_ml(const PangoGlyphVisAttr *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(PangoGlyphVisAttr)));
 }
 
-value Val_PangoGlyphVisAttr_option(const PangoGlyphVisAttr *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoGlyphVisAttr(ptr));
+PangoGlyphVisAttr *PangoGlyphVisAttr_copy_from_ml(value val) {
+  return ml_gir_record_dup(PangoGlyphVisAttr_val(val), sizeof(PangoGlyphVisAttr));
 }
+
 

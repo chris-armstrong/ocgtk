@@ -16,20 +16,20 @@
 #include "gdk_decls.h"
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Conversion functions for GdkDmabufFormats (opaque record with hidden fields) */
-GdkDmabufFormats *GdkDmabufFormats_val(value v) {
-  return (GdkDmabufFormats *)ml_gir_record_ptr_val(v, "GdkDmabufFormats");
-}
-
-value Val_GdkDmabufFormats(const GdkDmabufFormats *ptr) {
+value GdkDmabufFormats_adopt_to_ml(const GdkDmabufFormats *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_dmabuf_formats_get_type(), ptr);
 }
 
-value Val_GdkDmabufFormats_option(const GdkDmabufFormats *ptr) {
+value GdkDmabufFormats_copy_to_ml(const GdkDmabufFormats *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkDmabufFormats(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_dmabuf_formats_get_type(), g_boxed_copy(gdk_dmabuf_formats_get_type(), ptr));
 }
+
+GdkDmabufFormats *GdkDmabufFormats_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_dmabuf_formats_get_type(), GdkDmabufFormats_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_gdk_dmabuf_formats_ref(value self)
 CAMLparam1(self);
 
 GdkDmabufFormats* result = gdk_dmabuf_formats_ref(GdkDmabufFormats_val(self));
-CAMLreturn(Val_GdkDmabufFormats(result));
+CAMLreturn(GdkDmabufFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_dmabuf_formats_get_n_formats(value self)

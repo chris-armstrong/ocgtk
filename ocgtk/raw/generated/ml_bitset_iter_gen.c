@@ -16,20 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkBitsetIter (opaque record with hidden fields) */
-GtkBitsetIter *GtkBitsetIter_val(value v) {
-  return (GtkBitsetIter *)ml_gir_record_ptr_val(v, "GtkBitsetIter");
-}
-
-value Val_GtkBitsetIter(const GtkBitsetIter *ptr) {
+value GtkBitsetIter_adopt_to_ml(const GtkBitsetIter *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_bitset_iter_get_type(), ptr);
 }
 
-value Val_GtkBitsetIter_option(const GtkBitsetIter *ptr) {
+value GtkBitsetIter_copy_to_ml(const GtkBitsetIter *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkBitsetIter(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_bitset_iter_get_type(), g_boxed_copy(gtk_bitset_iter_get_type(), ptr));
 }
+
+GtkBitsetIter *GtkBitsetIter_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_bitset_iter_get_type(), GtkBitsetIter_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_bitset_iter_previous(value self)

@@ -57,7 +57,7 @@ CAMLexport CAMLprim value ml_gtk_builder_value_from_string_type(value self, valu
 {
 CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
-GValue out3;
+GValue out3 = {0};
 
 gboolean result = gtk_builder_value_from_string_type(GtkBuilder_val(self), GType_val(arg1), String_val(arg2), &out3, &error);
 CAMLlocal1(ret);
@@ -122,7 +122,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_builder_get_objects(GtkBuilder_val(self));
-Val_GSList_with(c_result, result, item, cell, ml_gobject_val_of_ext((gpointer)_tmp->data));
+Val_GSList_with(c_result, result, item, cell, ml_gobject_val_of_ext(g_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -132,6 +132,7 @@ CAMLexport CAMLprim value ml_gtk_builder_get_object(value self, value arg1)
 CAMLparam2(self, arg1);
 
 GObject* result = gtk_builder_get_object(GtkBuilder_val(self), String_val(arg1));
+if (result) g_object_ref_sink(result);
 CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
@@ -140,6 +141,7 @@ CAMLexport CAMLprim value ml_gtk_builder_get_current_object(value self)
 CAMLparam1(self);
 
 GObject* result = gtk_builder_get_current_object(GtkBuilder_val(self));
+if (result) g_object_ref_sink(result);
 CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 

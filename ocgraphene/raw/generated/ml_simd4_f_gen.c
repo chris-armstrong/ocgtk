@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "graphene_decls.h"
 
-/* Conversion functions for graphene_simd4f_t (opaque record with hidden fields) */
-graphene_simd4f_t *graphene_simd4f_t_val(value v) {
-  return (graphene_simd4f_t *)ml_gir_record_ptr_val(v, "graphene_simd4f_t");
+value graphene_simd4f_t_adopt_to_ml(const graphene_simd4f_t *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_graphene_simd4f_t(const graphene_simd4f_t *ptr) {
+value graphene_simd4f_t_copy_to_ml(const graphene_simd4f_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(graphene_simd4f_t)));
 }
 
-value Val_graphene_simd4f_t_option(const graphene_simd4f_t *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_simd4f_t(ptr));
+graphene_simd4f_t *graphene_simd4f_t_copy_from_ml(value val) {
+  return ml_gir_record_dup(graphene_simd4f_t_val(val), sizeof(graphene_simd4f_t));
 }
+
 

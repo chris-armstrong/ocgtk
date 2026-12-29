@@ -16,20 +16,20 @@
 #include "gdk_decls.h"
 
 #if GTK_CHECK_VERSION(4,16,0)
-/* Conversion functions for GdkColorState (opaque record with hidden fields) */
-GdkColorState *GdkColorState_val(value v) {
-  return (GdkColorState *)ml_gir_record_ptr_val(v, "GdkColorState");
-}
-
-value Val_GdkColorState(const GdkColorState *ptr) {
+value GdkColorState_adopt_to_ml(const GdkColorState *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_color_state_get_type(), ptr);
 }
 
-value Val_GdkColorState_option(const GdkColorState *ptr) {
+value GdkColorState_copy_to_ml(const GdkColorState *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkColorState(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_color_state_get_type(), g_boxed_copy(gdk_color_state_get_type(), ptr));
 }
+
+GdkColorState *GdkColorState_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_color_state_get_type(), GdkColorState_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,16,0)
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_gdk_color_state_ref(value self)
 CAMLparam1(self);
 
 GdkColorState* result = gdk_color_state_ref(GdkColorState_val(self));
-CAMLreturn(Val_GdkColorState(result));
+CAMLreturn(GdkColorState_adopt_to_ml(result));
 }
 
 #if GTK_CHECK_VERSION(4,20,0)

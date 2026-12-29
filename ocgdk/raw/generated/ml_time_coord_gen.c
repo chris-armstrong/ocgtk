@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkTimeCoord (opaque record with hidden fields) */
-GdkTimeCoord *GdkTimeCoord_val(value v) {
-  return (GdkTimeCoord *)ml_gir_record_ptr_val(v, "GdkTimeCoord");
+value GdkTimeCoord_adopt_to_ml(const GdkTimeCoord *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GdkTimeCoord(const GdkTimeCoord *ptr) {
+value GdkTimeCoord_copy_to_ml(const GdkTimeCoord *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GdkTimeCoord)));
 }
 
-value Val_GdkTimeCoord_option(const GdkTimeCoord *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkTimeCoord(ptr));
+GdkTimeCoord *GdkTimeCoord_copy_from_ml(value val) {
+  return ml_gir_record_dup(GdkTimeCoord_val(val), sizeof(GdkTimeCoord));
 }
+
 

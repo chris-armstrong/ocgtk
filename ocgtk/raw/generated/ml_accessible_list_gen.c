@@ -17,20 +17,20 @@
 #include "gtk_decls.h"
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Conversion functions for GtkAccessibleList (opaque record with hidden fields) */
-GtkAccessibleList *GtkAccessibleList_val(value v) {
-  return (GtkAccessibleList *)ml_gir_record_ptr_val(v, "GtkAccessibleList");
-}
-
-value Val_GtkAccessibleList(const GtkAccessibleList *ptr) {
+value GtkAccessibleList_adopt_to_ml(const GtkAccessibleList *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_accessible_list_get_type(), ptr);
 }
 
-value Val_GtkAccessibleList_option(const GtkAccessibleList *ptr) {
+value GtkAccessibleList_copy_to_ml(const GtkAccessibleList *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkAccessibleList(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_accessible_list_get_type(), g_boxed_copy(gtk_accessible_list_get_type(), ptr));
 }
+
+GtkAccessibleList *GtkAccessibleList_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_accessible_list_get_type(), GtkAccessibleList_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)
@@ -48,7 +48,7 @@ CAMLparam2(arg1, arg2);
 GtkAccessibleList *obj = gtk_accessible_list_new_from_array(c_arg1, Gsize_val(arg2));
 
     g_free(c_arg1);
-CAMLreturn(Val_GtkAccessibleList(obj));
+CAMLreturn(GtkAccessibleList_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_accessible_list_new_from_list(value arg1)
 {
@@ -59,7 +59,7 @@ CAMLparam1(arg1);
 GtkAccessibleList *obj = gtk_accessible_list_new_from_list(arg1_list);
 
     g_list_free(arg1_list);
-CAMLreturn(Val_GtkAccessibleList(obj));
+CAMLreturn(GtkAccessibleList_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_accessible_list_get_objects(value self)
 {
@@ -67,7 +67,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_accessible_list_get_objects(GtkAccessibleList_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkAccessible((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, Val_GtkAccessible(g_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }

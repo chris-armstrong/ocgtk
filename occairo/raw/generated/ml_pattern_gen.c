@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "cairo_decls.h"
 
-/* Conversion functions for cairo_pattern_t (opaque record with hidden fields) */
-cairo_pattern_t *cairo_pattern_t_val(value v) {
-  return (cairo_pattern_t *)ml_gir_record_ptr_val(v, "cairo_pattern_t");
-}
-
-value Val_cairo_pattern_t(const cairo_pattern_t *ptr) {
+value cairo_pattern_t_adopt_to_ml(const cairo_pattern_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(cairo_gobject_pattern_get_type(), ptr);
 }
 
-value Val_cairo_pattern_t_option(const cairo_pattern_t *ptr) {
+value cairo_pattern_t_copy_to_ml(const cairo_pattern_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_cairo_pattern_t(ptr));
+  return ml_gir_record_val_ptr_with_type(cairo_gobject_pattern_get_type(), g_boxed_copy(cairo_gobject_pattern_get_type(), ptr));
 }
+
+cairo_pattern_t *cairo_pattern_t_copy_from_ml(value val) {
+  return g_boxed_copy(cairo_gobject_pattern_get_type(), cairo_pattern_t_val(val));
+}
+
 
 
 GType cairo_gobject_pattern_get_type (void);

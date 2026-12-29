@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusAnnotationInfo (opaque record with hidden fields) */
-GDBusAnnotationInfo *GDBusAnnotationInfo_val(value v) {
-  return (GDBusAnnotationInfo *)ml_gir_record_ptr_val(v, "GDBusAnnotationInfo");
-}
-
-value Val_GDBusAnnotationInfo(const GDBusAnnotationInfo *ptr) {
+value GDBusAnnotationInfo_adopt_to_ml(const GDBusAnnotationInfo *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_dbus_annotation_info_get_type(), ptr);
 }
 
-value Val_GDBusAnnotationInfo_option(const GDBusAnnotationInfo *ptr) {
+value GDBusAnnotationInfo_copy_to_ml(const GDBusAnnotationInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusAnnotationInfo(ptr));
+  return ml_gir_record_val_ptr_with_type(g_dbus_annotation_info_get_type(), g_boxed_copy(g_dbus_annotation_info_get_type(), ptr));
 }
+
+GDBusAnnotationInfo *GDBusAnnotationInfo_copy_from_ml(value val) {
+  return g_boxed_copy(g_dbus_annotation_info_get_type(), GDBusAnnotationInfo_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_g_dbus_annotation_info_ref(value self)
 CAMLparam1(self);
 
 GDBusAnnotationInfo* result = g_dbus_annotation_info_ref(GDBusAnnotationInfo_val(self));
-CAMLreturn(Val_GDBusAnnotationInfo(result));
+CAMLreturn(GDBusAnnotationInfo_adopt_to_ml(result));
 }
 
 GType g_dbus_annotation_info_get_type (void);

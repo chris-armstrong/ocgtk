@@ -9,127 +9,130 @@
 
 /* Class-specific conversion macros (shared) */
 /* Interface-specific conversion macros (shared) */
-/* Forward declarations for record converters (non-opaque records) */
+/* Record converters. X_copy_to_ml copies a record C keeps, X_adopt_to_ml
+   takes over one the caller owns, and X_static_to_ml wraps one that C owns
+   for the life of the program. X_val lends a record to C, and
+   X_copy_from_ml gives C a copy to keep. */
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Forward declarations for graphene_box_t converters */
-graphene_box_t *graphene_box_t_val(value val);
-value Val_graphene_box_t(const graphene_box_t *ptr);
-value Val_graphene_box_t_option(const graphene_box_t *ptr);
-#endif
-
-#if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Forward declarations for graphene_euler_t converters */
-graphene_euler_t *graphene_euler_t_val(value val);
-value Val_graphene_euler_t(const graphene_euler_t *ptr);
-value Val_graphene_euler_t_option(const graphene_euler_t *ptr);
+#define graphene_box_t_val(val) ((graphene_box_t*)ml_gir_record_ptr_val((val), "graphene_box_t"))
+value graphene_box_t_adopt_to_ml(const graphene_box_t *ptr);
+value graphene_box_t_copy_to_ml(const graphene_box_t *ptr);
+graphene_box_t *graphene_box_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Forward declarations for graphene_frustum_t converters */
-graphene_frustum_t *graphene_frustum_t_val(value val);
-value Val_graphene_frustum_t(const graphene_frustum_t *ptr);
-value Val_graphene_frustum_t_option(const graphene_frustum_t *ptr);
+#define graphene_euler_t_val(val) ((graphene_euler_t*)ml_gir_record_ptr_val((val), "graphene_euler_t"))
+value graphene_euler_t_adopt_to_ml(const graphene_euler_t *ptr);
+value graphene_euler_t_copy_to_ml(const graphene_euler_t *ptr);
+graphene_euler_t *graphene_euler_t_copy_from_ml(value val);
 #endif
-
-/* Forward declarations for graphene_matrix_t converters */
-graphene_matrix_t *graphene_matrix_t_val(value val);
-value Val_graphene_matrix_t(const graphene_matrix_t *ptr);
-value Val_graphene_matrix_t_option(const graphene_matrix_t *ptr);
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Forward declarations for graphene_plane_t converters */
-graphene_plane_t *graphene_plane_t_val(value val);
-value Val_graphene_plane_t(const graphene_plane_t *ptr);
-value Val_graphene_plane_t_option(const graphene_plane_t *ptr);
+#define graphene_frustum_t_val(val) ((graphene_frustum_t*)ml_gir_record_ptr_val((val), "graphene_frustum_t"))
+value graphene_frustum_t_adopt_to_ml(const graphene_frustum_t *ptr);
+value graphene_frustum_t_copy_to_ml(const graphene_frustum_t *ptr);
+graphene_frustum_t *graphene_frustum_t_copy_from_ml(value val);
+#endif
+
+#define graphene_matrix_t_val(val) ((graphene_matrix_t*)ml_gir_record_ptr_val((val), "graphene_matrix_t"))
+value graphene_matrix_t_adopt_to_ml(const graphene_matrix_t *ptr);
+value graphene_matrix_t_copy_to_ml(const graphene_matrix_t *ptr);
+graphene_matrix_t *graphene_matrix_t_copy_from_ml(value val);
+
+#if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
+#define graphene_plane_t_val(val) ((graphene_plane_t*)ml_gir_record_ptr_val((val), "graphene_plane_t"))
+value graphene_plane_t_adopt_to_ml(const graphene_plane_t *ptr);
+value graphene_plane_t_copy_to_ml(const graphene_plane_t *ptr);
+graphene_plane_t *graphene_plane_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Forward declarations for graphene_point_t converters */
-graphene_point_t *graphene_point_t_val(value val);
-value Val_graphene_point_t(const graphene_point_t *ptr);
-value Val_graphene_point_t_option(const graphene_point_t *ptr);
+#define graphene_point_t_val(val) ((graphene_point_t*)ml_gir_record_ptr_val((val), "graphene_point_t"))
+value graphene_point_t_adopt_to_ml(const graphene_point_t *ptr);
+value graphene_point_t_copy_to_ml(const graphene_point_t *ptr);
+graphene_point_t *graphene_point_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Forward declarations for graphene_point3d_t converters */
-graphene_point3d_t *graphene_point3d_t_val(value val);
-value Val_graphene_point3d_t(const graphene_point3d_t *ptr);
-value Val_graphene_point3d_t_option(const graphene_point3d_t *ptr);
+#define graphene_point3d_t_val(val) ((graphene_point3d_t*)ml_gir_record_ptr_val((val), "graphene_point3d_t"))
+value graphene_point3d_t_adopt_to_ml(const graphene_point3d_t *ptr);
+value graphene_point3d_t_copy_to_ml(const graphene_point3d_t *ptr);
+graphene_point3d_t *graphene_point3d_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Forward declarations for graphene_quad_t converters */
-graphene_quad_t *graphene_quad_t_val(value val);
-value Val_graphene_quad_t(const graphene_quad_t *ptr);
-value Val_graphene_quad_t_option(const graphene_quad_t *ptr);
+#define graphene_quad_t_val(val) ((graphene_quad_t*)ml_gir_record_ptr_val((val), "graphene_quad_t"))
+value graphene_quad_t_adopt_to_ml(const graphene_quad_t *ptr);
+value graphene_quad_t_copy_to_ml(const graphene_quad_t *ptr);
+graphene_quad_t *graphene_quad_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Forward declarations for graphene_quaternion_t converters */
-graphene_quaternion_t *graphene_quaternion_t_val(value val);
-value Val_graphene_quaternion_t(const graphene_quaternion_t *ptr);
-value Val_graphene_quaternion_t_option(const graphene_quaternion_t *ptr);
+#define graphene_quaternion_t_val(val) ((graphene_quaternion_t*)ml_gir_record_ptr_val((val), "graphene_quaternion_t"))
+value graphene_quaternion_t_adopt_to_ml(const graphene_quaternion_t *ptr);
+value graphene_quaternion_t_copy_to_ml(const graphene_quaternion_t *ptr);
+graphene_quaternion_t *graphene_quaternion_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,4,0)
-/* Forward declarations for graphene_ray_t converters */
-graphene_ray_t *graphene_ray_t_val(value val);
-value Val_graphene_ray_t(const graphene_ray_t *ptr);
-value Val_graphene_ray_t_option(const graphene_ray_t *ptr);
+#define graphene_ray_t_val(val) ((graphene_ray_t*)ml_gir_record_ptr_val((val), "graphene_ray_t"))
+value graphene_ray_t_adopt_to_ml(const graphene_ray_t *ptr);
+value graphene_ray_t_copy_to_ml(const graphene_ray_t *ptr);
+graphene_ray_t *graphene_ray_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Forward declarations for graphene_rect_t converters */
-graphene_rect_t *graphene_rect_t_val(value val);
-value Val_graphene_rect_t(const graphene_rect_t *ptr);
-value Val_graphene_rect_t_option(const graphene_rect_t *ptr);
+#define graphene_rect_t_val(val) ((graphene_rect_t*)ml_gir_record_ptr_val((val), "graphene_rect_t"))
+value graphene_rect_t_adopt_to_ml(const graphene_rect_t *ptr);
+value graphene_rect_t_copy_to_ml(const graphene_rect_t *ptr);
+graphene_rect_t *graphene_rect_t_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for graphene_simd4f_t converters */
-graphene_simd4f_t *graphene_simd4f_t_val(value val);
-value Val_graphene_simd4f_t(const graphene_simd4f_t *ptr);
-value Val_graphene_simd4f_t_option(const graphene_simd4f_t *ptr);
+#define graphene_simd4f_t_val(val) ((graphene_simd4f_t*)ml_gir_record_ptr_val((val), "graphene_simd4f_t"))
+value graphene_simd4f_t_adopt_to_ml(const graphene_simd4f_t *ptr);
+value graphene_simd4f_t_copy_to_ml(const graphene_simd4f_t *ptr);
+graphene_simd4f_t *graphene_simd4f_t_copy_from_ml(value val);
 
-/* Forward declarations for graphene_simd4x4f_t converters */
-graphene_simd4x4f_t *graphene_simd4x4f_t_val(value val);
-value Val_graphene_simd4x4f_t(const graphene_simd4x4f_t *ptr);
-value Val_graphene_simd4x4f_t_option(const graphene_simd4x4f_t *ptr);
+#define graphene_simd4x4f_t_val(val) ((graphene_simd4x4f_t*)ml_gir_record_ptr_val((val), "graphene_simd4x4f_t"))
+value graphene_simd4x4f_t_adopt_to_ml(const graphene_simd4x4f_t *ptr);
+value graphene_simd4x4f_t_copy_to_ml(const graphene_simd4x4f_t *ptr);
+graphene_simd4x4f_t *graphene_simd4x4f_t_copy_from_ml(value val);
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Forward declarations for graphene_size_t converters */
-graphene_size_t *graphene_size_t_val(value val);
-value Val_graphene_size_t(const graphene_size_t *ptr);
-value Val_graphene_size_t_option(const graphene_size_t *ptr);
+#define graphene_size_t_val(val) ((graphene_size_t*)ml_gir_record_ptr_val((val), "graphene_size_t"))
+value graphene_size_t_adopt_to_ml(const graphene_size_t *ptr);
+value graphene_size_t_copy_to_ml(const graphene_size_t *ptr);
+graphene_size_t *graphene_size_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Forward declarations for graphene_sphere_t converters */
-graphene_sphere_t *graphene_sphere_t_val(value val);
-value Val_graphene_sphere_t(const graphene_sphere_t *ptr);
-value Val_graphene_sphere_t_option(const graphene_sphere_t *ptr);
+#define graphene_sphere_t_val(val) ((graphene_sphere_t*)ml_gir_record_ptr_val((val), "graphene_sphere_t"))
+value graphene_sphere_t_adopt_to_ml(const graphene_sphere_t *ptr);
+value graphene_sphere_t_copy_to_ml(const graphene_sphere_t *ptr);
+graphene_sphere_t *graphene_sphere_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Forward declarations for graphene_triangle_t converters */
-graphene_triangle_t *graphene_triangle_t_val(value val);
-value Val_graphene_triangle_t(const graphene_triangle_t *ptr);
-value Val_graphene_triangle_t_option(const graphene_triangle_t *ptr);
+#define graphene_triangle_t_val(val) ((graphene_triangle_t*)ml_gir_record_ptr_val((val), "graphene_triangle_t"))
+value graphene_triangle_t_adopt_to_ml(const graphene_triangle_t *ptr);
+value graphene_triangle_t_copy_to_ml(const graphene_triangle_t *ptr);
+graphene_triangle_t *graphene_triangle_t_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for graphene_vec2_t converters */
-graphene_vec2_t *graphene_vec2_t_val(value val);
-value Val_graphene_vec2_t(const graphene_vec2_t *ptr);
-value Val_graphene_vec2_t_option(const graphene_vec2_t *ptr);
+#define graphene_vec2_t_val(val) ((graphene_vec2_t*)ml_gir_record_ptr_val((val), "graphene_vec2_t"))
+value graphene_vec2_t_adopt_to_ml(const graphene_vec2_t *ptr);
+value graphene_vec2_t_copy_to_ml(const graphene_vec2_t *ptr);
+graphene_vec2_t *graphene_vec2_t_copy_from_ml(value val);
 
-/* Forward declarations for graphene_vec3_t converters */
-graphene_vec3_t *graphene_vec3_t_val(value val);
-value Val_graphene_vec3_t(const graphene_vec3_t *ptr);
-value Val_graphene_vec3_t_option(const graphene_vec3_t *ptr);
+#define graphene_vec3_t_val(val) ((graphene_vec3_t*)ml_gir_record_ptr_val((val), "graphene_vec3_t"))
+value graphene_vec3_t_adopt_to_ml(const graphene_vec3_t *ptr);
+value graphene_vec3_t_copy_to_ml(const graphene_vec3_t *ptr);
+graphene_vec3_t *graphene_vec3_t_copy_from_ml(value val);
 
-/* Forward declarations for graphene_vec4_t converters */
-graphene_vec4_t *graphene_vec4_t_val(value val);
-value Val_graphene_vec4_t(const graphene_vec4_t *ptr);
-value Val_graphene_vec4_t_option(const graphene_vec4_t *ptr);
+#define graphene_vec4_t_val(val) ((graphene_vec4_t*)ml_gir_record_ptr_val((val), "graphene_vec4_t"))
+value graphene_vec4_t_adopt_to_ml(const graphene_vec4_t *ptr);
+value graphene_vec4_t_copy_to_ml(const graphene_vec4_t *ptr);
+graphene_vec4_t *graphene_vec4_t_copy_from_ml(value val);
 
 /* Const-safe string extraction for setters */
 #define ML_DECL_CONST_STRING(name, expr) const gchar *name = (const gchar *)(expr)

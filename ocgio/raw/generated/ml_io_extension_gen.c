@@ -15,20 +15,16 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GIOExtension (opaque record with hidden fields) */
-GIOExtension *GIOExtension_val(value v) {
-  return (GIOExtension *)ml_gir_record_ptr_val(v, "GIOExtension");
+value GIOExtension_adopt_to_ml(const GIOExtension *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GIOExtension(const GIOExtension *ptr) {
+value GIOExtension_static_to_ml(const GIOExtension *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_static(ptr);
 }
 
-value Val_GIOExtension_option(const GIOExtension *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GIOExtension(ptr));
-}
 
 
 CAMLexport CAMLprim value ml_g_io_extension_get_type(value self)

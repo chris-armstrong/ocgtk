@@ -615,7 +615,7 @@ CAMLexport CAMLprim value ml_gtk_snapshot_append_cairo(value self, value arg1)
 CAMLparam2(self, arg1);
 
 cairo_t* result = gtk_snapshot_append_cairo(GtkSnapshot_val(self), graphene_rect_t_val(arg1));
-CAMLreturn(Val_cairo_t(result));
+CAMLreturn(cairo_t_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_snapshot_append_border(value self, value arg1, value arg2, value arg3)

@@ -152,7 +152,7 @@ CAMLexport CAMLprim value ml_gtk_font_chooser_get_font_desc(value self)
 CAMLparam1(self);
 
 PangoFontDescription* result = gtk_font_chooser_get_font_desc(GtkFontChooser_val(self));
-CAMLreturn(Val_option(result, Val_PangoFontDescription));
+CAMLreturn(Val_option(result, PangoFontDescription_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_font_chooser_get_font(value self)

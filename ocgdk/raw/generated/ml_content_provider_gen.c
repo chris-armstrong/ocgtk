@@ -68,7 +68,7 @@ CAMLexport CAMLprim value ml_gdk_content_provider_ref_storable_formats(value sel
 CAMLparam1(self);
 
 GdkContentFormats* result = gdk_content_provider_ref_storable_formats(GdkContentProvider_val(self));
-CAMLreturn(Val_GdkContentFormats(result));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_provider_ref_formats(value self)
@@ -76,14 +76,14 @@ CAMLexport CAMLprim value ml_gdk_content_provider_ref_formats(value self)
 CAMLparam1(self);
 
 GdkContentFormats* result = gdk_content_provider_ref_formats(GdkContentProvider_val(self));
-CAMLreturn(Val_GdkContentFormats(result));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_provider_get_value(value self)
 {
 CAMLparam1(self);
 GError *error = NULL;
-GValue out1;
+GValue out1 = {0};
 
 gboolean result = gdk_content_provider_get_value(GdkContentProvider_val(self), &out1, &error);
 CAMLlocal1(ret);

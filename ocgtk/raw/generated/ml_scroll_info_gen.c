@@ -17,20 +17,20 @@
 #include "gtk_decls.h"
 
 #if GTK_CHECK_VERSION(4,12,0)
-/* Conversion functions for GtkScrollInfo (opaque record with hidden fields) */
-GtkScrollInfo *GtkScrollInfo_val(value v) {
-  return (GtkScrollInfo *)ml_gir_record_ptr_val(v, "GtkScrollInfo");
-}
-
-value Val_GtkScrollInfo(const GtkScrollInfo *ptr) {
+value GtkScrollInfo_adopt_to_ml(const GtkScrollInfo *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_scroll_info_get_type(), ptr);
 }
 
-value Val_GtkScrollInfo_option(const GtkScrollInfo *ptr) {
+value GtkScrollInfo_copy_to_ml(const GtkScrollInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkScrollInfo(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_scroll_info_get_type(), g_boxed_copy(gtk_scroll_info_get_type(), ptr));
 }
+
+GtkScrollInfo *GtkScrollInfo_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_scroll_info_get_type(), GtkScrollInfo_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,12,0)
@@ -42,7 +42,7 @@ CAMLparam1(unit);
 
 GtkScrollInfo *obj = gtk_scroll_info_new();
 
-CAMLreturn(Val_GtkScrollInfo(obj));
+CAMLreturn(GtkScrollInfo_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_scroll_info_set_enable_vertical(value self, value arg1)
 {
@@ -65,7 +65,7 @@ CAMLexport CAMLprim value ml_gtk_scroll_info_ref(value self)
 CAMLparam1(self);
 
 GtkScrollInfo* result = gtk_scroll_info_ref(GtkScrollInfo_val(self));
-CAMLreturn(Val_GtkScrollInfo(result));
+CAMLreturn(GtkScrollInfo_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_scroll_info_get_enable_vertical(value self)

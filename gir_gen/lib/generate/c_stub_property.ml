@@ -9,6 +9,11 @@ module Log =
          (Logs.Src.create "gir_gen.c_stub_property"
             ~doc:"C stub code generation for property support"))
 
+(* The getter reads out of a GValue that it unsets before returning, so the
+   value is borrowed whatever transfer the property is annotated with. *)
+let borrowed_from_gvalue (gir_type : gir_type) =
+  { gir_type with transfer_ownership = Types.TransferNone }
+
 (* Template record for property wrapper sections *)
 type property_wrapper_template = {
   header : string;
@@ -166,7 +171,7 @@ let generate_c_property_getter_impl ~ctx ~c_type (prop : gir_property)
       let conv_code, ml_array_var_name, _cleanup_code =
         C_stub_helpers.generate_array_c_to_ml ~ctx ~var:c_array_var ~array_info
           ~length_expr:None ~element_c_type:effective_element_c_type
-          ~transfer_ownership:prop.prop_type.transfer_ownership ()
+          ~transfer_ownership:Types.TransferNone ()
       in
 
       (* Generate property getter with array handling.
@@ -200,7 +205,8 @@ let generate_c_property_getter_impl ~ctx ~c_type (prop : gir_property)
 
       let c_to_ml_expr =
         C_stub_helpers.nullable_c_to_ml_expr ~ctx ~var:"prop_value"
-          ~gir_type:prop.prop_type ~mapping:type_info ()
+          ~gir_type:(borrowed_from_gvalue prop.prop_type)
+          ~mapping:type_info ()
       in
 
       let c_type_name = C_stub_helpers.get_c_type_str ~ctx prop.prop_type in
@@ -282,8 +288,8 @@ let generate_c_property_setter_impl ~ctx ~c_type (prop : gir_property)
       in
 
       let ml_to_c_expr =
-        C_stub_helpers.nullable_ml_to_c_expr ~var:"new_value"
-          ~gir_type:prop.prop_type ~mapping:type_info
+        C_stub_helpers.nullable_ml_to_c_expr ~consumed:false ~var:"new_value"
+          ~gir_type:prop.prop_type ~mapping:type_info ()
       in
 
       let prop_info =

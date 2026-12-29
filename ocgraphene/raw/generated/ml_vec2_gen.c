@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "graphene_decls.h"
 
-/* Conversion functions for graphene_vec2_t (opaque record with hidden fields) */
-graphene_vec2_t *graphene_vec2_t_val(value v) {
-  return (graphene_vec2_t *)ml_gir_record_ptr_val(v, "graphene_vec2_t");
-}
-
-value Val_graphene_vec2_t(const graphene_vec2_t *ptr) {
+value graphene_vec2_t_adopt_to_ml(const graphene_vec2_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(graphene_vec2_get_type(), ptr);
 }
 
-value Val_graphene_vec2_t_option(const graphene_vec2_t *ptr) {
+value graphene_vec2_t_copy_to_ml(const graphene_vec2_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_vec2_t(ptr));
+  return ml_gir_record_val_ptr_with_type(graphene_vec2_get_type(), g_boxed_copy(graphene_vec2_get_type(), ptr));
 }
+
+graphene_vec2_t *graphene_vec2_t_copy_from_ml(value val) {
+  return g_boxed_copy(graphene_vec2_get_type(), graphene_vec2_t_val(val));
+}
+
 
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
@@ -39,7 +39,7 @@ CAMLparam1(unit);
 
 graphene_vec2_t *obj = graphene_vec2_alloc();
 
-CAMLreturn(Val_graphene_vec2_t(obj));
+CAMLreturn(graphene_vec2_t_adopt_to_ml(obj));
 }
 #else
 
@@ -86,10 +86,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_subtract(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_vec2_t out2;
+graphene_vec2_t out2 = {0};
 
 graphene_vec2_subtract(graphene_vec2_t_val(self), graphene_vec2_t_val(arg1), &out2);
-CAMLreturn(Val_graphene_vec2_t(&out2));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out2));
 }
 
 #else
@@ -109,10 +109,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_scale(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_vec2_t out2;
+graphene_vec2_t out2 = {0};
 
 graphene_vec2_scale(graphene_vec2_t_val(self), Double_val(arg1), &out2);
-CAMLreturn(Val_graphene_vec2_t(&out2));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out2));
 }
 
 #else
@@ -132,10 +132,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_normalize(value self)
 {
 CAMLparam1(self);
-graphene_vec2_t out1;
+graphene_vec2_t out1 = {0};
 
 graphene_vec2_normalize(graphene_vec2_t_val(self), &out1);
-CAMLreturn(Val_graphene_vec2_t(&out1));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out1));
 }
 
 #else
@@ -154,10 +154,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_negate(value self)
 {
 CAMLparam1(self);
-graphene_vec2_t out1;
+graphene_vec2_t out1 = {0};
 
 graphene_vec2_negate(graphene_vec2_t_val(self), &out1);
-CAMLreturn(Val_graphene_vec2_t(&out1));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out1));
 }
 
 #else
@@ -199,10 +199,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_multiply(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_vec2_t out2;
+graphene_vec2_t out2 = {0};
 
 graphene_vec2_multiply(graphene_vec2_t_val(self), graphene_vec2_t_val(arg1), &out2);
-CAMLreturn(Val_graphene_vec2_t(&out2));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out2));
 }
 
 #else
@@ -222,10 +222,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_min(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_vec2_t out2;
+graphene_vec2_t out2 = {0};
 
 graphene_vec2_min(graphene_vec2_t_val(self), graphene_vec2_t_val(arg1), &out2);
-CAMLreturn(Val_graphene_vec2_t(&out2));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out2));
 }
 
 #else
@@ -245,10 +245,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_max(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_vec2_t out2;
+graphene_vec2_t out2 = {0};
 
 graphene_vec2_max(graphene_vec2_t_val(self), graphene_vec2_t_val(arg1), &out2);
-CAMLreturn(Val_graphene_vec2_t(&out2));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out2));
 }
 
 #else
@@ -289,10 +289,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_interpolate(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-graphene_vec2_t out3;
+graphene_vec2_t out3 = {0};
 
 graphene_vec2_interpolate(graphene_vec2_t_val(self), graphene_vec2_t_val(arg1), Double_val(arg2), &out3);
-CAMLreturn(Val_graphene_vec2_t(&out3));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out3));
 }
 
 #else
@@ -315,8 +315,7 @@ CAMLexport CAMLprim value ml_graphene_vec2_init_from_vec2(value self, value arg1
 CAMLparam2(self, arg1);
 
 graphene_vec2_t* result = graphene_vec2_init_from_vec2(graphene_vec2_t_val(self), graphene_vec2_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_vec2_get_type(), result);
-CAMLreturn(Val_graphene_vec2_t(result));
+CAMLreturn(graphene_vec2_t_copy_to_ml(result));
 }
 
 #else
@@ -343,9 +342,8 @@ CAMLparam2(self, arg1);
     }
 
 graphene_vec2_t* result = graphene_vec2_init_from_float(graphene_vec2_t_val(self), c_arg1);
-if (result) result = g_boxed_copy(graphene_vec2_get_type(), result);
     g_free(c_arg1);
-CAMLreturn(Val_graphene_vec2_t(result));
+CAMLreturn(graphene_vec2_t_copy_to_ml(result));
 }
 
 #else
@@ -367,8 +365,7 @@ CAMLexport CAMLprim value ml_graphene_vec2_init(value self, value arg1, value ar
 CAMLparam3(self, arg1, arg2);
 
 graphene_vec2_t* result = graphene_vec2_init(graphene_vec2_t_val(self), Double_val(arg1), Double_val(arg2));
-if (result) result = g_boxed_copy(graphene_vec2_get_type(), result);
-CAMLreturn(Val_graphene_vec2_t(result));
+CAMLreturn(graphene_vec2_t_copy_to_ml(result));
 }
 
 #else
@@ -475,10 +472,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_divide(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_vec2_t out2;
+graphene_vec2_t out2 = {0};
 
 graphene_vec2_divide(graphene_vec2_t_val(self), graphene_vec2_t_val(arg1), &out2);
-CAMLreturn(Val_graphene_vec2_t(&out2));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out2));
 }
 
 #else
@@ -498,10 +495,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_vec2_add(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_vec2_t out2;
+graphene_vec2_t out2 = {0};
 
 graphene_vec2_add(graphene_vec2_t_val(self), graphene_vec2_t_val(arg1), &out2);
-CAMLreturn(Val_graphene_vec2_t(&out2));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out2));
 }
 
 #else

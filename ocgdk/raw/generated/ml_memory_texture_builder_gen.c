@@ -159,8 +159,7 @@ CAMLexport CAMLprim value ml_gdk_memory_texture_builder_get_update_region(value 
 CAMLparam1(self);
 
 cairo_region_t* result = gdk_memory_texture_builder_get_update_region(GdkMemoryTextureBuilder_val(self));
-if (result) result = g_boxed_copy(cairo_gobject_region_get_type(), result);
-CAMLreturn(Val_option(result, Val_cairo_region_t));
+CAMLreturn(Val_option(result, cairo_region_t_copy_to_ml));
 }
 
 #if GTK_CHECK_VERSION(4,20,0)
@@ -236,8 +235,7 @@ CAMLexport CAMLprim value ml_gdk_memory_texture_builder_get_color_state(value se
 CAMLparam1(self);
 
 GdkColorState* result = gdk_memory_texture_builder_get_color_state(GdkMemoryTextureBuilder_val(self));
-if (result) result = g_boxed_copy(gdk_color_state_get_type(), result);
-CAMLreturn(Val_GdkColorState(result));
+CAMLreturn(GdkColorState_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_memory_texture_builder_get_bytes(value self)

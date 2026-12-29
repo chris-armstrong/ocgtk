@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,32,0)
-/* Conversion functions for GResource (opaque record with hidden fields) */
-GResource *GResource_val(value v) {
-  return (GResource *)ml_gir_record_ptr_val(v, "GResource");
-}
-
-value Val_GResource(const GResource *ptr) {
+value GResource_adopt_to_ml(const GResource *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_resource_get_type(), ptr);
 }
 
-value Val_GResource_option(const GResource *ptr) {
+value GResource_copy_to_ml(const GResource *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GResource(ptr));
+  return ml_gir_record_val_ptr_with_type(g_resource_get_type(), g_boxed_copy(g_resource_get_type(), ptr));
 }
+
+GResource *GResource_copy_from_ml(value val) {
+  return g_boxed_copy(g_resource_get_type(), GResource_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -42,14 +42,14 @@ GError *error = NULL;
     
 GResource *obj = g_resource_new_from_data(GBytes_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GResource(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GResource_adopt_to_ml(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 CAMLexport CAMLprim value ml_g_resource_ref(value self)
 {
 CAMLparam1(self);
 
 GResource* result = g_resource_ref(GResource_val(self));
-CAMLreturn(Val_GResource(result));
+CAMLreturn(GResource_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_g_resource_open_stream(value self, value arg1, value arg2)

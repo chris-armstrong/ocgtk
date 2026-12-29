@@ -36,7 +36,7 @@ CAMLexport CAMLprim value ml_gsk_shadow_node_get_shadow(value self, value arg1)
 CAMLparam2(self, arg1);
 
 const GskShadow* result = gsk_shadow_node_get_shadow(GskShadowNode_val(self), Gsize_val(arg1));
-CAMLreturn(Val_GskShadow(result));
+CAMLreturn(GskShadow_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_shadow_node_get_n_shadows(value self)

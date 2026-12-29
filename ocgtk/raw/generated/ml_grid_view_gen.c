@@ -102,7 +102,7 @@ CAMLexport CAMLprim value ml_gtk_grid_view_scroll_to(value self, value arg1, val
 {
 CAMLparam4(self, arg1, arg2, arg3);
 
-gtk_grid_view_scroll_to(GtkGridView_val(self), Int_val(arg1), GtkListScrollFlags_val(arg2), Option_val(arg3, GtkScrollInfo_val, NULL));
+gtk_grid_view_scroll_to(GtkGridView_val(self), Int_val(arg1), GtkListScrollFlags_val(arg2), Option_val(arg3, GtkScrollInfo_copy_from_ml, NULL));
 CAMLreturn(Val_unit);
 }
 

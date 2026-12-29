@@ -200,8 +200,7 @@ CAMLexport CAMLprim value ml_gtk_text_get_tabs(value self)
 CAMLparam1(self);
 
 PangoTabArray* result = gtk_text_get_tabs(GtkText_val(self));
-if (result) result = g_boxed_copy(pango_tab_array_get_type(), result);
-CAMLreturn(Val_option(result, Val_PangoTabArray));
+CAMLreturn(Val_option(result, PangoTabArray_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_get_propagate_text_width(value self)
@@ -291,8 +290,7 @@ CAMLexport CAMLprim value ml_gtk_text_get_attributes(value self)
 CAMLparam1(self);
 
 PangoAttrList* result = gtk_text_get_attributes(GtkText_val(self));
-if (result) result = g_boxed_copy(pango_attr_list_get_type(), result);
-CAMLreturn(Val_option(result, Val_PangoAttrList));
+CAMLreturn(Val_option(result, PangoAttrList_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_get_activates_default(value self)
@@ -308,14 +306,14 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_compute_cursor_extents(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_rect_t out2;
-graphene_rect_t out3;
+graphene_rect_t out2 = {0};
+graphene_rect_t out3 = {0};
 
 gtk_text_compute_cursor_extents(GtkText_val(self), Gsize_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_graphene_rect_t(&out2));
-    Store_field(ret, 1, Val_graphene_rect_t(&out3));
+    Store_field(ret, 0, graphene_rect_t_copy_to_ml(&out2));
+    Store_field(ret, 1, graphene_rect_t_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 

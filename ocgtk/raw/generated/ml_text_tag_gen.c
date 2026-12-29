@@ -238,7 +238,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "background-rgba", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_GdkRGBA(prop_value);
+      result = GdkRGBA_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -558,7 +558,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "font-desc", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_PangoFontDescription(prop_value);
+      result = PangoFontDescription_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -669,7 +669,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "foreground-rgba", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_GdkRGBA(prop_value);
+      result = GdkRGBA_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -1321,7 +1321,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "overline-rgba", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_GdkRGBA(prop_value);
+      result = GdkRGBA_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -1432,7 +1432,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "paragraph-background-rgba", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_GdkRGBA(prop_value);
+      result = GdkRGBA_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -2227,7 +2227,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "strikethrough-rgba", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_GdkRGBA(prop_value);
+      result = GdkRGBA_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -2387,7 +2387,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "tabs", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_PangoTabArray(prop_value);
+      result = PangoTabArray_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -2574,7 +2574,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "underline-rgba", &prop_gvalue);
           caml_failwith("unsupported property type");
 
-      result = Val_GdkRGBA(prop_value);
+      result = GdkRGBA_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 

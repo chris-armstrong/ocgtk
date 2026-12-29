@@ -219,7 +219,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_flow_box_get_selected_children(GtkFlowBox_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkFlowBoxChild((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, Val_GtkFlowBoxChild(g_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }

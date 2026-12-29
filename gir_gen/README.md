@@ -36,6 +36,7 @@ GIR XML (e.g., Gtk-4.0.gir)
 |------|---------|
 | `types.ml` | AST for GIR elements (classes, methods, types, enums, records, signals) |
 | `parse/gir_parser.ml` | XML parsing → AST |
+| `record_ownership.ml` | Which converters a record has, and which one fits a given transfer |
 | `type_mappings.ml` | Maps C types to OCaml types (`gint` → `int`, etc.) + cross-namespace resolution |
 | `override_types.ml` / `override_parser.ml` / `override_apply.ml` | Override sexp parsing and application |
 | `dependency_analysis.ml` | Tarjan SCC for cyclic dependency resolution |
@@ -321,7 +322,7 @@ The tool produces a **four-layer binding system** from GIR introspection data:
 ### Layer 1: C FFI Bindings (`ml_*_gen.c`)
 - Type-safe C stubs for all GTK4 classes, interfaces, and records
 - Polymorphic variant converters using `caml_hash_variant` (see `generate/enum_code.ml`)
-- Boxed record converters with NULL checking and deep copies (see `generate/c_stubs.ml`)
+- Record converters chosen from the GIR's ownership annotations (see `record_ownership.ml` and [Record ownership](../architecture/FFI_GUIDELINES.md#record-ownership))
 - Property getters/setters via GValue marshalling
 - Per-library `<ns>_decls.h` headers with type converter declarations; dependent libraries include them
 - Proper CAMLparam/CAMLreturn macros throughout
@@ -390,7 +391,7 @@ the full signal architecture, marshalling, and generation details.
 - `Glyph`/`PangoGlyph` (Pango's `guint32` alias) mapped to `int`, enabling Pango glyph methods and constant support
 - Nullable type handling with `option` wrapper
 - Polymorphic variants for enums via hash table lookup
-- Boxed record converters (`Val_*` / `*_val` macros)
+- Record converters (`*_copy_to_ml`, `*_adopt_to_ml`, `*_static_to_ml`, `*_copy_from_ml`, `*_val`)
 - Widget type mappings (`GtkWidget*` → `Widget.t`)
 - EventController, CellRenderer, LayoutManager, Expression hierarchies
 - Cross-namespace type resolution via reference files — see [architecture/cross_namespace_types.md](../architecture/cross_namespace_types.md)
@@ -758,7 +759,7 @@ The original design plan outlined a comprehensive multi-phase implementation. Th
 - `generate/c_stub_property.ml` (~325 lines) - Property getter/setter GValue access
 - `generate/c_stub_constructor.ml` (~297 lines) - Constructor C stub generation
 - `generate/c_stub_enum.ml` (~62 lines) / `c_stub_bitfield.ml` (~96 lines) - Enum/bitfield C converters
-- `generate/c_stub_record.ml` (~278 lines) - Boxed record converters, copy method detection
+- `generate/c_stub_record.ml` (~278 lines) - Record converters
 - `generate/c_stub_class.ml` (~96 lines) - Class type macros (`GtkWidget_val`, `Val_GtkWidget`)
 - `generate/c_stub_array_conv.ml` (~461 lines) - Inline array conversion code generation
 - `generate/c_stub_gvalue.ml` (~165 lines) - GValue access helper macros

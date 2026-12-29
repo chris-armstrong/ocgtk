@@ -16,20 +16,11 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusInterfaceVTable (opaque record with hidden fields) */
-GDBusInterfaceVTable *GDBusInterfaceVTable_val(value v) {
-  return (GDBusInterfaceVTable *)ml_gir_record_ptr_val(v, "GDBusInterfaceVTable");
+value GDBusInterfaceVTable_adopt_to_ml(const GDBusInterfaceVTable *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GDBusInterfaceVTable(const GDBusInterfaceVTable *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GDBusInterfaceVTable_option(const GDBusInterfaceVTable *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusInterfaceVTable(ptr));
-}
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)

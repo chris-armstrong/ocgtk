@@ -16,20 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkBitset (opaque record with hidden fields) */
-GtkBitset *GtkBitset_val(value v) {
-  return (GtkBitset *)ml_gir_record_ptr_val(v, "GtkBitset");
-}
-
-value Val_GtkBitset(const GtkBitset *ptr) {
+value GtkBitset_adopt_to_ml(const GtkBitset *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_bitset_get_type(), ptr);
 }
 
-value Val_GtkBitset_option(const GtkBitset *ptr) {
+value GtkBitset_copy_to_ml(const GtkBitset *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkBitset(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_bitset_get_type(), g_boxed_copy(gtk_bitset_get_type(), ptr));
 }
+
+GtkBitset *GtkBitset_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_bitset_get_type(), GtkBitset_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_bitset_new_empty(value unit)
@@ -38,7 +38,7 @@ CAMLparam1(unit);
 
 GtkBitset *obj = gtk_bitset_new_empty();
 
-CAMLreturn(Val_GtkBitset(obj));
+CAMLreturn(GtkBitset_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_bitset_new_range(value arg1, value arg2)
 {
@@ -46,7 +46,7 @@ CAMLparam2(arg1, arg2);
 
 GtkBitset *obj = gtk_bitset_new_range(Int_val(arg1), Int_val(arg2));
 
-CAMLreturn(Val_GtkBitset(obj));
+CAMLreturn(GtkBitset_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_bitset_union(value self, value arg1)
 {
@@ -133,8 +133,7 @@ CAMLexport CAMLprim value ml_gtk_bitset_ref(value self)
 CAMLparam1(self);
 
 GtkBitset* result = gtk_bitset_ref(GtkBitset_val(self));
-if (result) result = g_boxed_copy(gtk_bitset_get_type(), result);
-CAMLreturn(Val_GtkBitset(result));
+CAMLreturn(GtkBitset_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_bitset_is_empty(value self)

@@ -209,8 +209,7 @@ let entity_generator_by_entity_type =
       match entity.kind with
       | Class _ | Interface _ -> ()
       | Record record ->
-          let namespace_prefix = ctx.namespace.namespace_name in
-          C_stub_record.generate_record_converters ~namespace_prefix ~buf record
+          C_stub_record.generate_record_converters ~ctx ~buf record
     in
 
     match entity_type with
@@ -1498,7 +1497,11 @@ let write_references ~output_file
     @ List.map records ~f:(fun rec_ ->
         typed ~cr_name:rec_.record_name ~cr_c_type:rec_.c_type
           (Crt_Record
-             { opaque = rec_.opaque; get_type_func = rec_.glib_get_type }))
+             {
+               opaque = rec_.opaque;
+               get_type_func = rec_.glib_get_type;
+               plain_data = Gir_gen_lib.Record_ownership.is_plain_data ~ctx rec_;
+             }))
     @ (constants
       |> List.filter ~f:Constant_code.is_generated
       |> List.map ~f:(fun cst ->

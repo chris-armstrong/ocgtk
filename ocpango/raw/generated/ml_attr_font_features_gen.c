@@ -16,20 +16,11 @@
 #include "pango_decls.h"
 
 #if PANGO_VERSION_CHECK(1,38,0)
-/* Conversion functions for PangoAttrFontFeatures (opaque record with hidden fields) */
-PangoAttrFontFeatures *PangoAttrFontFeatures_val(value v) {
-  return (PangoAttrFontFeatures *)ml_gir_record_ptr_val(v, "PangoAttrFontFeatures");
+value PangoAttrFontFeatures_adopt_to_ml(const PangoAttrFontFeatures *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoAttrFontFeatures(const PangoAttrFontFeatures *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_PangoAttrFontFeatures_option(const PangoAttrFontFeatures *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoAttrFontFeatures(ptr));
-}
 #endif
 
 #if PANGO_VERSION_CHECK(1,38,0)

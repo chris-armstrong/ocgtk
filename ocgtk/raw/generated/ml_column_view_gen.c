@@ -154,7 +154,7 @@ CAMLexport CAMLprim value ml_gtk_column_view_scroll_to(value self, value arg1, v
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 
-gtk_column_view_scroll_to(GtkColumnView_val(self), Int_val(arg1), Option_val(arg2, GtkColumnViewColumn_val, NULL), GtkListScrollFlags_val(arg3), Option_val(arg4, GtkScrollInfo_val, NULL));
+gtk_column_view_scroll_to(GtkColumnView_val(self), Int_val(arg1), Option_val(arg2, GtkColumnViewColumn_val, NULL), GtkListScrollFlags_val(arg3), Option_val(arg4, GtkScrollInfo_copy_from_ml, NULL));
 CAMLreturn(Val_unit);
 }
 

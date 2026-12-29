@@ -16,18 +16,14 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkCssStyleChange (opaque record with hidden fields) */
-GtkCssStyleChange *GtkCssStyleChange_val(value v) {
-  return (GtkCssStyleChange *)ml_gir_record_ptr_val(v, "GtkCssStyleChange");
+value GtkCssStyleChange_adopt_to_ml(const GtkCssStyleChange *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GtkCssStyleChange(const GtkCssStyleChange *ptr) {
+value GtkCssStyleChange_static_to_ml(const GtkCssStyleChange *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_static(ptr);
 }
 
-value Val_GtkCssStyleChange_option(const GtkCssStyleChange *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkCssStyleChange(ptr));
-}
 

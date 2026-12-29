@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkContentFormatsBuilder (opaque record with hidden fields) */
-GdkContentFormatsBuilder *GdkContentFormatsBuilder_val(value v) {
-  return (GdkContentFormatsBuilder *)ml_gir_record_ptr_val(v, "GdkContentFormatsBuilder");
-}
-
-value Val_GdkContentFormatsBuilder(const GdkContentFormatsBuilder *ptr) {
+value GdkContentFormatsBuilder_adopt_to_ml(const GdkContentFormatsBuilder *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_content_formats_builder_get_type(), ptr);
 }
 
-value Val_GdkContentFormatsBuilder_option(const GdkContentFormatsBuilder *ptr) {
+value GdkContentFormatsBuilder_copy_to_ml(const GdkContentFormatsBuilder *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkContentFormatsBuilder(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_content_formats_builder_get_type(), g_boxed_copy(gdk_content_formats_builder_get_type(), ptr));
 }
+
+GdkContentFormatsBuilder *GdkContentFormatsBuilder_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_content_formats_builder_get_type(), GdkContentFormatsBuilder_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gdk_content_formats_builder_new(value unit)
@@ -37,14 +37,14 @@ CAMLparam1(unit);
 
 GdkContentFormatsBuilder *obj = gdk_content_formats_builder_new();
 
-CAMLreturn(Val_GdkContentFormatsBuilder(obj));
+CAMLreturn(GdkContentFormatsBuilder_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gdk_content_formats_builder_to_formats(value self)
 {
 CAMLparam1(self);
 
 GdkContentFormats* result = gdk_content_formats_builder_to_formats(GdkContentFormatsBuilder_val(self));
-CAMLreturn(Val_GdkContentFormats(result));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_builder_ref(value self)
@@ -52,8 +52,7 @@ CAMLexport CAMLprim value ml_gdk_content_formats_builder_ref(value self)
 CAMLparam1(self);
 
 GdkContentFormatsBuilder* result = gdk_content_formats_builder_ref(GdkContentFormatsBuilder_val(self));
-if (result) result = g_boxed_copy(gdk_content_formats_builder_get_type(), result);
-CAMLreturn(Val_GdkContentFormatsBuilder(result));
+CAMLreturn(GdkContentFormatsBuilder_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_builder_add_mime_type(value self, value arg1)

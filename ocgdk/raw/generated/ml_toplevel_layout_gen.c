@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkToplevelLayout (opaque record with hidden fields) */
-GdkToplevelLayout *GdkToplevelLayout_val(value v) {
-  return (GdkToplevelLayout *)ml_gir_record_ptr_val(v, "GdkToplevelLayout");
-}
-
-value Val_GdkToplevelLayout(const GdkToplevelLayout *ptr) {
+value GdkToplevelLayout_adopt_to_ml(const GdkToplevelLayout *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_toplevel_layout_get_type(), ptr);
 }
 
-value Val_GdkToplevelLayout_option(const GdkToplevelLayout *ptr) {
+value GdkToplevelLayout_copy_to_ml(const GdkToplevelLayout *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkToplevelLayout(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_toplevel_layout_get_type(), g_boxed_copy(gdk_toplevel_layout_get_type(), ptr));
 }
+
+GdkToplevelLayout *GdkToplevelLayout_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_toplevel_layout_get_type(), GdkToplevelLayout_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gdk_toplevel_layout_new(value unit)
@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 GdkToplevelLayout *obj = gdk_toplevel_layout_new();
 
-CAMLreturn(Val_GdkToplevelLayout(obj));
+CAMLreturn(GdkToplevelLayout_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gdk_toplevel_layout_set_resizable(value self, value arg1)
 {
@@ -68,7 +68,7 @@ CAMLexport CAMLprim value ml_gdk_toplevel_layout_ref(value self)
 CAMLparam1(self);
 
 GdkToplevelLayout* result = gdk_toplevel_layout_ref(GdkToplevelLayout_val(self));
-CAMLreturn(Val_GdkToplevelLayout(result));
+CAMLreturn(GdkToplevelLayout_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_toplevel_layout_get_resizable(value self)

@@ -94,7 +94,7 @@ CAMLexport CAMLprim value ml_gtk_selection_model_get_selection_in_range(value se
 CAMLparam3(self, arg1, arg2);
 
 GtkBitset* result = gtk_selection_model_get_selection_in_range(GtkSelectionModel_val(self), Int_val(arg1), Int_val(arg2));
-CAMLreturn(Val_GtkBitset(result));
+CAMLreturn(GtkBitset_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_selection_model_get_selection(value self)
@@ -102,7 +102,7 @@ CAMLexport CAMLprim value ml_gtk_selection_model_get_selection(value self)
 CAMLparam1(self);
 
 GtkBitset* result = gtk_selection_model_get_selection(GtkSelectionModel_val(self));
-CAMLreturn(Val_GtkBitset(result));
+CAMLreturn(GtkBitset_adopt_to_ml(result));
 }
 CAMLexport CAMLprim value ml_gtk_selection_model_from_gobject(value obj)
 {

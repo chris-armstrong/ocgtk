@@ -56,6 +56,7 @@ CAMLexport CAMLprim value ml_gtk_column_view_cell_get_item(value self)
 CAMLparam1(self);
 
 gpointer result = gtk_column_view_cell_get_item(GtkColumnViewCell_val(self));
+if (result) g_object_ref_sink(result);
 CAMLreturn(ml_gobject_val_of_ext(result));
 }
 

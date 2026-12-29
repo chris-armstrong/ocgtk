@@ -16,20 +16,16 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkBuildableParseContext (opaque record with hidden fields) */
-GtkBuildableParseContext *GtkBuildableParseContext_val(value v) {
-  return (GtkBuildableParseContext *)ml_gir_record_ptr_val(v, "GtkBuildableParseContext");
+value GtkBuildableParseContext_adopt_to_ml(const GtkBuildableParseContext *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GtkBuildableParseContext(const GtkBuildableParseContext *ptr) {
+value GtkBuildableParseContext_static_to_ml(const GtkBuildableParseContext *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_static(ptr);
 }
 
-value Val_GtkBuildableParseContext_option(const GtkBuildableParseContext *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkBuildableParseContext(ptr));
-}
 
 
 CAMLexport CAMLprim value ml_gtk_buildable_parse_context_get_position(value self)

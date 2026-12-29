@@ -56,16 +56,16 @@ CAMLexport CAMLprim value ml_gtk_tree_model_sort_convert_path_to_child_path(valu
 CAMLparam2(self, arg1);
 
 GtkTreePath* result = gtk_tree_model_sort_convert_path_to_child_path(GtkTreeModelSort_val(self), GtkTreePath_val(arg1));
-CAMLreturn(Val_option(result, Val_GtkTreePath));
+CAMLreturn(Val_option(result, GtkTreePath_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_sort_convert_iter_to_child_iter(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gtk_tree_model_sort_convert_iter_to_child_iter(GtkTreeModelSort_val(self), &out1, GtkTreeIter_val(arg1));
-CAMLreturn(Val_GtkTreeIter(&out1));
+CAMLreturn(GtkTreeIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_sort_convert_child_path_to_path(value self, value arg1)
@@ -73,19 +73,19 @@ CAMLexport CAMLprim value ml_gtk_tree_model_sort_convert_child_path_to_path(valu
 CAMLparam2(self, arg1);
 
 GtkTreePath* result = gtk_tree_model_sort_convert_child_path_to_path(GtkTreeModelSort_val(self), GtkTreePath_val(arg1));
-CAMLreturn(Val_option(result, Val_GtkTreePath));
+CAMLreturn(Val_option(result, GtkTreePath_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_sort_convert_child_iter_to_iter(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_tree_model_sort_convert_child_iter_to_iter(GtkTreeModelSort_val(self), &out1, GtkTreeIter_val(arg1));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 

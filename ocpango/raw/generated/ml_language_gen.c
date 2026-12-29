@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoLanguage (opaque record with hidden fields) */
-PangoLanguage *PangoLanguage_val(value v) {
-  return (PangoLanguage *)ml_gir_record_ptr_val(v, "PangoLanguage");
-}
-
-value Val_PangoLanguage(const PangoLanguage *ptr) {
+value PangoLanguage_adopt_to_ml(const PangoLanguage *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(pango_language_get_type(), ptr);
 }
 
-value Val_PangoLanguage_option(const PangoLanguage *ptr) {
+value PangoLanguage_copy_to_ml(const PangoLanguage *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoLanguage(ptr));
+  return ml_gir_record_val_ptr_with_type(pango_language_get_type(), g_boxed_copy(pango_language_get_type(), ptr));
 }
+
+PangoLanguage *PangoLanguage_copy_from_ml(value val) {
+  return g_boxed_copy(pango_language_get_type(), PangoLanguage_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_pango_language_to_string(value self)

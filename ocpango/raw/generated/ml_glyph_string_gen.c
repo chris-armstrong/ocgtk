@@ -15,13 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Copy function for PangoGlyphString (value-like record with copy method) */
-value copy_PangoGlyphString(const PangoGlyphString *ptr)
-{
+value PangoGlyphString_adopt_to_ml(const PangoGlyphString *ptr) {
   if (ptr == NULL) return Val_none;
-  PangoGlyphString *copy = g_boxed_copy(pango_glyph_string_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(pango_glyph_string_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(pango_glyph_string_get_type(), ptr);
 }
+
+value PangoGlyphString_copy_to_ml(const PangoGlyphString *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(pango_glyph_string_get_type(), g_boxed_copy(pango_glyph_string_get_type(), ptr));
+}
+
+PangoGlyphString *PangoGlyphString_copy_from_ml(value val) {
+  return g_boxed_copy(pango_glyph_string_get_type(), PangoGlyphString_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_pango_glyph_string_new(value unit)
@@ -30,7 +37,7 @@ CAMLparam1(unit);
 
 PangoGlyphString *obj = pango_glyph_string_new();
 
-CAMLreturn(Val_PangoGlyphString(obj));
+CAMLreturn(PangoGlyphString_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_pango_glyph_string_x_to_index(value self, value arg1, value arg2, value arg3, value arg4)
 {
@@ -72,9 +79,10 @@ return ml_pango_glyph_string_index_to_x_full_native(argv[0], argv[1], argv[2], a
 
 #else
 
-CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
+CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam2(arg5, arg6);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -84,6 +92,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg6;
 caml_failwith("GlyphString requires Pango >= 1.50");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_bytecode(value * argv, int argn)
+{
+return ml_pango_glyph_string_index_to_x_full_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 #endif
 
@@ -125,28 +138,28 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_glyph_string_extents_range(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-PangoRectangle out4;
-PangoRectangle out5;
+PangoRectangle out4 = {0};
+PangoRectangle out5 = {0};
 
 pango_glyph_string_extents_range(PangoGlyphString_val(self), Int_val(arg1), Int_val(arg2), PangoFont_val(arg3), &out4, &out5);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_PangoRectangle(&out4));
-    Store_field(ret, 1, Val_PangoRectangle(&out5));
+    Store_field(ret, 0, PangoRectangle_copy_to_ml(&out4));
+    Store_field(ret, 1, PangoRectangle_copy_to_ml(&out5));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_pango_glyph_string_extents(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-PangoRectangle out2;
-PangoRectangle out3;
+PangoRectangle out2 = {0};
+PangoRectangle out3 = {0};
 
 pango_glyph_string_extents(PangoGlyphString_val(self), PangoFont_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_PangoRectangle(&out2));
-    Store_field(ret, 1, Val_PangoRectangle(&out3));
+    Store_field(ret, 0, PangoRectangle_copy_to_ml(&out2));
+    Store_field(ret, 1, PangoRectangle_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 

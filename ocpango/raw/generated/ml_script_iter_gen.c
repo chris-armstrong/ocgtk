@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoScriptIter (opaque record with hidden fields) */
-PangoScriptIter *PangoScriptIter_val(value v) {
-  return (PangoScriptIter *)ml_gir_record_ptr_val(v, "PangoScriptIter");
-}
-
-value Val_PangoScriptIter(const PangoScriptIter *ptr) {
+value PangoScriptIter_adopt_to_ml(const PangoScriptIter *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(pango_script_iter_get_type(), ptr);
 }
 
-value Val_PangoScriptIter_option(const PangoScriptIter *ptr) {
+value PangoScriptIter_copy_to_ml(const PangoScriptIter *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoScriptIter(ptr));
+  return ml_gir_record_val_ptr_with_type(pango_script_iter_get_type(), g_boxed_copy(pango_script_iter_get_type(), ptr));
 }
+
+PangoScriptIter *PangoScriptIter_copy_from_ml(value val) {
+  return g_boxed_copy(pango_script_iter_get_type(), PangoScriptIter_val(val));
+}
+
 
 
 #if PANGO_VERSION_CHECK(1,4,0)
@@ -39,7 +39,7 @@ CAMLparam2(arg1, arg2);
 
 PangoScriptIter *obj = pango_script_iter_new(String_val(arg1), Int_val(arg2));
 
-CAMLreturn(Val_PangoScriptIter(obj));
+CAMLreturn(PangoScriptIter_adopt_to_ml(obj));
 }
 #else
 

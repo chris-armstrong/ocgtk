@@ -107,7 +107,7 @@ CAMLexport CAMLprim value ml_pango_font_face_describe(value self)
 CAMLparam1(self);
 
 PangoFontDescription* result = pango_font_face_describe(PangoFontFace_val(self));
-CAMLreturn(Val_PangoFontDescription(result));
+CAMLreturn(PangoFontDescription_adopt_to_ml(result));
 }
 
 GType pango_font_face_get_type (void);

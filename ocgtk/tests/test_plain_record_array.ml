@@ -1,19 +1,11 @@
-(** Reproduction: arrays of plain (non-boxed) records returned by value.
+(** Arrays of plain (non-boxed) records returned by value.
 
-    [Print_settings.get_page_ranges] wraps [GtkPageRange], a plain record with
-    no [glib:get-type]. The generated stub builds each OCaml element with
-    [Val_GtkPageRange(&result[i])], which wraps the interior pointer without
-    copying (the custom block's finalizer later calls [g_free] on it), and then
-    calls [g_free(result)] on the whole array.
-
-    Expected once fixed: the call returns an array of 3 elements and a full GC
-    finishes cleanly.
-
-    Observed while the bug is present: the process aborts or segfaults during
-    [Gc.full_major] (double free / invalid pointer in [g_free]), so this test is
-    expected to FAIL until the stub is fixed. [Page_range.t] has no field
-    accessors, so the test only checks the array length and that finalization
-    survives. *)
+    [Print_settings.get_page_ranges] returns an array of [GtkPageRange] structs,
+    a plain record with no [glib:get-type]. The structs live inside the array,
+    which the stub frees, so each OCaml element must be a copy: wrapping a
+    pointer into the array makes its finaliser free memory that was never
+    allocated on its own. [Page_range.t] has no field accessors, so the tests
+    only check the array length and that finalisation survives. *)
 
 open Alcotest
 open Ocgtk
@@ -32,8 +24,7 @@ let test_get_page_ranges_length () =
 let test_page_ranges_survive_gc () =
   (let ranges, _ = Raw.Print_settings.get_page_ranges (make_settings ()) in
    ignore (Sys.opaque_identity ranges));
-  (* Drop the elements, then run their finalizers. With the bug present this
-     frees pointers into an already-freed array. *)
+  (* Drop the elements, then run their finalisers. *)
   Gc.full_major ();
   Gc.full_major ();
   (* Churn the allocator so a stale pointer is more likely to be noticed. *)

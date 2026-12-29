@@ -16,18 +16,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkPageRange (opaque record with hidden fields) */
-GtkPageRange *GtkPageRange_val(value v) {
-  return (GtkPageRange *)ml_gir_record_ptr_val(v, "GtkPageRange");
+value GtkPageRange_adopt_to_ml(const GtkPageRange *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GtkPageRange(const GtkPageRange *ptr) {
+value GtkPageRange_copy_to_ml(const GtkPageRange *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GtkPageRange)));
 }
 
-value Val_GtkPageRange_option(const GtkPageRange *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkPageRange(ptr));
+GtkPageRange *GtkPageRange_copy_from_ml(value val) {
+  return ml_gir_record_dup(GtkPageRange_val(val), sizeof(GtkPageRange));
 }
+
 

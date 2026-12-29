@@ -84,7 +84,7 @@ val assert_copy_func_decl_exists : string -> string -> unit
 (** Assert that a copy function declaration exists for the given C type.
 
     [assert_copy_func_decl_exists header_content c_type] checks for a
-    [value copy_<c_type>(] declaration line in the header, which is the
+    [value <c_type>_copy_to_ml(] declaration line in the header, which is the
     prototype for a value-like record's copy helper.
 
     Raises [Alcotest.Test_error] if the declaration is not found *)

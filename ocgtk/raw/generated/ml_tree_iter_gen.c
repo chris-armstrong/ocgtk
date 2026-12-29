@@ -16,13 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Copy function for GtkTreeIter (value-like record with copy method) */
-value copy_GtkTreeIter(const GtkTreeIter *ptr)
-{
+value GtkTreeIter_adopt_to_ml(const GtkTreeIter *ptr) {
   if (ptr == NULL) return Val_none;
-  GtkTreeIter *copy = g_boxed_copy(gtk_tree_iter_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(gtk_tree_iter_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(gtk_tree_iter_get_type(), ptr);
 }
+
+value GtkTreeIter_copy_to_ml(const GtkTreeIter *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(gtk_tree_iter_get_type(), g_boxed_copy(gtk_tree_iter_get_type(), ptr));
+}
+
+GtkTreeIter *GtkTreeIter_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_tree_iter_get_type(), GtkTreeIter_val(val));
+}
+
 
 
 GType gtk_tree_iter_get_type (void);

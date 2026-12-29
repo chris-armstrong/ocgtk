@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "cairo_decls.h"
 
-/* Conversion functions for cairo_font_options_t (opaque record with hidden fields) */
-cairo_font_options_t *cairo_font_options_t_val(value v) {
-  return (cairo_font_options_t *)ml_gir_record_ptr_val(v, "cairo_font_options_t");
-}
-
-value Val_cairo_font_options_t(const cairo_font_options_t *ptr) {
+value cairo_font_options_t_adopt_to_ml(const cairo_font_options_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(cairo_gobject_font_options_get_type(), ptr);
 }
 
-value Val_cairo_font_options_t_option(const cairo_font_options_t *ptr) {
+value cairo_font_options_t_copy_to_ml(const cairo_font_options_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_cairo_font_options_t(ptr));
+  return ml_gir_record_val_ptr_with_type(cairo_gobject_font_options_get_type(), g_boxed_copy(cairo_gobject_font_options_get_type(), ptr));
 }
+
+cairo_font_options_t *cairo_font_options_t_copy_from_ml(value val) {
+  return g_boxed_copy(cairo_gobject_font_options_get_type(), cairo_font_options_t_val(val));
+}
+
 
 
 GType cairo_gobject_font_options_get_type (void);

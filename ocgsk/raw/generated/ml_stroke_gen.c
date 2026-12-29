@@ -16,20 +16,20 @@
 #include "gsk_decls.h"
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Conversion functions for GskStroke (opaque record with hidden fields) */
-GskStroke *GskStroke_val(value v) {
-  return (GskStroke *)ml_gir_record_ptr_val(v, "GskStroke");
-}
-
-value Val_GskStroke(const GskStroke *ptr) {
+value GskStroke_adopt_to_ml(const GskStroke *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gsk_stroke_get_type(), ptr);
 }
 
-value Val_GskStroke_option(const GskStroke *ptr) {
+value GskStroke_copy_to_ml(const GskStroke *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GskStroke(ptr));
+  return ml_gir_record_val_ptr_with_type(gsk_stroke_get_type(), g_boxed_copy(gsk_stroke_get_type(), ptr));
 }
+
+GskStroke *GskStroke_copy_from_ml(value val) {
+  return g_boxed_copy(gsk_stroke_get_type(), GskStroke_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)
@@ -41,7 +41,7 @@ CAMLparam1(arg1);
 
 GskStroke *obj = gsk_stroke_new(Double_val(arg1));
 
-CAMLreturn(Val_GskStroke(obj));
+CAMLreturn(GskStroke_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gsk_stroke_to_cairo(value self, value arg1)
 {

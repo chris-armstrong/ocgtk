@@ -45,6 +45,9 @@ type gir_method = {
   method_name : string;
   c_identifier : string;
   return_type : gir_type;
+  instance_transfer : transfer_ownership;
+      (* transfer-ownership of the <instance-parameter>: [TransferFull] when
+         the C function consumes the instance it is called on *)
   parameters : gir_param list;
   doc : string option;
   return_doc : string option; (* <doc> child of the <return-value> element *)
@@ -293,11 +296,11 @@ type type_mapping = {
           ["GdkRGBA"], ["PangoAlignment"]. *)
   c_to_ml : string;
       (** C macro/function that converts a C value to an OCaml [value].
-          Same-namespace: ["Val_GtkWidget"], ["Val_GtkBitset"]. Cross-namespace:
-          ["Val_GdkRGBA"], ["Val_PangoAlignment"]. Primitives: ["Val_int"],
-          ["caml_copy_double"], ["caml_copy_string"]. For non-opaque records,
-          the generated function expects a const pointer argument, not a value.
-      *)
+          Same-namespace: ["Val_GtkWidget"]. Cross-namespace:
+          ["Val_PangoAlignment"]. Primitives: ["Val_int"], ["caml_copy_double"],
+          ["caml_copy_string"]. For records this is the converter for a borrowed
+          pointer (["GdkRGBA_copy_to_ml"]); use
+          [Record_ownership.c_to_ml_converter] to pick one by ownership. *)
   ml_to_c : string;
       (** C macro/function that converts an OCaml [value] to a C value.
           Same-namespace: ["GtkWidget_val"], ["GtkBitset_val"]. Cross-namespace:
@@ -330,14 +333,18 @@ type type_mapping = {
           non-opaque records ([Crt_Record {opaque=false}]). False for: classes,
           interfaces, opaque records, enums, bitfields, primitives. *)
   transfer_strategy : transfer_strategy;
-      (** How to handle ownership when wrapping a return value. Drives
-          [generate_ref_sink_stmt] in the C stub generator. *)
+      (** How values of the type are copied, referenced and freed. Together with
+          a value's GIR transfer annotation it selects the converter; see
+          [Record_ownership]. *)
 }
 
 and transfer_strategy =
   | Ts_none
   | Ts_gobject
   | Ts_boxed of string
+  | Ts_plain_data
+  | Ts_plain_pointers
+  | Ts_c_owned
   | Ts_gvariant
 
 type gir_namespace = {
@@ -361,7 +368,13 @@ type gir_repository = {
 type cross_reference_type =
   | Crt_Class of { parent : string option; implements : string list }
   | Crt_Interface
-  | Crt_Record of { opaque : bool; get_type_func : string option }
+  | Crt_Record of {
+      opaque : bool;
+      get_type_func : string option;
+      plain_data : bool;
+          (** The struct holds no pointers; see
+              [Record_ownership.is_plain_data]. *)
+    }
   | Crt_Enum
   | Crt_Bitfield
   | Crt_Constant

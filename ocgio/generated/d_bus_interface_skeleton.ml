@@ -76,11 +76,6 @@ class type d_bus_interface_skeleton_t = object
   method get_properties : unit -> Gvariant.t
   (** Gets all D-Bus properties for [interface_]. *)
 
-  method get_vtable : unit -> Raw.D_bus_interface_v_table.t
-  (** Gets the interface vtable for the D-Bus interface implemented by
-      [interface_]. The returned function pointers should expect [interface_]
-      itself to be passed as [user_data]. *)
-
   method has_connection : D_bus_connection.d_bus_connection_t -> bool
   (** Checks if [interface_] is exported on [connection]. *)
 
@@ -155,9 +150,6 @@ class d_bus_interface_skeleton (obj : Raw.D_bus_interface_skeleton.t) :
 
     method get_properties : unit -> Gvariant.t =
       fun () -> Raw.D_bus_interface_skeleton.get_properties obj
-
-    method get_vtable : unit -> Raw.D_bus_interface_v_table.t =
-      fun () -> Raw.D_bus_interface_skeleton.get_vtable obj
 
     method has_connection : D_bus_connection.d_bus_connection_t -> bool =
       fun connection ->

@@ -162,19 +162,57 @@ let is_copy_method (meth : gir_method) =
   let lower_cid = String.lowercase_ascii meth.c_identifier in
   String.equal lower_name "copy" || private_ends_with ~suffix:"_copy" lower_cid
 
-(* A free or unref method on a record — _free for boxed records, _unref for
-   refcounted ones. Both fight the custom-block finalizer (which calls
+(* A free, unref or destroy method on a record — _free or _destroy for boxed
+   records, _unref for refcounted ones. All fight the custom-block finalizer (which calls
    g_boxed_free, which itself dispatches to _unref for refcounted boxed
    types) and so manual invocation is a double-free hazard. *)
 let is_free_method (meth : gir_method) =
   let lower_name = String.lowercase_ascii meth.method_name in
   let lower_cid = String.lowercase_ascii meth.c_identifier in
-  String.equal lower_name "free"
-  || String.equal lower_name "unref"
+  List.mem lower_name ~set:[ "free"; "unref"; "destroy" ]
   || private_ends_with ~suffix:"_free" lower_cid
   || private_ends_with ~suffix:"_unref" lower_cid
+  || private_ends_with ~suffix:"_destroy" lower_cid
 
 let is_copy_or_free meth = is_copy_method meth || is_free_method meth
+
+(* ========== Records that cannot be copied ========== *)
+
+(* True if the method hands OCaml a record it would have to copy but cannot: a
+   struct holding pointers, with no registered type to say how to copy it. *)
+let returns_uncopyable_record ~ctx (meth : gir_method) =
+  let is_uncopyable (gir_type : gir_type) =
+    match Type_mappings.normal_type_lookup ~ctx gir_type with
+    | Some { transfer_strategy = Ts_plain_pointers; _ } -> true
+    | Some _ | None -> false
+  in
+  let element_type (gir_type : gir_type) =
+    Option.map (fun (a : gir_array) -> a.element_type) gir_type.array
+  in
+  let is_embedded (element : gir_type) =
+    not (Option.exists (String.ends_with ~suffix:"*") element.c_type)
+  in
+  let gives_away_elements (gir_type : gir_type) =
+    match gir_type.transfer_ownership with
+    | TransferFull | TransferFloating -> true
+    | TransferNone | TransferContainer -> false
+  in
+  let is_return_uncopyable =
+    match element_type meth.return_type with
+    | Some element ->
+        is_uncopyable element
+        && (is_embedded element || not (gives_away_elements meth.return_type))
+    | None ->
+        is_uncopyable meth.return_type
+        && not (Record_ownership.is_owned meth.return_type.transfer_ownership)
+  in
+  is_return_uncopyable
+  || List.exists meth.parameters ~f:(fun p ->
+      match p.direction with
+      | In -> false
+      | Out | InOut ->
+          is_uncopyable
+            (Option.value (element_type p.param_type) ~default:p.param_type))
 
 (* ========== Per-method emission predicate ========== *)
 
@@ -197,14 +235,16 @@ let should_skip_method_binding ~ctx ~entity_kind (meth : gir_method) =
     | Record -> is_copy_or_free meth
     | Class | Interface -> false
   in
+  let has_uncopyable_record = returns_uncopyable_record ~ctx meth in
   Logs.debug (fun m ->
-      m "should_skip_method_binding: %s -> %b %b %b %b %b %b\n"
+      m "should_skip_method_binding: %s -> %b %b %b %b %b %b %b\n"
         meth.c_identifier is_variadic has_unknown_type is_not_introspectable
-        has_unsupported_out_arrays has_unsupported_arrays is_record_destructor);
+        has_unsupported_out_arrays has_unsupported_arrays is_record_destructor
+        has_uncopyable_record);
 
   is_variadic || has_unknown_type || is_not_introspectable
   || has_unsupported_out_arrays || has_unsupported_arrays
-  || is_record_destructor
+  || is_record_destructor || has_uncopyable_record
 
 let constructor_has_varargs (ctor : gir_constructor) =
   List.exists ctor.ctor_parameters ~f:(fun p -> p.varargs)

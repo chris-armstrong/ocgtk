@@ -15,18 +15,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "cairo_decls.h"
 
-/* Conversion functions for cairo_matrix_t (opaque record with hidden fields) */
-cairo_matrix_t *cairo_matrix_t_val(value v) {
-  return (cairo_matrix_t *)ml_gir_record_ptr_val(v, "cairo_matrix_t");
+value cairo_matrix_t_adopt_to_ml(const cairo_matrix_t *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_cairo_matrix_t(const cairo_matrix_t *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_cairo_matrix_t_option(const cairo_matrix_t *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_cairo_matrix_t(ptr));
-}
 

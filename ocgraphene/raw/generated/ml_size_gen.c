@@ -16,20 +16,20 @@
 #include "graphene_decls.h"
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Conversion functions for graphene_size_t (opaque record with hidden fields) */
-graphene_size_t *graphene_size_t_val(value v) {
-  return (graphene_size_t *)ml_gir_record_ptr_val(v, "graphene_size_t");
-}
-
-value Val_graphene_size_t(const graphene_size_t *ptr) {
+value graphene_size_t_adopt_to_ml(const graphene_size_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(graphene_size_get_type(), ptr);
 }
 
-value Val_graphene_size_t_option(const graphene_size_t *ptr) {
+value graphene_size_t_copy_to_ml(const graphene_size_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_size_t(ptr));
+  return ml_gir_record_val_ptr_with_type(graphene_size_get_type(), g_boxed_copy(graphene_size_get_type(), ptr));
 }
+
+graphene_size_t *graphene_size_t_copy_from_ml(value val) {
+  return g_boxed_copy(graphene_size_get_type(), graphene_size_t_val(val));
+}
+
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
@@ -41,24 +41,24 @@ CAMLparam1(unit);
 
 graphene_size_t *obj = graphene_size_alloc();
 
-CAMLreturn(Val_graphene_size_t(obj));
+CAMLreturn(graphene_size_t_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_graphene_size_scale(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_size_t out2;
+graphene_size_t out2 = {0};
 
 graphene_size_scale(graphene_size_t_val(self), Double_val(arg1), &out2);
-CAMLreturn(Val_graphene_size_t(&out2));
+CAMLreturn(graphene_size_t_copy_to_ml(&out2));
 }
 
 CAMLexport CAMLprim value ml_graphene_size_interpolate(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-graphene_size_t out3;
+graphene_size_t out3 = {0};
 
 graphene_size_interpolate(graphene_size_t_val(self), graphene_size_t_val(arg1), Double_val(arg2), &out3);
-CAMLreturn(Val_graphene_size_t(&out3));
+CAMLreturn(graphene_size_t_copy_to_ml(&out3));
 }
 
 CAMLexport CAMLprim value ml_graphene_size_init_from_size(value self, value arg1)
@@ -66,8 +66,7 @@ CAMLexport CAMLprim value ml_graphene_size_init_from_size(value self, value arg1
 CAMLparam2(self, arg1);
 
 graphene_size_t* result = graphene_size_init_from_size(graphene_size_t_val(self), graphene_size_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_size_get_type(), result);
-CAMLreturn(Val_graphene_size_t(result));
+CAMLreturn(graphene_size_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_size_init(value self, value arg1, value arg2)
@@ -75,8 +74,7 @@ CAMLexport CAMLprim value ml_graphene_size_init(value self, value arg1, value ar
 CAMLparam3(self, arg1, arg2);
 
 graphene_size_t* result = graphene_size_init(graphene_size_t_val(self), Double_val(arg1), Double_val(arg2));
-if (result) result = g_boxed_copy(graphene_size_get_type(), result);
-CAMLreturn(Val_graphene_size_t(result));
+CAMLreturn(graphene_size_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_size_equal(value self, value arg1)

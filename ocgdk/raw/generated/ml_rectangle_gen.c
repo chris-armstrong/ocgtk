@@ -15,41 +15,41 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkRectangle (opaque record with hidden fields) */
-GdkRectangle *GdkRectangle_val(value v) {
-  return (GdkRectangle *)ml_gir_record_ptr_val(v, "GdkRectangle");
-}
-
-value Val_GdkRectangle(const GdkRectangle *ptr) {
+value GdkRectangle_adopt_to_ml(const GdkRectangle *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_rectangle_get_type(), ptr);
 }
 
-value Val_GdkRectangle_option(const GdkRectangle *ptr) {
+value GdkRectangle_copy_to_ml(const GdkRectangle *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkRectangle(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_rectangle_get_type(), g_boxed_copy(gdk_rectangle_get_type(), ptr));
 }
+
+GdkRectangle *GdkRectangle_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_rectangle_get_type(), GdkRectangle_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gdk_rectangle_union(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GdkRectangle out2;
+GdkRectangle out2 = {0};
 
 gdk_rectangle_union(GdkRectangle_val(self), GdkRectangle_val(arg1), &out2);
-CAMLreturn(Val_GdkRectangle(&out2));
+CAMLreturn(GdkRectangle_copy_to_ml(&out2));
 }
 
 CAMLexport CAMLprim value ml_gdk_rectangle_intersect(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GdkRectangle out2;
+GdkRectangle out2 = {0};
 
 gboolean result = gdk_rectangle_intersect(GdkRectangle_val(self), GdkRectangle_val(arg1), &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GdkRectangle(&out2));
+    Store_field(ret, 1, GdkRectangle_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 

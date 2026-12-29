@@ -15,18 +15,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoAttrLanguage (opaque record with hidden fields) */
-PangoAttrLanguage *PangoAttrLanguage_val(value v) {
-  return (PangoAttrLanguage *)ml_gir_record_ptr_val(v, "PangoAttrLanguage");
+value PangoAttrLanguage_adopt_to_ml(const PangoAttrLanguage *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoAttrLanguage(const PangoAttrLanguage *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_PangoAttrLanguage_option(const PangoAttrLanguage *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoAttrLanguage(ptr));
-}
 

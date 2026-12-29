@@ -16,20 +16,20 @@
 #include "graphene_decls.h"
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Conversion functions for graphene_triangle_t (opaque record with hidden fields) */
-graphene_triangle_t *graphene_triangle_t_val(value v) {
-  return (graphene_triangle_t *)ml_gir_record_ptr_val(v, "graphene_triangle_t");
-}
-
-value Val_graphene_triangle_t(const graphene_triangle_t *ptr) {
+value graphene_triangle_t_adopt_to_ml(const graphene_triangle_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(graphene_triangle_get_type(), ptr);
 }
 
-value Val_graphene_triangle_t_option(const graphene_triangle_t *ptr) {
+value graphene_triangle_t_copy_to_ml(const graphene_triangle_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_triangle_t(ptr));
+  return ml_gir_record_val_ptr_with_type(graphene_triangle_get_type(), g_boxed_copy(graphene_triangle_get_type(), ptr));
 }
+
+graphene_triangle_t *graphene_triangle_t_copy_from_ml(value val) {
+  return g_boxed_copy(graphene_triangle_get_type(), graphene_triangle_t_val(val));
+}
+
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
@@ -41,15 +41,14 @@ CAMLparam1(unit);
 
 graphene_triangle_t *obj = graphene_triangle_alloc();
 
-CAMLreturn(Val_graphene_triangle_t(obj));
+CAMLreturn(graphene_triangle_t_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_graphene_triangle_init_from_vec3(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
 
 graphene_triangle_t* result = graphene_triangle_init_from_vec3(graphene_triangle_t_val(self), Option_val(arg1, graphene_vec3_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL), Option_val(arg3, graphene_vec3_t_val, NULL));
-if (result) result = g_boxed_copy(graphene_triangle_get_type(), result);
-CAMLreturn(Val_graphene_triangle_t(result));
+CAMLreturn(graphene_triangle_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_triangle_init_from_point3d(value self, value arg1, value arg2, value arg3)
@@ -57,8 +56,7 @@ CAMLexport CAMLprim value ml_graphene_triangle_init_from_point3d(value self, val
 CAMLparam4(self, arg1, arg2, arg3);
 
 graphene_triangle_t* result = graphene_triangle_init_from_point3d(graphene_triangle_t_val(self), Option_val(arg1, graphene_point3d_t_val, NULL), Option_val(arg2, graphene_point3d_t_val, NULL), Option_val(arg3, graphene_point3d_t_val, NULL));
-if (result) result = g_boxed_copy(graphene_triangle_get_type(), result);
-CAMLreturn(Val_graphene_triangle_t(result));
+CAMLreturn(graphene_triangle_t_copy_to_ml(result));
 }
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,10,0)
@@ -83,11 +81,10 @@ CAMLparam4(self, arg1, arg2, arg3);
     }
 
 graphene_triangle_t* result = graphene_triangle_init_from_float(graphene_triangle_t_val(self), c_arg1, c_arg2, c_arg3);
-if (result) result = g_boxed_copy(graphene_triangle_get_type(), result);
     g_free(c_arg1);
     g_free(c_arg2);
     g_free(c_arg3);
-CAMLreturn(Val_graphene_triangle_t(result));
+CAMLreturn(graphene_triangle_t_copy_to_ml(result));
 }
 
 #else
@@ -107,16 +104,16 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_triangle_get_vertices(value self)
 {
 CAMLparam1(self);
-graphene_vec3_t out1;
-graphene_vec3_t out2;
-graphene_vec3_t out3;
+graphene_vec3_t out1 = {0};
+graphene_vec3_t out2 = {0};
+graphene_vec3_t out3 = {0};
 
 graphene_triangle_get_vertices(graphene_triangle_t_val(self), &out1, &out2, &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(3, 0);
-    Store_field(ret, 0, Val_graphene_vec3_t(&out1));
-    Store_field(ret, 1, Val_graphene_vec3_t(&out2));
-    Store_field(ret, 2, Val_graphene_vec3_t(&out3));
+    Store_field(ret, 0, graphene_vec3_t_copy_to_ml(&out1));
+    Store_field(ret, 1, graphene_vec3_t_copy_to_ml(&out2));
+    Store_field(ret, 2, graphene_vec3_t_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 
@@ -125,13 +122,13 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_graphene_triangle_get_uv(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-graphene_vec2_t out5;
+graphene_vec2_t out5 = {0};
 
 bool result = graphene_triangle_get_uv(graphene_triangle_t_val(self), Option_val(arg1, graphene_point3d_t_val, NULL), graphene_vec2_t_val(arg2), graphene_vec2_t_val(arg3), graphene_vec2_t_val(arg4), &out5);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_graphene_vec2_t(&out5));
+    Store_field(ret, 1, graphene_vec2_t_copy_to_ml(&out5));
     CAMLreturn(ret);
 }
 
@@ -153,65 +150,65 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_triangle_get_points(value self)
 {
 CAMLparam1(self);
-graphene_point3d_t out1;
-graphene_point3d_t out2;
-graphene_point3d_t out3;
+graphene_point3d_t out1 = {0};
+graphene_point3d_t out2 = {0};
+graphene_point3d_t out3 = {0};
 
 graphene_triangle_get_points(graphene_triangle_t_val(self), &out1, &out2, &out3);
 CAMLlocal1(ret);
     ret = caml_alloc(3, 0);
-    Store_field(ret, 0, Val_graphene_point3d_t(&out1));
-    Store_field(ret, 1, Val_graphene_point3d_t(&out2));
-    Store_field(ret, 2, Val_graphene_point3d_t(&out3));
+    Store_field(ret, 0, graphene_point3d_t_copy_to_ml(&out1));
+    Store_field(ret, 1, graphene_point3d_t_copy_to_ml(&out2));
+    Store_field(ret, 2, graphene_point3d_t_copy_to_ml(&out3));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_graphene_triangle_get_plane(value self)
 {
 CAMLparam1(self);
-graphene_plane_t out1;
+graphene_plane_t out1 = {0};
 
 graphene_triangle_get_plane(graphene_triangle_t_val(self), &out1);
-CAMLreturn(Val_graphene_plane_t(&out1));
+CAMLreturn(graphene_plane_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_triangle_get_normal(value self)
 {
 CAMLparam1(self);
-graphene_vec3_t out1;
+graphene_vec3_t out1 = {0};
 
 graphene_triangle_get_normal(graphene_triangle_t_val(self), &out1);
-CAMLreturn(Val_graphene_vec3_t(&out1));
+CAMLreturn(graphene_vec3_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_triangle_get_midpoint(value self)
 {
 CAMLparam1(self);
-graphene_point3d_t out1;
+graphene_point3d_t out1 = {0};
 
 graphene_triangle_get_midpoint(graphene_triangle_t_val(self), &out1);
-CAMLreturn(Val_graphene_point3d_t(&out1));
+CAMLreturn(graphene_point3d_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_triangle_get_bounding_box(value self)
 {
 CAMLparam1(self);
-graphene_box_t out1;
+graphene_box_t out1 = {0};
 
 graphene_triangle_get_bounding_box(graphene_triangle_t_val(self), &out1);
-CAMLreturn(Val_graphene_box_t(&out1));
+CAMLreturn(graphene_box_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_triangle_get_barycoords(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_vec2_t out2;
+graphene_vec2_t out2 = {0};
 
 bool result = graphene_triangle_get_barycoords(graphene_triangle_t_val(self), Option_val(arg1, graphene_point3d_t_val, NULL), &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_graphene_vec2_t(&out2));
+    Store_field(ret, 1, graphene_vec2_t_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 

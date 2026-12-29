@@ -266,101 +266,99 @@
 #define Val_GdkToplevel(obj) ((value)(ml_gobject_val_of_ext(obj)))
 #endif /* Val_GdkToplevel */
 
-/* Value-returning structs copied into OCaml */
-value copy_GdkRGBA(const GdkRGBA *ptr);
-
-#ifndef Val_GdkRGBA
-#define GdkRGBA_val(val) ((GdkRGBA*)ml_gir_record_ptr_val((val), "GdkRGBA"))
-#define Val_GdkRGBA(obj) copy_GdkRGBA((obj))
-#define Val_GdkRGBA_option(ptr) ((ptr) ? Val_some(copy_GdkRGBA(ptr)) : Val_none)
-#endif /* Val_GdkRGBA */
-
-
-/* Forward declarations for record converters (non-opaque records) */
+/* Record converters. X_copy_to_ml copies a record C keeps, X_adopt_to_ml
+   takes over one the caller owns, and X_static_to_ml wraps one that C owns
+   for the life of the program. X_val lends a record to C, and
+   X_copy_from_ml gives C a copy to keep. */
 #if GTK_CHECK_VERSION(4,16,0)
-/* Forward declarations for GdkColorState converters */
-GdkColorState *GdkColorState_val(value val);
-value Val_GdkColorState(const GdkColorState *ptr);
-value Val_GdkColorState_option(const GdkColorState *ptr);
+#define GdkColorState_val(val) ((GdkColorState*)ml_gir_record_ptr_val((val), "GdkColorState"))
+value GdkColorState_adopt_to_ml(const GdkColorState *ptr);
+value GdkColorState_copy_to_ml(const GdkColorState *ptr);
+GdkColorState *GdkColorState_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GdkContentFormats converters */
-GdkContentFormats *GdkContentFormats_val(value val);
-value Val_GdkContentFormats(const GdkContentFormats *ptr);
-value Val_GdkContentFormats_option(const GdkContentFormats *ptr);
+#define GdkContentFormats_val(val) ((GdkContentFormats*)ml_gir_record_ptr_val((val), "GdkContentFormats"))
+value GdkContentFormats_adopt_to_ml(const GdkContentFormats *ptr);
+value GdkContentFormats_copy_to_ml(const GdkContentFormats *ptr);
+GdkContentFormats *GdkContentFormats_copy_from_ml(value val);
 
-/* Forward declarations for GdkContentFormatsBuilder converters */
-GdkContentFormatsBuilder *GdkContentFormatsBuilder_val(value val);
-value Val_GdkContentFormatsBuilder(const GdkContentFormatsBuilder *ptr);
-value Val_GdkContentFormatsBuilder_option(const GdkContentFormatsBuilder *ptr);
+#define GdkContentFormatsBuilder_val(val) ((GdkContentFormatsBuilder*)ml_gir_record_ptr_val((val), "GdkContentFormatsBuilder"))
+value GdkContentFormatsBuilder_adopt_to_ml(const GdkContentFormatsBuilder *ptr);
+value GdkContentFormatsBuilder_copy_to_ml(const GdkContentFormatsBuilder *ptr);
+GdkContentFormatsBuilder *GdkContentFormatsBuilder_copy_from_ml(value val);
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Forward declarations for GdkDmabufFormats converters */
-GdkDmabufFormats *GdkDmabufFormats_val(value val);
-value Val_GdkDmabufFormats(const GdkDmabufFormats *ptr);
-value Val_GdkDmabufFormats_option(const GdkDmabufFormats *ptr);
+#define GdkDmabufFormats_val(val) ((GdkDmabufFormats*)ml_gir_record_ptr_val((val), "GdkDmabufFormats"))
+value GdkDmabufFormats_adopt_to_ml(const GdkDmabufFormats *ptr);
+value GdkDmabufFormats_copy_to_ml(const GdkDmabufFormats *ptr);
+GdkDmabufFormats *GdkDmabufFormats_copy_from_ml(value val);
 #endif
 
 #if GTK_CHECK_VERSION(4,12,0)
-/* Forward declarations for GdkDragSurfaceSize converters */
-GdkDragSurfaceSize *GdkDragSurfaceSize_val(value val);
-value Val_GdkDragSurfaceSize(const GdkDragSurfaceSize *ptr);
-value Val_GdkDragSurfaceSize_option(const GdkDragSurfaceSize *ptr);
+#define GdkDragSurfaceSize_val(val) ((GdkDragSurfaceSize*)ml_gir_record_ptr_val((val), "GdkDragSurfaceSize"))
+value GdkDragSurfaceSize_adopt_to_ml(const GdkDragSurfaceSize *ptr);
+value GdkDragSurfaceSize_copy_to_ml(const GdkDragSurfaceSize *ptr);
+GdkDragSurfaceSize *GdkDragSurfaceSize_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GdkEventSequence converters */
-GdkEventSequence *GdkEventSequence_val(value val);
-value Val_GdkEventSequence(const GdkEventSequence *ptr);
-value Val_GdkEventSequence_option(const GdkEventSequence *ptr);
+#define GdkEventSequence_val(val) ((GdkEventSequence*)ml_gir_record_ptr_val((val), "GdkEventSequence"))
+value GdkEventSequence_adopt_to_ml(const GdkEventSequence *ptr);
+value GdkEventSequence_copy_to_ml(const GdkEventSequence *ptr);
+GdkEventSequence *GdkEventSequence_copy_from_ml(value val);
 
 #if GTK_CHECK_VERSION(4,6,0)
-/* Forward declarations for GdkFileList converters */
-GdkFileList *GdkFileList_val(value val);
-value Val_GdkFileList(const GdkFileList *ptr);
-value Val_GdkFileList_option(const GdkFileList *ptr);
+#define GdkFileList_val(val) ((GdkFileList*)ml_gir_record_ptr_val((val), "GdkFileList"))
+value GdkFileList_adopt_to_ml(const GdkFileList *ptr);
+value GdkFileList_copy_to_ml(const GdkFileList *ptr);
+GdkFileList *GdkFileList_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GdkFrameTimings converters */
-GdkFrameTimings *GdkFrameTimings_val(value val);
-value Val_GdkFrameTimings(const GdkFrameTimings *ptr);
-value Val_GdkFrameTimings_option(const GdkFrameTimings *ptr);
+#define GdkFrameTimings_val(val) ((GdkFrameTimings*)ml_gir_record_ptr_val((val), "GdkFrameTimings"))
+value GdkFrameTimings_adopt_to_ml(const GdkFrameTimings *ptr);
+value GdkFrameTimings_copy_to_ml(const GdkFrameTimings *ptr);
+GdkFrameTimings *GdkFrameTimings_copy_from_ml(value val);
 
-/* Forward declarations for GdkKeymapKey converters */
-GdkKeymapKey *GdkKeymapKey_val(value val);
-value Val_GdkKeymapKey(const GdkKeymapKey *ptr);
-value Val_GdkKeymapKey_option(const GdkKeymapKey *ptr);
+#define GdkKeymapKey_val(val) ((GdkKeymapKey*)ml_gir_record_ptr_val((val), "GdkKeymapKey"))
+value GdkKeymapKey_adopt_to_ml(const GdkKeymapKey *ptr);
+value GdkKeymapKey_copy_to_ml(const GdkKeymapKey *ptr);
+GdkKeymapKey *GdkKeymapKey_copy_from_ml(value val);
 
-/* Forward declarations for GdkPopupLayout converters */
-GdkPopupLayout *GdkPopupLayout_val(value val);
-value Val_GdkPopupLayout(const GdkPopupLayout *ptr);
-value Val_GdkPopupLayout_option(const GdkPopupLayout *ptr);
+#define GdkPopupLayout_val(val) ((GdkPopupLayout*)ml_gir_record_ptr_val((val), "GdkPopupLayout"))
+value GdkPopupLayout_adopt_to_ml(const GdkPopupLayout *ptr);
+value GdkPopupLayout_copy_to_ml(const GdkPopupLayout *ptr);
+GdkPopupLayout *GdkPopupLayout_copy_from_ml(value val);
 
-/* Forward declarations for GdkRectangle converters */
-GdkRectangle *GdkRectangle_val(value val);
-value Val_GdkRectangle(const GdkRectangle *ptr);
-value Val_GdkRectangle_option(const GdkRectangle *ptr);
+#define GdkRGBA_val(val) ((GdkRGBA*)ml_gir_record_ptr_val((val), "GdkRGBA"))
+value GdkRGBA_adopt_to_ml(const GdkRGBA *ptr);
+value GdkRGBA_copy_to_ml(const GdkRGBA *ptr);
+GdkRGBA *GdkRGBA_copy_from_ml(value val);
+
+#define GdkRectangle_val(val) ((GdkRectangle*)ml_gir_record_ptr_val((val), "GdkRectangle"))
+value GdkRectangle_adopt_to_ml(const GdkRectangle *ptr);
+value GdkRectangle_copy_to_ml(const GdkRectangle *ptr);
+GdkRectangle *GdkRectangle_copy_from_ml(value val);
 
 #if GTK_CHECK_VERSION(4,10,0)
-/* Forward declarations for GdkTextureDownloader converters */
-GdkTextureDownloader *GdkTextureDownloader_val(value val);
-value Val_GdkTextureDownloader(const GdkTextureDownloader *ptr);
-value Val_GdkTextureDownloader_option(const GdkTextureDownloader *ptr);
+#define GdkTextureDownloader_val(val) ((GdkTextureDownloader*)ml_gir_record_ptr_val((val), "GdkTextureDownloader"))
+value GdkTextureDownloader_adopt_to_ml(const GdkTextureDownloader *ptr);
+value GdkTextureDownloader_copy_to_ml(const GdkTextureDownloader *ptr);
+GdkTextureDownloader *GdkTextureDownloader_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GdkTimeCoord converters */
-GdkTimeCoord *GdkTimeCoord_val(value val);
-value Val_GdkTimeCoord(const GdkTimeCoord *ptr);
-value Val_GdkTimeCoord_option(const GdkTimeCoord *ptr);
+#define GdkTimeCoord_val(val) ((GdkTimeCoord*)ml_gir_record_ptr_val((val), "GdkTimeCoord"))
+value GdkTimeCoord_adopt_to_ml(const GdkTimeCoord *ptr);
+value GdkTimeCoord_copy_to_ml(const GdkTimeCoord *ptr);
+GdkTimeCoord *GdkTimeCoord_copy_from_ml(value val);
 
-/* Forward declarations for GdkToplevelLayout converters */
-GdkToplevelLayout *GdkToplevelLayout_val(value val);
-value Val_GdkToplevelLayout(const GdkToplevelLayout *ptr);
-value Val_GdkToplevelLayout_option(const GdkToplevelLayout *ptr);
+#define GdkToplevelLayout_val(val) ((GdkToplevelLayout*)ml_gir_record_ptr_val((val), "GdkToplevelLayout"))
+value GdkToplevelLayout_adopt_to_ml(const GdkToplevelLayout *ptr);
+value GdkToplevelLayout_copy_to_ml(const GdkToplevelLayout *ptr);
+GdkToplevelLayout *GdkToplevelLayout_copy_from_ml(value val);
 
-/* Forward declarations for GdkToplevelSize converters */
-GdkToplevelSize *GdkToplevelSize_val(value val);
-value Val_GdkToplevelSize(const GdkToplevelSize *ptr);
-value Val_GdkToplevelSize_option(const GdkToplevelSize *ptr);
+#define GdkToplevelSize_val(val) ((GdkToplevelSize*)ml_gir_record_ptr_val((val), "GdkToplevelSize"))
+value GdkToplevelSize_adopt_to_ml(const GdkToplevelSize *ptr);
+value GdkToplevelSize_copy_to_ml(const GdkToplevelSize *ptr);
+GdkToplevelSize *GdkToplevelSize_copy_from_ml(value val);
 
 /* Const-safe string extraction for setters */
 #define ML_DECL_CONST_STRING(name, expr) const gchar *name = (const gchar *)(expr)
