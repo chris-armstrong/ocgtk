@@ -34,21 +34,33 @@ a converter for each answer:
 | `<X>_val(v)` | an argument C only reads during the call | the pointer inside the block, which stays the block's |
 | `<X>_copy_from_ml(v)` | an argument or instance C takes over (`transfer-ownership="full"`) | a copy for C to free |
 
-There is no `Val_<X>` for records: the name would not say which of the first
-three is meant.
+Not every record has every converter. `gir_gen/lib/record_ownership.ml` sorts
+records into four kinds, and generates only the converters that are safe for
+each kind:
 
-A record gets only the converters that are safe for it, which
-`gir_gen/lib/record_ownership.ml` decides:
-
-- **Boxed** (it has a GType): all of them; copies use `g_boxed_copy` and the
-  finaliser uses `g_boxed_free`. For a reference-counted type a copy is a new
-  reference.
-- **Plain data** (no GType, and only numbers, enums and nested plain data as
-  fields): all but static; copies duplicate the bytes.
-- **Plain struct with pointers** (no GType, and a byte copy would share the
-  memory its fields point to): adopt only. Functions that return a borrowed one
-  are not generated.
-- **Owned by C** (no GType and no public fields): static only.
+- **Boxed records** have a GType, such as `GtkTreePath`.
+  - Converters: `<X>_adopt_to_ml`, `<X>_copy_to_ml`, `<X>_copy_from_ml` and
+    `<X>_val`.
+  - Copies are made with `g_boxed_copy`, and the finaliser calls
+    `g_boxed_free`. For a reference-counted record, such as `PangoAttrList`,
+    the copy is a new reference to the same record.
+- **Plain data records** have no GType, and their fields are only numbers,
+  enums and other plain data records, such as `PangoRectangle`.
+  - Converters: `<X>_adopt_to_ml`, `<X>_copy_to_ml`, `<X>_copy_from_ml` and
+    `<X>_val`.
+  - Copies duplicate the bytes of the struct, and the finaliser calls `g_free`.
+- **Plain records with pointers** have no GType, and have fields that point to
+  other memory (or that the GIR does not describe), such as `PangoAttrString`.
+  - Converters: `<X>_adopt_to_ml` and `<X>_val`.
+  - The finaliser calls `g_free`. There are no copy converters, because a copy
+    of the bytes would share the memory the fields point to. Functions that
+    return a borrowed record of this kind are not generated.
+- **Records owned by C** have no GType and no public fields, such as
+  `GIOExtension`.
+  - Converters: `<X>_static_to_ml`, `<X>_adopt_to_ml` and `<X>_val`.
+  - A borrowed record uses `<X>_static_to_ml`. Its finaliser does nothing,
+    because C keeps the record for the life of the program. The few functions
+    that hand one over use `<X>_adopt_to_ml`, whose finaliser calls `g_free`.
 
 ## The Registry and `ocgtk_classify`
 
