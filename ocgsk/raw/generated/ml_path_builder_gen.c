@@ -435,9 +435,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_gsk_path_builder_conic_to(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gsk_path_builder_conic_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -448,10 +449,16 @@ caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
 }
 
+CAMLexport CAMLprim value ml_gsk_path_builder_conic_to_bytecode(value * argv, int argn)
+{
+return ml_gsk_path_builder_conic_to_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
+}
 
-CAMLexport CAMLprim value ml_gsk_path_builder_cubic_to(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
+
+CAMLexport CAMLprim value ml_gsk_path_builder_cubic_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam2(arg5, arg6);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -461,6 +468,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg6;
 caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gsk_path_builder_cubic_to_bytecode(value * argv, int argn)
+{
+return ml_gsk_path_builder_cubic_to_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 
 
@@ -473,9 +485,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_gsk_path_builder_html_arc_to(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gsk_path_builder_html_arc_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -484,6 +497,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg5;
 caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gsk_path_builder_html_arc_to_bytecode(value * argv, int argn)
+{
+return ml_gsk_path_builder_html_arc_to_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 
@@ -544,9 +562,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_gsk_path_builder_rel_conic_to(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gsk_path_builder_rel_conic_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -557,10 +576,16 @@ caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
 }
 
+CAMLexport CAMLprim value ml_gsk_path_builder_rel_conic_to_bytecode(value * argv, int argn)
+{
+return ml_gsk_path_builder_rel_conic_to_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
+}
 
-CAMLexport CAMLprim value ml_gsk_path_builder_rel_cubic_to(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
+
+CAMLexport CAMLprim value ml_gsk_path_builder_rel_cubic_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam2(arg5, arg6);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -572,10 +597,16 @@ caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
 }
 
+CAMLexport CAMLprim value ml_gsk_path_builder_rel_cubic_to_bytecode(value * argv, int argn)
+{
+return ml_gsk_path_builder_rel_cubic_to_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
+}
 
-CAMLexport CAMLprim value ml_gsk_path_builder_rel_html_arc_to(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+
+CAMLexport CAMLprim value ml_gsk_path_builder_rel_html_arc_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -584,6 +615,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg5;
 caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gsk_path_builder_rel_html_arc_to_bytecode(value * argv, int argn)
+{
+return ml_gsk_path_builder_rel_html_arc_to_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 
@@ -622,9 +658,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_gsk_path_builder_rel_svg_arc_to(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+CAMLexport CAMLprim value ml_gsk_path_builder_rel_svg_arc_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam3(arg5, arg6, arg7);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -637,10 +674,16 @@ caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
 }
 
+CAMLexport CAMLprim value ml_gsk_path_builder_rel_svg_arc_to_bytecode(value * argv, int argn)
+{
+return ml_gsk_path_builder_rel_svg_arc_to_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
+}
 
-CAMLexport CAMLprim value ml_gsk_path_builder_svg_arc_to(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+
+CAMLexport CAMLprim value ml_gsk_path_builder_svg_arc_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam3(arg5, arg6, arg7);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -651,6 +694,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg7;
 caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gsk_path_builder_svg_arc_to_bytecode(value * argv, int argn)
+{
+return ml_gsk_path_builder_svg_arc_to_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
 }
 
 

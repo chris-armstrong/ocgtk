@@ -360,21 +360,6 @@ let generate_forward_decl_section = Forward_decl.generate_section
 
 (* {1 Version Guard Support} *)
 
-(** Build a CAMLprim failwith stub. [params] and [param_names] must correspond.
-    [param_count_for_caml] controls how many names appear in CAMLparam. *)
-let emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
-    ~failwith_msg =
-  let param_names_for_caml = CCList.take param_count_for_caml param_names in
-  let buf = Buffer.create 256 in
-  bprintf buf "\nCAMLexport CAMLprim value %s(%s)\n{\n" ml_name
-    (String.concat ~sep:", " params);
-  bprintf buf "CAMLparam%d(%s);\n" param_count_for_caml
-    (String.concat ~sep:", " param_names_for_caml);
-  List.iter ~f:(fun pname -> bprintf buf "(void)%s;\n" pname) param_names;
-  bprintf buf "caml_failwith(\"%s\");\n" failwith_msg;
-  bprintf buf "return Val_unit;\n}\n";
-  Buffer.contents buf
-
 (** Build params and param_names for a constructor with [n] parameters. *)
 let make_constructor_params param_count =
   let param_names =
@@ -453,6 +438,27 @@ let generate_multi_param_function ~ml_name ~params ~param_names body_code =
   in
 
   native_func ^ bytecode_func
+
+(** Build a CAMLprim failwith stub. [params] and [param_names] must correspond.
+    [param_count_for_caml] controls how many names appear in CAMLparam. With
+    more than five parameters the stub is a native and bytecode pair, because
+    those are the names its OCaml external refers to. *)
+let emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
+    ~failwith_msg =
+  let body =
+    String.concat ~sep:""
+      (List.map ~f:(Fmt.str "(void)%s;\n") param_names
+      @ [ Fmt.str "caml_failwith(\"%s\");\nreturn Val_unit;\n" failwith_msg ])
+  in
+  if List.length params > 5 then
+    generate_multi_param_function ~ml_name ~params ~param_names body
+  else
+    Fmt.str "\nCAMLexport CAMLprim value %s(%s)\n{\nCAMLparam%d(%s);\n%s}\n"
+      ml_name
+      (String.concat ~sep:", " params)
+      param_count_for_caml
+      (String.concat ~sep:", " (CCList.take param_count_for_caml param_names))
+      body
 
 (** Get the display name for a namespace for use in failwith messages *)
 let namespace_display_name namespace_name =

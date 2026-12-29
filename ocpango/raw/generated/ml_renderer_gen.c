@@ -362,9 +362,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_pango_renderer_draw_rectangle(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_pango_renderer_draw_rectangle_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -375,10 +376,16 @@ caml_failwith("Renderer requires Pango >= 1.8");
 return Val_unit;
 }
 
+CAMLexport CAMLprim value ml_pango_renderer_draw_rectangle_bytecode(value * argv, int argn)
+{
+return ml_pango_renderer_draw_rectangle_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
+}
 
-CAMLexport CAMLprim value ml_pango_renderer_draw_trapezoid(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+
+CAMLexport CAMLprim value ml_pango_renderer_draw_trapezoid_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam3(arg5, arg6, arg7);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -389,6 +396,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg7;
 caml_failwith("Renderer requires Pango >= 1.8");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_renderer_draw_trapezoid_bytecode(value * argv, int argn)
+{
+return ml_pango_renderer_draw_trapezoid_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
 }
 
 

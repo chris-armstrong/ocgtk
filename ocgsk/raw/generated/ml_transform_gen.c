@@ -278,9 +278,10 @@ return ml_gsk_transform_matrix_2d_native(argv[0], argv[1], argv[2], argv[3], arg
 
 #else
 
-CAMLexport CAMLprim value ml_gsk_transform_matrix_2d(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
+CAMLexport CAMLprim value ml_gsk_transform_matrix_2d_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam2(arg5, arg6);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -290,6 +291,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg6;
 caml_failwith("Transform requires GTK >= 4.20");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gsk_transform_matrix_2d_bytecode(value * argv, int argn)
+{
+return ml_gsk_transform_matrix_2d_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 #endif
 

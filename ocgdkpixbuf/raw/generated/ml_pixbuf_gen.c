@@ -44,9 +44,10 @@ return ml_gdk_pixbuf_new_from_bytes_native(argv[0], argv[1], argv[2], argv[3], a
 
 #else
 
-CAMLexport CAMLprim value ml_gdk_pixbuf_new_from_bytes(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+CAMLexport CAMLprim value ml_gdk_pixbuf_new_from_bytes_native(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
 {
-CAMLparam7(arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+CAMLparam5(arg1, arg2, arg3, arg4, arg5);
+CAMLxparam2(arg6, arg7);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -56,6 +57,11 @@ CAMLparam7(arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 (void)arg7;
 caml_failwith("Pixbuf requires GdkPixbuf >= 2.32");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gdk_pixbuf_new_from_bytes_bytecode(value * argv, int argn)
+{
+return ml_gdk_pixbuf_new_from_bytes_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 #endif
 
@@ -383,9 +389,10 @@ return ml_gdk_pixbuf_save_to_streamv_native(argv[0], argv[1], argv[2], argv[3], 
 
 #else
 
-CAMLexport CAMLprim value ml_gdk_pixbuf_save_to_streamv(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gdk_pixbuf_save_to_streamv_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -394,6 +401,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg5;
 caml_failwith("Pixbuf requires GdkPixbuf >= 2.36");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gdk_pixbuf_save_to_streamv_bytecode(value * argv, int argn)
+{
+return ml_gdk_pixbuf_save_to_streamv_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 #endif
 

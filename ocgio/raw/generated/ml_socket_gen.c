@@ -287,9 +287,10 @@ return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], a
 
 #else
 
-CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8)
+CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam4(arg5, arg6, arg7, arg8);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -301,6 +302,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg8;
 caml_failwith("Socket requires GLib >= 2.60");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_bytecode(value * argv, int argn)
+{
+return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]);
 }
 #endif
 
@@ -1185,9 +1191,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_socket_send_message(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+CAMLexport CAMLprim value ml_g_socket_send_message_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam3(arg5, arg6, arg7);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -1200,10 +1207,16 @@ caml_failwith("Socket requires GLib >= 2.22");
 return Val_unit;
 }
 
+CAMLexport CAMLprim value ml_g_socket_send_message_bytecode(value * argv, int argn)
+{
+return ml_g_socket_send_message_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
+}
 
-CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8)
+
+CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam4(arg5, arg6, arg7, arg8);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -1215,6 +1228,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg8;
 caml_failwith("Socket requires GLib >= 2.22");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_bytecode(value * argv, int argn)
+{
+return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]);
 }
 
 

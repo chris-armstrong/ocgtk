@@ -473,9 +473,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_dbus_connection_call_sync(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8, value arg9)
+CAMLexport CAMLprim value ml_g_dbus_connection_call_sync_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8, value arg9)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam5(arg5, arg6, arg7, arg8, arg9);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -488,6 +489,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg9;
 caml_failwith("DBusConnection requires GLib >= 2.26");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_g_dbus_connection_call_sync_bytecode(value * argv, int argn)
+{
+return ml_g_dbus_connection_call_sync_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7], argv[8], argv[9]);
 }
 
 
@@ -511,9 +517,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_dbus_connection_emit_signal(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_g_dbus_connection_emit_signal_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -522,6 +529,11 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg5;
 caml_failwith("DBusConnection requires GLib >= 2.26");
 return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_g_dbus_connection_emit_signal_bytecode(value * argv, int argn)
+{
+return ml_g_dbus_connection_emit_signal_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 
