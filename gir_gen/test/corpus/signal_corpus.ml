@@ -50,6 +50,7 @@ let build_context ?(cross_references = StringMap.empty)
     records;
     constants = [];
     module_groups = Hashtbl.create 0;
+    layer2_module_groups = Hashtbl.create 0;
     current_cycle_classes = [];
     cross_references;
     target_library = Raw_library;

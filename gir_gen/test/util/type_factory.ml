@@ -397,6 +397,7 @@ let make_generation_context ?(namespace = make_gir_namespace ())
     records;
     constants;
     module_groups = module_groups_table;
+    layer2_module_groups = module_groups_table;
     current_cycle_classes;
     cross_references;
     target_library;

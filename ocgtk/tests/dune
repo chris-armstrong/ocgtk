@@ -75,6 +75,14 @@
  (libraries ocglib ocgtk alcotest gtk_test_helpers))
 
 (test
+ (name test_layer2_records)
+ (package ocgtk)
+ (modules test_layer2_records)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgtk alcotest gtk_test_helpers))
+
+(test
  (name test_tree_path)
  (package ocgtk)
  (modules test_tree_path)

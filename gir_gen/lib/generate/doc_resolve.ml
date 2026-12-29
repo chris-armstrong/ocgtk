@@ -86,7 +86,9 @@ let split_namespace ~env endpoint =
 let type_path ~env ~namespace name kind =
   let main = Module_paths.main_module namespace in
   match (kind, env.layer) with
-  | (Dk_class | Dk_interface | Dk_record), Main_library ->
+  | Dk_record, Main_library ->
+      Module_paths.cross_ns_layer2_module ~namespace name
+  | (Dk_class | Dk_interface), Main_library ->
       Fmt.str "%s.class-type-%s"
         (Module_paths.cross_ns_layer2_module ~namespace name)
         (Utils.class_type_name name)
@@ -171,9 +173,16 @@ let member_table (kind : Doc_ast.sym_kind) (names : doc_member_names) =
   | Func | Vfunc | Doc_ast.Error | Id ->
       StringMap.empty
 
+let is_record ~env ~namespace type_name =
+  match lookup ~env ~namespace ~table:(fun ns -> ns.di_types) type_name with
+  | Ok Dk_record -> true
+  | Ok (Dk_class | Dk_interface | Dk_enum | Dk_bitfield) | Error _ -> false
+
 let member_path ~env ~namespace (kind : Doc_ast.sym_kind) type_name name =
   match (kind, env.layer) with
-  | Ctor, Main_library ->
+  | kind, Main_library
+    when Doc_ast.equal_sym_kind kind Ctor || is_record ~env ~namespace type_name
+    ->
       Fmt.str "%s.val-%s"
         (Module_paths.cross_ns_layer2_module ~namespace type_name)
         name

@@ -307,20 +307,14 @@ type type_mapping = {
           ["GdkRGBA_val"], ["PangoAlignment_val"]. Primitives: ["Int_val"],
           ["Double_val"], ["String_val"]. *)
   layer2_class : ocaml_class option;
-      (** Layer 2 class wrapper info. Present for GObject classes, interfaces,
-          AND records that have OCaml class wrappers. Used by Layer 2 generators
-          for method signatures (e.g. [#widget -> unit]) and coercion accessors
-          (e.g. [obj#as_widget]).
+      (** Layer 2 class wrapper info, for GObject classes and interfaces. Used
+          by Layer 2 generators for method signatures (e.g. [#widget -> unit])
+          and coercion accessors (e.g. [obj#as_widget]).
 
           Same-namespace classes: [Some {class_module="GWidget"; ...}].
           Cross-namespace classes: [Some {class_module="Ocgtk_gdk"; ...}].
-          Cross-namespace records: [Some {class_module="Ocgtk_gdk"; ...}].
-          Same-namespace records: [None] (layer 2 refs resolved differently).
-          Enums/bitfields/primitives: [None].
-
-          {b Important}: presence does NOT imply the type is a GObject — cross-
-          namespace records also have this set for Layer 2 class references. Use
-          [is_value_type_record] to distinguish records from GObjects. *)
+          Records, enums, bitfields and primitives: [None]. A record has the
+          same type in both layers. *)
   is_value_type_record : bool;
       (** True for non-opaque records: stack-allocated C structs like
           [graphene_rect_t] or [GdkRGBA]. Affects code generation in two ways:
@@ -577,6 +571,8 @@ type generation_context = {
   constants : gir_constant list;
   module_groups : (string, string) Hashtbl.t;
       (* class_name -> combined_module_name *)
+  layer2_module_groups : (string, string) Hashtbl.t;
+      (* Likewise at layer 2, where records are not part of any cycle *)
   current_cycle_classes : string list;
       (* Class names in the current cyclic module being generated *)
   cross_references : generation_context_namespace_cross_references StringMap.t;

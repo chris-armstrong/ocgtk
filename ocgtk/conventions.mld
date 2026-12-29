@@ -140,6 +140,9 @@ declaration), not as a method of a class. So ocgtk is built in two layers:
   whose methods call the Layer 1 functions. This is the layer most code
   should use.
 
+Records, such as [Gdk.RGBA] and [Gtk.TextIter], aren't objects, so they are
+modules of functions in both layers. See {{!section-records}Record types}.
+
 {@mermaid[
 flowchart TD
   C["C library (libgtk-4, libgio-2.0, ...)"]
@@ -954,7 +957,26 @@ In both cases, elements are converted as well. For primitive types like integers
 
 {2:records Record types}
 
-Record types are currently stored and exposed as OCaml objects in Layer 2. There is pending work to expose their fields correctly in OCaml, which may change this interface.
+A record is a C struct rather than a GObject: it has no parent class, signals or properties. Each one is a module with an abstract type [t] and one function per C function, taking the record as its first argument:
+
+{@ocaml[
+let path = Tree_path.new_from_string "3:1" in
+print_int (Tree_path.get_depth path) (* 2 *)
+]}
+
+The type [t] is the same in both layers ([Ocgtk.Text_iter.t] is [Ocgtk.Raw.Text_iter.t]), so there is nothing to wrap or unwrap. The two modules differ only where a function takes or returns a GObject: [Ocgtk.Text_iter] uses the Layer 2 objects, and [Ocgtk.Raw.Text_iter] the Layer 1 handles.
+
+{@ocaml[
+(* iter : Text_iter.t, tag : Text_tag.text_tag_t *)
+let line = Text_iter.get_line iter in
+let tagged = Text_iter.has_tag iter tag in
+let buffer = Text_iter.get_buffer iter in
+buffer#set_modified (tagged && line = 0)
+]}
+
+In Layer 1, [t] is a {!Ocglib.Gobject.record}, a different type from the {!Ocglib.Gobject.obj} of a GObject, so a record can't be passed to a function such as {!Ocglib.Gobject.same} that needs an object.
+
+Most records have fields that can only be read or set from C at the moment.
 
 A record you get from a function or a property is yours: if GTK keeps the original, you get a copy, so changing one doesn't affect the other. The exception is a reference-counted record (such as [Pango.AttrList] or [Gdk.ContentFormats]), where the copy is another reference to the same one. A record you pass to a function stays valid afterwards, even if GTK takes ownership of it, as GTK is given a copy.
 

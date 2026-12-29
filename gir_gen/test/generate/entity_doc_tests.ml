@@ -230,8 +230,13 @@ let test_property_fallback_construct_only () =
 let test_l1_module_points_to_layer2 () =
   check_text "class doc, then the layer 2 module"
     "(** A button.\n\nThe class built on this module is in {!Ocgtk.Button}. *)"
-    (Entity_doc.l1_module ~refs:(no_links "Gtk") ~class_name:"Button"
-       ~class_doc:(Some "A button."))
+    (Entity_doc.l1_module ~refs:(no_links "Gtk") ~entity_kind:Filtering.Class
+       ~class_name:"Button" ~class_doc:(Some "A button."));
+  check_text "a record has no class"
+    "(** An iterator.\n\n\
+     Layer 2 code can use {!Ocgtk.Text_iter}, with the same [t]. *)"
+    (Entity_doc.l1_module ~refs:(no_links "Gtk") ~entity_kind:Filtering.Record
+       ~class_name:"TextIter" ~class_doc:(Some "An iterator."))
 
 let test_class_links_layer1_type () =
   check_text "the layer 1 type it wraps"

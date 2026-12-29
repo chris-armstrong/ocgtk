@@ -27,7 +27,6 @@ val ocaml_property_name : string -> string
 val ocaml_parameter_name : string -> string
 val ocaml_class_name : string -> string
 val ocaml_interface_name : string -> string
-val ocaml_record_name : string -> string
 val extract_ml_prefix : Types.generation_context -> string
 val gtype_macro_of_type_name : string -> string
 val cast_macro_of_type_name : string -> string

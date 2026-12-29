@@ -38,6 +38,7 @@ let create_test_context_with_namespace namespace_name =
     records = [];
     constants = [];
     module_groups = Hashtbl.create 0;
+    layer2_module_groups = Hashtbl.create 0;
     current_cycle_classes = [];
     cross_references = StringMap.empty;
     target_library = Raw_library;

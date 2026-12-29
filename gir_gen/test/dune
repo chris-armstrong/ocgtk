@@ -83,6 +83,7 @@
   module_paths_tests
   ; Layer 2 — Class Generation (pure unit/pipeline)
   method_wrapper_tests
+  layer2_record_tests
   constructor_wrapper_tests
   signal_wrapper_tests
   signal_marshaller_tests

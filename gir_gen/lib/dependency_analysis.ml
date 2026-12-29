@@ -292,6 +292,13 @@ let compute_module_groups (ctx : generation_context) (entities : entity list) :
       | [ single ] -> Some (Single single)
       | multiple -> Some (Cycle multiple))
 
+let compute_layer2_module_groups (ctx : generation_context) entities =
+  let is_record (e : entity) =
+    match e.kind with Record _ -> true | Class _ | Interface _ -> false
+  in
+  compute_module_groups { ctx with records = [] }
+    (List.filter entities ~f:(fun e -> not (is_record e)))
+
 (* Check if a module group is cyclic *)
 let is_cyclic_group (group : module_group) : bool =
   match group with Single _ -> false | Cycle _ -> true

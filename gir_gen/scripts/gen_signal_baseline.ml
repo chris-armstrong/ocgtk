@@ -26,6 +26,7 @@ let build_context (namespace : Types.gir_namespace)
     records;
     constants;
     module_groups = Hashtbl.create 0;
+    layer2_module_groups = Hashtbl.create 0;
     current_cycle_classes = [];
     cross_references = Types.StringMap.empty;
     target_library = Types.Raw_library;

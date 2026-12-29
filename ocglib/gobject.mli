@@ -18,6 +18,13 @@
 type -'a obj
 (** Type for GObject instances. The type parameter provides type safety. *)
 
+type 'a record
+(** Type for GIR records (C structs and boxed types), such as
+    [[ `gdk_rgb_a ] Gobject.record]. A record is not a GObject: it has no
+    properties, signals or parent type, so none of the functions on {!obj} apply
+    to it. The tag names the namespace and the record, so records with the same
+    name in two libraries have different types. *)
+
 type g_type
 (** GType identifier — opaque; use [Type.equal] to compare, [Type.to_int] for
     formatting *)
@@ -177,16 +184,13 @@ module Value : sig
   (** Set the raw integer bitmask of a GValue holding a flags type. Raises
       [Invalid_argument] if the GValue does not hold a flags type. *)
 
-  val get_boxed : t -> 'a obj
+  val get_boxed : t -> 'a record
   (** Get a boxed GIR record from a GValue holding a boxed GType.
 
-      The return type is ['a obj] so the result can be ascribed any generated
-      record type (which are phantom-typed [[`typ] Gobject.obj]), but the
-      runtime representation is a gir_record custom block
-      (ocgtk_gir_record_ops), not a GObject block: the result must never be
-      passed where a real GObject is expected, and [Gobject.same] does not apply
-      to it. Ascribe the record type matching the GValue's boxed GType at the
-      call site, e.g. [(Gobject.Value.get_boxed v : Gtk.Tree_iter.t)].
+      The return type is ['a record] so the result can be ascribed any generated
+      record type. Nothing checks the choice, so ascribe the record type
+      matching the GValue's boxed GType at the call site, e.g.
+      [(Gobject.Value.get_boxed v : Ocgtk.Tree_iter.t)].
 
       The returned block carries a [g_boxed_copy] of the boxed data, so the
       OCaml GC frees it with the type's own [g_boxed_free] when the block is
@@ -194,7 +198,7 @@ module Value : sig
       {{:https://ocaml.org/manual/5.3/api/Stdlib.html#EXCEPTIONInvalid_argument}Invalid_argument}
       if the GValue does not hold a boxed type. *)
 
-  val set_boxed : t -> 'a obj -> unit
+  val set_boxed : t -> 'a record -> unit
   (** Set a boxed GIR record on a GValue holding a boxed GType. The argument
       must be a gir_record custom block created by the ocgtk GIR record
       infrastructure. [g_value_set_boxed] copies the data with the *GValue's*

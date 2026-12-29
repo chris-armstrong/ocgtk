@@ -6,6 +6,22 @@ usable OCaml GTK 4 binding library.
 
 ## [Unreleased]
 
+### Breaking: records are modules, not classes
+
+- **Records have no layer 2 class any more.** `Ocgdk.Rgb_a`,
+  `Ocgtk.Text_iter`, `Ocgraphene.Rect` and every other record module now has
+  a type `t` and functions that take it, and the class types (`rgb_a_t`),
+  classes (`rgb_a`) and conversion methods (`as_rgb_a`) are gone. Replace
+  `iter#get_line ()` with `Text_iter.get_line iter`, and drop `new rgb_a raw`
+  and `rgba#as_rgb_a`, because `Rgb_a.t` and `Raw.Rgb_a.t` are the same type.
+  Functions that involve objects, such as `Text_iter.get_buffer`, take and
+  return layer 2 objects.
+- **Record types are separate from object types.** A record's `t` is a
+  `Gobject.record` rather than a `Gobject.obj`, so passing one to a function
+  that needs a GObject is a type error. Its tag names the namespace, so
+  `Ocgdk.Rectangle.t` and `Ocpango.Rectangle.t` are now different types.
+  `Gobject.Value.get_boxed` and `set_boxed` work on `Gobject.record`.
+
 ### Fixed: record ownership
 
 - **Records are copied or taken over according to their GIR annotations.**

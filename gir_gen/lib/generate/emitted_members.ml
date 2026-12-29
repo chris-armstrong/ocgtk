@@ -145,8 +145,9 @@ let lookup_accessor accessors ~emitted ~name (prop : gir_property) =
   |> Fun.flip Option.bind (fun a ->
       if emitted a then Some (name a.prop) else None)
 
-let l1_names ~ctx (entity : entity) =
-  let ctx = Module_paths.raw_library_ctx ctx in
+(* The names of the functions of a layer 1 module, or of a record's module at
+   either layer. *)
+let function_names ~ctx (entity : entity) =
   let entity_kind = Filtering.entity_kind_of_entity entity in
   let methods = l1_methods ~ctx ~entity_kind entity.methods in
   let method_names =
@@ -177,8 +178,8 @@ let l1_names ~ctx (entity : entity) =
         entity.properties;
   }
 
-let l2_names ~ctx (entity : entity) =
-  let ctx = Module_paths.main_library_ctx ctx in
+(* The names of a layer 2 class's members. *)
+let class_names ~ctx (entity : entity) =
   let { l2_methods; l2_properties } =
     l2 ~ctx ~class_name:entity.name ~c_type:entity.c_type
       ~entity_kind:(Filtering.entity_kind_of_entity entity)
@@ -207,4 +208,11 @@ let l2_names ~ctx (entity : entity) =
   }
 
 let names ~ctx entity =
-  { dm_l1 = l1_names ~ctx entity; dm_l2 = l2_names ~ctx entity }
+  let main_ctx = Module_paths.main_library_ctx ctx in
+  {
+    dm_l1 = function_names ~ctx:(Module_paths.raw_library_ctx ctx) entity;
+    dm_l2 =
+      (match entity.kind with
+      | Record _ -> function_names ~ctx:main_ctx entity
+      | Class _ | Interface _ -> class_names ~ctx:main_ctx entity);
+  }

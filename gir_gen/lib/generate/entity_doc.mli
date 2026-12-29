@@ -6,6 +6,7 @@
 
 val l1_module :
   refs:Doc_resolve.env ->
+  entity_kind:Filtering.entity_kind ->
   class_name:string ->
   class_doc:string option ->
   Doc_emit.t option
@@ -25,6 +26,16 @@ val l2_module :
     class doc's first paragraph when that paragraph stands on its own, else
     "Bindings for [class_name]."; it is also the module's synopsis on its
     parent's page. *)
+
+val l2_record :
+  refs:Doc_resolve.env ->
+  wraps_objects:bool ->
+  class_name:string ->
+  class_doc:string option ->
+  Doc_emit.t option
+(** The floating doc of a record's layer 2 module: the record's doc, then how
+    the module relates to the layer 1 one. [wraps_objects] says whether some
+    functions differ from it. *)
 
 val class_heading : string
 (** The floating [Class] heading before the layer 2 class type and class. *)
@@ -88,7 +99,7 @@ val constructors_heading : string
 type instantiation =
   | Abstract_class  (** GIR [abstract="1"]. *)
   | Interface
-  | Returned_only  (** Any other class or record without a constructor. *)
+  | Returned_only  (** Any other class without a constructor. *)
 
 val no_constructors : instantiation -> Doc_emit.t option
 (** The canned line under the [Constructors] heading of a class with no

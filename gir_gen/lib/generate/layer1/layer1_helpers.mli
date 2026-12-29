@@ -7,6 +7,16 @@ val detect_class_hierarchy_names :
   unit ->
   string * string
 
+val base_type :
+  ctx:Types.generation_context ->
+  entity_kind:Filtering.entity_kind ->
+  class_name:string ->
+  parent_chain:string list ->
+  string
+(** The definition of the module's [t]:
+    ["[`button | `widget | ...] Gobject.obj"] for a class or interface, tagged
+    with its ancestors, and ["[ `gdk_rgb_a ] Gobject.record"] for a record. *)
+
 val print_indent : string -> Buffer.t -> unit
 val combine_return_and_out_types : string -> string list -> string
 

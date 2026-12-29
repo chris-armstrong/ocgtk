@@ -190,7 +190,7 @@ let in_cyclic_group ~ctx ~combined_module_name =
       (fun name group members ->
         if String.equal group combined_module_name then name :: members
         else members)
-      ctx.module_groups []
+      ctx.layer2_module_groups []
   in
   { (Module_paths.main_library_ctx ctx) with current_cycle_classes = members }
 

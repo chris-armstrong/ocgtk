@@ -18,6 +18,8 @@ let () = Callback.register "Printexc.to_string" Printexc.to_string
 (** {2 Core Types} *)
 
 type -'a obj
+
+type 'a record
 (** GObject instance - abstract pointer type *)
 
 type g_type = int
@@ -109,8 +111,8 @@ module Value = struct
   external set_enum_int : t -> int -> unit = "ml_g_value_set_enum_int"
   external get_flags_int : t -> int = "ml_g_value_get_flags_int"
   external set_flags_int : t -> int -> unit = "ml_g_value_set_flags_int"
-  external get_boxed : t -> 'a obj = "ml_g_value_get_boxed"
-  external set_boxed : t -> 'a obj -> unit = "ml_g_value_set_boxed"
+  external get_boxed : t -> 'a record = "ml_g_value_get_boxed"
+  external set_boxed : t -> 'a record -> unit = "ml_g_value_set_boxed"
   external get_object : t -> g_type -> 'a obj option = "ml_g_value_get_object"
 
   external set_object_internal : t -> 'a obj -> g_type -> unit
