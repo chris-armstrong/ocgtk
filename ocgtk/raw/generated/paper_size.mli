@@ -11,9 +11,9 @@
     The [GtkPaperSize] object stores not only the dimensions (width and height)
     of a paper size and its name, it also provides default print margins.
 
-    The class built on this module is in {!Ocgtk.Paper_size}. *)
+    Layer 2 code can use {!Ocgtk.Paper_size}, with the same [t]. *)
 
-type t = [ `paper_size ] Gobject.obj
+type t = [ `gtk_paper_size ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_paper_size_get_type"
 

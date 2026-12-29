@@ -5,8 +5,8 @@
     {{!Ocgtk.Raw.Recent_manager.val-add_full}[gtk_recent_manager_add_full ()]}
     when registering a recently used resource.
 
-    The class built on this module is in {!Ocgtk.Recent_data}. *)
+    Layer 2 code can use {!Ocgtk.Recent_data}, with the same [t]. *)
 
-type t = [ `recent_data ] Gobject.obj
+type t = [ `gtk_recent_data ] Gobject.record
 
 (* Methods *)

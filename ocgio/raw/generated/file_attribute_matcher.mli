@@ -3,9 +3,9 @@
 
 (** Determines if a string matches a file attribute.
 
-    The class built on this module is in {!Ocgio.File_attribute_matcher}. *)
+    Layer 2 code can use {!Ocgio.File_attribute_matcher}, with the same [t]. *)
 
-type t = [ `file_attribute_matcher ] Gobject.obj
+type t = [ `gio_file_attribute_matcher ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t
   = "ml_gio_file_attribute_matcher_get_type"

@@ -428,7 +428,7 @@ class type text_view_t = object
 
       The context may be replaced when CSS changes occur. *)
 
-  method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option
+  method get_tabs : unit -> Ocpango.Raw.Tab_array.t option
   (** Gets the default tabs for [text_view].
 
       Tags in the buffer may override the defaults. The returned array will be
@@ -662,7 +662,7 @@ class type text_view_t = object
       Note that this function is confusingly named. In CSS terms, the value set
       here is padding. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t -> unit
   (** Sets the default tab stops for paragraphs in [text_view].
 
       Tags in the buffer may override the default. *)

@@ -4,9 +4,9 @@
 (** Contains the metadata associated with an item in the recently used files
     list.
 
-    The class built on this module is in {!Ocgtk.Recent_info}. *)
+    Layer 2 code can use {!Ocgtk.Recent_info}, with the same [t]. *)
 
-type t = [ `recent_info ] Gobject.obj
+type t = [ `gtk_recent_info ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_recent_info_get_type"
 

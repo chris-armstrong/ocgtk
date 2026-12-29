@@ -3,7 +3,7 @@
 
 (** A 3D box, described as the volume between a minimum and a maximum vertices.
 
-    The class built on this module is in {!Ocgraphene.Box}. *)
+    Layer 2 code can use {!Ocgraphene.Box}, with the same [t]. *)
 
 include module type of struct
   include Box_and__sphere.Box

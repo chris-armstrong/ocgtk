@@ -53,7 +53,7 @@ class type renderer_t = object
       destroying the renderer. *)
 
   method render :
-    Render_node.render_node_t -> Occairo.Region.region_t option -> unit
+    Render_node.render_node_t -> Occairo.Raw.Region.t option -> unit
   (** Renders the scene graph, described by a tree of [GskRenderNode] instances
       to the renderer's surface, ensuring that the given region gets redrawn.
 
@@ -69,7 +69,7 @@ class type renderer_t = object
 
   method render_texture :
     Render_node.render_node_t ->
-    Ocgraphene.Rect.rect_t option ->
+    Ocgraphene.Raw.Rect.t option ->
     Ocgdk.Texture.texture_t
   (** Renders a scene graph, described by a tree of [GskRenderNode] instances,
       to a texture.

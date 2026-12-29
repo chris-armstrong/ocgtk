@@ -15,9 +15,9 @@
     internally operate on a normalized copy; all functions returning a
     #graphene_rect_t will always return a normalized rectangle.
 
-    The class built on this module is in {!Ocgraphene.Rect}. *)
+    Layer 2 code can use {!Ocgraphene.Rect}, with the same [t]. *)
 
-type t = [ `rect ] Gobject.obj
+type t = [ `graphene_rect ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_rect_get_type"
 

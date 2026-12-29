@@ -3,8 +3,8 @@
 
 (** The shadow parameters in a shadow node.
 
-    The class built on this module is in {!Ocgsk.Shadow}. *)
+    Layer 2 code can use {!Ocgsk.Shadow}, with the same [t]. *)
 
-type t = [ `shadow ] Gobject.obj
+type t = [ `gsk_shadow ] Gobject.record
 
 (* Methods *)

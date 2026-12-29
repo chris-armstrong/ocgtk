@@ -3,9 +3,9 @@
 
 (** Information about a method on a D-Bus interface.
 
-    The class built on this module is in {!Ocgio.D_bus_method_info}. *)
+    Layer 2 code can use {!Ocgio.D_bus_method_info}, with the same [t]. *)
 
-type t = [ `d_bus_method_info ] Gobject.obj
+type t = [ `gio_d_bus_method_info ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gio_d_bus_method_info_get_type"
 

@@ -10,9 +10,9 @@
     The contents of the #graphene_vec3_t structure are private and should never
     be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Vec3}. *)
+    Layer 2 code can use {!Ocgraphene.Vec3}, with the same [t]. *)
 module rec Vec3 : sig
-  type t = [ `vec3 ] Gobject.obj
+  type t = [ `graphene_vec3 ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec3_get_type"
 
@@ -131,9 +131,9 @@ end
     The contents of the #graphene_vec4_t structure are private and should never
     be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Vec4}. *)
+    Layer 2 code can use {!Ocgraphene.Vec4}, with the same [t]. *)
 and Vec4 : sig
-  type t = [ `vec4 ] Gobject.obj
+  type t = [ `graphene_vec4 ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec4_get_type"
 

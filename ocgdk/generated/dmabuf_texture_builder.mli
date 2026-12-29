@@ -115,7 +115,7 @@ class type dmabuf_texture_builder_t = object
   method get_stride : int -> int
   (** Gets the stride value for a plane. *)
 
-  method get_update_region : unit -> Occairo.Region.region_t option
+  method get_update_region : unit -> Occairo.Raw.Region.t option
   (** Gets the region previously set via
       [gdk_dmabuf_texture_builder_set_update_region ()] or [None] if none was
       set. *)
@@ -177,7 +177,7 @@ class type dmabuf_texture_builder_t = object
       The stride must be set for all planes before calling
       [Gdk.DmabufTextureBuilder.build]. *)
 
-  method set_update_region : Occairo.Region.region_t option -> unit
+  method set_update_region : Occairo.Raw.Region.t option -> unit
   (** Sets the region to be updated by this texture. Together with
       [Gdk.DmabufTextureBuilder:update-texture] this describes an update of a
       previous texture.

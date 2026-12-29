@@ -85,7 +85,6 @@ class color_button (obj : Raw.Color_button.t) : color_button_t =
 
 let new_ () : color_button_t = new color_button (Raw.Color_button.new_ ())
 
-let new_with_rgba (rgba : Ocgdk.Rgb_a.rgb_a_t) : color_button_t =
-  let rgba = rgba#as_rgb_a in
+let new_with_rgba (rgba : Ocgdk.Raw.Rgb_a.t) : color_button_t =
   let obj_ = Raw.Color_button.new_with_rgba rgba in
   new color_button obj_

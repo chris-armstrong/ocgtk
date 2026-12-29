@@ -9,7 +9,7 @@ class type print_context_t = object
   (** Creates a new [PangoLayout] that is suitable for use with the
       [GtkPrintContext]. *)
 
-  method get_cairo_context : unit -> Occairo.Context.context_t
+  method get_cairo_context : unit -> Occairo.Raw.Context.t
   (** Obtains the cairo context that is associated with the [GtkPrintContext].
   *)
 
@@ -35,7 +35,7 @@ class type print_context_t = object
   method get_width : unit -> float
   (** Obtains the width of the [GtkPrintContext], in pixels. *)
 
-  method set_cairo_context : Occairo.Context.context_t -> float -> float -> unit
+  method set_cairo_context : Occairo.Raw.Context.t -> float -> float -> unit
   (** Sets a new cairo context on a print context.
 
       This function is intended to be used when implementing an internal print
@@ -58,9 +58,8 @@ class print_context (obj : Raw.Print_context.t) : print_context_t =
       fun () ->
         new Ocpango.Layout.layout (Raw.Print_context.create_pango_layout obj)
 
-    method get_cairo_context : unit -> Occairo.Context.context_t =
-      fun () ->
-        new Occairo.Context.context (Raw.Print_context.get_cairo_context obj)
+    method get_cairo_context : unit -> Occairo.Raw.Context.t =
+      fun () -> Raw.Print_context.get_cairo_context obj
 
     method get_dpi_x : unit -> float = fun () -> Raw.Print_context.get_dpi_x obj
     method get_dpi_y : unit -> float = fun () -> Raw.Print_context.get_dpi_y obj
@@ -77,10 +76,8 @@ class print_context (obj : Raw.Print_context.t) : print_context_t =
 
     method get_width : unit -> float = fun () -> Raw.Print_context.get_width obj
 
-    method set_cairo_context :
-        Occairo.Context.context_t -> float -> float -> unit =
+    method set_cairo_context : Occairo.Raw.Context.t -> float -> float -> unit =
       fun cr dpi_x dpi_y ->
-        let cr = cr#as_context in
         Raw.Print_context.set_cairo_context obj cr dpi_x dpi_y
 
     method as_print_context = obj

@@ -17,14 +17,14 @@ class type cairo_node_t = object
 
   (** {2:methods Methods} *)
 
-  method get_draw_context : unit -> Occairo.Context.context_t
+  method get_draw_context : unit -> Occairo.Raw.Context.t
   (** Creates a Cairo context for drawing using the surface associated to the
       render node.
 
       If no surface exists yet, a surface will be created optimized for
       rendering to [renderer]. *)
 
-  method get_surface : unit -> Occairo.Surface.surface_t
+  method get_surface : unit -> Occairo.Raw.Surface.t
   (** Retrieves the Cairo surface used by the render node. *)
 
   (** {2:conversions Conversions} *)
@@ -37,7 +37,7 @@ class cairo_node : Raw.Cairo_node.t -> cairo_node_t
 
 (** {1:constructors Constructors} *)
 
-val new_ : Ocgraphene.Rect.rect_t -> cairo_node_t
+val new_ : Ocgraphene.Raw.Rect.t -> cairo_node_t
 (** Creates a [GskRenderNode] that will render a cairo surface into the area
     given by [bounds].
 

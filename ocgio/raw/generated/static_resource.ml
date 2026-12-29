@@ -4,9 +4,9 @@
 (** [GStaticResource] is an opaque data structure and can only be accessed using
     the following functions.
 
-    The class built on this module is in {!Ocgio.Static_resource}. *)
+    Layer 2 code can use {!Ocgio.Static_resource}, with the same [t]. *)
 
-type t = [ `static_resource ] Gobject.obj
+type t = [ `gio_static_resource ] Gobject.record
 
 (* Methods *)
 

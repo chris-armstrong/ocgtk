@@ -19,7 +19,7 @@ class type print_context_t = object
   (** Creates a new [PangoLayout] that is suitable for use with the
       [GtkPrintContext]. *)
 
-  method get_cairo_context : unit -> Occairo.Context.context_t
+  method get_cairo_context : unit -> Occairo.Raw.Context.t
   (** Obtains the cairo context that is associated with the [GtkPrintContext].
   *)
 
@@ -45,7 +45,7 @@ class type print_context_t = object
   method get_width : unit -> float
   (** Obtains the width of the [GtkPrintContext], in pixels. *)
 
-  method set_cairo_context : Occairo.Context.context_t -> float -> float -> unit
+  method set_cairo_context : Occairo.Raw.Context.t -> float -> float -> unit
   (** Sets a new cairo context on a print context.
 
       This function is intended to be used when implementing an internal print

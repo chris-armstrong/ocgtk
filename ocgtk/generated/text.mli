@@ -274,7 +274,7 @@ class type text_t = object
 
       See [Gtk.Text.set_activates_default]. *)
 
-  method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option
+  method get_attributes : unit -> Ocpango.Raw.Attr_list.t option
   (** Gets the attribute list that was set on the text widget.
 
       See [Gtk.Text.set_attributes]. *)
@@ -325,7 +325,7 @@ class type text_t = object
   method get_propagate_text_width : unit -> bool
   (** Returns whether the text widget will grow and shrink with the content. *)
 
-  method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option
+  method get_tabs : unit -> Ocpango.Raw.Tab_array.t option
   (** Gets the tab stops for the text widget.
 
       See [Gtk.Text.set_tabs]. *)
@@ -358,7 +358,7 @@ class type text_t = object
       This usually means that the dialog containing [self] will be closed, since
       the default widget is usually one of the dialog buttons. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t option -> unit
   (** Apply attributes to the contents of the text widget. *)
 
   method set_buffer : Entry_buffer.entry_buffer_t -> unit
@@ -410,7 +410,7 @@ class type text_t = object
   method set_propagate_text_width : bool -> unit
   (** Sets whether the text widget should grow and shrink with the content. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t option -> unit
   (** Sets tab stops for the text widget. *)
 
   method set_truncate_multiline : bool -> unit

@@ -8,9 +8,9 @@
     [g_io_modules_load_all_in_directory_with_scope ()] or
     [g_io_modules_scan_all_in_directory_with_scope ()].
 
-    The class built on this module is in {!Ocgio.Io_module_scope}. *)
+    Layer 2 code can use {!Ocgio.Io_module_scope}, with the same [t]. *)
 
-type t = [ `io_module_scope ] Gobject.obj
+type t = [ `gio_io_module_scope ] Gobject.record
 
 (* Methods *)
 

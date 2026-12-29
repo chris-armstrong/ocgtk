@@ -4,19 +4,16 @@ class type snapshot_t = object
   (** {2:methods Methods} *)
 
   method append_border :
-    Ocgsk.Rounded_rect.rounded_rect_t ->
-    float array ->
-    Ocgdk.Raw.Rgb_a.t array ->
-    unit
+    Ocgsk.Raw.Rounded_rect.t -> float array -> Ocgdk.Raw.Rgb_a.t array -> unit
   (** Appends a stroked border rectangle inside the given [outline].
 
       The four sides of the border can have different widths and colors. *)
 
-  method append_cairo : Ocgraphene.Rect.rect_t -> Occairo.Context.context_t
+  method append_cairo : Ocgraphene.Raw.Rect.t -> Occairo.Raw.Context.t
   (** Creates a new [Gsk.CairoNode] and appends it to the current render node of
       [snapshot], without changing the current node. *)
 
-  method append_color : Ocgdk.Rgb_a.rgb_a_t -> Ocgraphene.Rect.rect_t -> unit
+  method append_color : Ocgdk.Raw.Rgb_a.t -> Ocgraphene.Raw.Rect.t -> unit
   (** Creates a new render node drawing the [color] into the given [bounds] and
       appends it to the current render node of [snapshot].
 
@@ -24,8 +21,8 @@ class type snapshot_t = object
   *)
 
   method append_conic_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
     float ->
     Ocgsk.Raw.Color_stop.t array ->
     Gsize.t ->
@@ -33,15 +30,15 @@ class type snapshot_t = object
   (** Appends a conic gradient node with the given stops to [snapshot]. *)
 
   method append_fill :
-    Ocgsk.Path.path_t -> Ocgsk.Enums.fillrule -> Ocgdk.Rgb_a.rgb_a_t -> unit
+    Ocgsk.Raw.Path.t -> Ocgsk.Enums.fillrule -> Ocgdk.Raw.Rgb_a.t -> unit
   (** A convenience method to fill a path with a color.
 
       See [Gtk.Snapshot.push_fill] if you need to fill a path with more complex
       content than a color. *)
 
   method append_inset_shadow :
-    Ocgsk.Rounded_rect.rounded_rect_t ->
-    Ocgdk.Rgb_a.rgb_a_t ->
+    Ocgsk.Raw.Rounded_rect.t ->
+    Ocgdk.Raw.Rgb_a.t ->
     float ->
     float ->
     float ->
@@ -49,7 +46,7 @@ class type snapshot_t = object
     unit
   (** Appends an inset shadow into the box given by [outline]. *)
 
-  method append_layout : Ocpango.Layout.layout_t -> Ocgdk.Rgb_a.rgb_a_t -> unit
+  method append_layout : Ocpango.Layout.layout_t -> Ocgdk.Raw.Rgb_a.t -> unit
   (** Creates render nodes for rendering [layout] in the given foregound [color]
       and appends them to the current node of [snapshot] without changing the
       current node. The current theme's foreground color for a widget can be
@@ -59,9 +56,9 @@ class type snapshot_t = object
       may not be added to the [snapshot]. *)
 
   method append_linear_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
+    Ocgraphene.Raw.Point.t ->
     Ocgsk.Raw.Color_stop.t array ->
     Gsize.t ->
     unit
@@ -75,8 +72,8 @@ class type snapshot_t = object
       initial node. *)
 
   method append_outset_shadow :
-    Ocgsk.Rounded_rect.rounded_rect_t ->
-    Ocgdk.Rgb_a.rgb_a_t ->
+    Ocgsk.Raw.Rounded_rect.t ->
+    Ocgdk.Raw.Rgb_a.t ->
     float ->
     float ->
     float ->
@@ -85,8 +82,8 @@ class type snapshot_t = object
   (** Appends an outset shadow node around the box given by [outline]. *)
 
   method append_radial_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
     float ->
     float ->
     float ->
@@ -97,9 +94,9 @@ class type snapshot_t = object
   (** Appends a radial gradient node with the given stops to [snapshot]. *)
 
   method append_repeating_linear_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
+    Ocgraphene.Raw.Point.t ->
     Ocgsk.Raw.Color_stop.t array ->
     Gsize.t ->
     unit
@@ -107,8 +104,8 @@ class type snapshot_t = object
       [snapshot]. *)
 
   method append_repeating_radial_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
     float ->
     float ->
     float ->
@@ -122,7 +119,7 @@ class type snapshot_t = object
   method append_scaled_texture :
     Ocgdk.Texture.texture_t ->
     Ocgsk.Enums.scalingfilter ->
-    Ocgraphene.Rect.rect_t ->
+    Ocgraphene.Raw.Rect.t ->
     unit
   (** Creates a new render node drawing the [texture] into the given [bounds]
       and appends it to the current render node of [snapshot].
@@ -131,14 +128,14 @@ class type snapshot_t = object
       control about how the filter that is used when scaling. *)
 
   method append_stroke :
-    Ocgsk.Path.path_t -> Ocgsk.Stroke.stroke_t -> Ocgdk.Rgb_a.rgb_a_t -> unit
+    Ocgsk.Raw.Path.t -> Ocgsk.Raw.Stroke.t -> Ocgdk.Raw.Rgb_a.t -> unit
   (** A convenience method to stroke a path with a color.
 
       See [Gtk.Snapshot.push_stroke] if you need to stroke a path with more
       complex content than a color. *)
 
   method append_texture :
-    Ocgdk.Texture.texture_t -> Ocgraphene.Rect.rect_t -> unit
+    Ocgdk.Texture.texture_t -> Ocgraphene.Raw.Rect.t -> unit
   (** Creates a new render node drawing the [texture] into the given [bounds]
       and appends it to the current render node of [snapshot].
 
@@ -177,13 +174,13 @@ class type snapshot_t = object
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
-  method push_clip : Ocgraphene.Rect.rect_t -> unit
+  method push_clip : Ocgraphene.Raw.Rect.t -> unit
   (** Clips an image to a rectangle.
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
   method push_color_matrix :
-    Ocgraphene.Matrix.matrix_t -> Ocgraphene.Vec4.vec4_t -> unit
+    Ocgraphene.Raw.Matrix.t -> Ocgraphene.Raw.Vec4.t -> unit
   (** Modifies the colors of an image by applying an affine transformation in
       RGB space.
 
@@ -197,10 +194,10 @@ class type snapshot_t = object
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
   method push_component_transfer :
-    Ocgsk.Component_transfer.component_transfer_t ->
-    Ocgsk.Component_transfer.component_transfer_t ->
-    Ocgsk.Component_transfer.component_transfer_t ->
-    Ocgsk.Component_transfer.component_transfer_t ->
+    Ocgsk.Raw.Component_transfer.t ->
+    Ocgsk.Raw.Component_transfer.t ->
+    Ocgsk.Raw.Component_transfer.t ->
+    Ocgsk.Raw.Component_transfer.t ->
     unit
   (** Modifies the colors of an image by applying a transfer function for each
       component.
@@ -220,7 +217,7 @@ class type snapshot_t = object
       Calling this function requires two subsequent calls to [Gtk.Snapshot.pop].
   *)
 
-  method push_fill : Ocgsk.Path.path_t -> Ocgsk.Enums.fillrule -> unit
+  method push_fill : Ocgsk.Raw.Path.t -> Ocgsk.Enums.fillrule -> unit
   (** Fills the area given by [path] and [fill_rule] with an image and discards
       everything outside of it.
 
@@ -231,10 +228,7 @@ class type snapshot_t = object
   *)
 
   method push_gl_shader :
-    Ocgsk.Gl_shader.gl_shader_t ->
-    Ocgraphene.Rect.rect_t ->
-    Glib_bytes.t ->
-    unit
+    Ocgsk.Gl_shader.gl_shader_t -> Ocgraphene.Raw.Rect.t -> Glib_bytes.t -> unit
   (** Push a [Gsk.GLShaderNode].
 
       The node uses the given [Gsk.GLShader] and uniform values Additionally
@@ -284,12 +278,12 @@ class type snapshot_t = object
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
   method push_repeat :
-    Ocgraphene.Rect.rect_t -> Ocgraphene.Rect.rect_t option -> unit
+    Ocgraphene.Raw.Rect.t -> Ocgraphene.Raw.Rect.t option -> unit
   (** Creates a node that repeats the child node.
 
       The child is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
-  method push_rounded_clip : Ocgsk.Rounded_rect.rounded_rect_t -> unit
+  method push_rounded_clip : Ocgsk.Raw.Rounded_rect.t -> unit
   (** Clips an image to a rounded rectangle.
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
@@ -299,7 +293,7 @@ class type snapshot_t = object
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
-  method push_stroke : Ocgsk.Path.path_t -> Ocgsk.Stroke.stroke_t -> unit
+  method push_stroke : Ocgsk.Raw.Path.t -> Ocgsk.Raw.Stroke.t -> unit
   (** Strokes the given [path] with the attributes given by [stroke] and an
       image.
 
@@ -362,7 +356,7 @@ class type snapshot_t = object
       To rotate around axes other than the Z axis, use
       [Gsk.Transform.rotate_3d]. *)
 
-  method rotate_3d : float -> Ocgraphene.Vec3.vec3_t -> unit
+  method rotate_3d : float -> Ocgraphene.Raw.Vec3.t -> unit
   (** Rotates [snapshot]'s coordinate system by [angle] degrees around [axis].
 
       For a rotation in 2D space, use [Gsk.Transform.rotate]. *)
@@ -401,7 +395,7 @@ class type snapshot_t = object
       [GObject.Object.unref]. *)
 
   method to_paintable :
-    Ocgraphene.Size.size_t option -> Ocgdk.Paintable.paintable_t option
+    Ocgraphene.Raw.Size.t option -> Ocgdk.Paintable.paintable_t option
   (** Returns a paintable encapsulating the render node that was constructed by
       [snapshot].
 
@@ -409,17 +403,17 @@ class type snapshot_t = object
       [snapshot]. The only function that should be called after this is
       [GObject.Object.unref]. *)
 
-  method transform : Ocgsk.Transform.transform_t option -> unit
+  method transform : Ocgsk.Raw.Transform.t option -> unit
   (** Transforms [snapshot]'s coordinate system with the given [transform]. *)
 
-  method transform_matrix : Ocgraphene.Matrix.matrix_t -> unit
+  method transform_matrix : Ocgraphene.Raw.Matrix.t -> unit
   (** Transforms [snapshot]'s coordinate system with the given [matrix]. *)
 
-  method translate : Ocgraphene.Point.point_t -> unit
+  method translate : Ocgraphene.Raw.Point.t -> unit
   (** Translates [snapshot]'s coordinate system by [point] in 2-dimensional
       space. *)
 
-  method translate_3d : Ocgraphene.Point3_d.point3_d_t -> unit
+  method translate_3d : Ocgraphene.Raw.Point3_d.t -> unit
   (** Translates [snapshot]'s coordinate system by [point]. *)
 end
 
@@ -429,79 +423,61 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
     inherit Ocgdk.Snapshot.snapshot (obj :> Ocgdk.Raw.Snapshot.t)
 
     method append_border :
-        Ocgsk.Rounded_rect.rounded_rect_t ->
+        Ocgsk.Raw.Rounded_rect.t ->
         float array ->
         Ocgdk.Raw.Rgb_a.t array ->
         unit =
       fun outline border_width border_color ->
-        let outline = outline#as_rounded_rect in
         Raw.Snapshot.append_border obj outline border_width border_color
 
-    method append_cairo : Ocgraphene.Rect.rect_t -> Occairo.Context.context_t =
-      fun bounds ->
-        let bounds = bounds#as_rect in
-        new Occairo.Context.context (Raw.Snapshot.append_cairo obj bounds)
+    method append_cairo : Ocgraphene.Raw.Rect.t -> Occairo.Raw.Context.t =
+      fun bounds -> Raw.Snapshot.append_cairo obj bounds
 
-    method append_color : Ocgdk.Rgb_a.rgb_a_t -> Ocgraphene.Rect.rect_t -> unit
-        =
-      fun color bounds ->
-        let color = color#as_rgb_a in
-        let bounds = bounds#as_rect in
-        Raw.Snapshot.append_color obj color bounds
+    method append_color : Ocgdk.Raw.Rgb_a.t -> Ocgraphene.Raw.Rect.t -> unit =
+      fun color bounds -> Raw.Snapshot.append_color obj color bounds
 
     method append_conic_gradient :
-        Ocgraphene.Rect.rect_t ->
-        Ocgraphene.Point.point_t ->
+        Ocgraphene.Raw.Rect.t ->
+        Ocgraphene.Raw.Point.t ->
         float ->
         Ocgsk.Raw.Color_stop.t array ->
         Gsize.t ->
         unit =
       fun bounds center rotation stops n_stops ->
-        let bounds = bounds#as_rect in
-        let center = center#as_point in
         Raw.Snapshot.append_conic_gradient obj bounds center rotation stops
           n_stops
 
     method append_fill :
-        Ocgsk.Path.path_t -> Ocgsk.Enums.fillrule -> Ocgdk.Rgb_a.rgb_a_t -> unit
-        =
+        Ocgsk.Raw.Path.t -> Ocgsk.Enums.fillrule -> Ocgdk.Raw.Rgb_a.t -> unit =
       fun path fill_rule color ->
-        let path = path#as_path in
-        let color = color#as_rgb_a in
         Raw.Snapshot.append_fill obj path fill_rule color
 
     method append_inset_shadow :
-        Ocgsk.Rounded_rect.rounded_rect_t ->
-        Ocgdk.Rgb_a.rgb_a_t ->
+        Ocgsk.Raw.Rounded_rect.t ->
+        Ocgdk.Raw.Rgb_a.t ->
         float ->
         float ->
         float ->
         float ->
         unit =
       fun outline color dx dy spread blur_radius ->
-        let outline = outline#as_rounded_rect in
-        let color = color#as_rgb_a in
         Raw.Snapshot.append_inset_shadow obj outline color dx dy spread
           blur_radius
 
-    method append_layout :
-        Ocpango.Layout.layout_t -> Ocgdk.Rgb_a.rgb_a_t -> unit =
+    method append_layout : Ocpango.Layout.layout_t -> Ocgdk.Raw.Rgb_a.t -> unit
+        =
       fun layout color ->
         let layout = layout#as_layout in
-        let color = color#as_rgb_a in
         Raw.Snapshot.append_layout obj layout color
 
     method append_linear_gradient :
-        Ocgraphene.Rect.rect_t ->
-        Ocgraphene.Point.point_t ->
-        Ocgraphene.Point.point_t ->
+        Ocgraphene.Raw.Rect.t ->
+        Ocgraphene.Raw.Point.t ->
+        Ocgraphene.Raw.Point.t ->
         Ocgsk.Raw.Color_stop.t array ->
         Gsize.t ->
         unit =
       fun bounds start_point end_point stops n_stops ->
-        let bounds = bounds#as_rect in
-        let start_point = start_point#as_point in
-        let end_point = end_point#as_point in
         Raw.Snapshot.append_linear_gradient obj bounds start_point end_point
           stops n_stops
 
@@ -511,22 +487,20 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
         Raw.Snapshot.append_node obj node
 
     method append_outset_shadow :
-        Ocgsk.Rounded_rect.rounded_rect_t ->
-        Ocgdk.Rgb_a.rgb_a_t ->
+        Ocgsk.Raw.Rounded_rect.t ->
+        Ocgdk.Raw.Rgb_a.t ->
         float ->
         float ->
         float ->
         float ->
         unit =
       fun outline color dx dy spread blur_radius ->
-        let outline = outline#as_rounded_rect in
-        let color = color#as_rgb_a in
         Raw.Snapshot.append_outset_shadow obj outline color dx dy spread
           blur_radius
 
     method append_radial_gradient :
-        Ocgraphene.Rect.rect_t ->
-        Ocgraphene.Point.point_t ->
+        Ocgraphene.Raw.Rect.t ->
+        Ocgraphene.Raw.Point.t ->
         float ->
         float ->
         float ->
@@ -535,28 +509,23 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
         Gsize.t ->
         unit =
       fun bounds center hradius vradius start end_ stops n_stops ->
-        let bounds = bounds#as_rect in
-        let center = center#as_point in
         Raw.Snapshot.append_radial_gradient obj bounds center hradius vradius
           start end_ stops n_stops
 
     method append_repeating_linear_gradient :
-        Ocgraphene.Rect.rect_t ->
-        Ocgraphene.Point.point_t ->
-        Ocgraphene.Point.point_t ->
+        Ocgraphene.Raw.Rect.t ->
+        Ocgraphene.Raw.Point.t ->
+        Ocgraphene.Raw.Point.t ->
         Ocgsk.Raw.Color_stop.t array ->
         Gsize.t ->
         unit =
       fun bounds start_point end_point stops n_stops ->
-        let bounds = bounds#as_rect in
-        let start_point = start_point#as_point in
-        let end_point = end_point#as_point in
         Raw.Snapshot.append_repeating_linear_gradient obj bounds start_point
           end_point stops n_stops
 
     method append_repeating_radial_gradient :
-        Ocgraphene.Rect.rect_t ->
-        Ocgraphene.Point.point_t ->
+        Ocgraphene.Raw.Rect.t ->
+        Ocgraphene.Raw.Point.t ->
         float ->
         float ->
         float ->
@@ -565,37 +534,26 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
         Gsize.t ->
         unit =
       fun bounds center hradius vradius start end_ stops n_stops ->
-        let bounds = bounds#as_rect in
-        let center = center#as_point in
         Raw.Snapshot.append_repeating_radial_gradient obj bounds center hradius
           vradius start end_ stops n_stops
 
     method append_scaled_texture :
         Ocgdk.Texture.texture_t ->
         Ocgsk.Enums.scalingfilter ->
-        Ocgraphene.Rect.rect_t ->
+        Ocgraphene.Raw.Rect.t ->
         unit =
       fun texture filter bounds ->
         let texture = texture#as_texture in
-        let bounds = bounds#as_rect in
         Raw.Snapshot.append_scaled_texture obj texture filter bounds
 
     method append_stroke :
-        Ocgsk.Path.path_t ->
-        Ocgsk.Stroke.stroke_t ->
-        Ocgdk.Rgb_a.rgb_a_t ->
-        unit =
-      fun path stroke color ->
-        let path = path#as_path in
-        let stroke = stroke#as_stroke in
-        let color = color#as_rgb_a in
-        Raw.Snapshot.append_stroke obj path stroke color
+        Ocgsk.Raw.Path.t -> Ocgsk.Raw.Stroke.t -> Ocgdk.Raw.Rgb_a.t -> unit =
+      fun path stroke color -> Raw.Snapshot.append_stroke obj path stroke color
 
     method append_texture :
-        Ocgdk.Texture.texture_t -> Ocgraphene.Rect.rect_t -> unit =
+        Ocgdk.Texture.texture_t -> Ocgraphene.Raw.Rect.t -> unit =
       fun texture bounds ->
         let texture = texture#as_texture in
-        let bounds = bounds#as_rect in
         Raw.Snapshot.append_texture obj texture bounds
 
     method gl_shader_pop_texture : unit -> unit =
@@ -612,47 +570,36 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
     method push_blur : float -> unit =
       fun radius -> Raw.Snapshot.push_blur obj radius
 
-    method push_clip : Ocgraphene.Rect.rect_t -> unit =
-      fun bounds ->
-        let bounds = bounds#as_rect in
-        Raw.Snapshot.push_clip obj bounds
+    method push_clip : Ocgraphene.Raw.Rect.t -> unit =
+      fun bounds -> Raw.Snapshot.push_clip obj bounds
 
     method push_color_matrix :
-        Ocgraphene.Matrix.matrix_t -> Ocgraphene.Vec4.vec4_t -> unit =
+        Ocgraphene.Raw.Matrix.t -> Ocgraphene.Raw.Vec4.t -> unit =
       fun color_matrix color_offset ->
-        let color_matrix = color_matrix#as_matrix in
-        let color_offset = color_offset#as_vec4 in
         Raw.Snapshot.push_color_matrix obj color_matrix color_offset
 
     method push_component_transfer :
-        Ocgsk.Component_transfer.component_transfer_t ->
-        Ocgsk.Component_transfer.component_transfer_t ->
-        Ocgsk.Component_transfer.component_transfer_t ->
-        Ocgsk.Component_transfer.component_transfer_t ->
+        Ocgsk.Raw.Component_transfer.t ->
+        Ocgsk.Raw.Component_transfer.t ->
+        Ocgsk.Raw.Component_transfer.t ->
+        Ocgsk.Raw.Component_transfer.t ->
         unit =
       fun red green blue alpha ->
-        let red = red#as_component_transfer in
-        let green = green#as_component_transfer in
-        let blue = blue#as_component_transfer in
-        let alpha = alpha#as_component_transfer in
         Raw.Snapshot.push_component_transfer obj red green blue alpha
 
     method push_cross_fade : float -> unit =
       fun progress -> Raw.Snapshot.push_cross_fade obj progress
 
-    method push_fill : Ocgsk.Path.path_t -> Ocgsk.Enums.fillrule -> unit =
-      fun path fill_rule ->
-        let path = path#as_path in
-        Raw.Snapshot.push_fill obj path fill_rule
+    method push_fill : Ocgsk.Raw.Path.t -> Ocgsk.Enums.fillrule -> unit =
+      fun path fill_rule -> Raw.Snapshot.push_fill obj path fill_rule
 
     method push_gl_shader :
         Ocgsk.Gl_shader.gl_shader_t ->
-        Ocgraphene.Rect.rect_t ->
+        Ocgraphene.Raw.Rect.t ->
         Glib_bytes.t ->
         unit =
       fun shader bounds take_args ->
         let shader = shader#as_gl_shader in
-        let bounds = bounds#as_rect in
         Raw.Snapshot.push_gl_shader obj shader bounds take_args
 
     method push_mask : Ocgsk.Enums.maskmode -> unit =
@@ -662,25 +609,18 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
       fun opacity -> Raw.Snapshot.push_opacity obj opacity
 
     method push_repeat :
-        Ocgraphene.Rect.rect_t -> Ocgraphene.Rect.rect_t option -> unit =
+        Ocgraphene.Raw.Rect.t -> Ocgraphene.Raw.Rect.t option -> unit =
       fun bounds child_bounds ->
-        let bounds = bounds#as_rect in
-        let child_bounds = Option.map (fun c -> c#as_rect) child_bounds in
         Raw.Snapshot.push_repeat obj bounds child_bounds
 
-    method push_rounded_clip : Ocgsk.Rounded_rect.rounded_rect_t -> unit =
-      fun bounds ->
-        let bounds = bounds#as_rounded_rect in
-        Raw.Snapshot.push_rounded_clip obj bounds
+    method push_rounded_clip : Ocgsk.Raw.Rounded_rect.t -> unit =
+      fun bounds -> Raw.Snapshot.push_rounded_clip obj bounds
 
     method push_shadow : Ocgsk.Raw.Shadow.t array -> Gsize.t -> unit =
       fun shadow n_shadows -> Raw.Snapshot.push_shadow obj shadow n_shadows
 
-    method push_stroke : Ocgsk.Path.path_t -> Ocgsk.Stroke.stroke_t -> unit =
-      fun path stroke ->
-        let path = path#as_path in
-        let stroke = stroke#as_stroke in
-        Raw.Snapshot.push_stroke obj path stroke
+    method push_stroke : Ocgsk.Raw.Path.t -> Ocgsk.Raw.Stroke.t -> unit =
+      fun path stroke -> Raw.Snapshot.push_stroke obj path stroke
 
     method render_background :
         Style_context.style_context_t ->
@@ -743,10 +683,8 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
     method restore : unit -> unit = fun () -> Raw.Snapshot.restore obj
     method rotate : float -> unit = fun angle -> Raw.Snapshot.rotate obj angle
 
-    method rotate_3d : float -> Ocgraphene.Vec3.vec3_t -> unit =
-      fun angle axis ->
-        let axis = axis#as_vec3 in
-        Raw.Snapshot.rotate_3d obj angle axis
+    method rotate_3d : float -> Ocgraphene.Raw.Vec3.t -> unit =
+      fun angle axis -> Raw.Snapshot.rotate_3d obj angle axis
 
     method save : unit -> unit = fun () -> Raw.Snapshot.save obj
 
@@ -764,32 +702,23 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
           (Raw.Snapshot.to_node obj)
 
     method to_paintable :
-        Ocgraphene.Size.size_t option -> Ocgdk.Paintable.paintable_t option =
+        Ocgraphene.Raw.Size.t option -> Ocgdk.Paintable.paintable_t option =
       fun size ->
-        let size = Option.map (fun c -> c#as_size) size in
         Option.map
           (fun ret -> new Ocgdk.Paintable.paintable ret)
           (Raw.Snapshot.to_paintable obj size)
 
-    method transform : Ocgsk.Transform.transform_t option -> unit =
-      fun transform ->
-        let transform = Option.map (fun c -> c#as_transform) transform in
-        Raw.Snapshot.transform obj transform
+    method transform : Ocgsk.Raw.Transform.t option -> unit =
+      fun transform -> Raw.Snapshot.transform obj transform
 
-    method transform_matrix : Ocgraphene.Matrix.matrix_t -> unit =
-      fun matrix ->
-        let matrix = matrix#as_matrix in
-        Raw.Snapshot.transform_matrix obj matrix
+    method transform_matrix : Ocgraphene.Raw.Matrix.t -> unit =
+      fun matrix -> Raw.Snapshot.transform_matrix obj matrix
 
-    method translate : Ocgraphene.Point.point_t -> unit =
-      fun point ->
-        let point = point#as_point in
-        Raw.Snapshot.translate obj point
+    method translate : Ocgraphene.Raw.Point.t -> unit =
+      fun point -> Raw.Snapshot.translate obj point
 
-    method translate_3d : Ocgraphene.Point3_d.point3_d_t -> unit =
-      fun point ->
-        let point = point#as_point3_d in
-        Raw.Snapshot.translate_3d obj point
+    method translate_3d : Ocgraphene.Raw.Point3_d.t -> unit =
+      fun point -> Raw.Snapshot.translate_3d obj point
   end
 
 let new_ () : snapshot_t = new snapshot (Raw.Snapshot.new_ ())

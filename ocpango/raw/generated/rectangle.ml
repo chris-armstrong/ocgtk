@@ -7,8 +7,8 @@
     of a single glyph or section of text. (See, for instance,
     {{!Ocpango.Raw.Font.val-get_glyph_extents}[Pango.Font.get_glyph_extents]}.)
 
-    The class built on this module is in {!Ocpango.Rectangle}. *)
+    Layer 2 code can use {!Ocpango.Rectangle}, with the same [t]. *)
 
-type t = [ `rectangle ] Gobject.obj
+type t = [ `pango_rectangle ] Gobject.record
 
 (* Methods *)

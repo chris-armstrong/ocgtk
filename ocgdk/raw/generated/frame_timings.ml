@@ -10,9 +10,9 @@
     of video with the event or audio streams, and for measuring quality metrics
     for the application’s display, such as latency and jitter.
 
-    The class built on this module is in {!Ocgdk.Frame_timings}. *)
+    Layer 2 code can use {!Ocgdk.Frame_timings}, with the same [t]. *)
 
-type t = [ `frame_timings ] Gobject.obj
+type t = [ `gdk_frame_timings ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_frame_timings_get_type"
 

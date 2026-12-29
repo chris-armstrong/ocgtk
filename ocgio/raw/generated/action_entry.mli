@@ -11,8 +11,8 @@
 
     See [Gio.ActionMap.add_action_entries] for an example.
 
-    The class built on this module is in {!Ocgio.Action_entry}. *)
+    Layer 2 code can use {!Ocgio.Action_entry}, with the same [t]. *)
 
-type t = [ `action_entry ] Gobject.obj
+type t = [ `gio_action_entry ] Gobject.record
 
 (* Methods *)

@@ -1,5 +1,5 @@
 (* GENERATED CODE - DO NOT EDIT *)
-(* Shim module for TextMark from cyclic group Text_buffer_and__text_iter_and__text_mark *)
+(* Shim module for TextMark from cyclic group Text_buffer_and__text_mark *)
 
 (** Marks a position in a [GtkTextbuffer] that is preserved across
     modifications.
@@ -11,7 +11,7 @@
 
 (** {1:class Class} *)
 
-class type text_mark_t = Text_buffer_and__text_iter_and__text_mark.text_mark_t
+class type text_mark_t = Text_buffer_and__text_mark.text_mark_t
 (** {b The methods, signals and properties of a [TextMark].}
 
     Marks a position in a [GtkTextbuffer] that is preserved across

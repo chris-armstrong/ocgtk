@@ -3,9 +3,9 @@
 
 (** Contains information that is useful to compute the size of a drag surface.
 
-    The class built on this module is in {!Ocgdk.Drag_surface_size}. *)
+    Layer 2 code can use {!Ocgdk.Drag_surface_size}, with the same [t]. *)
 
-type t = [ `drag_surface_size ] Gobject.obj
+type t = [ `gdk_drag_surface_size ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_drag_surface_size_get_type"
 

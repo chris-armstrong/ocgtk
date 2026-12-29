@@ -13,9 +13,9 @@
     suitable for storing attributes for large amounts of text. In general, you
     should not use a single [PangoAttrList] for more than one paragraph of text.
 
-    The class built on this module is in {!Ocpango.Attr_list}. *)
+    Layer 2 code can use {!Ocpango.Attr_list}, with the same [t]. *)
 
-type t = [ `attr_list ] Gobject.obj
+type t = [ `pango_attr_list ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_attr_list_get_type"
 

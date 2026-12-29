@@ -67,9 +67,8 @@ end
      {{!Ocgdk.Device_pad.class-type-device_pad_t.method-get_group_n_modes}[Gdk.DevicePad.get_group_n_modes]}.\n\n\
      Each of the actions that a given button/strip/ring performs for a given \
      mode\n\
-     is defined by a \
-     {{!Ocgtk.Pad_action_entry.class-type-pad_action_entry_t}[Gtk.PadActionEntry]}. \
-     It contains an action name that\n\
+     is defined by a {{!Ocgtk.Pad_action_entry}[Gtk.PadActionEntry]}. It \
+     contains an action name that\n\
      will be looked up in the given \
      {{!Ocgio.Action_group.class-type-action_group_t}[Gio.ActionGroup]} and \
      activated whenever\n\
@@ -133,9 +132,8 @@ class pad_controller : Raw.Pad_controller.t -> pad_controller_t
  and\n\
  {{!Ocgdk.Device_pad.class-type-device_pad_t.method-get_group_n_modes}[Gdk.DevicePad.get_group_n_modes]}.\n\n\
  Each of the actions that a given button/strip/ring performs for a given mode\n\
- is defined by a \
- {{!Ocgtk.Pad_action_entry.class-type-pad_action_entry_t}[Gtk.PadActionEntry]}. \
- It contains an action name that\n\
+ is defined by a {{!Ocgtk.Pad_action_entry}[Gtk.PadActionEntry]}. It contains \
+ an action name that\n\
  will be looked up in the given \
  {{!Ocgio.Action_group.class-type-action_group_t}[Gio.ActionGroup]} and \
  activated whenever\n\

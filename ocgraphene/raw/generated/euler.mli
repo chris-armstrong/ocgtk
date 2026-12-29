@@ -6,7 +6,7 @@
     The contents of the #graphene_euler_t structure are private and should never
     be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Euler}. *)
+    Layer 2 code can use {!Ocgraphene.Euler}, with the same [t]. *)
 
 include module type of struct
   include

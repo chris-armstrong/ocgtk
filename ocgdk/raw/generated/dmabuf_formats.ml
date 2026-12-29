@@ -22,9 +22,9 @@
 
     Note that DMA buffers only exist on Linux.
 
-    The class built on this module is in {!Ocgdk.Dmabuf_formats}. *)
+    Layer 2 code can use {!Ocgdk.Dmabuf_formats}, with the same [t]. *)
 
-type t = [ `dmabuf_formats ] Gobject.obj
+type t = [ `gdk_dmabuf_formats ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_dmabuf_formats_get_type"
 

@@ -71,10 +71,10 @@ class type text_tag_t = object
   method set_background_full_height_set : bool -> unit
   (** Whether the [background-full-height] property is set. *)
 
-  method background_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method background_rgba : Ocgdk.Raw.Rgb_a.t
   (** Background color as a [GdkRGBA]. *)
 
-  method set_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Background color as a [GdkRGBA]. *)
 
   method background_set : bool
@@ -143,10 +143,10 @@ class type text_tag_t = object
      Note that the initial value of this property depends on\n\
      the internals of [PangoFontDescription]."]
 
-  method font_desc : Ocpango.Font_description.font_description_t
+  method font_desc : Ocpango.Raw.Font_description.t
   (** Font description as a [PangoFontDescription]. *)
 
-  method set_font_desc : Ocpango.Font_description.font_description_t -> unit
+  method set_font_desc : Ocpango.Raw.Font_description.t -> unit
   (** Font description as a [PangoFontDescription]. *)
 
   method font_features : string
@@ -164,10 +164,10 @@ class type text_tag_t = object
   method set_foreground : string -> unit
   (** Foreground color as a string. *)
 
-  method foreground_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method foreground_rgba : Ocgdk.Raw.Rgb_a.t
   (** Foreground color as a [GdkRGBA]. *)
 
-  method set_foreground_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_foreground_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Foreground color as a [GdkRGBA]. *)
 
   method foreground_set : bool
@@ -311,12 +311,12 @@ class type text_tag_t = object
   method set_overline : Ocpango.Enums.overline -> unit
   (** Style of overline for this text. *)
 
-  method overline_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method overline_rgba : Ocgdk.Raw.Rgb_a.t
   (** This property modifies the color of overlines.
 
       If not set, overlines will use the foreground color. *)
 
-  method set_overline_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_overline_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** This property modifies the color of overlines.
 
       If not set, overlines will use the foreground color. *)
@@ -336,10 +336,10 @@ class type text_tag_t = object
   method set_paragraph_background : string -> unit
   (** The paragraph background color as a string. *)
 
-  method paragraph_background_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method paragraph_background_rgba : Ocgdk.Raw.Rgb_a.t
   (** The paragraph background color as a [GdkRGBA]. *)
 
-  method set_paragraph_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_paragraph_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** The paragraph background color as a [GdkRGBA]. *)
 
   method paragraph_background_set : bool
@@ -494,12 +494,12 @@ class type text_tag_t = object
   method set_strikethrough : bool -> unit
   (** Whether to strike through the text. *)
 
-  method strikethrough_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method strikethrough_rgba : Ocgdk.Raw.Rgb_a.t
   (** This property modifies the color of strikeouts.
 
       If not set, strikeouts will use the foreground color. *)
 
-  method set_strikethrough_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_strikethrough_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** This property modifies the color of strikeouts.
 
       If not set, strikeouts will use the foreground color. *)
@@ -528,10 +528,10 @@ class type text_tag_t = object
   method set_style_set : bool -> unit
   (** Whether the [style] property is set. *)
 
-  method tabs : Ocpango.Tab_array.tab_array_t
+  method tabs : Ocpango.Raw.Tab_array.t
   (** Custom tabs for this text. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t -> unit
   (** Custom tabs for this text. *)
 
   method tabs_set : bool
@@ -558,7 +558,7 @@ class type text_tag_t = object
   method set_underline : Ocpango.Enums.underline -> unit
   (** Style of underline for this text. *)
 
-  method underline_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method underline_rgba : Ocgdk.Raw.Rgb_a.t
   (** This property modifies the color of underlines.
 
       If not set, underlines will use the foreground color.
@@ -567,7 +567,7 @@ class type text_tag_t = object
       color may be applied instead of the foreground. Setting this property will
       always override those defaults. *)
 
-  method set_underline_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_underline_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** This property modifies the color of underlines.
 
       If not set, underlines will use the foreground color.
@@ -679,12 +679,8 @@ class text_tag (obj : Raw.Text_tag.t) : text_tag_t =
     method set_background_full_height_set v =
       Raw.Text_tag.set_background_full_height_set obj v
 
-    method background_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Text_tag.get_background_rgba obj)
-
-    method set_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Text_tag.set_background_rgba obj v#as_rgb_a
-
+    method background_rgba = Raw.Text_tag.get_background_rgba obj
+    method set_background_rgba v = Raw.Text_tag.set_background_rgba obj v
     method background_set = Raw.Text_tag.get_background_set obj
     method set_background_set v = Raw.Text_tag.set_background_set obj v
     method direction = Raw.Text_tag.get_direction obj
@@ -703,26 +699,15 @@ class text_tag (obj : Raw.Text_tag.t) : text_tag_t =
     method set_family_set v = Raw.Text_tag.set_family_set obj v
     method font = Raw.Text_tag.get_font obj
     method set_font v = Raw.Text_tag.set_font obj v
-
-    method font_desc =
-      new Ocpango.Font_description.font_description
-        (Raw.Text_tag.get_font_desc obj)
-
-    method set_font_desc : Ocpango.Font_description.font_description_t -> unit =
-      fun v -> Raw.Text_tag.set_font_desc obj v#as_font_description
-
+    method font_desc = Raw.Text_tag.get_font_desc obj
+    method set_font_desc v = Raw.Text_tag.set_font_desc obj v
     method font_features = Raw.Text_tag.get_font_features obj
     method set_font_features v = Raw.Text_tag.set_font_features obj v
     method font_features_set = Raw.Text_tag.get_font_features_set obj
     method set_font_features_set v = Raw.Text_tag.set_font_features_set obj v
     method set_foreground v = Raw.Text_tag.set_foreground obj v
-
-    method foreground_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Text_tag.get_foreground_rgba obj)
-
-    method set_foreground_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Text_tag.set_foreground_rgba obj v#as_rgb_a
-
+    method foreground_rgba = Raw.Text_tag.get_foreground_rgba obj
+    method set_foreground_rgba v = Raw.Text_tag.set_foreground_rgba obj v
     method foreground_set = Raw.Text_tag.get_foreground_set obj
     method set_foreground_set v = Raw.Text_tag.set_foreground_set obj v
     method indent = Raw.Text_tag.get_indent obj
@@ -760,13 +745,8 @@ class text_tag (obj : Raw.Text_tag.t) : text_tag_t =
     method name = Raw.Text_tag.get_name obj
     method overline = Raw.Text_tag.get_overline obj
     method set_overline v = Raw.Text_tag.set_overline obj v
-
-    method overline_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Text_tag.get_overline_rgba obj)
-
-    method set_overline_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Text_tag.set_overline_rgba obj v#as_rgb_a
-
+    method overline_rgba = Raw.Text_tag.get_overline_rgba obj
+    method set_overline_rgba v = Raw.Text_tag.set_overline_rgba obj v
     method overline_rgba_set = Raw.Text_tag.get_overline_rgba_set obj
     method set_overline_rgba_set v = Raw.Text_tag.set_overline_rgba_set obj v
     method overline_set = Raw.Text_tag.get_overline_set obj
@@ -776,10 +756,10 @@ class text_tag (obj : Raw.Text_tag.t) : text_tag_t =
       Raw.Text_tag.set_paragraph_background obj v
 
     method paragraph_background_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Text_tag.get_paragraph_background_rgba obj)
+      Raw.Text_tag.get_paragraph_background_rgba obj
 
-    method set_paragraph_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Text_tag.set_paragraph_background_rgba obj v#as_rgb_a
+    method set_paragraph_background_rgba v =
+      Raw.Text_tag.set_paragraph_background_rgba obj v
 
     method paragraph_background_set =
       Raw.Text_tag.get_paragraph_background_set obj
@@ -840,13 +820,8 @@ class text_tag (obj : Raw.Text_tag.t) : text_tag_t =
     method set_stretch_set v = Raw.Text_tag.set_stretch_set obj v
     method strikethrough = Raw.Text_tag.get_strikethrough obj
     method set_strikethrough v = Raw.Text_tag.set_strikethrough obj v
-
-    method strikethrough_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Text_tag.get_strikethrough_rgba obj)
-
-    method set_strikethrough_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Text_tag.set_strikethrough_rgba obj v#as_rgb_a
-
+    method strikethrough_rgba = Raw.Text_tag.get_strikethrough_rgba obj
+    method set_strikethrough_rgba v = Raw.Text_tag.set_strikethrough_rgba obj v
     method strikethrough_rgba_set = Raw.Text_tag.get_strikethrough_rgba_set obj
 
     method set_strikethrough_rgba_set v =
@@ -858,11 +833,8 @@ class text_tag (obj : Raw.Text_tag.t) : text_tag_t =
     method set_style v = Raw.Text_tag.set_style obj v
     method style_set = Raw.Text_tag.get_style_set obj
     method set_style_set v = Raw.Text_tag.set_style_set obj v
-    method tabs = new Ocpango.Tab_array.tab_array (Raw.Text_tag.get_tabs obj)
-
-    method set_tabs : Ocpango.Tab_array.tab_array_t -> unit =
-      fun v -> Raw.Text_tag.set_tabs obj v#as_tab_array
-
+    method tabs = Raw.Text_tag.get_tabs obj
+    method set_tabs v = Raw.Text_tag.set_tabs obj v
     method tabs_set = Raw.Text_tag.get_tabs_set obj
     method set_tabs_set v = Raw.Text_tag.set_tabs_set obj v
     method text_transform = Raw.Text_tag.get_text_transform obj
@@ -871,13 +843,8 @@ class text_tag (obj : Raw.Text_tag.t) : text_tag_t =
     method set_text_transform_set v = Raw.Text_tag.set_text_transform_set obj v
     method underline = Raw.Text_tag.get_underline obj
     method set_underline v = Raw.Text_tag.set_underline obj v
-
-    method underline_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Text_tag.get_underline_rgba obj)
-
-    method set_underline_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Text_tag.set_underline_rgba obj v#as_rgb_a
-
+    method underline_rgba = Raw.Text_tag.get_underline_rgba obj
+    method set_underline_rgba v = Raw.Text_tag.set_underline_rgba obj v
     method underline_rgba_set = Raw.Text_tag.get_underline_rgba_set obj
     method set_underline_rgba_set v = Raw.Text_tag.set_underline_rgba_set obj v
     method underline_set = Raw.Text_tag.get_underline_set obj

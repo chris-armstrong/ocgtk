@@ -19,7 +19,7 @@ class type font_dialog_t = object
 
   method choose_font_finish :
     Ocgio.Async_result.async_result_t ->
-    (Ocpango.Font_description.font_description_t, GError.t) result
+    (Ocpango.Raw.Font_description.t, GError.t) result
   (** Finishes the [Gtk.FontDialog.choose_font] call.
 
       Note that this function returns a [Gtk.DialogError.DISMISSED] error if the
@@ -33,7 +33,7 @@ class type font_dialog_t = object
   (** Returns the fontmap from which fonts are selected, or [None] for the
       default fontmap. *)
 
-  method get_language : unit -> Ocpango.Language.language_t option
+  method get_language : unit -> Ocpango.Raw.Language.t option
   (** Returns the language for which font features are applied. *)
 
   method get_modal : unit -> bool
@@ -55,7 +55,7 @@ class type font_dialog_t = object
 
       If [fontmap] is [None], the default fontmap is used. *)
 
-  method set_language : Ocpango.Language.language_t -> unit
+  method set_language : Ocpango.Raw.Language.t -> unit
   (** Sets the language for which font features are applied. *)
 
   method set_modal : bool -> unit
@@ -93,12 +93,10 @@ class font_dialog (obj : Raw.Font_dialog.t) : font_dialog_t =
 
     method choose_font_finish :
         Ocgio.Async_result.async_result_t ->
-        (Ocpango.Font_description.font_description_t, GError.t) result =
+        (Ocpango.Raw.Font_description.t, GError.t) result =
       fun result ->
         let result = result#as_async_result in
-        Result.map
-          (fun ret -> new Ocpango.Font_description.font_description ret)
-          (Raw.Font_dialog.choose_font_finish obj result)
+        Raw.Font_dialog.choose_font_finish obj result
 
     method get_filter : unit -> Filter.filter_t option =
       fun () ->
@@ -112,11 +110,8 @@ class font_dialog (obj : Raw.Font_dialog.t) : font_dialog_t =
           (fun ret -> new Ocpango.Font_map.font_map ret)
           (Raw.Font_dialog.get_font_map obj)
 
-    method get_language : unit -> Ocpango.Language.language_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Language.language ret)
-          (Raw.Font_dialog.get_language obj)
+    method get_language : unit -> Ocpango.Raw.Language.t option =
+      fun () -> Raw.Font_dialog.get_language obj
 
     method get_modal : unit -> bool = fun () -> Raw.Font_dialog.get_modal obj
     method get_title : unit -> string = fun () -> Raw.Font_dialog.get_title obj
@@ -131,10 +126,8 @@ class font_dialog (obj : Raw.Font_dialog.t) : font_dialog_t =
         let fontmap = Option.map (fun c -> c#as_font_map) fontmap in
         Raw.Font_dialog.set_font_map obj fontmap
 
-    method set_language : Ocpango.Language.language_t -> unit =
-      fun language ->
-        let language = language#as_language in
-        Raw.Font_dialog.set_language obj language
+    method set_language : Ocpango.Raw.Language.t -> unit =
+      fun language -> Raw.Font_dialog.set_language obj language
 
     method set_modal : bool -> unit =
       fun modal -> Raw.Font_dialog.set_modal obj modal

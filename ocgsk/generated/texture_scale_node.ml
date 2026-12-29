@@ -31,9 +31,8 @@ class texture_scale_node (obj : Raw.Texture_scale_node.t) : texture_scale_node_t
     method as_texture_scale_node = obj
   end
 
-let new_ (texture : Ocgdk.Texture.texture_t) (bounds : Ocgraphene.Rect.rect_t)
+let new_ (texture : Ocgdk.Texture.texture_t) (bounds : Ocgraphene.Raw.Rect.t)
     (filter : Enums.scalingfilter) : texture_scale_node_t =
   let texture = texture#as_texture in
-  let bounds = bounds#as_rect in
   let obj_ = Raw.Texture_scale_node.new_ texture bounds filter in
   new texture_scale_node obj_

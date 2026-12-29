@@ -19,9 +19,9 @@
     {{!Ocgio.Raw.Socket_connectable}[Gio.SocketConnectable]} interface and not
     need to worry about [GSrvTarget] at all.
 
-    The class built on this module is in {!Ocgio.Srv_target}. *)
+    Layer 2 code can use {!Ocgio.Srv_target}, with the same [t]. *)
 
-type t = [ `srv_target ] Gobject.obj
+type t = [ `gio_srv_target ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gio_srv_target_get_type"
 

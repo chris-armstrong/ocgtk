@@ -17,7 +17,7 @@ class type text_node_t = object
 
   (** {2:methods Methods} *)
 
-  method get_color : unit -> Ocgdk.Rgb_a.rgb_a_t
+  method get_color : unit -> Ocgdk.Raw.Rgb_a.t
   (** Retrieves the color used by the text [node].
 
       The value returned by this function will not be correct if the render node
@@ -29,7 +29,7 @@ class type text_node_t = object
   method get_num_glyphs : unit -> int
   (** Retrieves the number of glyphs in the text node. *)
 
-  method get_offset : unit -> Ocgraphene.Point.point_t
+  method get_offset : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the offset applied to the text. *)
 
   method has_color_glyphs : unit -> bool
@@ -47,9 +47,9 @@ class text_node : Raw.Text_node.t -> text_node_t
 
 val new_ :
   Ocpango.Font.font_t ->
-  Ocpango.Glyph_string.glyph_string_t ->
-  Ocgdk.Rgb_a.rgb_a_t ->
-  Ocgraphene.Point.point_t ->
+  Ocpango.Raw.Glyph_string.t ->
+  Ocgdk.Raw.Rgb_a.t ->
+  Ocgraphene.Raw.Point.t ->
   text_node_t
 (** Creates a render node that renders the given glyphs.
 

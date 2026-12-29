@@ -3,9 +3,9 @@
 
 (** Bindings for [FontOptions].
 
-    The class built on this module is in {!Occairo.Font_options}. *)
+    Layer 2 code can use {!Occairo.Font_options}, with the same [t]. *)
 
-type t = [ `font_options ] Gobject.obj
+type t = [ `cairo_font_options ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_font_options_get_type"
 

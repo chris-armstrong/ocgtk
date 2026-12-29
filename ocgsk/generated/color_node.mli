@@ -17,7 +17,7 @@ class type color_node_t = object
 
   (** {2:methods Methods} *)
 
-  method get_color : unit -> Ocgdk.Rgb_a.rgb_a_t
+  method get_color : unit -> Ocgdk.Raw.Rgb_a.t
   (** Retrieves the color of the given [node].
 
       The value returned by this function will not be correct if the render node
@@ -33,6 +33,6 @@ class color_node : Raw.Color_node.t -> color_node_t
 
 (** {1:constructors Constructors} *)
 
-val new_ : Ocgdk.Rgb_a.rgb_a_t -> Ocgraphene.Rect.rect_t -> color_node_t
+val new_ : Ocgdk.Raw.Rgb_a.t -> Ocgraphene.Raw.Rect.t -> color_node_t
 (** Creates a [GskRenderNode] that will render the color specified by [rgba]
     into the area given by [bounds]. *)

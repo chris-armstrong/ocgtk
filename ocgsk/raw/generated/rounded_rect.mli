@@ -16,9 +16,9 @@
     {{:https://drafts.csswg.org/css-backgrounds-3/#border-radius}the CSS
      specification}.
 
-    The class built on this module is in {!Ocgsk.Rounded_rect}. *)
+    Layer 2 code can use {!Ocgsk.Rounded_rect}, with the same [t]. *)
 
-type t = [ `rounded_rect ] Gobject.obj
+type t = [ `gsk_rounded_rect ] Gobject.record
 
 (* Methods *)
 

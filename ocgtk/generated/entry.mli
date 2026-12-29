@@ -40,7 +40,7 @@ class type entry_t = object
   method get_activates_default : unit -> bool
   (** Retrieves the value set by [gtk_entry_set_activates_default ()]. *)
 
-  method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option
+  method get_attributes : unit -> Ocpango.Raw.Attr_list.t option
   (** Gets the attribute list of the [GtkEntry].
 
       See [Gtk.Entry.set_attributes]. *)
@@ -146,7 +146,7 @@ class type entry_t = object
   (** Retrieves the pulse step set with [gtk_entry_set_progress_pulse_step ()].
   *)
 
-  method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option
+  method get_tabs : unit -> Ocpango.Raw.Tab_array.t option
   (** Gets the tabstops of the [GtkEntry].
 
       See [Gtk.Entry.set_tabs]. *)
@@ -191,7 +191,7 @@ class type entry_t = object
       This usually means that the dialog containing the entry will be closed,
       since the default widget is usually one of the dialog buttons. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t -> unit
   (** Sets a [PangoAttrList].
 
       The attributes in the list are applied to the entry text.
@@ -344,7 +344,7 @@ class type entry_t = object
 
       Use [Gtk.Entry.progress_pulse] to pulse the progress. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t option -> unit
   (** Sets a [PangoTabArray].
 
       The tabstops in the array are applied to the entry text. *)

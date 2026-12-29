@@ -70,7 +70,7 @@ class type label_t = object
 
   (** {2:methods Methods} *)
 
-  method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option
+  method get_attributes : unit -> Ocpango.Raw.Attr_list.t option
   (** Gets the label's attribute list.
 
       This is the [Pango.AttrList] that was set on the label using
@@ -152,7 +152,7 @@ class type label_t = object
   method get_single_line_mode : unit -> bool
   (** Returns whether the label is in single line mode. *)
 
-  method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option
+  method get_tabs : unit -> Ocpango.Raw.Tab_array.t option
   (** Gets the tab stops for the label.
 
       The returned array will be [None] if “standard” (8-space) tabs are used.
@@ -207,7 +207,7 @@ class type label_t = object
       function has no effect. If [start_offset] or [end_offset] are -1, then the
       end of the label will be substituted. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t option -> unit
   (** Apply attributes to the label text.
 
       The attributes set with this function will be applied and merged with any
@@ -319,7 +319,7 @@ class type label_t = object
   method set_single_line_mode : bool -> unit
   (** Sets whether the label is in single line mode. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t option -> unit
   (** Sets tab stops for the label. *)
 
   method set_text : string -> unit
@@ -454,7 +454,7 @@ end
      custom [<attributes>] element, which supports any number of [<attribute>]\n\
      elements. The [<attribute>] element has attributes named “name“, “value“,\n\
      “start“ and “end“ and allows you to specify \
-     {{!Ocpango.Attribute.class-type-attribute_t}[Pango.Attribute]}\n\
+     {{!Ocpango.Attribute}[Pango.Attribute]}\n\
      values for this label.\n\n\
      An example of a UI definition fragment specifying Pango attributes:\n\n\
      {[\n\
@@ -532,17 +532,16 @@ end
      you’ll want to escape it with\n\
      [GLib.markup_escape_text] or [GLib.markup_printf_escaped].\n\n\
      Markup strings are just a convenient way to set the \
-     {{!Ocpango.Attr_list.class-type-attr_list_t}[Pango.AttrList]}\n\
+     {{!Ocpango.Attr_list}[Pango.AttrList]}\n\
      on a label; \
      {{!Ocgtk.Label.class-type-label_t.method-set_attributes}[Gtk.Label.set_attributes]} \
      may be a simpler way to set\n\
      attributes in some cases. Be careful though; \
-     {{!Ocpango.Attr_list.class-type-attr_list_t}[Pango.AttrList]} tends\n\
+     {{!Ocpango.Attr_list}[Pango.AttrList]} tends\n\
      to cause internationalization problems, unless you’re applying attributes\n\
      to the entire string (i.e. unless you set the range of each attribute\n\
      to \\[0, [G_MAXINT])). The reason is that specifying the [start_index] and\n\
-     [end_index] for a \
-     {{!Ocpango.Attribute.class-type-attribute_t}[Pango.Attribute]} requires \
+     [end_index] for a {{!Ocpango.Attribute}[Pango.Attribute]} requires \
      knowledge of the exact\n\
      string being displayed, so translations will cause problems.\n\n\
      {b Selectable labels}\n\n\
@@ -660,7 +659,7 @@ class label : Raw.Label.t -> label_t
  custom [<attributes>] element, which supports any number of [<attribute>]\n\
  elements. The [<attribute>] element has attributes named “name“, “value“,\n\
  “start“ and “end“ and allows you to specify \
- {{!Ocpango.Attribute.class-type-attribute_t}[Pango.Attribute]}\n\
+ {{!Ocpango.Attribute}[Pango.Attribute]}\n\
  values for this label.\n\n\
  An example of a UI definition fragment specifying Pango attributes:\n\n\
  {[\n\
@@ -736,18 +735,17 @@ class label : Raw.Label.t -> label_t
  you’ll want to escape it with\n\
  [GLib.markup_escape_text] or [GLib.markup_printf_escaped].\n\n\
  Markup strings are just a convenient way to set the \
- {{!Ocpango.Attr_list.class-type-attr_list_t}[Pango.AttrList]}\n\
+ {{!Ocpango.Attr_list}[Pango.AttrList]}\n\
  on a label; \
  {{!Ocgtk.Label.class-type-label_t.method-set_attributes}[Gtk.Label.set_attributes]} \
  may be a simpler way to set\n\
  attributes in some cases. Be careful though; \
- {{!Ocpango.Attr_list.class-type-attr_list_t}[Pango.AttrList]} tends\n\
+ {{!Ocpango.Attr_list}[Pango.AttrList]} tends\n\
  to cause internationalization problems, unless you’re applying attributes\n\
  to the entire string (i.e. unless you set the range of each attribute\n\
  to \\[0, [G_MAXINT])). The reason is that specifying the [start_index] and\n\
- [end_index] for a \
- {{!Ocpango.Attribute.class-type-attribute_t}[Pango.Attribute]} requires \
- knowledge of the exact\n\
+ [end_index] for a {{!Ocpango.Attribute}[Pango.Attribute]} requires knowledge \
+ of the exact\n\
  string being displayed, so translations will cause problems.\n\n\
  {b Selectable labels}\n\n\
  Labels can be made selectable with \

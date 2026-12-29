@@ -244,9 +244,8 @@ val new_with_mime_type : string -> (pixbuf_loader_t, GError.t) result
    are installed, but typically \"image/png\", \"image/jpeg\", \"image/gif\",\n\
    \"image/tiff\" and \"image/x-xpixmap\" are among the supported mime types.\n\
    To obtain the full list of supported mime types, call\n\
-   {{!Ocgdkpixbuf.Pixbuf_format.class-type-pixbuf_format_t.method-get_mime_types}[gdk_pixbuf_format_get_mime_types \
-   ()]} on each of the \
-   {{!Ocgdkpixbuf.Pixbuf_format.class-type-pixbuf_format_t}[GdkPixbufFormat]}\n\
+   {{!Ocgdkpixbuf.Pixbuf_format.val-get_mime_types}[gdk_pixbuf_format_get_mime_types \
+   ()]} on each of the {{!Ocgdkpixbuf.Pixbuf_format}[GdkPixbufFormat]}\n\
    structs returned by [gdk_pixbuf_get_formats ()]."]
 
 val new_with_type : string -> (pixbuf_loader_t, GError.t) result
@@ -262,8 +261,7 @@ val new_with_type : string -> (pixbuf_loader_t, GError.t) result
    are installed, but typically \"png\", \"jpeg\", \"gif\", \"tiff\" and\n\
    \"xpm\" are among the supported formats. To obtain the full list of\n\
    supported image formats, call \
-   {{!Ocgdkpixbuf.Pixbuf_format.class-type-pixbuf_format_t.method-get_name}[gdk_pixbuf_format_get_name \
-   ()]} on each\n\
-   of the \
-   {{!Ocgdkpixbuf.Pixbuf_format.class-type-pixbuf_format_t}[GdkPixbufFormat]} \
-   structs returned by [gdk_pixbuf_get_formats ()]."]
+   {{!Ocgdkpixbuf.Pixbuf_format.val-get_name}[gdk_pixbuf_format_get_name ()]} \
+   on each\n\
+   of the {{!Ocgdkpixbuf.Pixbuf_format}[GdkPixbufFormat]} structs returned by \
+   [gdk_pixbuf_get_formats ()]."]

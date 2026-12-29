@@ -42,7 +42,7 @@ class type font_dialog_t = object
 
   method choose_font_finish :
     Ocgio.Async_result.async_result_t ->
-    (Ocpango.Font_description.font_description_t, GError.t) result
+    (Ocpango.Raw.Font_description.t, GError.t) result
   (** Finishes the [Gtk.FontDialog.choose_font] call.
 
       Note that this function returns a [Gtk.DialogError.DISMISSED] error if the
@@ -56,7 +56,7 @@ class type font_dialog_t = object
   (** Returns the fontmap from which fonts are selected, or [None] for the
       default fontmap. *)
 
-  method get_language : unit -> Ocpango.Language.language_t option
+  method get_language : unit -> Ocpango.Raw.Language.t option
   (** Returns the language for which font features are applied. *)
 
   method get_modal : unit -> bool
@@ -78,7 +78,7 @@ class type font_dialog_t = object
 
       If [fontmap] is [None], the default fontmap is used. *)
 
-  method set_language : Ocpango.Language.language_t -> unit
+  method set_language : Ocpango.Raw.Language.t -> unit
   (** Sets the language for which font features are applied. *)
 
   method set_modal : bool -> unit

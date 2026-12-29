@@ -7,9 +7,9 @@
     stop has an alignment, a position, and optionally a character to use as
     decimal point.
 
-    The class built on this module is in {!Ocpango.Tab_array}. *)
+    Layer 2 code can use {!Ocpango.Tab_array}, with the same [t]. *)
 
-type t = [ `tab_array ] Gobject.obj
+type t = [ `pango_tab_array ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_tab_array_get_type"
 

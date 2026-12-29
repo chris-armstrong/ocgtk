@@ -3,8 +3,8 @@
 
 (** Information about a specific attribute.
 
-    The class built on this module is in {!Ocgio.File_attribute_info}. *)
+    Layer 2 code can use {!Ocgio.File_attribute_info}, with the same [t]. *)
 
-type t = [ `file_attribute_info ] Gobject.obj
+type t = [ `gio_file_attribute_info ] Gobject.record
 
 (* Methods *)

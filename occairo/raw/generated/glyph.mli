@@ -3,9 +3,9 @@
 
 (** Bindings for [Glyph].
 
-    The class built on this module is in {!Occairo.Glyph}. *)
+    Layer 2 code can use {!Occairo.Glyph}, with the same [t]. *)
 
-type t = [ `glyph ] Gobject.obj
+type t = [ `cairo_glyph ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_glyph_get_type"
 

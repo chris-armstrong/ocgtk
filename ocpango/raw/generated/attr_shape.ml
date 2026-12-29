@@ -4,8 +4,8 @@
 (** The [PangoAttrShape] structure is used to represent attributes which impose
     shape restrictions.
 
-    The class built on this module is in {!Ocpango.Attr_shape}. *)
+    Layer 2 code can use {!Ocpango.Attr_shape}, with the same [t]. *)
 
-type t = [ `attr_shape ] Gobject.obj
+type t = [ `pango_attr_shape ] Gobject.record
 
 (* Methods *)

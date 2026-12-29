@@ -2,7 +2,7 @@
 (* Combined modules for cyclic dependencies *)
 
 module rec Path : sig
-  type t = [ `path ] Gobject.obj
+  type t = [ `gsk_path ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_get_type"
 
@@ -87,7 +87,7 @@ module rec Path : sig
       a single point at the origin, where the [bounds] will also be set to the
       zero rectangle but true will be returned. *)
 end = struct
-  type t = [ `path ] Gobject.obj
+  type t = [ `gsk_path ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_get_type"
 
@@ -174,7 +174,7 @@ end = struct
 end
 
 and Path_measure : sig
-  type t = [ `path_measure ] Gobject.obj
+  type t = [ `gsk_path_measure ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_measure_get_type"
 
@@ -208,7 +208,7 @@ and Path_measure : sig
 
       The length is cached, so this function does not do any work. *)
 end = struct
-  type t = [ `path_measure ] Gobject.obj
+  type t = [ `gsk_path_measure ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_measure_get_type"
 
@@ -244,7 +244,7 @@ end = struct
 end
 
 and Path_point : sig
-  type t = [ `path_point ] Gobject.obj
+  type t = [ `gsk_path_point ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_point_get_type"
 
@@ -319,7 +319,7 @@ and Path_point : sig
   external compare : t -> t -> int = "ml_gsk_path_point_compare"
   (** Returns whether [point1] is before or after [point2]. *)
 end = struct
-  type t = [ `path_point ] Gobject.obj
+  type t = [ `gsk_path_point ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_point_get_type"
 

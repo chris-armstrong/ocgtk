@@ -3,7 +3,7 @@
 
 (** A triangle.
 
-    The class built on this module is in {!Ocgraphene.Triangle}. *)
+    Layer 2 code can use {!Ocgraphene.Triangle}, with the same [t]. *)
 
 include module type of struct
   include

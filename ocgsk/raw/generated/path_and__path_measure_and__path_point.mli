@@ -22,9 +22,9 @@
 
     A Path
 
-    The class built on this module is in {!Ocgsk.Path}. *)
+    Layer 2 code can use {!Ocgsk.Path}, with the same [t]. *)
 module rec Path : sig
-  type t = [ `path ] Gobject.obj
+  type t = [ `gsk_path ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_get_type"
 
@@ -119,9 +119,9 @@ end
     A [GskPathMeasure] struct is a reference counted struct and should be
     treated as opaque.
 
-    The class built on this module is in {!Ocgsk.Path_measure}. *)
+    Layer 2 code can use {!Ocgsk.Path_measure}, with the same [t]. *)
 and Path_measure : sig
-  type t = [ `path_measure ] Gobject.obj
+  type t = [ `gsk_path_measure ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_measure_get_type"
 
@@ -172,9 +172,9 @@ end
     callers responsibility to keep a reference to the path as long as the
     [GskPathPoint] is used.
 
-    The class built on this module is in {!Ocgsk.Path_point}. *)
+    Layer 2 code can use {!Ocgsk.Path_point}, with the same [t]. *)
 and Path_point : sig
-  type t = [ `path_point ] Gobject.obj
+  type t = [ `gsk_path_point ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gsk_path_point_get_type"
 

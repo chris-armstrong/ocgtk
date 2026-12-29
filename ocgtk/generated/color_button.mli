@@ -129,5 +129,5 @@ val new_ : unit -> color_button_t
     chooser dialog will open, allowing the user to select a color. The swatch
     will be updated to reflect the new color when the user finishes. *)
 
-val new_with_rgba : Ocgdk.Rgb_a.rgb_a_t -> color_button_t
+val new_with_rgba : Ocgdk.Raw.Rgb_a.t -> color_button_t
 (** Creates a new color button showing the given color. *)

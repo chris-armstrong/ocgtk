@@ -34,7 +34,7 @@ class type cell_area_t = object
   method activate :
     cell_area_context_t ->
     Widget.widget_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     bool ->
     bool
@@ -46,7 +46,7 @@ class type cell_area_t = object
     Widget.widget_t ->
     Cell_renderer.cell_renderer_t ->
     Ocgdk.Event.event_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     bool
   (** This is used by [GtkCellArea] subclasses when handling events to activate
@@ -114,7 +114,7 @@ class type cell_area_t = object
     cell_area_context_t ->
     Widget.widget_t ->
     Ocgdk.Event.event_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     int
   (** Delegates event handling to a [GtkCellArea]. *)
@@ -192,8 +192,8 @@ class type cell_area_t = object
     cell_area_context_t ->
     Widget.widget_t ->
     Snapshot.snapshot_t ->
-    Ocgdk.Rectangle.rectangle_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     bool ->
     unit
@@ -376,28 +376,26 @@ class cell_area (obj : Raw.Cell_area.t) : cell_area_t =
     method activate :
         cell_area_context_t ->
         Widget.widget_t ->
-        Ocgdk.Rectangle.rectangle_t ->
+        Ocgdk.Raw.Rectangle.t ->
         Enums.cellrendererstate ->
         bool ->
         bool =
       fun context widget cell_area flags edit_only ->
         let context = context#as_cell_area_context in
         let widget = widget#as_widget in
-        let cell_area = cell_area#as_rectangle in
         Raw.Cell_area.activate obj context widget cell_area flags edit_only
 
     method activate_cell :
         Widget.widget_t ->
         Cell_renderer.cell_renderer_t ->
         Ocgdk.Event.event_t ->
-        Ocgdk.Rectangle.rectangle_t ->
+        Ocgdk.Raw.Rectangle.t ->
         Enums.cellrendererstate ->
         bool =
       fun widget renderer event cell_area flags ->
         let widget = widget#as_widget in
         let renderer = renderer#as_cell_renderer in
         let event = event#as_event in
-        let cell_area = cell_area#as_rectangle in
         Raw.Cell_area.activate_cell obj widget renderer event cell_area flags
 
     method add : Cell_renderer.cell_renderer_t -> unit =
@@ -461,14 +459,13 @@ class cell_area (obj : Raw.Cell_area.t) : cell_area_t =
         cell_area_context_t ->
         Widget.widget_t ->
         Ocgdk.Event.event_t ->
-        Ocgdk.Rectangle.rectangle_t ->
+        Ocgdk.Raw.Rectangle.t ->
         Enums.cellrendererstate ->
         int =
       fun context widget event cell_area flags ->
         let context = context#as_cell_area_context in
         let widget = widget#as_widget in
         let event = event#as_event in
-        let cell_area = cell_area#as_rectangle in
         Raw.Cell_area.event obj context widget event cell_area flags
 
     method focus : Enums.directiontype -> bool =
@@ -549,8 +546,8 @@ class cell_area (obj : Raw.Cell_area.t) : cell_area_t =
         cell_area_context_t ->
         Widget.widget_t ->
         Snapshot.snapshot_t ->
-        Ocgdk.Rectangle.rectangle_t ->
-        Ocgdk.Rectangle.rectangle_t ->
+        Ocgdk.Raw.Rectangle.t ->
+        Ocgdk.Raw.Rectangle.t ->
         Enums.cellrendererstate ->
         bool ->
         unit =
@@ -558,8 +555,6 @@ class cell_area (obj : Raw.Cell_area.t) : cell_area_t =
         let context = context#as_cell_area_context in
         let widget = widget#as_widget in
         let snapshot = snapshot#as_snapshot in
-        let background_area = background_area#as_rectangle in
-        let cell_area = cell_area#as_rectangle in
         Raw.Cell_area.snapshot obj context widget snapshot background_area
           cell_area flags paint_focus
 

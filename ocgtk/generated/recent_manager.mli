@@ -132,7 +132,7 @@ end
      In order to retrieve the list of recently used files, you can use\n\
      {{!Ocgtk.Recent_manager.class-type-recent_manager_t.method-get_items}[Gtk.RecentManager.get_items]}, \
      which returns a list of\n\
-     {{!Ocgtk.Recent_info.class-type-recent_info_t}[Gtk.RecentInfo]}.\n\n\
+     {{!Ocgtk.Recent_info}[Gtk.RecentInfo]}.\n\n\
      Note that the maximum age of the recently used files list is\n\
      controllable through the \
      {{!Ocgtk.Settings.class-type-settings_t.method-gtk_recent_files_max_age}[Gtk.Settings:gtk-recent-files-max-age]}\n\
@@ -185,7 +185,7 @@ class recent_manager : Raw.Recent_manager.t -> recent_manager_t
  In order to retrieve the list of recently used files, you can use\n\
  {{!Ocgtk.Recent_manager.class-type-recent_manager_t.method-get_items}[Gtk.RecentManager.get_items]}, \
  which returns a list of\n\
- {{!Ocgtk.Recent_info.class-type-recent_info_t}[Gtk.RecentInfo]}.\n\n\
+ {{!Ocgtk.Recent_info}[Gtk.RecentInfo]}.\n\n\
  Note that the maximum age of the recently used files list is\n\
  controllable through the \
  {{!Ocgtk.Settings.class-type-settings_t.method-gtk_recent_files_max_age}[Gtk.Settings:gtk-recent-files-max-age]}\n\

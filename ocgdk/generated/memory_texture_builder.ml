@@ -39,7 +39,7 @@ class type memory_texture_builder_t = object
   (** Gets the stride previously set via
       [gdk_memory_texture_builder_set_stride_for_plane ()]. *)
 
-  method get_update_region : unit -> Occairo.Region.region_t option
+  method get_update_region : unit -> Occairo.Raw.Region.t option
   (** Gets the region previously set via
       [gdk_memory_texture_builder_set_update_region ()] or [None] if none was
       set. *)
@@ -87,7 +87,7 @@ class type memory_texture_builder_t = object
   method set_stride_for_plane : int -> Gsize.t -> unit
   (** Sets the stride of the texture for [plane]. *)
 
-  method set_update_region : Occairo.Region.region_t option -> unit
+  method set_update_region : Occairo.Raw.Region.t option -> unit
   (** Sets the region to be updated by this texture.
 
       Together with [Gdk.MemoryTextureBuilder:update-texture], this describes an
@@ -145,11 +145,8 @@ class memory_texture_builder (obj : Raw.Memory_texture_builder.t) :
     method get_stride_for_plane : int -> Gsize.t =
       fun plane -> Raw.Memory_texture_builder.get_stride_for_plane obj plane
 
-    method get_update_region : unit -> Occairo.Region.region_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Occairo.Region.region ret)
-          (Raw.Memory_texture_builder.get_update_region obj)
+    method get_update_region : unit -> Occairo.Raw.Region.t option =
+      fun () -> Raw.Memory_texture_builder.get_update_region obj
 
     method get_update_texture : unit -> Texture.texture_t option =
       fun () ->
@@ -183,10 +180,8 @@ class memory_texture_builder (obj : Raw.Memory_texture_builder.t) :
       fun plane stride ->
         Raw.Memory_texture_builder.set_stride_for_plane obj plane stride
 
-    method set_update_region : Occairo.Region.region_t option -> unit =
-      fun region ->
-        let region = Option.map (fun c -> c#as_region) region in
-        Raw.Memory_texture_builder.set_update_region obj region
+    method set_update_region : Occairo.Raw.Region.t option -> unit =
+      fun region -> Raw.Memory_texture_builder.set_update_region obj region
 
     method set_update_texture : Texture.texture_t option -> unit =
       fun texture ->

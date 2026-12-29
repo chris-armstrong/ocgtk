@@ -8,9 +8,9 @@
     available on the system and also for specifying the characteristics of a
     font to load.
 
-    The class built on this module is in {!Ocpango.Font_description}. *)
+    Layer 2 code can use {!Ocpango.Font_description}, with the same [t]. *)
 
-type t = [ `font_description ] Gobject.obj
+type t = [ `pango_font_description ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_font_description_get_type"
 

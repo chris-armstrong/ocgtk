@@ -1484,7 +1484,7 @@ end = struct
 end
 
 and Text_iter : sig
-  type t = [ `text_iter ] Gobject.obj
+  type t = [ `gtk_text_iter ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gtk_text_iter_get_type"
 
@@ -2228,7 +2228,7 @@ and Text_iter : sig
 
       The function is used by language bindings. *)
 end = struct
-  type t = [ `text_iter ] Gobject.obj
+  type t = [ `gtk_text_iter ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gtk_text_iter_get_type"
 

@@ -47,9 +47,9 @@
  directories, then the latter one will be ignored. If additional\n\
  directories are specified GIO will load modules from the built-in\n\
  directory last.\n\n\
- The class built on this module is in {!Ocgio.Io_extension_point}."]
+ Layer 2 code can use {!Ocgio.Io_extension_point}, with the same [t]."]
 
-type t = [ `io_extension_point ] Gobject.obj
+type t = [ `gio_io_extension_point ] Gobject.record
 
 (* Methods *)
 

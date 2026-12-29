@@ -3,8 +3,8 @@
 
 (** A color stop in a gradient node.
 
-    The class built on this module is in {!Ocgsk.Color_stop}. *)
+    Layer 2 code can use {!Ocgsk.Color_stop}, with the same [t]. *)
 
-type t = [ `color_stop ] Gobject.obj
+type t = [ `gsk_color_stop ] Gobject.record
 
 (* Methods *)

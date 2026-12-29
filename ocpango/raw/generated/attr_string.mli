@@ -4,8 +4,8 @@
 (** The [PangoAttrString] structure is used to represent attributes with a
     string value.
 
-    The class built on this module is in {!Ocpango.Attr_string}. *)
+    Layer 2 code can use {!Ocpango.Attr_string}, with the same [t]. *)
 
-type t = [ `attr_string ] Gobject.obj
+type t = [ `pango_attr_string ] Gobject.record
 
 (* Methods *)

@@ -1038,9 +1038,8 @@ type eventsequencestate =
   [ `NONE  (** The sequence is handled, but not grabbed. *)
   | `CLAIMED  (** The sequence is handled and grabbed. *)
   | `DENIED  (** The sequence is denied. *) ]
-(** Describes the state of a
-    {{!Ocgdk.Event_sequence.class-type-event_sequence_t}[Gdk.EventSequence]} in
-    a {{!Ocgtk.Gesture.class-type-gesture_t}[Gesture]}. *)
+(** Describes the state of a {{!Ocgdk.Event_sequence}[Gdk.EventSequence]} in a
+    {{!Ocgtk.Gesture.class-type-gesture_t}[Gesture]}. *)
 
 val eventsequencestate_of_int : int -> eventsequencestate
 val eventsequencestate_to_int : eventsequencestate -> int

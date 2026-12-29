@@ -9,9 +9,9 @@
     valid until the text, attributes, or settings of the parent [PangoLayout]
     are modified.
 
-    The class built on this module is in {!Ocpango.Layout_line}. *)
+    Layer 2 code can use {!Ocpango.Layout_line}, with the same [t]. *)
 
-type t = [ `layout_line ] Gobject.obj
+type t = [ `pango_layout_line ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_layout_line_get_type"
 

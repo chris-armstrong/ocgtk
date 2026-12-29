@@ -16,12 +16,10 @@ class repeating_radial_gradient_node
     method as_repeating_radial_gradient_node = obj
   end
 
-let new_ (bounds : Ocgraphene.Rect.rect_t) (center : Ocgraphene.Point.point_t)
+let new_ (bounds : Ocgraphene.Raw.Rect.t) (center : Ocgraphene.Raw.Point.t)
     (hradius : float) (vradius : float) (start : float) (end_ : float)
     (color_stops : Raw.Color_stop.t array) (n_color_stops : Gsize.t) :
     repeating_radial_gradient_node_t =
-  let bounds = bounds#as_rect in
-  let center = center#as_point in
   let obj_ =
     Raw.Repeating_radial_gradient_node.new_ bounds center hradius vradius start
       end_ color_stops n_color_stops

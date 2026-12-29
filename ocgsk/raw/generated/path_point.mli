@@ -17,7 +17,7 @@
     callers responsibility to keep a reference to the path as long as the
     [GskPathPoint] is used.
 
-    The class built on this module is in {!Ocgsk.Path_point}. *)
+    Layer 2 code can use {!Ocgsk.Path_point}, with the same [t]. *)
 
 include module type of struct
   include Path_and__path_measure_and__path_point.Path_point

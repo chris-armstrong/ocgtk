@@ -3,9 +3,9 @@
 
 (** Bindings for [Context].
 
-    The class built on this module is in {!Occairo.Context}. *)
+    Layer 2 code can use {!Occairo.Context}, with the same [t]. *)
 
-type t = [ `context ] Gobject.obj
+type t = [ `cairo_context ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_context_get_type"
 

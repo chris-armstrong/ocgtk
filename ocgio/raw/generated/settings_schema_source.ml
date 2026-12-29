@@ -3,9 +3,9 @@
 
 (** This is an opaque structure type. You may not access it directly.
 
-    The class built on this module is in {!Ocgio.Settings_schema_source}. *)
+    Layer 2 code can use {!Ocgio.Settings_schema_source}, with the same [t]. *)
 
-type t = [ `settings_schema_source ] Gobject.obj
+type t = [ `gio_settings_schema_source ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t
   = "ml_gio_settings_schema_source_get_type"

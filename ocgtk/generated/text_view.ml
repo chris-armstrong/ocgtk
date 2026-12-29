@@ -330,7 +330,7 @@ class type text_view_t = object
 
       The context may be replaced when CSS changes occur. *)
 
-  method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option
+  method get_tabs : unit -> Ocpango.Raw.Tab_array.t option
   (** Gets the default tabs for [text_view].
 
       Tags in the buffer may override the defaults. The returned array will be
@@ -564,7 +564,7 @@ class type text_view_t = object
       Note that this function is confusingly named. In CSS terms, the value set
       here is padding. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t -> unit
   (** Sets the default tab stops for paragraphs in [text_view].
 
       Tags in the buffer may override the default. *)
@@ -746,11 +746,8 @@ class text_view (obj : Raw.Text_view.t) : text_view_t =
     method get_rtl_context : unit -> Ocpango.Context.context_t =
       fun () -> new Ocpango.Context.context (Raw.Text_view.get_rtl_context obj)
 
-    method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Tab_array.tab_array ret)
-          (Raw.Text_view.get_tabs obj)
+    method get_tabs : unit -> Ocpango.Raw.Tab_array.t option =
+      fun () -> Raw.Text_view.get_tabs obj
 
     method get_top_margin : unit -> int =
       fun () -> Raw.Text_view.get_top_margin obj
@@ -871,10 +868,8 @@ class text_view (obj : Raw.Text_view.t) : text_view_t =
     method set_right_margin : int -> unit =
       fun right_margin -> Raw.Text_view.set_right_margin obj right_margin
 
-    method set_tabs : Ocpango.Tab_array.tab_array_t -> unit =
-      fun tabs ->
-        let tabs = tabs#as_tab_array in
-        Raw.Text_view.set_tabs obj tabs
+    method set_tabs : Ocpango.Raw.Tab_array.t -> unit =
+      fun tabs -> Raw.Text_view.set_tabs obj tabs
 
     method set_top_margin : int -> unit =
       fun top_margin -> Raw.Text_view.set_top_margin obj top_margin

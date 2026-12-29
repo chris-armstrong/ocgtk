@@ -5,8 +5,8 @@
     of [GInputVectors] and the operation will store the read data starting in
     the first buffer, switching to the next as needed.
 
-    The class built on this module is in {!Ocgio.Input_vector}. *)
+    Layer 2 code can use {!Ocgio.Input_vector}, with the same [t]. *)
 
-type t = [ `input_vector ] Gobject.obj
+type t = [ `gio_input_vector ] Gobject.record
 
 (* Methods *)

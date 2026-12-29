@@ -6,9 +6,9 @@
     You typically obtain [PangoItems] by itemizing a piece of text with
     [itemize].
 
-    The class built on this module is in {!Ocpango.Item}. *)
+    Layer 2 code can use {!Ocpango.Item}, with the same [t]. *)
 
-type t = [ `item ] Gobject.obj
+type t = [ `pango_item ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_item_get_type"
 

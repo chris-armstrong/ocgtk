@@ -21,22 +21,21 @@ class type gesture_t = object
   (** Returns all gestures in the group of [gesture] *)
 
   method get_last_event :
-    Ocgdk.Event_sequence.event_sequence_t option -> Ocgdk.Event.event_t option
+    Ocgdk.Raw.Event_sequence.t option -> Ocgdk.Event.event_t option
   (** Returns the last event that was processed for [sequence].
 
       Note that the returned pointer is only valid as long as the [sequence] is
       still interpreted by the [gesture]. If in doubt, you should make a copy of
       the event. *)
 
-  method get_last_updated_sequence :
-    unit -> Ocgdk.Event_sequence.event_sequence_t option
+  method get_last_updated_sequence : unit -> Ocgdk.Raw.Event_sequence.t option
   (** Returns the [GdkEventSequence] that was last updated on [gesture]. *)
 
   method get_sequence_state :
-    Ocgdk.Event_sequence.event_sequence_t -> Enums.eventsequencestate
+    Ocgdk.Raw.Event_sequence.t -> Enums.eventsequencestate
   (** Returns the [sequence] state, as seen by [gesture]. *)
 
-  method get_sequences : unit -> Ocgdk.Event_sequence.event_sequence_t list
+  method get_sequences : unit -> Ocgdk.Raw.Event_sequence.t list
   (** Returns the list of [GdkEventSequences] currently being interpreted by
       [gesture]. *)
 
@@ -56,7 +55,7 @@ class type gesture_t = object
      [GtkWidget] will switch the state for that sequence to\n\
      [GTK_EVENT_SEQUENCE_DENIED]."]
 
-  method handles_sequence : Ocgdk.Event_sequence.event_sequence_t option -> bool
+  method handles_sequence : Ocgdk.Raw.Event_sequence.t option -> bool
   (** Returns [true] if [gesture] is currently handling events corresponding to
       [sequence]. *)
 
@@ -76,7 +75,7 @@ class type gesture_t = object
       as required by [gesture]. *)
 
   method set_sequence_state :
-    Ocgdk.Event_sequence.event_sequence_t -> Enums.eventsequencestate -> bool
+    Ocgdk.Raw.Event_sequence.t -> Enums.eventsequencestate -> bool
   (** Sets the state of [sequence] in [gesture].
 
       Sequences start in state [GTK_EVENT_SEQUENCE_NONE], and whenever they

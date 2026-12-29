@@ -7,9 +7,9 @@
     The storage for the glyph information is owned by the structure which
     simplifies memory management.
 
-    The class built on this module is in {!Ocpango.Glyph_string}. *)
+    Layer 2 code can use {!Ocpango.Glyph_string}, with the same [t]. *)
 
-type t = [ `glyph_string ] Gobject.obj
+type t = [ `pango_glyph_string ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_glyph_string_get_type"
 

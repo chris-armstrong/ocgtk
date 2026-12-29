@@ -77,7 +77,7 @@ class type drop_target_async_t = object
   method get_actions : unit -> Ocgdk.Enums.dragaction
   (** Gets the actions that this drop target supports. *)
 
-  method get_formats : unit -> Ocgdk.Content_formats.content_formats_t option
+  method get_formats : unit -> Ocgdk.Raw.Content_formats.t option
   (** Gets the data formats that this drop target accepts.
 
       If the result is [None], all formats are expected to be supported. *)
@@ -91,7 +91,7 @@ class type drop_target_async_t = object
   method set_actions : Ocgdk.Enums.dragaction -> unit
   (** Sets the actions that this drop target supports. *)
 
-  method set_formats : Ocgdk.Content_formats.content_formats_t option -> unit
+  method set_formats : Ocgdk.Raw.Content_formats.t option -> unit
   (** Sets the data formats that this drop target will accept. *)
 
   (** {2:conversions Conversions} *)
@@ -130,12 +130,8 @@ class drop_target_async (obj : Raw.Drop_target_async.t) : drop_target_async_t =
     method get_actions : unit -> Ocgdk.Enums.dragaction =
       fun () -> Raw.Drop_target_async.get_actions obj
 
-    method get_formats : unit -> Ocgdk.Content_formats.content_formats_t option
-        =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocgdk.Content_formats.content_formats ret)
-          (Raw.Drop_target_async.get_formats obj)
+    method get_formats : unit -> Ocgdk.Raw.Content_formats.t option =
+      fun () -> Raw.Drop_target_async.get_formats obj
 
     method reject_drop : Ocgdk.Drop.drop_t -> unit =
       fun drop ->
@@ -145,17 +141,13 @@ class drop_target_async (obj : Raw.Drop_target_async.t) : drop_target_async_t =
     method set_actions : Ocgdk.Enums.dragaction -> unit =
       fun actions -> Raw.Drop_target_async.set_actions obj actions
 
-    method set_formats : Ocgdk.Content_formats.content_formats_t option -> unit
-        =
-      fun formats ->
-        let formats = Option.map (fun c -> c#as_content_formats) formats in
-        Raw.Drop_target_async.set_formats obj formats
+    method set_formats : Ocgdk.Raw.Content_formats.t option -> unit =
+      fun formats -> Raw.Drop_target_async.set_formats obj formats
 
     method as_drop_target_async = obj
   end
 
-let new_ (formats : Ocgdk.Content_formats.content_formats_t option)
+let new_ (formats : Ocgdk.Raw.Content_formats.t option)
     (actions : Ocgdk.Enums.dragaction) : drop_target_async_t =
-  let formats = Option.map (fun c -> c#as_content_formats) formats in
   let obj_ = Raw.Drop_target_async.new_ formats actions in
   new drop_target_async obj_

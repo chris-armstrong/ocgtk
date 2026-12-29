@@ -13,9 +13,9 @@
 
     Font metrics
 
-    The class built on this module is in {!Ocpango.Font_metrics}. *)
+    Layer 2 code can use {!Ocpango.Font_metrics}, with the same [t]. *)
 
-type t = [ `font_metrics ] Gobject.obj
+type t = [ `pango_font_metrics ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_font_metrics_get_type"
 

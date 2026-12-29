@@ -4,9 +4,9 @@
 (** The [PangoColor] structure is used to represent a color in an uncalibrated
     RGB color-space.
 
-    The class built on this module is in {!Ocpango.Color}. *)
+    Layer 2 code can use {!Ocpango.Color}, with the same [t]. *)
 
-type t = [ `color ] Gobject.obj
+type t = [ `pango_color ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_color_get_type"
 

@@ -11,9 +11,9 @@
     This means code can safely expose them as properties of objects without
     having to worry about others changing them.
 
-    The class built on this module is in {!Ocgsk.Transform}. *)
+    Layer 2 code can use {!Ocgsk.Transform}, with the same [t]. *)
 
-type t = [ `transform ] Gobject.obj
+type t = [ `gsk_transform ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gsk_transform_get_type"
 

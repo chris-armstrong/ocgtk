@@ -1274,7 +1274,7 @@ end = struct
 end
 
 and Layout_iter : sig
-  type t = [ `layout_iter ] Gobject.obj
+  type t = [ `pango_layout_iter ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_pango_layout_iter_get_type"
 
@@ -1398,7 +1398,7 @@ and Layout_iter : sig
   external at_last_line : t -> bool = "ml_pango_layout_iter_at_last_line"
   (** Determines whether [iter] is on the last line of the layout. *)
 end = struct
-  type t = [ `layout_iter ] Gobject.obj
+  type t = [ `pango_layout_iter ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_pango_layout_iter_get_type"
 

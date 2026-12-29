@@ -3,9 +3,9 @@
 
 (** Bindings for [Pattern].
 
-    The class built on this module is in {!Occairo.Pattern}. *)
+    Layer 2 code can use {!Occairo.Pattern}, with the same [t]. *)
 
-type t = [ `pattern ] Gobject.obj
+type t = [ `cairo_pattern ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_pattern_get_type"
 

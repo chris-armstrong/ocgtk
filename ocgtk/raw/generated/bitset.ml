@@ -20,9 +20,9 @@
     The main use case for [GtkBitset] is implementing complex selections for
     {{!Ocgtk.Raw.Selection_model}[Gtk.SelectionModel]}.
 
-    The class built on this module is in {!Ocgtk.Bitset}. *)
+    Layer 2 code can use {!Ocgtk.Bitset}, with the same [t]. *)
 
-type t = [ `bitset ] Gobject.obj
+type t = [ `gtk_bitset ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_bitset_get_type"
 

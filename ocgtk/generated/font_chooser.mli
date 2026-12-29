@@ -45,8 +45,7 @@ class type font_chooser_t = object
       Use [Pango.FontDescription.equal] if you want to compare two font
       descriptions. *)
 
-  method get_font_desc :
-    unit -> Ocpango.Font_description.font_description_t option
+  method get_font_desc : unit -> Ocpango.Raw.Font_description.t option
   (** Gets the currently-selected font.
 
       Note that this can be a different string than what you set with
@@ -101,7 +100,7 @@ class type font_chooser_t = object
   method set_font : string -> unit
   (** Sets the currently-selected font. *)
 
-  method set_font_desc : Ocpango.Font_description.font_description_t -> unit
+  method set_font_desc : Ocpango.Raw.Font_description.t -> unit
   (** Sets the currently-selected font from [font_desc]. *)
 
   method set_font_map : Ocpango.Font_map.font_map_t option -> unit

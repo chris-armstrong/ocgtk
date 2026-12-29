@@ -6,7 +6,7 @@ class type outset_shadow_node_t = object
   method get_blur_radius : unit -> float
   (** Retrieves the blur radius of the shadow. *)
 
-  method get_color : unit -> Ocgdk.Rgb_a.rgb_a_t
+  method get_color : unit -> Ocgdk.Raw.Rgb_a.t
   (** Retrieves the color of the outset shadow.
 
       The value returned by this function will not be correct if the render node
@@ -38,8 +38,8 @@ class outset_shadow_node (obj : Raw.Outset_shadow_node.t) : outset_shadow_node_t
     method get_blur_radius : unit -> float =
       fun () -> Raw.Outset_shadow_node.get_blur_radius obj
 
-    method get_color : unit -> Ocgdk.Rgb_a.rgb_a_t =
-      fun () -> new Ocgdk.Rgb_a.rgb_a (Raw.Outset_shadow_node.get_color obj)
+    method get_color : unit -> Ocgdk.Raw.Rgb_a.t =
+      fun () -> Raw.Outset_shadow_node.get_color obj
 
     method get_dx : unit -> float = fun () -> Raw.Outset_shadow_node.get_dx obj
     method get_dy : unit -> float = fun () -> Raw.Outset_shadow_node.get_dy obj
@@ -53,10 +53,8 @@ class outset_shadow_node (obj : Raw.Outset_shadow_node.t) : outset_shadow_node_t
     method as_outset_shadow_node = obj
   end
 
-let new_ (outline : Raw.Rounded_rect.t) (color : Ocgdk.Rgb_a.rgb_a_t)
-    (dx : float) (dy : float) (spread : float) (blur_radius : float) :
-    outset_shadow_node_t =
-  let color = color#as_rgb_a in
+let new_ (outline : Raw.Rounded_rect.t) (color : Ocgdk.Raw.Rgb_a.t) (dx : float)
+    (dy : float) (spread : float) (blur_radius : float) : outset_shadow_node_t =
   let obj_ =
     Raw.Outset_shadow_node.new_ outline color dx dy spread blur_radius
   in

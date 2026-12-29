@@ -5,9 +5,9 @@
 
     See GtkWidget’s geometry management section for more information.
 
-    The class built on this module is in {!Ocgtk.Requisition}. *)
+    Layer 2 code can use {!Ocgtk.Requisition}, with the same [t]. *)
 
-type t = [ `requisition ] Gobject.obj
+type t = [ `gtk_requisition ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_requisition_get_type"
 

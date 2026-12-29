@@ -3,9 +3,9 @@
 
 (** Contains information that is useful to compute the size of a toplevel.
 
-    The class built on this module is in {!Ocgdk.Toplevel_size}. *)
+    Layer 2 code can use {!Ocgdk.Toplevel_size}, with the same [t]. *)
 
-type t = [ `toplevel_size ] Gobject.obj
+type t = [ `gdk_toplevel_size ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_toplevel_size_get_type"
 

@@ -678,9 +678,9 @@ end
 
     The [PangoLayoutIter] structure is opaque, and has no user-visible fields.
 
-    The class built on this module is in {!Ocpango.Layout_iter}. *)
+    Layer 2 code can use {!Ocpango.Layout_iter}, with the same [t]. *)
 and Layout_iter : sig
-  type t = [ `layout_iter ] Gobject.obj
+  type t = [ `pango_layout_iter ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_pango_layout_iter_get_type"
 

@@ -18,9 +18,9 @@
     The Graphene library has a number of other data types for regions and
     volumes in 2D and 3D.
 
-    The class built on this module is in {!Ocgdk.Rectangle}. *)
+    Layer 2 code can use {!Ocgdk.Rectangle}, with the same [t]. *)
 
-type t = [ `rectangle ] Gobject.obj
+type t = [ `gdk_rectangle ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_rectangle_get_type"
 

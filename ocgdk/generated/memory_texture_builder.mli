@@ -70,7 +70,7 @@ class type memory_texture_builder_t = object
   (** Gets the stride previously set via
       [gdk_memory_texture_builder_set_stride_for_plane ()]. *)
 
-  method get_update_region : unit -> Occairo.Region.region_t option
+  method get_update_region : unit -> Occairo.Raw.Region.t option
   (** Gets the region previously set via
       [gdk_memory_texture_builder_set_update_region ()] or [None] if none was
       set. *)
@@ -118,7 +118,7 @@ class type memory_texture_builder_t = object
   method set_stride_for_plane : int -> Gsize.t -> unit
   (** Sets the stride of the texture for [plane]. *)
 
-  method set_update_region : Occairo.Region.region_t option -> unit
+  method set_update_region : Occairo.Raw.Region.t option -> unit
   (** Sets the region to be updated by this texture.
 
       Together with [Gdk.MemoryTextureBuilder:update-texture], this describes an

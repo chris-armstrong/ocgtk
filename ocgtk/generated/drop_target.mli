@@ -84,7 +84,7 @@ class type drop_target_t = object
 
       If no drop operation is going on, [None] is returned. *)
 
-  method get_formats : unit -> Ocgdk.Content_formats.content_formats_t option
+  method get_formats : unit -> Ocgdk.Raw.Content_formats.t option
   (** Gets the data formats that this drop target accepts.
 
       If the result is [None], all formats are expected to be supported. *)

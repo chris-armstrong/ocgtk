@@ -3,9 +3,9 @@
 
 (** Information about nodes in a remote object hierarchy.
 
-    The class built on this module is in {!Ocgio.D_bus_node_info}. *)
+    Layer 2 code can use {!Ocgio.D_bus_node_info}, with the same [t]. *)
 
-type t = [ `d_bus_node_info ] Gobject.obj
+type t = [ `gio_d_bus_node_info ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gio_d_bus_node_info_get_type"
 

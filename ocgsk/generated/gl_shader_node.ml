@@ -41,10 +41,9 @@ class gl_shader_node (obj : Raw.Gl_shader_node.t) : gl_shader_node_t =
     method as_gl_shader_node = obj
   end
 
-let new_ (shader : Gl_shader.gl_shader_t) (bounds : Ocgraphene.Rect.rect_t)
+let new_ (shader : Gl_shader.gl_shader_t) (bounds : Ocgraphene.Raw.Rect.t)
     (args : Glib_bytes.t) (children : Raw.Render_node.t array option)
     (n_children : int) : gl_shader_node_t =
   let shader = shader#as_gl_shader in
-  let bounds = bounds#as_rect in
   let obj_ = Raw.Gl_shader_node.new_ shader bounds args children n_children in
   new gl_shader_node obj_

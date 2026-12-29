@@ -6,9 +6,9 @@
     The contents of the #graphene_vec2_t structure are private and should never
     be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Vec2}. *)
+    Layer 2 code can use {!Ocgraphene.Vec2}, with the same [t]. *)
 
-type t = [ `vec2 ] Gobject.obj
+type t = [ `graphene_vec2 ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_vec2_get_type"
 

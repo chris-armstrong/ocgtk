@@ -37,17 +37,17 @@ class type gl_shader_t = object
 
       The uniform must be of uint type. *)
 
-  method get_arg_vec2 : Glib_bytes.t -> int -> Ocgraphene.Vec2.vec2_t -> unit
+  method get_arg_vec2 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec2.t -> unit
   (** Gets the value of the uniform [idx] in the [args] block.
 
       The uniform must be of vec2 type. *)
 
-  method get_arg_vec3 : Glib_bytes.t -> int -> Ocgraphene.Vec3.vec3_t -> unit
+  method get_arg_vec3 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec3.t -> unit
   (** Gets the value of the uniform [idx] in the [args] block.
 
       The uniform must be of vec3 type. *)
 
-  method get_arg_vec4 : Glib_bytes.t -> int -> Ocgraphene.Vec4.vec4_t -> unit
+  method get_arg_vec4 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec4.t -> unit
   (** Gets the value of the uniform [idx] in the [args] block.
 
       The uniform must be of vec4 type. *)
@@ -111,22 +111,16 @@ class gl_shader (obj : Raw.Gl_shader.t) : gl_shader_t =
     method get_arg_uint : Glib_bytes.t -> int -> UInt32.t =
       fun args idx -> Raw.Gl_shader.get_arg_uint obj args idx
 
-    method get_arg_vec2 : Glib_bytes.t -> int -> Ocgraphene.Vec2.vec2_t -> unit
-        =
+    method get_arg_vec2 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec2.t -> unit =
       fun args idx out_value ->
-        let out_value = out_value#as_vec2 in
         Raw.Gl_shader.get_arg_vec2 obj args idx out_value
 
-    method get_arg_vec3 : Glib_bytes.t -> int -> Ocgraphene.Vec3.vec3_t -> unit
-        =
+    method get_arg_vec3 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec3.t -> unit =
       fun args idx out_value ->
-        let out_value = out_value#as_vec3 in
         Raw.Gl_shader.get_arg_vec3 obj args idx out_value
 
-    method get_arg_vec4 : Glib_bytes.t -> int -> Ocgraphene.Vec4.vec4_t -> unit
-        =
+    method get_arg_vec4 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec4.t -> unit =
       fun args idx out_value ->
-        let out_value = out_value#as_vec4 in
         Raw.Gl_shader.get_arg_vec4 obj args idx out_value
 
     method get_args_size : unit -> Gsize.t =

@@ -3,9 +3,9 @@
 
 (** Creates [GdkContentFormats] objects.
 
-    The class built on this module is in {!Ocgdk.Content_formats_builder}. *)
+    Layer 2 code can use {!Ocgdk.Content_formats_builder}, with the same [t]. *)
 
-type t = [ `content_formats_builder ] Gobject.obj
+type t = [ `gdk_content_formats_builder ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t
   = "ml_gdk_content_formats_builder_get_type"

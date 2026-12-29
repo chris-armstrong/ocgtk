@@ -4,8 +4,8 @@
 (** A [PangoGlyphInfo] structure represents a single glyph with positioning
     information and visual attributes.
 
-    The class built on this module is in {!Ocpango.Glyph_info}. *)
+    Layer 2 code can use {!Ocpango.Glyph_info}, with the same [t]. *)
 
-type t = [ `glyph_info ] Gobject.obj
+type t = [ `pango_glyph_info ] Gobject.record
 
 (* Methods *)

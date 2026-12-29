@@ -8,9 +8,9 @@
     with [PangoLayout] is a list of [PangoLayoutLine], each of which contains a
     list of [PangoGlyphItem].
 
-    The class built on this module is in {!Ocpango.Glyph_item}. *)
+    Layer 2 code can use {!Ocpango.Glyph_item}, with the same [t]. *)
 
-type t = [ `glyph_item ] Gobject.obj
+type t = [ `pango_glyph_item ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_glyph_item_get_type"
 

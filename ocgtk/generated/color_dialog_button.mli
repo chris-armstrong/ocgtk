@@ -50,7 +50,7 @@ class type color_dialog_button_t = object
   method get_dialog : unit -> Color_dialog.color_dialog_t option
   (** Returns the [GtkColorDialog] of [self]. *)
 
-  method get_rgba : unit -> Ocgdk.Rgb_a.rgb_a_t
+  method get_rgba : unit -> Ocgdk.Raw.Rgb_a.t
   [@@ocaml.doc
     "Returns the color of the button.\n\n\
      This function is what should be used to obtain\n\
@@ -61,7 +61,7 @@ class type color_dialog_button_t = object
   (** Sets a [GtkColorDialog] object to use for creating the color chooser
       dialog that is presented when the user clicks the button. *)
 
-  method set_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Sets the color of the button. *)
 
   (** {2:conversions Conversions} *)

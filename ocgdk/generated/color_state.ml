@@ -1,6 +1,8 @@
 (* GENERATED CODE - DO NOT EDIT *)
-(* Shim module for ColorState from cyclic group Cicp_params_and__color_state *)
 
-class type color_state_t = Cicp_params_and__color_state.color_state_t
+include Raw.Color_state
 
-class color_state = Cicp_params_and__color_state.color_state
+let create_cicp_params self =
+  Option.map
+    (new Cicp_params.cicp_params)
+    (Raw.Color_state.create_cicp_params self)

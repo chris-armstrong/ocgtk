@@ -21,7 +21,7 @@ class type inset_shadow_node_t = object
   method get_blur_radius : unit -> float
   (** Retrieves the blur radius to apply to the shadow. *)
 
-  method get_color : unit -> Ocgdk.Rgb_a.rgb_a_t
+  method get_color : unit -> Ocgdk.Raw.Rgb_a.t
   (** Retrieves the color of the inset shadow.
 
       The value returned by this function will not be correct if the render node
@@ -51,7 +51,7 @@ class inset_shadow_node : Raw.Inset_shadow_node.t -> inset_shadow_node_t
 
 val new_ :
   Raw.Rounded_rect.t ->
-  Ocgdk.Rgb_a.rgb_a_t ->
+  Ocgdk.Raw.Rgb_a.t ->
   float ->
   float ->
   float ->

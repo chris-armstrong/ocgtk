@@ -56,8 +56,8 @@
     {{!Ocgio.File_info.class-type-file_info_t.method-list_attributes}[Gio.FileInfo.list_attributes]}
     to check what attributes are specified for a [GFileInfo].
 
-    {{!Ocgio.File_attribute_matcher.class-type-file_attribute_matcher_t}[Gio.FileAttributeMatcher]}
-    allows for searching through a [GFileInfo] for attributes. *)
+    {{!Ocgio.File_attribute_matcher}[Gio.FileAttributeMatcher]} allows for
+    searching through a [GFileInfo] for attributes. *)
 class type file_info_t = object
   (** {2:methods Methods} *)
 
@@ -407,8 +407,8 @@ class file_info : Raw.File_info.t -> file_info_t
     {{!Ocgio.File_info.class-type-file_info_t.method-list_attributes}[Gio.FileInfo.list_attributes]}
     to check what attributes are specified for a [GFileInfo].
 
-    {{!Ocgio.File_attribute_matcher.class-type-file_attribute_matcher_t}[Gio.FileAttributeMatcher]}
-    allows for searching through a [GFileInfo] for attributes. *)
+    {{!Ocgio.File_attribute_matcher}[Gio.FileAttributeMatcher]} allows for
+    searching through a [GFileInfo] for attributes. *)
 
 (** {1:constructors Constructors} *)
 

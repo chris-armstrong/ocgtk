@@ -27,7 +27,7 @@ class type conic_gradient_node_t = object
 
       angle = 90 - [gsk_conic_gradient_node_get_rotation ()] *)
 
-  method get_center : unit -> Ocgraphene.Point.point_t
+  method get_center : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the center pointer for the gradient. *)
 
   method get_n_color_stops : unit -> Gsize.t
@@ -47,8 +47,8 @@ class conic_gradient_node : Raw.Conic_gradient_node.t -> conic_gradient_node_t
 (** {1:constructors Constructors} *)
 
 val new_ :
-  Ocgraphene.Rect.rect_t ->
-  Ocgraphene.Point.point_t ->
+  Ocgraphene.Raw.Rect.t ->
+  Ocgraphene.Raw.Point.t ->
   float ->
   Raw.Color_stop.t array ->
   Gsize.t ->

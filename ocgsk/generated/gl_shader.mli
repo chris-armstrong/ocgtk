@@ -46,17 +46,17 @@ class type gl_shader_t = object
 
       The uniform must be of uint type. *)
 
-  method get_arg_vec2 : Glib_bytes.t -> int -> Ocgraphene.Vec2.vec2_t -> unit
+  method get_arg_vec2 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec2.t -> unit
   (** Gets the value of the uniform [idx] in the [args] block.
 
       The uniform must be of vec2 type. *)
 
-  method get_arg_vec3 : Glib_bytes.t -> int -> Ocgraphene.Vec3.vec3_t -> unit
+  method get_arg_vec3 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec3.t -> unit
   (** Gets the value of the uniform [idx] in the [args] block.
 
       The uniform must be of vec3 type. *)
 
-  method get_arg_vec4 : Glib_bytes.t -> int -> Ocgraphene.Vec4.vec4_t -> unit
+  method get_arg_vec4 : Glib_bytes.t -> int -> Ocgraphene.Raw.Vec4.t -> unit
   (** Gets the value of the uniform [idx] in the [args] block.
 
       The uniform must be of vec4 type. *)

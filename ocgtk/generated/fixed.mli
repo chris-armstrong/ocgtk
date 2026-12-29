@@ -56,8 +56,7 @@ class type fixed_t = object
 
   (** {2:methods Methods} *)
 
-  method get_child_transform :
-    Widget.widget_t -> Ocgsk.Transform.transform_t option
+  method get_child_transform : Widget.widget_t -> Ocgsk.Raw.Transform.t option
   (** Retrieves the transformation for [widget] set using
       [gtk_fixed_set_child_transform ()]. *)
 
@@ -72,7 +71,7 @@ class type fixed_t = object
   (** Removes a child from [fixed]. *)
 
   method set_child_transform :
-    Widget.widget_t -> Ocgsk.Transform.transform_t option -> unit
+    Widget.widget_t -> Ocgsk.Raw.Transform.t option -> unit
   (** Sets the transformation for [widget].
 
       This is a convenience function that retrieves the [Gtk.FixedLayoutChild]

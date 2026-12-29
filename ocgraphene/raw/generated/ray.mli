@@ -6,7 +6,7 @@
     The contents of the [graphene_ray_t] structure are private, and should not
     be modified directly.
 
-    The class built on this module is in {!Ocgraphene.Ray}. *)
+    Layer 2 code can use {!Ocgraphene.Ray}, with the same [t]. *)
 
 include module type of struct
   include

@@ -39,7 +39,7 @@ class type inscription_t = object
 
   (** {2:methods Methods} *)
 
-  method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option
+  method get_attributes : unit -> Ocpango.Raw.Attr_list.t option
   (** Gets the inscription's attribute list. *)
 
   method get_min_chars : unit -> int
@@ -83,7 +83,7 @@ class type inscription_t = object
 
       See the [Gtk.Inscription:yalign] property. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t option -> unit
   (** Apply attributes to the inscription text.
 
       These attributes will not be evaluated for sizing the inscription. *)

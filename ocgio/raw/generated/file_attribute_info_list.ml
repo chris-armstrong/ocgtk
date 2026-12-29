@@ -4,9 +4,10 @@
 (** Acts as a lightweight registry for possible valid file attributes. The
     registry stores Key-Value pair formats as [GFileAttributeInfos].
 
-    The class built on this module is in {!Ocgio.File_attribute_info_list}. *)
+    Layer 2 code can use {!Ocgio.File_attribute_info_list}, with the same [t].
+*)
 
-type t = [ `file_attribute_info_list ] Gobject.obj
+type t = [ `gio_file_attribute_info_list ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t
   = "ml_gio_file_attribute_info_list_get_type"

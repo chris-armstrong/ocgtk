@@ -4,9 +4,9 @@
 (** Wraps a list of references to {{!Ocgtk.Raw.Accessible}[Gtk.Accessible]}
     objects.
 
-    The class built on this module is in {!Ocgtk.Accessible_list}. *)
+    Layer 2 code can use {!Ocgtk.Accessible_list}, with the same [t]. *)
 
-type t = [ `accessible_list ] Gobject.obj
+type t = [ `gtk_accessible_list ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_accessible_list_get_type"
 

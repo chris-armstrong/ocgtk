@@ -179,7 +179,7 @@ and tooltip_t = object
       If [text] is [None], the label will be hidden. See also
       [Gtk.Tooltip.set_markup]. *)
 
-  method set_tip_area : Ocgdk.Rectangle.rectangle_t -> unit
+  method set_tip_area : Ocgdk.Raw.Rectangle.t -> unit
   (** Sets the area of the widget, where the contents of this tooltip apply, to
       be [rect] (in widget coordinates). This is especially useful for properly
       setting tooltips on [GtkTreeView] rows and cells, [GtkIconViews], etc.
@@ -384,8 +384,7 @@ and widget_t = object
       widget is destroyed, so the caller must make sure to update its internal
       state at this point as well. *)
 
-  method allocate :
-    int -> int -> int -> Ocgsk.Transform.transform_t option -> unit
+  method allocate : int -> int -> int -> Ocgsk.Raw.Transform.t option -> unit
   (** Assigns size, position, (optionally) a baseline and transform to a child
       widget.
 
@@ -611,7 +610,7 @@ and widget_t = object
 
       See [Gtk.Widget.set_font_map]. *)
 
-  method get_font_options : unit -> Occairo.Font_options.font_options_t option
+  method get_font_options : unit -> Occairo.Raw.Font_options.t option
   (** Returns the [cairo_font_options_t] of the widget.
 
       Seee [Gtk.Widget.set_font_options]. *)
@@ -1329,7 +1328,7 @@ and widget_t = object
 
       When not set, the widget will inherit the font map from its parent. *)
 
-  method set_font_options : Occairo.Font_options.font_options_t option -> unit
+  method set_font_options : Occairo.Raw.Font_options.t option -> unit
   (** Sets the [cairo_font_options_t] used for text rendering in the widget.
 
       When not set, the default font options for the [GdkDisplay] will be used.
@@ -1772,10 +1771,8 @@ and tooltip (obj : Raw.Tooltip.t) : tooltip_t =
     method set_text : string option -> unit =
       fun text -> Raw.Tooltip.set_text obj text
 
-    method set_tip_area : Ocgdk.Rectangle.rectangle_t -> unit =
-      fun rect ->
-        let rect = rect#as_rectangle in
-        Raw.Tooltip.set_tip_area obj rect
+    method set_tip_area : Ocgdk.Raw.Rectangle.t -> unit =
+      fun rect -> Raw.Tooltip.set_tip_area obj rect
 
     method as_tooltip = obj
   end
@@ -1855,10 +1852,9 @@ and widget (obj : Raw.Widget.t) : widget_t =
         let label = label#as_widget in
         Raw.Widget.add_mnemonic_label obj label
 
-    method allocate :
-        int -> int -> int -> Ocgsk.Transform.transform_t option -> unit =
+    method allocate : int -> int -> int -> Ocgsk.Raw.Transform.t option -> unit
+        =
       fun width height baseline transform ->
-        let transform = Option.map (fun c -> c#as_transform) transform in
         Raw.Widget.allocate obj width height baseline transform
 
     method child_focus : Enums.directiontype -> bool =
@@ -1950,12 +1946,8 @@ and widget (obj : Raw.Widget.t) : widget_t =
           (fun ret -> new Ocpango.Font_map.font_map ret)
           (Raw.Widget.get_font_map obj)
 
-    method get_font_options : unit -> Occairo.Font_options.font_options_t option
-        =
-      fun () ->
-        Option.map
-          (fun ret -> new Occairo.Font_options.font_options ret)
-          (Raw.Widget.get_font_options obj)
+    method get_font_options : unit -> Occairo.Raw.Font_options.t option =
+      fun () -> Raw.Widget.get_font_options obj
 
     method get_frame_clock : unit -> Ocgdk.Frame_clock.frame_clock_t option =
       fun () ->
@@ -2218,11 +2210,8 @@ and widget (obj : Raw.Widget.t) : widget_t =
         let font_map = Option.map (fun c -> c#as_font_map) font_map in
         Raw.Widget.set_font_map obj font_map
 
-    method set_font_options : Occairo.Font_options.font_options_t option -> unit
-        =
-      fun options ->
-        let options = Option.map (fun c -> c#as_font_options) options in
-        Raw.Widget.set_font_options obj options
+    method set_font_options : Occairo.Raw.Font_options.t option -> unit =
+      fun options -> Raw.Widget.set_font_options obj options
 
     method set_halign : Enums.align -> unit =
       fun align -> Raw.Widget.set_halign obj align

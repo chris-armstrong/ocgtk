@@ -44,12 +44,12 @@ class type cell_renderer_text_t = object
      [GtkCellRenderer],\n\
      on the other hand, sets the horizontal alignment of the whole text."]
 
-  method attributes : Ocpango.Attr_list.attr_list_t
+  method attributes : Ocpango.Raw.Attr_list.t
   (** Get property: [attributes] ([Pango.AttrList]). See
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.attributes.html}upstream
        docs}. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t -> unit
   (** Set property: [attributes] ([Pango.AttrList]). See
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.attributes.html}upstream
        docs}. *)
@@ -59,10 +59,10 @@ class type cell_renderer_text_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.background.html}upstream
        docs}. *)
 
-  method background_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method background_rgba : Ocgdk.Raw.Rgb_a.t
   (** Background color as a [GdkRGBA] *)
 
-  method set_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Background color as a [GdkRGBA] *)
 
   method background_set : bool
@@ -147,12 +147,12 @@ class type cell_renderer_text_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.font.html}upstream
        docs}. *)
 
-  method font_desc : Ocpango.Font_description.font_description_t
+  method font_desc : Ocpango.Raw.Font_description.t
   (** Get property: [font-desc] ([Pango.FontDescription]). See
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.font-desc.html}upstream
        docs}. *)
 
-  method set_font_desc : Ocpango.Font_description.font_description_t -> unit
+  method set_font_desc : Ocpango.Raw.Font_description.t -> unit
   (** Set property: [font-desc] ([Pango.FontDescription]). See
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.font-desc.html}upstream
        docs}. *)
@@ -162,10 +162,10 @@ class type cell_renderer_text_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.foreground.html}upstream
        docs}. *)
 
-  method foreground_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method foreground_rgba : Ocgdk.Raw.Rgb_a.t
   (** Foreground color as a [GdkRGBA] *)
 
-  method set_foreground_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_foreground_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Foreground color as a [GdkRGBA] *)
 
   method foreground_set : bool
@@ -499,21 +499,13 @@ class cell_renderer_text (obj : Raw.Cell_renderer_text.t) : cell_renderer_text_t
     method align_set = Raw.Cell_renderer_text.get_align_set obj
     method set_align_set v = Raw.Cell_renderer_text.set_align_set obj v
     method alignment = Raw.Cell_renderer_text.get_alignment obj
-
-    method attributes =
-      new Ocpango.Attr_list.attr_list
-        (Raw.Cell_renderer_text.get_attributes obj)
-
-    method set_attributes : Ocpango.Attr_list.attr_list_t -> unit =
-      fun v -> Raw.Cell_renderer_text.set_attributes obj v#as_attr_list
-
+    method attributes = Raw.Cell_renderer_text.get_attributes obj
+    method set_attributes v = Raw.Cell_renderer_text.set_attributes obj v
     method set_background v = Raw.Cell_renderer_text.set_background obj v
+    method background_rgba = Raw.Cell_renderer_text.get_background_rgba obj
 
-    method background_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Cell_renderer_text.get_background_rgba obj)
-
-    method set_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Cell_renderer_text.set_background_rgba obj v#as_rgb_a
+    method set_background_rgba v =
+      Raw.Cell_renderer_text.set_background_rgba obj v
 
     method background_set = Raw.Cell_renderer_text.get_background_set obj
 
@@ -534,21 +526,13 @@ class cell_renderer_text (obj : Raw.Cell_renderer_text.t) : cell_renderer_text_t
     method set_family_set v = Raw.Cell_renderer_text.set_family_set obj v
     method font = Raw.Cell_renderer_text.get_font obj
     method set_font v = Raw.Cell_renderer_text.set_font obj v
-
-    method font_desc =
-      new Ocpango.Font_description.font_description
-        (Raw.Cell_renderer_text.get_font_desc obj)
-
-    method set_font_desc : Ocpango.Font_description.font_description_t -> unit =
-      fun v -> Raw.Cell_renderer_text.set_font_desc obj v#as_font_description
-
+    method font_desc = Raw.Cell_renderer_text.get_font_desc obj
+    method set_font_desc v = Raw.Cell_renderer_text.set_font_desc obj v
     method set_foreground v = Raw.Cell_renderer_text.set_foreground obj v
+    method foreground_rgba = Raw.Cell_renderer_text.get_foreground_rgba obj
 
-    method foreground_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Cell_renderer_text.get_foreground_rgba obj)
-
-    method set_foreground_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Cell_renderer_text.set_foreground_rgba obj v#as_rgb_a
+    method set_foreground_rgba v =
+      Raw.Cell_renderer_text.set_foreground_rgba obj v
 
     method foreground_set = Raw.Cell_renderer_text.get_foreground_set obj
 

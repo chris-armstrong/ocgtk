@@ -92,9 +92,9 @@ end
 
     [GdkColorState] objects are immutable and therefore threadsafe.
 
-    The class built on this module is in {!Ocgdk.Color_state}. *)
+    Layer 2 code can use {!Ocgdk.Color_state}, with the same [t]. *)
 and Color_state : sig
-  type t = [ `color_state ] Gobject.obj
+  type t = [ `gdk_color_state ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gdk_color_state_get_type"
 

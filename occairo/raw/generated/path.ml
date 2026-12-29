@@ -3,8 +3,8 @@
 
 (** Bindings for [Path].
 
-    The class built on this module is in {!Occairo.Path}. *)
+    Layer 2 code can use {!Occairo.Path}, with the same [t]. *)
 
-type t = [ `path ] Gobject.obj
+type t = [ `cairo_path ] Gobject.record
 
 (* Methods *)

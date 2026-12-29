@@ -6,9 +6,9 @@
     The contents of a #graphene_quad_t are private and should never be accessed
     directly.
 
-    The class built on this module is in {!Ocgraphene.Quad}. *)
+    Layer 2 code can use {!Ocgraphene.Quad}, with the same [t]. *)
 
-type t = [ `quad ] Gobject.obj
+type t = [ `graphene_quad ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_quad_get_type"
 

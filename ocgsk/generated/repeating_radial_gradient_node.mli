@@ -30,8 +30,8 @@ class repeating_radial_gradient_node :
 (** {1:constructors Constructors} *)
 
 val new_ :
-  Ocgraphene.Rect.rect_t ->
-  Ocgraphene.Point.point_t ->
+  Ocgraphene.Raw.Rect.t ->
+  Ocgraphene.Raw.Point.t ->
   float ->
   float ->
   float ->

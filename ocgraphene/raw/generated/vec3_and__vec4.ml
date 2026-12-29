@@ -2,7 +2,7 @@
 (* Combined modules for cyclic dependencies *)
 
 module rec Vec3 : sig
-  type t = [ `vec3 ] Gobject.obj
+  type t = [ `graphene_vec3 ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec3_get_type"
 
@@ -114,7 +114,7 @@ module rec Vec3 : sig
   external add : t -> t -> t = "ml_graphene_vec3_add"
   (** Adds each component of the two given vectors. *)
 end = struct
-  type t = [ `vec3 ] Gobject.obj
+  type t = [ `graphene_vec3 ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec3_get_type"
 
@@ -228,7 +228,7 @@ end = struct
 end
 
 and Vec4 : sig
-  type t = [ `vec4 ] Gobject.obj
+  type t = [ `graphene_vec4 ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec4_get_type"
 
@@ -344,7 +344,7 @@ and Vec4 : sig
   external add : t -> t -> t = "ml_graphene_vec4_add"
   (** Adds each component of the two given vectors. *)
 end = struct
-  type t = [ `vec4 ] Gobject.obj
+  type t = [ `graphene_vec4 ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec4_get_type"
 

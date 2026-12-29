@@ -75,7 +75,7 @@ class type drop_target_t = object
 
       If no drop operation is going on, [None] is returned. *)
 
-  method get_formats : unit -> Ocgdk.Content_formats.content_formats_t option
+  method get_formats : unit -> Ocgdk.Raw.Content_formats.t option
   (** Gets the data formats that this drop target accepts.
 
       If the result is [None], all formats are expected to be supported. *)
@@ -145,12 +145,8 @@ class drop_target (obj : Raw.Drop_target.t) : drop_target_t =
           (fun ret -> new Ocgdk.Drop.drop ret)
           (Raw.Drop_target.get_drop obj)
 
-    method get_formats : unit -> Ocgdk.Content_formats.content_formats_t option
-        =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocgdk.Content_formats.content_formats ret)
-          (Raw.Drop_target.get_formats obj)
+    method get_formats : unit -> Ocgdk.Raw.Content_formats.t option =
+      fun () -> Raw.Drop_target.get_formats obj
 
     method get_preload : unit -> bool =
       fun () -> Raw.Drop_target.get_preload obj
