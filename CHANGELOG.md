@@ -4,6 +4,18 @@ All notable changes to **ocgtk** are documented here. Entries are grouped by
 release; the `0.1~preview*` series is the initial preview track toward a
 usable OCaml GTK 4 binding library.
 
+## Unreleased
+
+### Packaging
+
+- `ocglib` and `ocgio` are unavailable on Windows, like every other ocgtk
+  package. `conf-glib-2` has no MSYS2 depext, and the Cygwin build has no
+  `pkg-config`.
+- `conf-gdk-pixbuf-2` installs `glycin-loaders` on openSUSE Tumbleweed.
+  Without it, gdk-pixbuf cannot load or save PNG, JPEG and most other
+  formats.
+- The `conf-*` packages declare `x-maintenance-intent: ["(latest)"]`.
+
 ## [0.1~preview3] — 2026-10-30
 
 ### Breaking: one package per library
