@@ -37,11 +37,12 @@
 typedef struct {
     GType type;
     void *ptr;
+    gboolean owned; /* FALSE when C keeps the record and OCaml must not free it */
 } gir_record_box;
 
 static void finalize_gir_record(value v) {
     gir_record_box *box = (gir_record_box*)Data_custom_val(v);
-    if (box->ptr == NULL) return;
+    if (box->ptr == NULL || !box->owned) return;
     if (box->type != 0 && G_TYPE_IS_BOXED(box->type)) {
         g_boxed_free(box->type, box->ptr);
     } else {
@@ -59,18 +60,34 @@ struct custom_operations ocgtk_gir_record_ops = {
     custom_compare_ext_default
 };
 
-CAMLexport value ml_gir_record_val_ptr_with_type(GType type, const void *src) {
+static value alloc_gir_record(GType type, const void *src, gboolean owned) {
     CAMLparam0();
     CAMLlocal1(v);
 
-    if (src == NULL) caml_failwith("ml_gir_record_val_ptr_with_type: NULL source");
+    if (src == NULL) caml_failwith("alloc_gir_record: NULL source");
 
     v = caml_alloc_custom(&ocgtk_gir_record_ops, sizeof(gir_record_box), 0, 1);
     gir_record_box *box = (gir_record_box*)Data_custom_val(v);
     box->type = type;
     box->ptr = (void*)src;
+    box->owned = owned;
 
     CAMLreturn(v);
+}
+
+CAMLexport value ml_gir_record_val_ptr_with_type(GType type, const void *src) {
+    return alloc_gir_record(type, src, TRUE);
+}
+
+CAMLexport value ml_gir_record_val_static(const void *src) {
+    return alloc_gir_record(0, src, FALSE);
+}
+
+/* g_memdup2 needs GLib 2.68. */
+CAMLexport void *ml_gir_record_dup(const void *src, size_t size) {
+    void *copy = g_malloc(size);
+    memcpy(copy, src, size);
+    return copy;
 }
 
 CAMLexport value ml_gir_record_val_ptr(const void *src) {

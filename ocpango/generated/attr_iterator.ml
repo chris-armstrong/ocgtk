@@ -1,9 +1,6 @@
 class type attr_iterator_t = object
   (** {2:methods Methods} *)
 
-  method destroy : unit -> unit
-  (** Destroy a [PangoAttrIterator] and free all associated memory. *)
-
   method get : Enums.attrtype -> Raw.Attribute.t option
   (** Find the current attribute of a particular type at the iterator location.
 
@@ -24,8 +21,6 @@ end
 (* High-level class for AttrIterator *)
 class attr_iterator (obj : Raw.Attr_iterator.t) : attr_iterator_t =
   object (self)
-    method destroy : unit -> unit = fun () -> Raw.Attr_iterator.destroy obj
-
     method get : Enums.attrtype -> Raw.Attribute.t option =
       fun type_ -> Raw.Attr_iterator.get obj type_
 

@@ -763,11 +763,17 @@ let parse_gir_input input filter_classes =
       deprecation =
         add_deprecated_doc prop_deprecated_doc (deprecation_of_attrs ~ctx attrs);
     }
+  and transfer_ownership_of_attrs attrs =
+    match get_attr ~ctx "transfer-ownership" attrs with
+    | Some "full" -> Types.TransferFull
+    | Some "container" -> Types.TransferContainer
+    | Some "floating" -> Types.TransferFloating
+    | Some _ | None -> Types.TransferNone
   (* [fold_callable_body] folds the children shared by <method>,
      <virtual-method>, <constructor>, and <signal> into
-     (return_type, params, doc, return_doc, deprecated_doc):
-     <return-value> via [parse_return_value], <parameters> via
-     [parse_parameters], <doc>/<doc-deprecated> via [doc_arms].
+     (return_type, (instance_transfer, params), doc, return_doc,
+     deprecated_doc): <return-value> via [parse_return_value], <parameters>
+     via [parse_parameters], <doc>/<doc-deprecated> via [doc_arms].
      [params] is in reverse order; callers [List.rev] it. *)
   and fold_callable_body () =
     let void_type =
@@ -798,16 +804,24 @@ let parse_gir_input input filter_classes =
             tag
     in
     Gir_xml_fold.fold_element ~input ~dispatch
-      ~init:(void_type, [], None, None, None)
+      ~init:(void_type, (Types.TransferNone, []), None, None, None)
       ()
   (* Fold a method/virtual-method/constructor body via [fold_callable_body].
      The glib:get/set-property attributes are read by [build_method] from the
      element's own [attrs]. *)
   and parse_method () =
-    let return_type, params, doc, return_doc, deprecated_doc =
+    let ( return_type,
+          (instance_transfer, params),
+          doc,
+          return_doc,
+          deprecated_doc ) =
       fold_callable_body ()
     in
-    (return_type, List.rev params, doc, return_doc, deprecated_doc)
+    ( return_type,
+      (instance_transfer, List.rev params),
+      doc,
+      return_doc,
+      deprecated_doc )
   (* [build_method] is the shared body of a <method> or <virtual-method>:
      given the (name, c:identifier) pair — already validated by the caller via
      [Gir_xml_fold.required] on [name_and_c_identifier] — it reads the
@@ -822,13 +836,18 @@ let parse_gir_input input filter_classes =
     in
     let get_property = get_attr ~ctx "glib:get-property" attrs in
     let set_property = get_attr ~ctx "glib:set-property" attrs in
-    let return_type, params, doc, return_doc, deprecated_doc =
+    let ( return_type,
+          (instance_transfer, params),
+          doc,
+          return_doc,
+          deprecated_doc ) =
       parse_method ()
     in
     {
       method_name;
       c_identifier = c_id;
       return_type;
+      instance_transfer;
       parameters = params;
       doc;
       return_doc;
@@ -852,7 +871,11 @@ let parse_gir_input input filter_classes =
     let ctor_introspectable =
       get_attr ~ctx "introspectable" attrs |> Utils.parse_bool ~default:true
     in
-    let _return_type, params, doc, _return_doc, deprecated_doc =
+    let ( _return_type,
+          (_instance_transfer, params),
+          doc,
+          _return_doc,
+          deprecated_doc ) =
       parse_method ()
     in
     {
@@ -871,7 +894,11 @@ let parse_gir_input input filter_classes =
   (* Parse glib:signal elements via [fold_callable_body]. *)
   and parse_signal attrs =
     let build signal_name =
-      let return_type, params, doc, return_doc, deprecated_doc =
+      let ( return_type,
+            (_instance_transfer, params),
+            doc,
+            return_doc,
+            deprecated_doc ) =
         fold_callable_body ()
       in
       let run_when =
@@ -964,14 +991,7 @@ let parse_gir_input input filter_classes =
      [parse_doc_text]. *)
   and parse_return_value attrs =
     let nullable_attr = get_attr ~ctx "nullable" attrs |> Utils.parse_bool in
-    let transfer_ownership_attr =
-      match get_attr ~ctx "transfer-ownership" attrs with
-      | Some "none" -> Types.TransferNone
-      | Some "full" -> Types.TransferFull
-      | Some "container" -> Types.TransferContainer
-      | Some "floating" -> Types.TransferFloating
-      | _ -> Types.TransferNone (* default to none if not specified *)
-    in
+    let transfer_ownership_attr = transfer_ownership_of_attrs attrs in
     let init =
       ( {
           name = "void";
@@ -1081,9 +1101,13 @@ let parse_gir_input input filter_classes =
               (rt, params, doc, rdoc, d))
             tag
     in
-    let return_type, params, doc, return_doc, deprecated_doc =
+    let ( return_type,
+          (_instance_transfer, params),
+          doc,
+          return_doc,
+          deprecated_doc ) =
       Gir_xml_fold.fold_element ~input ~dispatch
-        ~init:(None, [], None, None, None)
+        ~init:(None, (Types.TransferNone, []), None, None, None)
         ()
     in
     match (function_name, c_identifier, return_type) with
@@ -1178,14 +1202,15 @@ let parse_gir_input input filter_classes =
         | _ -> None)
       ~init:init_type ()
   (* Parse parameters list. The outer fold collects <parameter> children
-     (skipping <instance-parameter>); each <parameter> handler reads its own
-     attributes and delegates its children to [parse_parameter_type]. The list
-     is returned in reverse order; callers [List.rev] it. *)
+     and the ownership transfer of the <instance-parameter>; each <parameter>
+     handler reads its own attributes and delegates its children to
+     [parse_parameter_type]. The list is returned in reverse order; callers
+     [List.rev] it. *)
   and parse_parameters () =
     let dispatch = function
       | _, "parameter" ->
           Some
-            (fun ~attrs acc ->
+            (fun ~attrs (instance_transfer, acc) ->
               let param_attrs = attrs in
               let param_name =
                 Option.value ~default:"arg" (get_attr ~ctx "name" attrs)
@@ -1204,31 +1229,28 @@ let parse_gir_input input filter_classes =
               let caller_allocates =
                 get_attr ~ctx "caller-allocates" attrs |> Utils.parse_bool
               in
-              let transfer_ownership =
-                match get_attr ~ctx "transfer-ownership" attrs with
-                | Some "none" -> Types.TransferNone
-                | Some "full" -> Types.TransferFull
-                | Some "container" -> Types.TransferContainer
-                | Some "floating" -> Types.TransferFloating
-                | _ -> Types.TransferNone
-              in
+              let transfer_ownership = transfer_ownership_of_attrs attrs in
               let param_type, varargs, param_doc =
                 parse_parameter_type ~param_attrs ~transfer_ownership ()
               in
-              {
-                param_name;
-                param_type;
-                direction;
-                nullable;
-                varargs;
-                caller_allocates;
-                param_doc;
-              }
-              :: acc)
-      | _, "instance-parameter" -> None
+              ( instance_transfer,
+                {
+                  param_name;
+                  param_type;
+                  direction;
+                  nullable;
+                  varargs;
+                  caller_allocates;
+                  param_doc;
+                }
+                :: acc ))
+      | _, "instance-parameter" ->
+          Some
+            (Gir_xml_fold.leaf ~input (fun ~attrs (_instance_transfer, acc) ->
+                 (transfer_ownership_of_attrs attrs, acc)))
       | _ -> None
     in
-    Gir_xml_fold.fold_element ~input ~dispatch ~init:[] ()
+    Gir_xml_fold.fold_element ~input ~dispatch ~init:(Types.TransferNone, []) ()
   and parse_repository _ =
     let init =
       {

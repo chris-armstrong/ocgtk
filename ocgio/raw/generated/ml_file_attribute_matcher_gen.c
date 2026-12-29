@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GFileAttributeMatcher (opaque record with hidden fields) */
-GFileAttributeMatcher *GFileAttributeMatcher_val(value v) {
-  return (GFileAttributeMatcher *)ml_gir_record_ptr_val(v, "GFileAttributeMatcher");
-}
-
-value Val_GFileAttributeMatcher(const GFileAttributeMatcher *ptr) {
+value GFileAttributeMatcher_adopt_to_ml(const GFileAttributeMatcher *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_file_attribute_matcher_get_type(), ptr);
 }
 
-value Val_GFileAttributeMatcher_option(const GFileAttributeMatcher *ptr) {
+value GFileAttributeMatcher_copy_to_ml(const GFileAttributeMatcher *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GFileAttributeMatcher(ptr));
+  return ml_gir_record_val_ptr_with_type(g_file_attribute_matcher_get_type(), g_boxed_copy(g_file_attribute_matcher_get_type(), ptr));
 }
+
+GFileAttributeMatcher *GFileAttributeMatcher_copy_from_ml(value val) {
+  return g_boxed_copy(g_file_attribute_matcher_get_type(), GFileAttributeMatcher_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_g_file_attribute_matcher_new(value arg1)
@@ -37,7 +37,7 @@ CAMLparam1(arg1);
 
 GFileAttributeMatcher *obj = g_file_attribute_matcher_new(String_val(arg1));
 
-CAMLreturn(Val_GFileAttributeMatcher(obj));
+CAMLreturn(GFileAttributeMatcher_adopt_to_ml(obj));
 }
 #if GLIB_CHECK_VERSION(2,32,0)
 
@@ -65,7 +65,7 @@ CAMLexport CAMLprim value ml_g_file_attribute_matcher_subtract(value self, value
 CAMLparam2(self, arg1);
 
 GFileAttributeMatcher* result = g_file_attribute_matcher_subtract(GFileAttributeMatcher_val(self), Option_val(arg1, GFileAttributeMatcher_val, NULL));
-CAMLreturn(Val_option(result, Val_GFileAttributeMatcher));
+CAMLreturn(Val_option(result, GFileAttributeMatcher_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_g_file_attribute_matcher_ref(value self)
@@ -73,7 +73,7 @@ CAMLexport CAMLprim value ml_g_file_attribute_matcher_ref(value self)
 CAMLparam1(self);
 
 GFileAttributeMatcher* result = g_file_attribute_matcher_ref(GFileAttributeMatcher_val(self));
-CAMLreturn(Val_GFileAttributeMatcher(result));
+CAMLreturn(GFileAttributeMatcher_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_g_file_attribute_matcher_matches_only(value self, value arg1)

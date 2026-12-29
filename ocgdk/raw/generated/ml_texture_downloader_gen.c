@@ -16,20 +16,20 @@
 #include "gdk_decls.h"
 
 #if GTK_CHECK_VERSION(4,10,0)
-/* Conversion functions for GdkTextureDownloader (opaque record with hidden fields) */
-GdkTextureDownloader *GdkTextureDownloader_val(value v) {
-  return (GdkTextureDownloader *)ml_gir_record_ptr_val(v, "GdkTextureDownloader");
-}
-
-value Val_GdkTextureDownloader(const GdkTextureDownloader *ptr) {
+value GdkTextureDownloader_adopt_to_ml(const GdkTextureDownloader *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_texture_downloader_get_type(), ptr);
 }
 
-value Val_GdkTextureDownloader_option(const GdkTextureDownloader *ptr) {
+value GdkTextureDownloader_copy_to_ml(const GdkTextureDownloader *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkTextureDownloader(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_texture_downloader_get_type(), g_boxed_copy(gdk_texture_downloader_get_type(), ptr));
 }
+
+GdkTextureDownloader *GdkTextureDownloader_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_texture_downloader_get_type(), GdkTextureDownloader_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,10,0)
@@ -41,7 +41,7 @@ CAMLparam1(arg1);
 
 GdkTextureDownloader *obj = gdk_texture_downloader_new(GdkTexture_val(arg1));
 
-CAMLreturn(Val_GdkTextureDownloader(obj));
+CAMLreturn(GdkTextureDownloader_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gdk_texture_downloader_set_texture(value self, value arg1)
 {
@@ -105,7 +105,7 @@ CAMLexport CAMLprim value ml_gdk_texture_downloader_get_color_state(value self)
 CAMLparam1(self);
 
 GdkColorState* result = gdk_texture_downloader_get_color_state(GdkTextureDownloader_val(self));
-CAMLreturn(Val_GdkColorState(result));
+CAMLreturn(GdkColorState_adopt_to_ml(result));
 }
 
 #else

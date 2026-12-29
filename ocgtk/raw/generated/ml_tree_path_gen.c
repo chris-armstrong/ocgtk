@@ -16,20 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkTreePath (opaque record with hidden fields) */
-GtkTreePath *GtkTreePath_val(value v) {
-  return (GtkTreePath *)ml_gir_record_ptr_val(v, "GtkTreePath");
-}
-
-value Val_GtkTreePath(const GtkTreePath *ptr) {
+value GtkTreePath_adopt_to_ml(const GtkTreePath *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_tree_path_get_type(), ptr);
 }
 
-value Val_GtkTreePath_option(const GtkTreePath *ptr) {
+value GtkTreePath_copy_to_ml(const GtkTreePath *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkTreePath(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_tree_path_get_type(), g_boxed_copy(gtk_tree_path_get_type(), ptr));
 }
+
+GtkTreePath *GtkTreePath_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_tree_path_get_type(), GtkTreePath_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_tree_path_new(value unit)
@@ -38,7 +38,7 @@ CAMLparam1(unit);
 
 GtkTreePath *obj = gtk_tree_path_new();
 
-CAMLreturn(Val_GtkTreePath(obj));
+CAMLreturn(GtkTreePath_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_tree_path_new_first(value unit)
 {
@@ -46,7 +46,7 @@ CAMLparam1(unit);
 
 GtkTreePath *obj = gtk_tree_path_new_first();
 
-CAMLreturn(Val_GtkTreePath(obj));
+CAMLreturn(GtkTreePath_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_tree_path_new_from_indicesv(value arg1, value arg2)
 {
@@ -60,7 +60,7 @@ CAMLparam2(arg1, arg2);
 GtkTreePath *obj = gtk_tree_path_new_from_indicesv(c_arg1, Gsize_val(arg2));
 
     g_free(c_arg1);
-CAMLreturn(Val_GtkTreePath(obj));
+CAMLreturn(GtkTreePath_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_tree_path_new_from_string(value arg1)
 {
@@ -68,7 +68,7 @@ CAMLparam1(arg1);
 
 GtkTreePath *obj = gtk_tree_path_new_from_string(String_val(arg1));
 
-CAMLreturn(Val_GtkTreePath(obj));
+CAMLreturn(GtkTreePath_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_tree_path_up(value self)
 {

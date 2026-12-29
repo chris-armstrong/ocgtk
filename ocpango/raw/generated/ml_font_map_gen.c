@@ -68,7 +68,7 @@ pango_font_map_list_families(PangoFontMap_val(self), &out1, &out2);
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {
-      Store_field(ml_out1, i, Val_PangoFontFamily(out1[i]));
+      Store_field(ml_out1, i, Val_PangoFontFamily(g_object_ref(out1[i])));
     }
 
     g_free(out1);

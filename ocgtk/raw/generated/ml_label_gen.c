@@ -326,7 +326,7 @@ CAMLexport CAMLprim value ml_gtk_label_get_tabs(value self)
 CAMLparam1(self);
 
 PangoTabArray* result = gtk_label_get_tabs(GtkLabel_val(self));
-CAMLreturn(Val_option(result, Val_PangoTabArray));
+CAMLreturn(Val_option(result, PangoTabArray_adopt_to_ml));
 }
 
 #else
@@ -494,8 +494,7 @@ CAMLexport CAMLprim value ml_gtk_label_get_attributes(value self)
 CAMLparam1(self);
 
 PangoAttrList* result = gtk_label_get_attributes(GtkLabel_val(self));
-if (result) result = g_boxed_copy(pango_attr_list_get_type(), result);
-CAMLreturn(Val_option(result, Val_PangoAttrList));
+CAMLreturn(Val_option(result, PangoAttrList_copy_to_ml));
 }
 
 GType gtk_label_get_type (void);

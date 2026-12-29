@@ -15,13 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Copy function for PangoItem (value-like record with copy method) */
-value copy_PangoItem(const PangoItem *ptr)
-{
+value PangoItem_adopt_to_ml(const PangoItem *ptr) {
   if (ptr == NULL) return Val_none;
-  PangoItem *copy = g_boxed_copy(pango_item_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(pango_item_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(pango_item_get_type(), ptr);
 }
+
+value PangoItem_copy_to_ml(const PangoItem *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(pango_item_get_type(), g_boxed_copy(pango_item_get_type(), ptr));
+}
+
+PangoItem *PangoItem_copy_from_ml(value val) {
+  return g_boxed_copy(pango_item_get_type(), PangoItem_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_pango_item_new(value unit)
@@ -30,14 +37,14 @@ CAMLparam1(unit);
 
 PangoItem *obj = pango_item_new();
 
-CAMLreturn(Val_PangoItem(obj));
+CAMLreturn(PangoItem_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_pango_item_split(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
 
 PangoItem* result = pango_item_split(PangoItem_val(self), Int_val(arg1), Int_val(arg2));
-CAMLreturn(Val_PangoItem(result));
+CAMLreturn(PangoItem_adopt_to_ml(result));
 }
 
 #if PANGO_VERSION_CHECK(1,54,0)

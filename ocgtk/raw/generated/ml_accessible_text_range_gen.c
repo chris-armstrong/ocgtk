@@ -17,20 +17,20 @@
 #include "gtk_decls.h"
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Conversion functions for GtkAccessibleTextRange (opaque record with hidden fields) */
-GtkAccessibleTextRange *GtkAccessibleTextRange_val(value v) {
-  return (GtkAccessibleTextRange *)ml_gir_record_ptr_val(v, "GtkAccessibleTextRange");
+value GtkAccessibleTextRange_adopt_to_ml(const GtkAccessibleTextRange *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GtkAccessibleTextRange(const GtkAccessibleTextRange *ptr) {
+value GtkAccessibleTextRange_copy_to_ml(const GtkAccessibleTextRange *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GtkAccessibleTextRange)));
 }
 
-value Val_GtkAccessibleTextRange_option(const GtkAccessibleTextRange *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkAccessibleTextRange(ptr));
+GtkAccessibleTextRange *GtkAccessibleTextRange_copy_from_ml(value val) {
+  return ml_gir_record_dup(GtkAccessibleTextRange_val(val), sizeof(GtkAccessibleTextRange));
 }
+
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)

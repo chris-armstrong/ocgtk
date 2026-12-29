@@ -58,7 +58,7 @@ GtkWidget** result = gtk_text_child_anchor_get_widgets(GtkTextChildAnchor_val(se
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
-      Store_field(ml_result, i, Val_GtkWidget(result[i]));
+      Store_field(ml_result, i, Val_GtkWidget(g_object_ref(result[i])));
     }
     g_free(result);
 CAMLlocal1(ret);

@@ -57,10 +57,10 @@ let test_record_support () =
   let c_content = read_file c_file in
   let c_functions = C_parser.parse_c_code c_content in
 
-  assert_true "Should use Val_GtkTestRecord conversion"
+  assert_true "Should copy the borrowed GtkTestRecord"
     (List.exists
        (fun (f : C_ast.c_function) ->
-         C_validation.uses_correct_return_macro f "Val_GtkTestRecord")
+         C_validation.uses_correct_return_macro f "GtkTestRecord_copy_to_ml")
        c_functions);
   assert_true "Should use GtkTestRecord_val conversion"
     (List.exists
@@ -98,9 +98,10 @@ let test_non_opaque_record_functions () =
   assert_true "gtk_decls.h should exist" (file_exists header_file);
   let header_content = read_file header_file in
 
-  (* Forward declarations exist for GtkWidgetClass_val and Val_GtkWidgetClass *)
+  (* Forward declarations exist for GtkWidgetClass_val and GtkWidgetClass_adopt_to_ml *)
   C_validation.assert_forward_decl_exists header_content "GtkWidgetClass_val" "";
-  C_validation.assert_forward_decl_exists header_content "GtkWidgetClass" "Val_";
+  C_validation.assert_forward_decl_exists header_content
+    "GtkWidgetClass_adopt_to_ml" "";
   (* No macro definition for non-opaque records *)
   C_validation.assert_forward_decl_not_exists header_content "GtkWidgetClass("
     "#define "
@@ -134,12 +135,12 @@ let test_non_opaque_vs_opaque_records () =
 
   C_validation.assert_forward_decl_exists header_content "GtkOpaqueRecord_val"
     "";
-  C_validation.assert_forward_decl_exists header_content "GtkOpaqueRecord"
-    "Val_";
+  C_validation.assert_forward_decl_exists header_content
+    "GtkOpaqueRecord_adopt_to_ml" "";
   C_validation.assert_forward_decl_exists header_content
     "GtkNonOpaqueRecord_val" "";
-  C_validation.assert_forward_decl_exists header_content "GtkNonOpaqueRecord"
-    "Val_"
+  C_validation.assert_forward_decl_exists header_content
+    "GtkNonOpaqueRecord_adopt_to_ml" ""
 
 let test_non_opaque_record_in_property () =
   let gir_content =
@@ -167,10 +168,10 @@ let test_non_opaque_record_in_property () =
   let c_content = read_file c_file in
   let c_functions = C_parser.parse_c_code c_content in
 
-  assert_true "Property getter should use Val_GtkRectangle"
+  assert_true "Property getter should copy the GtkRectangle"
     (List.exists
        (fun (f : C_ast.c_function) ->
-         C_validation.calls_c_function f "Val_GtkRectangle")
+         C_validation.calls_c_function f "GtkRectangle_copy_to_ml")
        c_functions);
   assert_true "Property setter should use GtkRectangle_val"
     (List.exists

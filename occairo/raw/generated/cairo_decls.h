@@ -9,79 +9,78 @@
 
 /* Class-specific conversion macros (shared) */
 /* Interface-specific conversion macros (shared) */
-/* Forward declarations for record converters (non-opaque records) */
-/* Forward declarations for cairo_t converters */
-cairo_t *cairo_t_val(value val);
-value Val_cairo_t(const cairo_t *ptr);
-value Val_cairo_t_option(const cairo_t *ptr);
+/* Record converters. X_copy_to_ml copies a record C keeps, X_adopt_to_ml
+   takes over one the caller owns, and X_static_to_ml wraps one that C owns
+   for the life of the program. X_val lends a record to C, and
+   X_copy_from_ml gives C a copy to keep. */
+#define cairo_t_val(val) ((cairo_t*)ml_gir_record_ptr_val((val), "cairo_t"))
+value cairo_t_adopt_to_ml(const cairo_t *ptr);
+value cairo_t_copy_to_ml(const cairo_t *ptr);
+cairo_t *cairo_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_device_t converters */
-cairo_device_t *cairo_device_t_val(value val);
-value Val_cairo_device_t(const cairo_device_t *ptr);
-value Val_cairo_device_t_option(const cairo_device_t *ptr);
+#define cairo_device_t_val(val) ((cairo_device_t*)ml_gir_record_ptr_val((val), "cairo_device_t"))
+value cairo_device_t_adopt_to_ml(const cairo_device_t *ptr);
+value cairo_device_t_copy_to_ml(const cairo_device_t *ptr);
+cairo_device_t *cairo_device_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_surface_t converters */
-cairo_surface_t *cairo_surface_t_val(value val);
-value Val_cairo_surface_t(const cairo_surface_t *ptr);
-value Val_cairo_surface_t_option(const cairo_surface_t *ptr);
+#define cairo_surface_t_val(val) ((cairo_surface_t*)ml_gir_record_ptr_val((val), "cairo_surface_t"))
+value cairo_surface_t_adopt_to_ml(const cairo_surface_t *ptr);
+value cairo_surface_t_copy_to_ml(const cairo_surface_t *ptr);
+cairo_surface_t *cairo_surface_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_matrix_t converters */
-cairo_matrix_t *cairo_matrix_t_val(value val);
-value Val_cairo_matrix_t(const cairo_matrix_t *ptr);
-value Val_cairo_matrix_t_option(const cairo_matrix_t *ptr);
+#define cairo_matrix_t_val(val) ((cairo_matrix_t*)ml_gir_record_ptr_val((val), "cairo_matrix_t"))
+value cairo_matrix_t_adopt_to_ml(const cairo_matrix_t *ptr);
 
-/* Forward declarations for cairo_pattern_t converters */
-cairo_pattern_t *cairo_pattern_t_val(value val);
-value Val_cairo_pattern_t(const cairo_pattern_t *ptr);
-value Val_cairo_pattern_t_option(const cairo_pattern_t *ptr);
+#define cairo_pattern_t_val(val) ((cairo_pattern_t*)ml_gir_record_ptr_val((val), "cairo_pattern_t"))
+value cairo_pattern_t_adopt_to_ml(const cairo_pattern_t *ptr);
+value cairo_pattern_t_copy_to_ml(const cairo_pattern_t *ptr);
+cairo_pattern_t *cairo_pattern_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_region_t converters */
-cairo_region_t *cairo_region_t_val(value val);
-value Val_cairo_region_t(const cairo_region_t *ptr);
-value Val_cairo_region_t_option(const cairo_region_t *ptr);
+#define cairo_region_t_val(val) ((cairo_region_t*)ml_gir_record_ptr_val((val), "cairo_region_t"))
+value cairo_region_t_adopt_to_ml(const cairo_region_t *ptr);
+value cairo_region_t_copy_to_ml(const cairo_region_t *ptr);
+cairo_region_t *cairo_region_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_font_options_t converters */
-cairo_font_options_t *cairo_font_options_t_val(value val);
-value Val_cairo_font_options_t(const cairo_font_options_t *ptr);
-value Val_cairo_font_options_t_option(const cairo_font_options_t *ptr);
+#define cairo_font_options_t_val(val) ((cairo_font_options_t*)ml_gir_record_ptr_val((val), "cairo_font_options_t"))
+value cairo_font_options_t_adopt_to_ml(const cairo_font_options_t *ptr);
+value cairo_font_options_t_copy_to_ml(const cairo_font_options_t *ptr);
+cairo_font_options_t *cairo_font_options_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_font_face_t converters */
-cairo_font_face_t *cairo_font_face_t_val(value val);
-value Val_cairo_font_face_t(const cairo_font_face_t *ptr);
-value Val_cairo_font_face_t_option(const cairo_font_face_t *ptr);
+#define cairo_font_face_t_val(val) ((cairo_font_face_t*)ml_gir_record_ptr_val((val), "cairo_font_face_t"))
+value cairo_font_face_t_adopt_to_ml(const cairo_font_face_t *ptr);
+value cairo_font_face_t_copy_to_ml(const cairo_font_face_t *ptr);
+cairo_font_face_t *cairo_font_face_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_scaled_font_t converters */
-cairo_scaled_font_t *cairo_scaled_font_t_val(value val);
-value Val_cairo_scaled_font_t(const cairo_scaled_font_t *ptr);
-value Val_cairo_scaled_font_t_option(const cairo_scaled_font_t *ptr);
+#define cairo_scaled_font_t_val(val) ((cairo_scaled_font_t*)ml_gir_record_ptr_val((val), "cairo_scaled_font_t"))
+value cairo_scaled_font_t_adopt_to_ml(const cairo_scaled_font_t *ptr);
+value cairo_scaled_font_t_copy_to_ml(const cairo_scaled_font_t *ptr);
+cairo_scaled_font_t *cairo_scaled_font_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_path_t converters */
-cairo_path_t *cairo_path_t_val(value val);
-value Val_cairo_path_t(const cairo_path_t *ptr);
-value Val_cairo_path_t_option(const cairo_path_t *ptr);
+#define cairo_path_t_val(val) ((cairo_path_t*)ml_gir_record_ptr_val((val), "cairo_path_t"))
+value cairo_path_t_adopt_to_ml(const cairo_path_t *ptr);
 
-/* Forward declarations for cairo_rectangle_t converters */
-cairo_rectangle_t *cairo_rectangle_t_val(value val);
-value Val_cairo_rectangle_t(const cairo_rectangle_t *ptr);
-value Val_cairo_rectangle_t_option(const cairo_rectangle_t *ptr);
+#define cairo_rectangle_t_val(val) ((cairo_rectangle_t*)ml_gir_record_ptr_val((val), "cairo_rectangle_t"))
+value cairo_rectangle_t_adopt_to_ml(const cairo_rectangle_t *ptr);
+value cairo_rectangle_t_copy_to_ml(const cairo_rectangle_t *ptr);
+cairo_rectangle_t *cairo_rectangle_t_copy_from_ml(value val);
 
-/* Forward declarations for cairo_rectangle_int_t converters */
-cairo_rectangle_int_t *cairo_rectangle_int_t_val(value val);
-value Val_cairo_rectangle_int_t(const cairo_rectangle_int_t *ptr);
-value Val_cairo_rectangle_int_t_option(const cairo_rectangle_int_t *ptr);
+#define cairo_rectangle_int_t_val(val) ((cairo_rectangle_int_t*)ml_gir_record_ptr_val((val), "cairo_rectangle_int_t"))
+value cairo_rectangle_int_t_adopt_to_ml(const cairo_rectangle_int_t *ptr);
+value cairo_rectangle_int_t_copy_to_ml(const cairo_rectangle_int_t *ptr);
+cairo_rectangle_int_t *cairo_rectangle_int_t_copy_from_ml(value val);
 
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1,18,0)
-/* Forward declarations for cairo_glyph_t converters */
-cairo_glyph_t *cairo_glyph_t_val(value val);
-value Val_cairo_glyph_t(const cairo_glyph_t *ptr);
-value Val_cairo_glyph_t_option(const cairo_glyph_t *ptr);
+#define cairo_glyph_t_val(val) ((cairo_glyph_t*)ml_gir_record_ptr_val((val), "cairo_glyph_t"))
+value cairo_glyph_t_adopt_to_ml(const cairo_glyph_t *ptr);
+value cairo_glyph_t_copy_to_ml(const cairo_glyph_t *ptr);
+cairo_glyph_t *cairo_glyph_t_copy_from_ml(value val);
 #endif
 
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1,18,0)
-/* Forward declarations for cairo_text_cluster_t converters */
-cairo_text_cluster_t *cairo_text_cluster_t_val(value val);
-value Val_cairo_text_cluster_t(const cairo_text_cluster_t *ptr);
-value Val_cairo_text_cluster_t_option(const cairo_text_cluster_t *ptr);
+#define cairo_text_cluster_t_val(val) ((cairo_text_cluster_t*)ml_gir_record_ptr_val((val), "cairo_text_cluster_t"))
+value cairo_text_cluster_t_adopt_to_ml(const cairo_text_cluster_t *ptr);
+value cairo_text_cluster_t_copy_to_ml(const cairo_text_cluster_t *ptr);
+cairo_text_cluster_t *cairo_text_cluster_t_copy_from_ml(value val);
 #endif
 
 /* Const-safe string extraction for setters */

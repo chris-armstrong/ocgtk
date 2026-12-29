@@ -87,7 +87,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_gesture_get_sequences(GtkGesture_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GdkEventSequence((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, GdkEventSequence_copy_to_ml((gpointer)_tmp->data));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -120,8 +120,7 @@ CAMLexport CAMLprim value ml_gtk_gesture_get_last_updated_sequence(value self)
 CAMLparam1(self);
 
 GdkEventSequence* result = gtk_gesture_get_last_updated_sequence(GtkGesture_val(self));
-if (result) result = g_boxed_copy(gdk_event_sequence_get_type(), result);
-CAMLreturn(Val_option(result, Val_GdkEventSequence));
+CAMLreturn(Val_option(result, GdkEventSequence_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_gesture_get_last_event(value self, value arg1)
@@ -139,7 +138,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_gesture_get_group(GtkGesture_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkGesture((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, Val_GtkGesture(g_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -171,13 +170,13 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_gesture_get_bounding_box(value self)
 {
 CAMLparam1(self);
-GdkRectangle out1;
+GdkRectangle out1 = {0};
 
 gboolean result = gtk_gesture_get_bounding_box(GtkGesture_val(self), &out1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GdkRectangle(&out1));
+    Store_field(ret, 1, GdkRectangle_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 

@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusNodeInfo (opaque record with hidden fields) */
-GDBusNodeInfo *GDBusNodeInfo_val(value v) {
-  return (GDBusNodeInfo *)ml_gir_record_ptr_val(v, "GDBusNodeInfo");
-}
-
-value Val_GDBusNodeInfo(const GDBusNodeInfo *ptr) {
+value GDBusNodeInfo_adopt_to_ml(const GDBusNodeInfo *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_dbus_node_info_get_type(), ptr);
 }
 
-value Val_GDBusNodeInfo_option(const GDBusNodeInfo *ptr) {
+value GDBusNodeInfo_copy_to_ml(const GDBusNodeInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusNodeInfo(ptr));
+  return ml_gir_record_val_ptr_with_type(g_dbus_node_info_get_type(), g_boxed_copy(g_dbus_node_info_get_type(), ptr));
 }
+
+GDBusNodeInfo *GDBusNodeInfo_copy_from_ml(value val) {
+  return g_boxed_copy(g_dbus_node_info_get_type(), GDBusNodeInfo_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
@@ -42,14 +42,14 @@ GError *error = NULL;
     
 GDBusNodeInfo *obj = g_dbus_node_info_new_for_xml(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusNodeInfo(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GDBusNodeInfo_adopt_to_ml(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_node_info_ref(value self)
 {
 CAMLparam1(self);
 
 GDBusNodeInfo* result = g_dbus_node_info_ref(GDBusNodeInfo_val(self));
-CAMLreturn(Val_GDBusNodeInfo(result));
+CAMLreturn(GDBusNodeInfo_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_node_info_lookup_interface(value self, value arg1)
@@ -57,8 +57,7 @@ CAMLexport CAMLprim value ml_g_dbus_node_info_lookup_interface(value self, value
 CAMLparam2(self, arg1);
 
 GDBusInterfaceInfo* result = g_dbus_node_info_lookup_interface(GDBusNodeInfo_val(self), String_val(arg1));
-if (result) result = g_boxed_copy(g_dbus_interface_info_get_type(), result);
-CAMLreturn(Val_option(result, Val_GDBusInterfaceInfo));
+CAMLreturn(Val_option(result, GDBusInterfaceInfo_copy_to_ml));
 }
 
 GType g_dbus_node_info_get_type (void);

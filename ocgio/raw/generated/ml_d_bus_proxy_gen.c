@@ -131,8 +131,7 @@ CAMLexport CAMLprim value ml_g_dbus_proxy_get_interface_info(value self)
 CAMLparam1(self);
 
 GDBusInterfaceInfo* result = g_dbus_proxy_get_interface_info(GDBusProxy_val(self));
-if (result) result = g_boxed_copy(g_dbus_interface_info_get_type(), result);
-CAMLreturn(Val_option(result, Val_GDBusInterfaceInfo));
+CAMLreturn(Val_option(result, GDBusInterfaceInfo_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_proxy_get_flags(value self)
@@ -294,7 +293,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "g-interface-info", &prop_gvalue);
           prop_value = (GDBusInterfaceInfo*)g_value_get_boxed(&prop_gvalue);
 
-      result = Val_GDBusInterfaceInfo(prop_value);
+      result = GDBusInterfaceInfo_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 

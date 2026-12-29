@@ -16,13 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Copy function for GtkRequisition (value-like record with copy method) */
-value copy_GtkRequisition(const GtkRequisition *ptr)
-{
+value GtkRequisition_adopt_to_ml(const GtkRequisition *ptr) {
   if (ptr == NULL) return Val_none;
-  GtkRequisition *copy = g_boxed_copy(gtk_requisition_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(gtk_requisition_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(gtk_requisition_get_type(), ptr);
 }
+
+value GtkRequisition_copy_to_ml(const GtkRequisition *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(gtk_requisition_get_type(), g_boxed_copy(gtk_requisition_get_type(), ptr));
+}
+
+GtkRequisition *GtkRequisition_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_requisition_get_type(), GtkRequisition_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_requisition_new(value unit)
@@ -31,7 +38,7 @@ CAMLparam1(unit);
 
 GtkRequisition *obj = gtk_requisition_new();
 
-CAMLreturn(Val_GtkRequisition(obj));
+CAMLreturn(GtkRequisition_adopt_to_ml(obj));
 }
 GType gtk_requisition_get_type (void);
 

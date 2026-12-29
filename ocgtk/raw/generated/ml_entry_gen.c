@@ -311,8 +311,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_tabs(value self)
 CAMLparam1(self);
 
 PangoTabArray* result = gtk_entry_get_tabs(GtkEntry_val(self));
-if (result) result = g_boxed_copy(pango_tab_array_get_type(), result);
-CAMLreturn(Val_option(result, Val_PangoTabArray));
+CAMLreturn(Val_option(result, PangoTabArray_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_entry_get_progress_pulse_step(value self)
@@ -470,10 +469,10 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_gtk_entry_get_icon_area(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GdkRectangle out2;
+GdkRectangle out2 = {0};
 
 gtk_entry_get_icon_area(GtkEntry_val(self), GtkEntryIconPosition_val(arg1), &out2);
-CAMLreturn(Val_GdkRectangle(&out2));
+CAMLreturn(GdkRectangle_copy_to_ml(&out2));
 }
 
 CAMLexport CAMLprim value ml_gtk_entry_get_icon_activatable(value self, value arg1)
@@ -532,8 +531,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_attributes(value self)
 CAMLparam1(self);
 
 PangoAttrList* result = gtk_entry_get_attributes(GtkEntry_val(self));
-if (result) result = g_boxed_copy(pango_attr_list_get_type(), result);
-CAMLreturn(Val_option(result, Val_PangoAttrList));
+CAMLreturn(Val_option(result, PangoAttrList_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_entry_get_alignment(value self)

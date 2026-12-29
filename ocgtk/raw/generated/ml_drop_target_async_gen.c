@@ -21,7 +21,7 @@ CAMLexport CAMLprim value ml_gtk_drop_target_async_new(value arg1, value arg2)
 {
 CAMLparam2(arg1, arg2);
 
-GtkDropTargetAsync *obj = gtk_drop_target_async_new(Option_val(arg1, GdkContentFormats_val, NULL), GdkDragAction_val(arg2));
+GtkDropTargetAsync *obj = gtk_drop_target_async_new(Option_val(arg1, GdkContentFormats_copy_from_ml, NULL), GdkDragAction_val(arg2));
 if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkDropTargetAsync(obj));
@@ -55,7 +55,7 @@ CAMLexport CAMLprim value ml_gtk_drop_target_async_get_formats(value self)
 CAMLparam1(self);
 
 GdkContentFormats* result = gtk_drop_target_async_get_formats(GtkDropTargetAsync_val(self));
-CAMLreturn(Val_option(result, Val_GdkContentFormats));
+CAMLreturn(Val_option(result, GdkContentFormats_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_drop_target_async_get_actions(value self)

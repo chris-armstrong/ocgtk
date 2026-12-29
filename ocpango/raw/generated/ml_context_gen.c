@@ -172,7 +172,7 @@ pango_context_list_families(PangoContext_val(self), &out1, &out2);
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {
-      Store_field(ml_out1, i, Val_PangoFontFamily(out1[i]));
+      Store_field(ml_out1, i, Val_PangoFontFamily(g_object_ref(out1[i])));
     }
 
     g_free(out1);
@@ -230,7 +230,7 @@ CAMLexport CAMLprim value ml_pango_context_get_metrics(value self, value arg1, v
 CAMLparam3(self, arg1, arg2);
 
 PangoFontMetrics* result = pango_context_get_metrics(PangoContext_val(self), Option_val(arg1, PangoFontDescription_val, NULL), Option_val(arg2, PangoLanguage_val, NULL));
-CAMLreturn(Val_PangoFontMetrics(result));
+CAMLreturn(PangoFontMetrics_adopt_to_ml(result));
 }
 
 #if PANGO_VERSION_CHECK(1,6,0)
@@ -240,8 +240,7 @@ CAMLexport CAMLprim value ml_pango_context_get_matrix(value self)
 CAMLparam1(self);
 
 const PangoMatrix* result = pango_context_get_matrix(PangoContext_val(self));
-if (result) result = g_boxed_copy(pango_matrix_get_type(), result);
-CAMLreturn(Val_option(result, Val_PangoMatrix));
+CAMLreturn(Val_option(result, PangoMatrix_copy_to_ml));
 }
 
 #else
@@ -260,8 +259,7 @@ CAMLexport CAMLprim value ml_pango_context_get_language(value self)
 CAMLparam1(self);
 
 PangoLanguage* result = pango_context_get_language(PangoContext_val(self));
-if (result) result = g_boxed_copy(pango_language_get_type(), result);
-CAMLreturn(Val_PangoLanguage(result));
+CAMLreturn(PangoLanguage_copy_to_ml(result));
 }
 
 #if PANGO_VERSION_CHECK(1,16,0)
@@ -333,8 +331,7 @@ CAMLexport CAMLprim value ml_pango_context_get_font_description(value self)
 CAMLparam1(self);
 
 PangoFontDescription* result = pango_context_get_font_description(PangoContext_val(self));
-if (result) result = g_boxed_copy(pango_font_description_get_type(), result);
-CAMLreturn(Val_option(result, Val_PangoFontDescription));
+CAMLreturn(Val_option(result, PangoFontDescription_copy_to_ml));
 }
 
 #if PANGO_VERSION_CHECK(1,16,0)

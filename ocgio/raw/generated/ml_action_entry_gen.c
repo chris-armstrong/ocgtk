@@ -15,18 +15,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GActionEntry (opaque record with hidden fields) */
-GActionEntry *GActionEntry_val(value v) {
-  return (GActionEntry *)ml_gir_record_ptr_val(v, "GActionEntry");
+value GActionEntry_adopt_to_ml(const GActionEntry *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GActionEntry(const GActionEntry *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GActionEntry_option(const GActionEntry *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GActionEntry(ptr));
-}
 

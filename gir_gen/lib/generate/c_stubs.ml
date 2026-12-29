@@ -12,8 +12,6 @@ let generate_c_property_getter = C_stub_property.generate_c_property_getter
 let generate_c_property_setter = C_stub_property.generate_c_property_setter
 
 (* Re-export record generation functions *)
-let has_copy_method = C_stub_record.has_copy_method
-let is_value_like_record = C_stub_record.is_value_like_record
 let generate_record_c_code = C_stub_record.generate_record_c_code
 
 (* Base namespaces that should not be included as dependencies *)
@@ -126,8 +124,7 @@ let generate_decls_header ~ctx ~classes ~interfaces ~gtk_enums ~gtk_bitfields
     (C_stub_class.generate_forward_decls ~namespace_prefix ~classes ~interfaces);
 
   (* Generate record forward declarations *)
-  Buffer.add_string buf
-    (C_stub_record.generate_forward_decls ~namespace_prefix ~records);
+  Buffer.add_string buf (C_stub_record.generate_forward_decls ~ctx ~records);
 
   Buffer.add_string buf "/* Const-safe string extraction for setters */\n";
   Buffer.add_string buf

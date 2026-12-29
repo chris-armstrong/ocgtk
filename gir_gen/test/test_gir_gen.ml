@@ -17,6 +17,7 @@ let () =
       ("Out Params", Out_params_tests.tests);
       ("Arrays", Array_tests.tests);
       ("Record Macros", Record_macro_tests.tests);
+      ("Record Ownership", Record_ownership_tests.tests);
       ("GList Conversion", List_conv_tests.tests);
       ("Type Conversion", Type_conversion_tests.tests);
       ("C Stub Version Guards", C_stub_version_guard_tests.test_suite);

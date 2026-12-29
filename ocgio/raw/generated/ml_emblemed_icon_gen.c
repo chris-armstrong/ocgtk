@@ -69,7 +69,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = g_emblemed_icon_get_emblems(GEmblemedIcon_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GEmblem((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, Val_GEmblem(g_object_ref((gpointer)_tmp->data)));
     CAMLreturn(result);
 }
 

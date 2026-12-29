@@ -16,13 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Copy function for GtkBorder (value-like record with copy method) */
-value copy_GtkBorder(const GtkBorder *ptr)
-{
+value GtkBorder_adopt_to_ml(const GtkBorder *ptr) {
   if (ptr == NULL) return Val_none;
-  GtkBorder *copy = g_boxed_copy(gtk_border_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(gtk_border_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(gtk_border_get_type(), ptr);
 }
+
+value GtkBorder_copy_to_ml(const GtkBorder *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(gtk_border_get_type(), g_boxed_copy(gtk_border_get_type(), ptr));
+}
+
+GtkBorder *GtkBorder_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_border_get_type(), GtkBorder_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_border_new(value unit)
@@ -31,7 +38,7 @@ CAMLparam1(unit);
 
 GtkBorder *obj = gtk_border_new();
 
-CAMLreturn(Val_GtkBorder(obj));
+CAMLreturn(GtkBorder_adopt_to_ml(obj));
 }
 GType gtk_border_get_type (void);
 

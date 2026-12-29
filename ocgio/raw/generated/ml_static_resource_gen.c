@@ -15,20 +15,11 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GStaticResource (opaque record with hidden fields) */
-GStaticResource *GStaticResource_val(value v) {
-  return (GStaticResource *)ml_gir_record_ptr_val(v, "GStaticResource");
+value GStaticResource_adopt_to_ml(const GStaticResource *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GStaticResource(const GStaticResource *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GStaticResource_option(const GStaticResource *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GStaticResource(ptr));
-}
 
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -59,8 +50,7 @@ CAMLexport CAMLprim value ml_g_static_resource_get_resource(value self)
 CAMLparam1(self);
 
 GResource* result = g_static_resource_get_resource(GStaticResource_val(self));
-if (result) result = g_boxed_copy(g_resource_get_type(), result);
-CAMLreturn(Val_GResource(result));
+CAMLreturn(GResource_copy_to_ml(result));
 }
 
 #else

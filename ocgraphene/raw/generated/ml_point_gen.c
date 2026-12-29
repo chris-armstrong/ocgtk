@@ -16,20 +16,20 @@
 #include "graphene_decls.h"
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-/* Conversion functions for graphene_point_t (opaque record with hidden fields) */
-graphene_point_t *graphene_point_t_val(value v) {
-  return (graphene_point_t *)ml_gir_record_ptr_val(v, "graphene_point_t");
-}
-
-value Val_graphene_point_t(const graphene_point_t *ptr) {
+value graphene_point_t_adopt_to_ml(const graphene_point_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(graphene_point_get_type(), ptr);
 }
 
-value Val_graphene_point_t_option(const graphene_point_t *ptr) {
+value graphene_point_t_copy_to_ml(const graphene_point_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_point_t(ptr));
+  return ml_gir_record_val_ptr_with_type(graphene_point_get_type(), g_boxed_copy(graphene_point_get_type(), ptr));
 }
+
+graphene_point_t *graphene_point_t_copy_from_ml(value val) {
+  return g_boxed_copy(graphene_point_get_type(), graphene_point_t_val(val));
+}
+
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
@@ -41,17 +41,17 @@ CAMLparam1(unit);
 
 graphene_point_t *obj = graphene_point_alloc();
 
-CAMLreturn(Val_graphene_point_t(obj));
+CAMLreturn(graphene_point_t_adopt_to_ml(obj));
 }
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,4,0)
 
 CAMLexport CAMLprim value ml_graphene_point_to_vec2(value self)
 {
 CAMLparam1(self);
-graphene_vec2_t out1;
+graphene_vec2_t out1 = {0};
 
 graphene_point_to_vec2(graphene_point_t_val(self), &out1);
-CAMLreturn(Val_graphene_vec2_t(&out1));
+CAMLreturn(graphene_vec2_t_copy_to_ml(&out1));
 }
 
 #else
@@ -76,10 +76,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_graphene_point_interpolate(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-graphene_point_t out3;
+graphene_point_t out3 = {0};
 
 graphene_point_interpolate(graphene_point_t_val(self), graphene_point_t_val(arg1), Double_val(arg2), &out3);
-CAMLreturn(Val_graphene_point_t(&out3));
+CAMLreturn(graphene_point_t_copy_to_ml(&out3));
 }
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,4,0)
@@ -89,8 +89,7 @@ CAMLexport CAMLprim value ml_graphene_point_init_from_vec2(value self, value arg
 CAMLparam2(self, arg1);
 
 graphene_point_t* result = graphene_point_init_from_vec2(graphene_point_t_val(self), graphene_vec2_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_point_get_type(), result);
-CAMLreturn(Val_graphene_point_t(result));
+CAMLreturn(graphene_point_t_copy_to_ml(result));
 }
 
 #else
@@ -110,8 +109,7 @@ CAMLexport CAMLprim value ml_graphene_point_init_from_point(value self, value ar
 CAMLparam2(self, arg1);
 
 graphene_point_t* result = graphene_point_init_from_point(graphene_point_t_val(self), graphene_point_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_point_get_type(), result);
-CAMLreturn(Val_graphene_point_t(result));
+CAMLreturn(graphene_point_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_point_init(value self, value arg1, value arg2)
@@ -119,8 +117,7 @@ CAMLexport CAMLprim value ml_graphene_point_init(value self, value arg1, value a
 CAMLparam3(self, arg1, arg2);
 
 graphene_point_t* result = graphene_point_init(graphene_point_t_val(self), Double_val(arg1), Double_val(arg2));
-if (result) result = g_boxed_copy(graphene_point_get_type(), result);
-CAMLreturn(Val_graphene_point_t(result));
+CAMLreturn(graphene_point_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_point_equal(value self, value arg1)

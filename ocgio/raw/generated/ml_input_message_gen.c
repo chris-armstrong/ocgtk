@@ -16,20 +16,11 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,48,0)
-/* Conversion functions for GInputMessage (opaque record with hidden fields) */
-GInputMessage *GInputMessage_val(value v) {
-  return (GInputMessage *)ml_gir_record_ptr_val(v, "GInputMessage");
+value GInputMessage_adopt_to_ml(const GInputMessage *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GInputMessage(const GInputMessage *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GInputMessage_option(const GInputMessage *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GInputMessage(ptr));
-}
 #endif
 
 #if GLIB_CHECK_VERSION(2,48,0)

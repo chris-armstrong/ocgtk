@@ -10,7 +10,7 @@ or reading existing ones.
 | Kind | ops struct (extern) | identifier | Allocator | Reader |
 |------|---------------------|------------|-----------|--------|
 | GObject | `ocgtk_gobject_ops` | `"ocgtk.gobject"` | `ml_gobject_val_of_ext` | `ml_gobject_ext_of_val` (or per-class `<X>_val` macros from generated `<ns>_decls.h`) |
-| GIR record (opaque or boxed) | `ocgtk_gir_record_ops` | `"ocgtk.gir_record"` | `ml_gir_record_val_ptr` / `ml_gir_record_val_ptr_with_type` | `ml_gir_record_ptr_val(v, "<TypeName>")` (or per-record `<X>_val` macros) |
+| GIR record (opaque or boxed) | `ocgtk_gir_record_ops` | `"ocgtk.gir_record"` | `ml_gir_record_val_ptr` / `ml_gir_record_val_ptr_with_type` / `ml_gir_record_val_static`, normally through a per-record converter (see [Record ownership](#record-ownership)) | `ml_gir_record_ptr_val(v, "<TypeName>")` (or per-record `<X>_val` macros) |
 | GVariant | `ocgtk_gvariant_ops` | `"ocgtk.gvariant"` | `Val_GVariant` | `GVariant_val` |
 | GVariantType | `ocgtk_gvariant_type_ops` | `"ocgtk.gvariant_type"` | `Val_GVariantType` | `GVariantType_val` |
 | GBytes | `ocgtk_gbytes_ops` | `"ocgtk.gbytes"` | `Val_GBytes` | `GBytes_val` |
@@ -19,6 +19,36 @@ or reading existing ones.
 
 All seven `extern struct custom_operations ocgtk_<kind>_ops` declarations are
 in `ocglib/value_kinds.h`.  Include that header to access them.
+
+## Record ownership
+
+A record's custom block frees its C memory when it is finalised, so a stub must
+say who owns the pointer it is wrapping. Each generated `<ns>_decls.h` declares
+a converter for each answer:
+
+| Converter | Use it for | What it does |
+|-----------|------------|--------------|
+| `<X>_adopt_to_ml(ptr)` | memory the caller must free (`transfer-ownership="full"`, constructors) | wraps the pointer; the finaliser frees it |
+| `<X>_copy_to_ml(ptr)` | memory that belongs to C: `transfer-ownership="none"`, a struct on the stub's stack, a struct embedded in an array | copies, then wraps the copy |
+| `<X>_static_to_ml(ptr)` | records C allocates once and never frees, such as `GIOExtension` | wraps the pointer; the finaliser does nothing |
+| `<X>_val(v)` | an argument C only reads during the call | the pointer inside the block, which stays the block's |
+| `<X>_copy_from_ml(v)` | an argument or instance C takes over (`transfer-ownership="full"`) | a copy for C to free |
+
+There is no `Val_<X>` for records: the name would not say which of the first
+three is meant.
+
+A record gets only the converters that are safe for it, which
+`gir_gen/lib/record_ownership.ml` decides:
+
+- **Boxed** (it has a GType): all of them; copies use `g_boxed_copy` and the
+  finaliser uses `g_boxed_free`. For a reference-counted type a copy is a new
+  reference.
+- **Plain data** (no GType, and only numbers, enums and nested plain data as
+  fields): all but static; copies duplicate the bytes.
+- **Plain struct with pointers** (no GType, and a byte copy would share the
+  memory its fields point to): adopt only. Functions that return a borrowed one
+  are not generated.
+- **Owned by C** (no GType and no public fields): static only.
 
 ## The Registry and `ocgtk_classify`
 

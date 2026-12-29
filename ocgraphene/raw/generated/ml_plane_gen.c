@@ -16,20 +16,20 @@
 #include "graphene_decls.h"
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
-/* Conversion functions for graphene_plane_t (opaque record with hidden fields) */
-graphene_plane_t *graphene_plane_t_val(value v) {
-  return (graphene_plane_t *)ml_gir_record_ptr_val(v, "graphene_plane_t");
-}
-
-value Val_graphene_plane_t(const graphene_plane_t *ptr) {
+value graphene_plane_t_adopt_to_ml(const graphene_plane_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(graphene_plane_get_type(), ptr);
 }
 
-value Val_graphene_plane_t_option(const graphene_plane_t *ptr) {
+value graphene_plane_t_copy_to_ml(const graphene_plane_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_plane_t(ptr));
+  return ml_gir_record_val_ptr_with_type(graphene_plane_get_type(), g_boxed_copy(graphene_plane_get_type(), ptr));
 }
+
+graphene_plane_t *graphene_plane_t_copy_from_ml(value val) {
+  return g_boxed_copy(graphene_plane_get_type(), graphene_plane_t_val(val));
+}
+
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
@@ -41,17 +41,17 @@ CAMLparam1(unit);
 
 graphene_plane_t *obj = graphene_plane_alloc();
 
-CAMLreturn(Val_graphene_plane_t(obj));
+CAMLreturn(graphene_plane_t_adopt_to_ml(obj));
 }
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,10,0)
 
 CAMLexport CAMLprim value ml_graphene_plane_transform(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-graphene_plane_t out3;
+graphene_plane_t out3 = {0};
 
 graphene_plane_transform(graphene_plane_t_val(self), graphene_matrix_t_val(arg1), Option_val(arg2, graphene_matrix_t_val, NULL), &out3);
-CAMLreturn(Val_graphene_plane_t(&out3));
+CAMLreturn(graphene_plane_t_copy_to_ml(&out3));
 }
 
 #else
@@ -70,19 +70,19 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_plane_normalize(value self)
 {
 CAMLparam1(self);
-graphene_plane_t out1;
+graphene_plane_t out1 = {0};
 
 graphene_plane_normalize(graphene_plane_t_val(self), &out1);
-CAMLreturn(Val_graphene_plane_t(&out1));
+CAMLreturn(graphene_plane_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_negate(value self)
 {
 CAMLparam1(self);
-graphene_plane_t out1;
+graphene_plane_t out1 = {0};
 
 graphene_plane_negate(graphene_plane_t_val(self), &out1);
-CAMLreturn(Val_graphene_plane_t(&out1));
+CAMLreturn(graphene_plane_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_init_from_vec4(value self, value arg1)
@@ -90,8 +90,7 @@ CAMLexport CAMLprim value ml_graphene_plane_init_from_vec4(value self, value arg
 CAMLparam2(self, arg1);
 
 graphene_plane_t* result = graphene_plane_init_from_vec4(graphene_plane_t_val(self), graphene_vec4_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_plane_get_type(), result);
-CAMLreturn(Val_graphene_plane_t(result));
+CAMLreturn(graphene_plane_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_init_from_points(value self, value arg1, value arg2, value arg3)
@@ -99,8 +98,7 @@ CAMLexport CAMLprim value ml_graphene_plane_init_from_points(value self, value a
 CAMLparam4(self, arg1, arg2, arg3);
 
 graphene_plane_t* result = graphene_plane_init_from_points(graphene_plane_t_val(self), graphene_point3d_t_val(arg1), graphene_point3d_t_val(arg2), graphene_point3d_t_val(arg3));
-if (result) result = g_boxed_copy(graphene_plane_get_type(), result);
-CAMLreturn(Val_graphene_plane_t(result));
+CAMLreturn(graphene_plane_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_init_from_point(value self, value arg1, value arg2)
@@ -108,8 +106,7 @@ CAMLexport CAMLprim value ml_graphene_plane_init_from_point(value self, value ar
 CAMLparam3(self, arg1, arg2);
 
 graphene_plane_t* result = graphene_plane_init_from_point(graphene_plane_t_val(self), graphene_vec3_t_val(arg1), graphene_point3d_t_val(arg2));
-if (result) result = g_boxed_copy(graphene_plane_get_type(), result);
-CAMLreturn(Val_graphene_plane_t(result));
+CAMLreturn(graphene_plane_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_init_from_plane(value self, value arg1)
@@ -117,8 +114,7 @@ CAMLexport CAMLprim value ml_graphene_plane_init_from_plane(value self, value ar
 CAMLparam2(self, arg1);
 
 graphene_plane_t* result = graphene_plane_init_from_plane(graphene_plane_t_val(self), graphene_plane_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_plane_get_type(), result);
-CAMLreturn(Val_graphene_plane_t(result));
+CAMLreturn(graphene_plane_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_init(value self, value arg1, value arg2)
@@ -126,17 +122,16 @@ CAMLexport CAMLprim value ml_graphene_plane_init(value self, value arg1, value a
 CAMLparam3(self, arg1, arg2);
 
 graphene_plane_t* result = graphene_plane_init(graphene_plane_t_val(self), Option_val(arg1, graphene_vec3_t_val, NULL), Double_val(arg2));
-if (result) result = g_boxed_copy(graphene_plane_get_type(), result);
-CAMLreturn(Val_graphene_plane_t(result));
+CAMLreturn(graphene_plane_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_get_normal(value self)
 {
 CAMLparam1(self);
-graphene_vec3_t out1;
+graphene_vec3_t out1 = {0};
 
 graphene_plane_get_normal(graphene_plane_t_val(self), &out1);
-CAMLreturn(Val_graphene_vec3_t(&out1));
+CAMLreturn(graphene_vec3_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_get_constant(value self)

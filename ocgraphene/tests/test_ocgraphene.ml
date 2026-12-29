@@ -23,10 +23,7 @@ let test_raw_point () =
   Alcotest.check near "dot" 14.0 (p#dot r)
 
 (* Box from two Point3_d values. [init] returns a copy of the box as a
-   Raw.Box.t, which is wrapped by the class again.
-
-   Not [Raw.Box.get_center]: caller-allocated record out-parameters return a
-   pointer to the C stack (a generator bug, independent of the layout). *)
+   Raw.Box.t, which is wrapped by the class again. *)
 let test_box_from_points () =
   let lo = point 0.0 0.0 0.0 and hi = point 2.0 4.0 6.0 in
   let box = Box.alloc () in
@@ -36,7 +33,9 @@ let test_box_from_points () =
   Alcotest.check near "width" 2.0 (box#get_width ());
   Alcotest.check near "width of the copy" 2.0 (copy#get_width ());
   Alcotest.check Alcotest.bool "copy contains centre" true
-    (copy#contains_point (point 1.0 2.0 3.0)#as_point3_d)
+    (copy#contains_point (point 1.0 2.0 3.0)#as_point3_d);
+  Alcotest.check Alcotest.bool "centre" true
+    ((point 1.0 2.0 3.0)#equal (Raw.Box.get_center box#as_box))
 
 let test_enums_both_paths () =
   let e = Euler.alloc () in

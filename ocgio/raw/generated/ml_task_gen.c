@@ -241,7 +241,7 @@ CAMLexport CAMLprim value ml_g_task_propagate_value(value self)
 {
 CAMLparam1(self);
 GError *error = NULL;
-GValue out1;
+GValue out1 = {0};
 
 gboolean result = g_task_propagate_value(GTask_val(self), &out1, &error);
 CAMLlocal1(ret);
@@ -334,6 +334,7 @@ CAMLexport CAMLprim value ml_g_task_get_source_object(value self)
 CAMLparam1(self);
 
 gpointer result = g_task_get_source_object(GTask_val(self));
+if (result) g_object_ref_sink(result);
 CAMLreturn(ml_gobject_val_of_ext(result));
 }
 

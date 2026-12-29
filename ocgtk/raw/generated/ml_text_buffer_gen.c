@@ -260,10 +260,10 @@ CAMLreturn(Val_GtkTextTagTable(result));
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_start_iter(value self)
 {
 CAMLparam1(self);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gtk_text_buffer_get_start_iter(GtkTextBuffer_val(self), &out1);
-CAMLreturn(Val_GtkTextIter(&out1));
+CAMLreturn(GtkTextIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_slice(value self, value arg1, value arg2, value arg3)
@@ -285,15 +285,15 @@ CAMLreturn(Val_GdkContentProvider(result));
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_selection_bounds(value self)
 {
 CAMLparam1(self);
-GtkTextIter out1;
-GtkTextIter out2;
+GtkTextIter out1 = {0};
+GtkTextIter out2 = {0};
 
 gboolean result = gtk_text_buffer_get_selection_bounds(GtkTextBuffer_val(self), &out1, &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(3, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTextIter(&out1));
-    Store_field(ret, 2, Val_GtkTextIter(&out2));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out1));
+    Store_field(ret, 2, GtkTextIter_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 
@@ -342,67 +342,67 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_iter_at_offset(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gtk_text_buffer_get_iter_at_offset(GtkTextBuffer_val(self), &out1, Int_val(arg1));
-CAMLreturn(Val_GtkTextIter(&out1));
+CAMLreturn(GtkTextIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_iter_at_mark(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gtk_text_buffer_get_iter_at_mark(GtkTextBuffer_val(self), &out1, GtkTextMark_val(arg1));
-CAMLreturn(Val_GtkTextIter(&out1));
+CAMLreturn(GtkTextIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_iter_at_line_offset(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gboolean result = gtk_text_buffer_get_iter_at_line_offset(GtkTextBuffer_val(self), &out1, Int_val(arg1), Int_val(arg2));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTextIter(&out1));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_iter_at_line_index(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gboolean result = gtk_text_buffer_get_iter_at_line_index(GtkTextBuffer_val(self), &out1, Int_val(arg1), Int_val(arg2));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTextIter(&out1));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_iter_at_line(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gboolean result = gtk_text_buffer_get_iter_at_line(GtkTextBuffer_val(self), &out1, Int_val(arg1));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTextIter(&out1));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_iter_at_child_anchor(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gtk_text_buffer_get_iter_at_child_anchor(GtkTextBuffer_val(self), &out1, GtkTextChildAnchor_val(arg1));
-CAMLreturn(Val_GtkTextIter(&out1));
+CAMLreturn(GtkTextIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_insert(value self)
@@ -425,10 +425,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_end_iter(value self)
 {
 CAMLparam1(self);
-GtkTextIter out1;
+GtkTextIter out1 = {0};
 
 gtk_text_buffer_get_end_iter(GtkTextBuffer_val(self), &out1);
-CAMLreturn(Val_GtkTextIter(&out1));
+CAMLreturn(GtkTextIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_enable_undo(value self)
@@ -466,14 +466,14 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_bounds(value self)
 {
 CAMLparam1(self);
-GtkTextIter out1;
-GtkTextIter out2;
+GtkTextIter out1 = {0};
+GtkTextIter out2 = {0};
 
 gtk_text_buffer_get_bounds(GtkTextBuffer_val(self), &out1, &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_GtkTextIter(&out1));
-    Store_field(ret, 1, Val_GtkTextIter(&out2));
+    Store_field(ret, 0, GtkTextIter_copy_to_ml(&out1));
+    Store_field(ret, 1, GtkTextIter_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 

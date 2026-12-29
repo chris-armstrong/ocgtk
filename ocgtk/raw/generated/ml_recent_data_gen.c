@@ -16,18 +16,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkRecentData (opaque record with hidden fields) */
-GtkRecentData *GtkRecentData_val(value v) {
-  return (GtkRecentData *)ml_gir_record_ptr_val(v, "GtkRecentData");
+value GtkRecentData_adopt_to_ml(const GtkRecentData *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GtkRecentData(const GtkRecentData *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GtkRecentData_option(const GtkRecentData *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkRecentData(ptr));
-}
 

@@ -84,13 +84,13 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_gtk_style_context_lookup_color(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GdkRGBA out2;
+GdkRGBA out2 = {0};
 
 gboolean result = gtk_style_context_lookup_color(GtkStyleContext_val(self), String_val(arg1), &out2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GdkRGBA(&out2));
+    Store_field(ret, 1, GdkRGBA_copy_to_ml(&out2));
     CAMLreturn(ret);
 }
 
@@ -121,19 +121,19 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_gtk_style_context_get_padding(value self)
 {
 CAMLparam1(self);
-GtkBorder out1;
+GtkBorder out1 = {0};
 
 gtk_style_context_get_padding(GtkStyleContext_val(self), &out1);
-CAMLreturn(Val_GtkBorder(&out1));
+CAMLreturn(GtkBorder_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_style_context_get_margin(value self)
 {
 CAMLparam1(self);
-GtkBorder out1;
+GtkBorder out1 = {0};
 
 gtk_style_context_get_margin(GtkStyleContext_val(self), &out1);
-CAMLreturn(Val_GtkBorder(&out1));
+CAMLreturn(GtkBorder_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_style_context_get_display(value self)
@@ -148,19 +148,19 @@ CAMLreturn(Val_GdkDisplay(result));
 CAMLexport CAMLprim value ml_gtk_style_context_get_color(value self)
 {
 CAMLparam1(self);
-GdkRGBA out1;
+GdkRGBA out1 = {0};
 
 gtk_style_context_get_color(GtkStyleContext_val(self), &out1);
-CAMLreturn(Val_GdkRGBA(&out1));
+CAMLreturn(GdkRGBA_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_style_context_get_border(value self)
 {
 CAMLparam1(self);
-GtkBorder out1;
+GtkBorder out1 = {0};
 
 gtk_style_context_get_border(GtkStyleContext_val(self), &out1);
-CAMLreturn(Val_GtkBorder(&out1));
+CAMLreturn(GtkBorder_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_style_context_add_provider(value self, value arg1, value arg2)

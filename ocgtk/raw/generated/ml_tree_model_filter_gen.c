@@ -47,16 +47,16 @@ CAMLexport CAMLprim value ml_gtk_tree_model_filter_convert_path_to_child_path(va
 CAMLparam2(self, arg1);
 
 GtkTreePath* result = gtk_tree_model_filter_convert_path_to_child_path(GtkTreeModelFilter_val(self), GtkTreePath_val(arg1));
-CAMLreturn(Val_option(result, Val_GtkTreePath));
+CAMLreturn(Val_option(result, GtkTreePath_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_filter_convert_iter_to_child_iter(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gtk_tree_model_filter_convert_iter_to_child_iter(GtkTreeModelFilter_val(self), &out1, GtkTreeIter_val(arg1));
-CAMLreturn(Val_GtkTreeIter(&out1));
+CAMLreturn(GtkTreeIter_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_filter_convert_child_path_to_path(value self, value arg1)
@@ -64,19 +64,19 @@ CAMLexport CAMLprim value ml_gtk_tree_model_filter_convert_child_path_to_path(va
 CAMLparam2(self, arg1);
 
 GtkTreePath* result = gtk_tree_model_filter_convert_child_path_to_path(GtkTreeModelFilter_val(self), GtkTreePath_val(arg1));
-CAMLreturn(Val_option(result, Val_GtkTreePath));
+CAMLreturn(Val_option(result, GtkTreePath_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_filter_convert_child_iter_to_iter(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_tree_model_filter_convert_child_iter_to_iter(GtkTreeModelFilter_val(self), &out1, GtkTreeIter_val(arg1));
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 
@@ -118,7 +118,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "virtual-root", &prop_gvalue);
           prop_value = (GtkTreePath*)g_value_get_boxed(&prop_gvalue);
 
-      result = Val_GtkTreePath(prop_value);
+      result = GtkTreePath_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 

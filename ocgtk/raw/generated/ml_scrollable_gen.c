@@ -86,13 +86,13 @@ CAMLreturn(Val_option(result, Val_GtkAdjustment));
 CAMLexport CAMLprim value ml_gtk_scrollable_get_border(value self)
 {
 CAMLparam1(self);
-GtkBorder out1;
+GtkBorder out1 = {0};
 
 gboolean result = gtk_scrollable_get_border(GtkScrollable_val(self), &out1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkBorder(&out1));
+    Store_field(ret, 1, GtkBorder_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 CAMLexport CAMLprim value ml_gtk_scrollable_from_gobject(value obj)

@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusPropertyInfo (opaque record with hidden fields) */
-GDBusPropertyInfo *GDBusPropertyInfo_val(value v) {
-  return (GDBusPropertyInfo *)ml_gir_record_ptr_val(v, "GDBusPropertyInfo");
-}
-
-value Val_GDBusPropertyInfo(const GDBusPropertyInfo *ptr) {
+value GDBusPropertyInfo_adopt_to_ml(const GDBusPropertyInfo *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_dbus_property_info_get_type(), ptr);
 }
 
-value Val_GDBusPropertyInfo_option(const GDBusPropertyInfo *ptr) {
+value GDBusPropertyInfo_copy_to_ml(const GDBusPropertyInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusPropertyInfo(ptr));
+  return ml_gir_record_val_ptr_with_type(g_dbus_property_info_get_type(), g_boxed_copy(g_dbus_property_info_get_type(), ptr));
 }
+
+GDBusPropertyInfo *GDBusPropertyInfo_copy_from_ml(value val) {
+  return g_boxed_copy(g_dbus_property_info_get_type(), GDBusPropertyInfo_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_g_dbus_property_info_ref(value self)
 CAMLparam1(self);
 
 GDBusPropertyInfo* result = g_dbus_property_info_ref(GDBusPropertyInfo_val(self));
-CAMLreturn(Val_GDBusPropertyInfo(result));
+CAMLreturn(GDBusPropertyInfo_adopt_to_ml(result));
 }
 
 GType g_dbus_property_info_get_type (void);

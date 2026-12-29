@@ -133,13 +133,13 @@ CAMLreturn(Val_GtkPositionType(result));
 CAMLexport CAMLprim value ml_gtk_popover_get_pointing_to(value self)
 {
 CAMLparam1(self);
-GdkRectangle out1;
+GdkRectangle out1 = {0};
 
 gboolean result = gtk_popover_get_pointing_to(GtkPopover_val(self), &out1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GdkRectangle(&out1));
+    Store_field(ret, 1, GdkRectangle_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 

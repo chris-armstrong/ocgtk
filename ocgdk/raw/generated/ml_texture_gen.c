@@ -206,8 +206,7 @@ CAMLexport CAMLprim value ml_gdk_texture_get_color_state(value self)
 CAMLparam1(self);
 
 GdkColorState* result = gdk_texture_get_color_state(GdkTexture_val(self));
-if (result) result = g_boxed_copy(gdk_color_state_get_type(), result);
-CAMLreturn(Val_GdkColorState(result));
+CAMLreturn(GdkColorState_copy_to_ml(result));
 }
 
 #else

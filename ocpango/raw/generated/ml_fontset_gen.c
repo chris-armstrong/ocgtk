@@ -21,7 +21,7 @@ CAMLexport CAMLprim value ml_pango_fontset_get_metrics(value self)
 CAMLparam1(self);
 
 PangoFontMetrics* result = pango_fontset_get_metrics(PangoFontset_val(self));
-CAMLreturn(Val_PangoFontMetrics(result));
+CAMLreturn(PangoFontMetrics_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_pango_fontset_get_font(value self, value arg1)

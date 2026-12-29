@@ -38,6 +38,3 @@ external get : t -> Ocpango_enums.attrtype -> Attribute.t option
 
     When multiple attributes of the same type overlap, the attribute whose range
     starts closest to the current location is used. *)
-
-external destroy : t -> unit = "ml_pango_attr_iterator_destroy"
-(** Destroy a [PangoAttrIterator] and free all associated memory. *)

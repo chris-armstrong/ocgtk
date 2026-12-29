@@ -51,8 +51,7 @@ CAMLexport CAMLprim value ml_gsk_text_node_get_offset(value self)
 CAMLparam1(self);
 
 const graphene_point_t* result = gsk_text_node_get_offset(GskTextNode_val(self));
-if (result) result = g_boxed_copy(graphene_point_get_type(), result);
-CAMLreturn(Val_graphene_point_t(result));
+CAMLreturn(graphene_point_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_text_node_get_num_glyphs(value self)
@@ -73,7 +72,7 @@ const PangoGlyphInfo* result = gsk_text_node_get_glyphs(GskTextNode_val(self), &
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
-      Store_field(ml_result, i, Val_PangoGlyphInfo(&result[i]));
+      Store_field(ml_result, i, PangoGlyphInfo_copy_to_ml(&result[i]));
     }
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
@@ -96,8 +95,7 @@ CAMLexport CAMLprim value ml_gsk_text_node_get_color(value self)
 CAMLparam1(self);
 
 const GdkRGBA* result = gsk_text_node_get_color(GskTextNode_val(self));
-if (result) result = g_boxed_copy(gdk_rgba_get_type(), result);
-CAMLreturn(Val_GdkRGBA(result));
+CAMLreturn(GdkRGBA_copy_to_ml(result));
 }
 
 GType gsk_text_node_get_type (void);

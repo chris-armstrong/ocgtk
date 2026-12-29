@@ -38,7 +38,7 @@ val should_skip_method_binding :
 val is_copy_method : gir_method -> bool
 
 (* True if the method's name or c-identifier looks like a record destructor
-   (matches [free] / [_free] / [unref] / [_unref]). *)
+   (matches [free], [unref] and [destroy], bare or as a suffix). *)
 val is_free_method : gir_method -> bool
 
 (* True if the method is a record copy or destructor. Equivalent to

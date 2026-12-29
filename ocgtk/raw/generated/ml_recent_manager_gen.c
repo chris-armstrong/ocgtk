@@ -59,7 +59,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GtkRecentInfo* result = gtk_recent_manager_lookup_item(GtkRecentManager_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GtkRecentInfo))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, GtkRecentInfo_adopt_to_ml))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_recent_manager_has_item(value self, value arg1)
@@ -76,7 +76,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_recent_manager_get_items(GtkRecentManager_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkRecentInfo((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, GtkRecentInfo_adopt_to_ml((gpointer)_tmp->data));
     g_list_free(c_result);
     CAMLreturn(result);
 }

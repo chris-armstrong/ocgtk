@@ -1,7 +1,5 @@
-(* Record Macro Tests — validates that value-like record _val macros in generated
-   forward declarations route through ml_gir_record_ptr_val rather than the
-   legacy ext_of_val helper.  This covers the phase-3 generator fix in
-   c_stub_record.ml. *)
+(* Record converter tests: a record's _val macro checks the custom block through
+   ml_gir_record_ptr_val, and its copy goes through the GType when it has one. *)
 
 open Type_factory
 
@@ -23,7 +21,8 @@ let make_value_like_record () =
    record and return the string for inspection. *)
 let generate_forward_decls_for record =
   Gir_gen_lib.Generate.C_stub_record.generate_forward_decls
-    ~namespace_prefix:"test" ~records:[ record ]
+    ~ctx:(Helpers.create_test_context ())
+    ~records:[ record ]
 
 (* ========================================================================= *)
 (* Test: value-like _val macro uses ml_gir_record_ptr_val *)
@@ -80,8 +79,7 @@ let test_value_like_record_val_declaration_name_present () =
 let generate_record_c_code_for record =
   let ctx = Helpers.create_test_context () in
   let buf = Buffer.create 1024 in
-  Gir_gen_lib.Generate.C_stub_record.generate_record_converters
-    ~namespace_prefix:ctx.namespace.namespace_name ~buf record;
+  Gir_gen_lib.Generate.C_stub_record.generate_record_converters ~ctx ~buf record;
   Buffer.contents buf
 
 let test_value_like_record_copy_uses_g_boxed_copy () =
@@ -101,7 +99,7 @@ let test_value_like_record_copy_does_not_call_type_specific_copy () =
     (Helpers.string_contains output "test_rgba_copy")
 
 (* ========================================================================= *)
-(* Test: record without glib:get-type falls back to memcpy                   *)
+(* Test: record without glib:get-type copies the bytes                       *)
 (* ========================================================================= *)
 
 let make_record_without_get_type () =
@@ -113,15 +111,16 @@ let make_record_without_get_type () =
       ()
   in
   make_gir_record ~record_name:"PlainRect" ~c_type:"PlainRect" ~opaque:false
+    ~fields:[ make_gir_record_field ~field_name:"x" ~field_type:gint_type () ]
     ~methods:[ copy_method ] ()
 
-let test_record_without_get_type_uses_memcpy () =
+let test_record_without_get_type_copies_bytes () =
   let record = make_record_without_get_type () in
   let output = generate_record_c_code_for record in
   Helpers.log_generated_c_code "record without get-type" output;
   Alcotest.(check bool)
-    "record without glib:get-type uses memcpy fallback" true
-    (Helpers.string_contains output "memcpy")
+    "record without glib:get-type copies its bytes" true
+    (Helpers.string_contains output "ml_gir_record_dup")
 
 (* ========================================================================= *)
 (* Test Suite *)
@@ -141,6 +140,6 @@ let tests =
     Alcotest.test_case
       "Value-like record does not call type-specific copy function directly"
       `Quick test_value_like_record_copy_does_not_call_type_specific_copy;
-    Alcotest.test_case "Record without glib:get-type falls back to memcpy"
-      `Quick test_record_without_get_type_uses_memcpy;
+    Alcotest.test_case "Record without glib:get-type copies the bytes" `Quick
+      test_record_without_get_type_copies_bytes;
   ]

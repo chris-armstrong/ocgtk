@@ -1504,145 +1504,127 @@
 #define Val_GtkTreeSortable(obj) ((value)(ml_gobject_val_of_ext(obj)))
 #endif /* Val_GtkTreeSortable */
 
-/* Value-returning structs copied into OCaml */
-value copy_GtkBorder(const GtkBorder *ptr);
-value copy_GtkRequisition(const GtkRequisition *ptr);
-value copy_GtkTextIter(const GtkTextIter *ptr);
-value copy_GtkTreeIter(const GtkTreeIter *ptr);
+/* Record converters. X_copy_to_ml copies a record C keeps, X_adopt_to_ml
+   takes over one the caller owns, and X_static_to_ml wraps one that C owns
+   for the life of the program. X_val lends a record to C, and
+   X_copy_from_ml gives C a copy to keep. */
+#if GTK_CHECK_VERSION(4,14,0)
+#define GtkAccessibleList_val(val) ((GtkAccessibleList*)ml_gir_record_ptr_val((val), "GtkAccessibleList"))
+value GtkAccessibleList_adopt_to_ml(const GtkAccessibleList *ptr);
+value GtkAccessibleList_copy_to_ml(const GtkAccessibleList *ptr);
+GtkAccessibleList *GtkAccessibleList_copy_from_ml(value val);
+#endif
 
-#ifndef Val_GtkBorder
+#if GTK_CHECK_VERSION(4,14,0)
+#define GtkAccessibleTextRange_val(val) ((GtkAccessibleTextRange*)ml_gir_record_ptr_val((val), "GtkAccessibleTextRange"))
+value GtkAccessibleTextRange_adopt_to_ml(const GtkAccessibleTextRange *ptr);
+value GtkAccessibleTextRange_copy_to_ml(const GtkAccessibleTextRange *ptr);
+GtkAccessibleTextRange *GtkAccessibleTextRange_copy_from_ml(value val);
+#endif
+
+#define GtkBitset_val(val) ((GtkBitset*)ml_gir_record_ptr_val((val), "GtkBitset"))
+value GtkBitset_adopt_to_ml(const GtkBitset *ptr);
+value GtkBitset_copy_to_ml(const GtkBitset *ptr);
+GtkBitset *GtkBitset_copy_from_ml(value val);
+
+#define GtkBitsetIter_val(val) ((GtkBitsetIter*)ml_gir_record_ptr_val((val), "GtkBitsetIter"))
+value GtkBitsetIter_adopt_to_ml(const GtkBitsetIter *ptr);
+value GtkBitsetIter_copy_to_ml(const GtkBitsetIter *ptr);
+GtkBitsetIter *GtkBitsetIter_copy_from_ml(value val);
+
 #define GtkBorder_val(val) ((GtkBorder*)ml_gir_record_ptr_val((val), "GtkBorder"))
-#define Val_GtkBorder(obj) copy_GtkBorder((obj))
-#define Val_GtkBorder_option(ptr) ((ptr) ? Val_some(copy_GtkBorder(ptr)) : Val_none)
-#endif /* Val_GtkBorder */
+value GtkBorder_adopt_to_ml(const GtkBorder *ptr);
+value GtkBorder_copy_to_ml(const GtkBorder *ptr);
+GtkBorder *GtkBorder_copy_from_ml(value val);
 
-#ifndef Val_GtkRequisition
+#define GtkBuildableParseContext_val(val) ((GtkBuildableParseContext*)ml_gir_record_ptr_val((val), "GtkBuildableParseContext"))
+value GtkBuildableParseContext_adopt_to_ml(const GtkBuildableParseContext *ptr);
+value GtkBuildableParseContext_static_to_ml(const GtkBuildableParseContext *ptr);
+
+#define GtkBuildableParser_val(val) ((GtkBuildableParser*)ml_gir_record_ptr_val((val), "GtkBuildableParser"))
+value GtkBuildableParser_adopt_to_ml(const GtkBuildableParser *ptr);
+
+#define GtkCssLocation_val(val) ((GtkCssLocation*)ml_gir_record_ptr_val((val), "GtkCssLocation"))
+value GtkCssLocation_adopt_to_ml(const GtkCssLocation *ptr);
+value GtkCssLocation_copy_to_ml(const GtkCssLocation *ptr);
+GtkCssLocation *GtkCssLocation_copy_from_ml(value val);
+
+#define GtkCssSection_val(val) ((GtkCssSection*)ml_gir_record_ptr_val((val), "GtkCssSection"))
+value GtkCssSection_adopt_to_ml(const GtkCssSection *ptr);
+value GtkCssSection_copy_to_ml(const GtkCssSection *ptr);
+GtkCssSection *GtkCssSection_copy_from_ml(value val);
+
+#define GtkCssStyleChange_val(val) ((GtkCssStyleChange*)ml_gir_record_ptr_val((val), "GtkCssStyleChange"))
+value GtkCssStyleChange_adopt_to_ml(const GtkCssStyleChange *ptr);
+value GtkCssStyleChange_static_to_ml(const GtkCssStyleChange *ptr);
+
+#define GtkExpressionWatch_val(val) ((GtkExpressionWatch*)ml_gir_record_ptr_val((val), "GtkExpressionWatch"))
+value GtkExpressionWatch_adopt_to_ml(const GtkExpressionWatch *ptr);
+value GtkExpressionWatch_copy_to_ml(const GtkExpressionWatch *ptr);
+GtkExpressionWatch *GtkExpressionWatch_copy_from_ml(value val);
+
+#define GtkPadActionEntry_val(val) ((GtkPadActionEntry*)ml_gir_record_ptr_val((val), "GtkPadActionEntry"))
+value GtkPadActionEntry_adopt_to_ml(const GtkPadActionEntry *ptr);
+
+#define GtkPageRange_val(val) ((GtkPageRange*)ml_gir_record_ptr_val((val), "GtkPageRange"))
+value GtkPageRange_adopt_to_ml(const GtkPageRange *ptr);
+value GtkPageRange_copy_to_ml(const GtkPageRange *ptr);
+GtkPageRange *GtkPageRange_copy_from_ml(value val);
+
+#define GtkPaperSize_val(val) ((GtkPaperSize*)ml_gir_record_ptr_val((val), "GtkPaperSize"))
+value GtkPaperSize_adopt_to_ml(const GtkPaperSize *ptr);
+value GtkPaperSize_copy_to_ml(const GtkPaperSize *ptr);
+GtkPaperSize *GtkPaperSize_copy_from_ml(value val);
+
+#if GTK_CHECK_VERSION(4,14,0)
+#define GtkPrintSetup_val(val) ((GtkPrintSetup*)ml_gir_record_ptr_val((val), "GtkPrintSetup"))
+value GtkPrintSetup_adopt_to_ml(const GtkPrintSetup *ptr);
+value GtkPrintSetup_copy_to_ml(const GtkPrintSetup *ptr);
+GtkPrintSetup *GtkPrintSetup_copy_from_ml(value val);
+#endif
+
+#define GtkRecentData_val(val) ((GtkRecentData*)ml_gir_record_ptr_val((val), "GtkRecentData"))
+value GtkRecentData_adopt_to_ml(const GtkRecentData *ptr);
+
+#define GtkRecentInfo_val(val) ((GtkRecentInfo*)ml_gir_record_ptr_val((val), "GtkRecentInfo"))
+value GtkRecentInfo_adopt_to_ml(const GtkRecentInfo *ptr);
+value GtkRecentInfo_copy_to_ml(const GtkRecentInfo *ptr);
+GtkRecentInfo *GtkRecentInfo_copy_from_ml(value val);
+
+#define GtkRequestedSize_val(val) ((GtkRequestedSize*)ml_gir_record_ptr_val((val), "GtkRequestedSize"))
+value GtkRequestedSize_adopt_to_ml(const GtkRequestedSize *ptr);
+
 #define GtkRequisition_val(val) ((GtkRequisition*)ml_gir_record_ptr_val((val), "GtkRequisition"))
-#define Val_GtkRequisition(obj) copy_GtkRequisition((obj))
-#define Val_GtkRequisition_option(ptr) ((ptr) ? Val_some(copy_GtkRequisition(ptr)) : Val_none)
-#endif /* Val_GtkRequisition */
-
-#ifndef Val_GtkTextIter
-#define GtkTextIter_val(val) ((GtkTextIter*)ml_gir_record_ptr_val((val), "GtkTextIter"))
-#define Val_GtkTextIter(obj) copy_GtkTextIter((obj))
-#define Val_GtkTextIter_option(ptr) ((ptr) ? Val_some(copy_GtkTextIter(ptr)) : Val_none)
-#endif /* Val_GtkTextIter */
-
-#ifndef Val_GtkTreeIter
-#define GtkTreeIter_val(val) ((GtkTreeIter*)ml_gir_record_ptr_val((val), "GtkTreeIter"))
-#define Val_GtkTreeIter(obj) copy_GtkTreeIter((obj))
-#define Val_GtkTreeIter_option(ptr) ((ptr) ? Val_some(copy_GtkTreeIter(ptr)) : Val_none)
-#endif /* Val_GtkTreeIter */
-
-
-/* Forward declarations for record converters (non-opaque records) */
-#if GTK_CHECK_VERSION(4,14,0)
-/* Forward declarations for GtkAccessibleList converters */
-GtkAccessibleList *GtkAccessibleList_val(value val);
-value Val_GtkAccessibleList(const GtkAccessibleList *ptr);
-value Val_GtkAccessibleList_option(const GtkAccessibleList *ptr);
-#endif
-
-#if GTK_CHECK_VERSION(4,14,0)
-/* Forward declarations for GtkAccessibleTextRange converters */
-GtkAccessibleTextRange *GtkAccessibleTextRange_val(value val);
-value Val_GtkAccessibleTextRange(const GtkAccessibleTextRange *ptr);
-value Val_GtkAccessibleTextRange_option(const GtkAccessibleTextRange *ptr);
-#endif
-
-/* Forward declarations for GtkBitset converters */
-GtkBitset *GtkBitset_val(value val);
-value Val_GtkBitset(const GtkBitset *ptr);
-value Val_GtkBitset_option(const GtkBitset *ptr);
-
-/* Forward declarations for GtkBitsetIter converters */
-GtkBitsetIter *GtkBitsetIter_val(value val);
-value Val_GtkBitsetIter(const GtkBitsetIter *ptr);
-value Val_GtkBitsetIter_option(const GtkBitsetIter *ptr);
-
-/* Forward declarations for GtkBuildableParseContext converters */
-GtkBuildableParseContext *GtkBuildableParseContext_val(value val);
-value Val_GtkBuildableParseContext(const GtkBuildableParseContext *ptr);
-value Val_GtkBuildableParseContext_option(const GtkBuildableParseContext *ptr);
-
-/* Forward declarations for GtkBuildableParser converters */
-GtkBuildableParser *GtkBuildableParser_val(value val);
-value Val_GtkBuildableParser(const GtkBuildableParser *ptr);
-value Val_GtkBuildableParser_option(const GtkBuildableParser *ptr);
-
-/* Forward declarations for GtkCssLocation converters */
-GtkCssLocation *GtkCssLocation_val(value val);
-value Val_GtkCssLocation(const GtkCssLocation *ptr);
-value Val_GtkCssLocation_option(const GtkCssLocation *ptr);
-
-/* Forward declarations for GtkCssSection converters */
-GtkCssSection *GtkCssSection_val(value val);
-value Val_GtkCssSection(const GtkCssSection *ptr);
-value Val_GtkCssSection_option(const GtkCssSection *ptr);
-
-/* Forward declarations for GtkCssStyleChange converters */
-GtkCssStyleChange *GtkCssStyleChange_val(value val);
-value Val_GtkCssStyleChange(const GtkCssStyleChange *ptr);
-value Val_GtkCssStyleChange_option(const GtkCssStyleChange *ptr);
-
-/* Forward declarations for GtkExpressionWatch converters */
-GtkExpressionWatch *GtkExpressionWatch_val(value val);
-value Val_GtkExpressionWatch(const GtkExpressionWatch *ptr);
-value Val_GtkExpressionWatch_option(const GtkExpressionWatch *ptr);
-
-/* Forward declarations for GtkPadActionEntry converters */
-GtkPadActionEntry *GtkPadActionEntry_val(value val);
-value Val_GtkPadActionEntry(const GtkPadActionEntry *ptr);
-value Val_GtkPadActionEntry_option(const GtkPadActionEntry *ptr);
-
-/* Forward declarations for GtkPageRange converters */
-GtkPageRange *GtkPageRange_val(value val);
-value Val_GtkPageRange(const GtkPageRange *ptr);
-value Val_GtkPageRange_option(const GtkPageRange *ptr);
-
-/* Forward declarations for GtkPaperSize converters */
-GtkPaperSize *GtkPaperSize_val(value val);
-value Val_GtkPaperSize(const GtkPaperSize *ptr);
-value Val_GtkPaperSize_option(const GtkPaperSize *ptr);
-
-#if GTK_CHECK_VERSION(4,14,0)
-/* Forward declarations for GtkPrintSetup converters */
-GtkPrintSetup *GtkPrintSetup_val(value val);
-value Val_GtkPrintSetup(const GtkPrintSetup *ptr);
-value Val_GtkPrintSetup_option(const GtkPrintSetup *ptr);
-#endif
-
-/* Forward declarations for GtkRecentData converters */
-GtkRecentData *GtkRecentData_val(value val);
-value Val_GtkRecentData(const GtkRecentData *ptr);
-value Val_GtkRecentData_option(const GtkRecentData *ptr);
-
-/* Forward declarations for GtkRecentInfo converters */
-GtkRecentInfo *GtkRecentInfo_val(value val);
-value Val_GtkRecentInfo(const GtkRecentInfo *ptr);
-value Val_GtkRecentInfo_option(const GtkRecentInfo *ptr);
-
-/* Forward declarations for GtkRequestedSize converters */
-GtkRequestedSize *GtkRequestedSize_val(value val);
-value Val_GtkRequestedSize(const GtkRequestedSize *ptr);
-value Val_GtkRequestedSize_option(const GtkRequestedSize *ptr);
+value GtkRequisition_adopt_to_ml(const GtkRequisition *ptr);
+value GtkRequisition_copy_to_ml(const GtkRequisition *ptr);
+GtkRequisition *GtkRequisition_copy_from_ml(value val);
 
 #if GTK_CHECK_VERSION(4,12,0)
-/* Forward declarations for GtkScrollInfo converters */
-GtkScrollInfo *GtkScrollInfo_val(value val);
-value Val_GtkScrollInfo(const GtkScrollInfo *ptr);
-value Val_GtkScrollInfo_option(const GtkScrollInfo *ptr);
+#define GtkScrollInfo_val(val) ((GtkScrollInfo*)ml_gir_record_ptr_val((val), "GtkScrollInfo"))
+value GtkScrollInfo_adopt_to_ml(const GtkScrollInfo *ptr);
+value GtkScrollInfo_copy_to_ml(const GtkScrollInfo *ptr);
+GtkScrollInfo *GtkScrollInfo_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GtkTreePath converters */
-GtkTreePath *GtkTreePath_val(value val);
-value Val_GtkTreePath(const GtkTreePath *ptr);
-value Val_GtkTreePath_option(const GtkTreePath *ptr);
+#define GtkTextIter_val(val) ((GtkTextIter*)ml_gir_record_ptr_val((val), "GtkTextIter"))
+value GtkTextIter_adopt_to_ml(const GtkTextIter *ptr);
+value GtkTextIter_copy_to_ml(const GtkTextIter *ptr);
+GtkTextIter *GtkTextIter_copy_from_ml(value val);
 
-/* Forward declarations for GtkTreeRowReference converters */
-GtkTreeRowReference *GtkTreeRowReference_val(value val);
-value Val_GtkTreeRowReference(const GtkTreeRowReference *ptr);
-value Val_GtkTreeRowReference_option(const GtkTreeRowReference *ptr);
+#define GtkTreeIter_val(val) ((GtkTreeIter*)ml_gir_record_ptr_val((val), "GtkTreeIter"))
+value GtkTreeIter_adopt_to_ml(const GtkTreeIter *ptr);
+value GtkTreeIter_copy_to_ml(const GtkTreeIter *ptr);
+GtkTreeIter *GtkTreeIter_copy_from_ml(value val);
+
+#define GtkTreePath_val(val) ((GtkTreePath*)ml_gir_record_ptr_val((val), "GtkTreePath"))
+value GtkTreePath_adopt_to_ml(const GtkTreePath *ptr);
+value GtkTreePath_copy_to_ml(const GtkTreePath *ptr);
+GtkTreePath *GtkTreePath_copy_from_ml(value val);
+
+#define GtkTreeRowReference_val(val) ((GtkTreeRowReference*)ml_gir_record_ptr_val((val), "GtkTreeRowReference"))
+value GtkTreeRowReference_adopt_to_ml(const GtkTreeRowReference *ptr);
+value GtkTreeRowReference_copy_to_ml(const GtkTreeRowReference *ptr);
+GtkTreeRowReference *GtkTreeRowReference_copy_from_ml(value val);
 
 /* Const-safe string extraction for setters */
 #define ML_DECL_CONST_STRING(name, expr) const gchar *name = (const gchar *)(expr)

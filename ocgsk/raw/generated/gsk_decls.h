@@ -205,87 +205,81 @@
 #endif /* Val_GskTransformNode */
 
 /* Interface-specific conversion macros (shared) */
-/* Value-returning structs copied into OCaml */
-#if GTK_CHECK_VERSION(4,14,0)
-value copy_GskPathPoint(const GskPathPoint *ptr);
-#endif
-value copy_GskRoundedRect(const GskRoundedRect *ptr);
-
-#if GTK_CHECK_VERSION(4,14,0)
-#ifndef Val_GskPathPoint
-#define GskPathPoint_val(val) ((GskPathPoint*)ml_gir_record_ptr_val((val), "GskPathPoint"))
-#define Val_GskPathPoint(obj) copy_GskPathPoint((obj))
-#define Val_GskPathPoint_option(ptr) ((ptr) ? Val_some(copy_GskPathPoint(ptr)) : Val_none)
-#endif /* Val_GskPathPoint */
-
-#endif
-#ifndef Val_GskRoundedRect
-#define GskRoundedRect_val(val) ((GskRoundedRect*)ml_gir_record_ptr_val((val), "GskRoundedRect"))
-#define Val_GskRoundedRect(obj) copy_GskRoundedRect((obj))
-#define Val_GskRoundedRect_option(ptr) ((ptr) ? Val_some(copy_GskRoundedRect(ptr)) : Val_none)
-#endif /* Val_GskRoundedRect */
-
-
-/* Forward declarations for record converters (non-opaque records) */
-/* Forward declarations for GskColorStop converters */
-GskColorStop *GskColorStop_val(value val);
-value Val_GskColorStop(const GskColorStop *ptr);
-value Val_GskColorStop_option(const GskColorStop *ptr);
+/* Record converters. X_copy_to_ml copies a record C keeps, X_adopt_to_ml
+   takes over one the caller owns, and X_static_to_ml wraps one that C owns
+   for the life of the program. X_val lends a record to C, and
+   X_copy_from_ml gives C a copy to keep. */
+#define GskColorStop_val(val) ((GskColorStop*)ml_gir_record_ptr_val((val), "GskColorStop"))
+value GskColorStop_adopt_to_ml(const GskColorStop *ptr);
+value GskColorStop_copy_to_ml(const GskColorStop *ptr);
+GskColorStop *GskColorStop_copy_from_ml(value val);
 
 #if GTK_CHECK_VERSION(4,20,0)
-/* Forward declarations for GskComponentTransfer converters */
-GskComponentTransfer *GskComponentTransfer_val(value val);
-value Val_GskComponentTransfer(const GskComponentTransfer *ptr);
-value Val_GskComponentTransfer_option(const GskComponentTransfer *ptr);
+#define GskComponentTransfer_val(val) ((GskComponentTransfer*)ml_gir_record_ptr_val((val), "GskComponentTransfer"))
+value GskComponentTransfer_adopt_to_ml(const GskComponentTransfer *ptr);
+value GskComponentTransfer_copy_to_ml(const GskComponentTransfer *ptr);
+GskComponentTransfer *GskComponentTransfer_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GskParseLocation converters */
-GskParseLocation *GskParseLocation_val(value val);
-value Val_GskParseLocation(const GskParseLocation *ptr);
-value Val_GskParseLocation_option(const GskParseLocation *ptr);
+#define GskParseLocation_val(val) ((GskParseLocation*)ml_gir_record_ptr_val((val), "GskParseLocation"))
+value GskParseLocation_adopt_to_ml(const GskParseLocation *ptr);
+value GskParseLocation_copy_to_ml(const GskParseLocation *ptr);
+GskParseLocation *GskParseLocation_copy_from_ml(value val);
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Forward declarations for GskPath converters */
-GskPath *GskPath_val(value val);
-value Val_GskPath(const GskPath *ptr);
-value Val_GskPath_option(const GskPath *ptr);
-#endif
-
-#if GTK_CHECK_VERSION(4,14,0)
-/* Forward declarations for GskPathBuilder converters */
-GskPathBuilder *GskPathBuilder_val(value val);
-value Val_GskPathBuilder(const GskPathBuilder *ptr);
-value Val_GskPathBuilder_option(const GskPathBuilder *ptr);
+#define GskPath_val(val) ((GskPath*)ml_gir_record_ptr_val((val), "GskPath"))
+value GskPath_adopt_to_ml(const GskPath *ptr);
+value GskPath_copy_to_ml(const GskPath *ptr);
+GskPath *GskPath_copy_from_ml(value val);
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Forward declarations for GskPathMeasure converters */
-GskPathMeasure *GskPathMeasure_val(value val);
-value Val_GskPathMeasure(const GskPathMeasure *ptr);
-value Val_GskPathMeasure_option(const GskPathMeasure *ptr);
+#define GskPathBuilder_val(val) ((GskPathBuilder*)ml_gir_record_ptr_val((val), "GskPathBuilder"))
+value GskPathBuilder_adopt_to_ml(const GskPathBuilder *ptr);
+value GskPathBuilder_copy_to_ml(const GskPathBuilder *ptr);
+GskPathBuilder *GskPathBuilder_copy_from_ml(value val);
 #endif
-
-/* Forward declarations for GskShaderArgsBuilder converters */
-GskShaderArgsBuilder *GskShaderArgsBuilder_val(value val);
-value Val_GskShaderArgsBuilder(const GskShaderArgsBuilder *ptr);
-value Val_GskShaderArgsBuilder_option(const GskShaderArgsBuilder *ptr);
-
-/* Forward declarations for GskShadow converters */
-GskShadow *GskShadow_val(value val);
-value Val_GskShadow(const GskShadow *ptr);
-value Val_GskShadow_option(const GskShadow *ptr);
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Forward declarations for GskStroke converters */
-GskStroke *GskStroke_val(value val);
-value Val_GskStroke(const GskStroke *ptr);
-value Val_GskStroke_option(const GskStroke *ptr);
+#define GskPathMeasure_val(val) ((GskPathMeasure*)ml_gir_record_ptr_val((val), "GskPathMeasure"))
+value GskPathMeasure_adopt_to_ml(const GskPathMeasure *ptr);
+value GskPathMeasure_copy_to_ml(const GskPathMeasure *ptr);
+GskPathMeasure *GskPathMeasure_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GskTransform converters */
-GskTransform *GskTransform_val(value val);
-value Val_GskTransform(const GskTransform *ptr);
-value Val_GskTransform_option(const GskTransform *ptr);
+#if GTK_CHECK_VERSION(4,14,0)
+#define GskPathPoint_val(val) ((GskPathPoint*)ml_gir_record_ptr_val((val), "GskPathPoint"))
+value GskPathPoint_adopt_to_ml(const GskPathPoint *ptr);
+value GskPathPoint_copy_to_ml(const GskPathPoint *ptr);
+GskPathPoint *GskPathPoint_copy_from_ml(value val);
+#endif
+
+#define GskRoundedRect_val(val) ((GskRoundedRect*)ml_gir_record_ptr_val((val), "GskRoundedRect"))
+value GskRoundedRect_adopt_to_ml(const GskRoundedRect *ptr);
+value GskRoundedRect_copy_to_ml(const GskRoundedRect *ptr);
+GskRoundedRect *GskRoundedRect_copy_from_ml(value val);
+
+#define GskShaderArgsBuilder_val(val) ((GskShaderArgsBuilder*)ml_gir_record_ptr_val((val), "GskShaderArgsBuilder"))
+value GskShaderArgsBuilder_adopt_to_ml(const GskShaderArgsBuilder *ptr);
+value GskShaderArgsBuilder_copy_to_ml(const GskShaderArgsBuilder *ptr);
+GskShaderArgsBuilder *GskShaderArgsBuilder_copy_from_ml(value val);
+
+#define GskShadow_val(val) ((GskShadow*)ml_gir_record_ptr_val((val), "GskShadow"))
+value GskShadow_adopt_to_ml(const GskShadow *ptr);
+value GskShadow_copy_to_ml(const GskShadow *ptr);
+GskShadow *GskShadow_copy_from_ml(value val);
+
+#if GTK_CHECK_VERSION(4,14,0)
+#define GskStroke_val(val) ((GskStroke*)ml_gir_record_ptr_val((val), "GskStroke"))
+value GskStroke_adopt_to_ml(const GskStroke *ptr);
+value GskStroke_copy_to_ml(const GskStroke *ptr);
+GskStroke *GskStroke_copy_from_ml(value val);
+#endif
+
+#define GskTransform_val(val) ((GskTransform*)ml_gir_record_ptr_val((val), "GskTransform"))
+value GskTransform_adopt_to_ml(const GskTransform *ptr);
+value GskTransform_copy_to_ml(const GskTransform *ptr);
+GskTransform *GskTransform_copy_from_ml(value val);
 
 /* Const-safe string extraction for setters */
 #define ML_DECL_CONST_STRING(name, expr) const gchar *name = (const gchar *)(expr)

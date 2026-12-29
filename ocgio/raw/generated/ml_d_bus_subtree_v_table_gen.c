@@ -16,20 +16,11 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusSubtreeVTable (opaque record with hidden fields) */
-GDBusSubtreeVTable *GDBusSubtreeVTable_val(value v) {
-  return (GDBusSubtreeVTable *)ml_gir_record_ptr_val(v, "GDBusSubtreeVTable");
+value GDBusSubtreeVTable_adopt_to_ml(const GDBusSubtreeVTable *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GDBusSubtreeVTable(const GDBusSubtreeVTable *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GDBusSubtreeVTable_option(const GDBusSubtreeVTable *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusSubtreeVTable(ptr));
-}
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)

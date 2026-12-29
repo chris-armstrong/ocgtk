@@ -16,18 +16,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkPadActionEntry (opaque record with hidden fields) */
-GtkPadActionEntry *GtkPadActionEntry_val(value v) {
-  return (GtkPadActionEntry *)ml_gir_record_ptr_val(v, "GtkPadActionEntry");
+value GtkPadActionEntry_adopt_to_ml(const GtkPadActionEntry *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GtkPadActionEntry(const GtkPadActionEntry *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GtkPadActionEntry_option(const GtkPadActionEntry *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkPadActionEntry(ptr));
-}
 

@@ -44,7 +44,7 @@ CAMLexport CAMLprim value ml_gsk_inset_shadow_node_get_outline(value self)
 CAMLparam1(self);
 
 const GskRoundedRect* result = gsk_inset_shadow_node_get_outline(GskInsetShadowNode_val(self));
-CAMLreturn(Val_GskRoundedRect(result));
+CAMLreturn(GskRoundedRect_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_inset_shadow_node_get_dy(value self)
@@ -68,8 +68,7 @@ CAMLexport CAMLprim value ml_gsk_inset_shadow_node_get_color(value self)
 CAMLparam1(self);
 
 const GdkRGBA* result = gsk_inset_shadow_node_get_color(GskInsetShadowNode_val(self));
-if (result) result = g_boxed_copy(gdk_rgba_get_type(), result);
-CAMLreturn(Val_GdkRGBA(result));
+CAMLreturn(GdkRGBA_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_inset_shadow_node_get_blur_radius(value self)

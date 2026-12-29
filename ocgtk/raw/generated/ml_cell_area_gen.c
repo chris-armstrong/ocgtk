@@ -95,10 +95,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_cell_area_inner_cell_area(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-GdkRectangle out3;
+GdkRectangle out3 = {0};
 
 gtk_cell_area_inner_cell_area(GtkCellArea_val(self), GtkWidget_val(arg1), GdkRectangle_val(arg2), &out3);
-CAMLreturn(Val_GdkRectangle(&out3));
+CAMLreturn(GdkRectangle_copy_to_ml(&out3));
 }
 
 CAMLexport CAMLprim value ml_gtk_cell_area_has_renderer(value self, value arg1)
@@ -179,7 +179,7 @@ CAMLparam2(self, arg1);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = (GList*)gtk_cell_area_get_focus_siblings(GtkCellArea_val(self), GtkCellRenderer_val(arg1));
-Val_GList_with(c_result, result, item, cell, Val_GtkCellRenderer((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, Val_GtkCellRenderer(g_object_ref((gpointer)_tmp->data)));
     CAMLreturn(result);
 }
 
@@ -231,14 +231,14 @@ CAMLexport CAMLprim value ml_gtk_cell_area_get_cell_at_position_native(value sel
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 CAMLxparam1(arg5);
-GdkRectangle out6;
+GdkRectangle out6 = {0};
 
 GtkCellRenderer* result = gtk_cell_area_get_cell_at_position(GtkCellArea_val(self), GtkCellAreaContext_val(arg1), GtkWidget_val(arg2), GdkRectangle_val(arg3), Int_val(arg4), Int_val(arg5), &out6);
 if (result) g_object_ref_sink(result);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_GtkCellRenderer(result));
-    Store_field(ret, 1, Val_GdkRectangle(&out6));
+    Store_field(ret, 1, GdkRectangle_copy_to_ml(&out6));
     CAMLreturn(ret);}
 
 CAMLexport CAMLprim value ml_gtk_cell_area_get_cell_at_position_bytecode(value * argv, int argn)
@@ -249,10 +249,10 @@ return ml_gtk_cell_area_get_cell_at_position_native(argv[0], argv[1], argv[2], a
 CAMLexport CAMLprim value ml_gtk_cell_area_get_cell_allocation(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-GdkRectangle out5;
+GdkRectangle out5 = {0};
 
 gtk_cell_area_get_cell_allocation(GtkCellArea_val(self), GtkCellAreaContext_val(arg1), GtkWidget_val(arg2), GtkCellRenderer_val(arg3), GdkRectangle_val(arg4), &out5);
-CAMLreturn(Val_GdkRectangle(&out5));
+CAMLreturn(GdkRectangle_copy_to_ml(&out5));
 }
 
 CAMLexport CAMLprim value ml_gtk_cell_area_focus(value self, value arg1)

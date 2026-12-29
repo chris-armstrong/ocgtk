@@ -4,7 +4,10 @@ val list_kind_of_type : Types.gir_type -> list_kind option
 val c_type_of_list_kind : [< `GList | `GSList ] -> string
 
 val element_converter_name :
-  ctx:Types.generation_context -> Types.gir_type -> string option
+  ctx:Types.generation_context ->
+  xfer:Types.transfer_ownership ->
+  Types.gir_type ->
+  string option
 
 val generate_list_cleanup :
   ctx:Types.generation_context ->

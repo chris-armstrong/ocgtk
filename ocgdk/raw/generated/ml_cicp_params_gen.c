@@ -97,7 +97,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GdkColorState* result = gdk_cicp_params_build_color_state(GdkCicpParams_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkColorState(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GdkColorState_adopt_to_ml(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 GType gdk_cicp_params_get_type (void);

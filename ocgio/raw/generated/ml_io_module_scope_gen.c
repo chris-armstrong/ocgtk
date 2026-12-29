@@ -16,20 +16,16 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,30,0)
-/* Conversion functions for GIOModuleScope (opaque record with hidden fields) */
-GIOModuleScope *GIOModuleScope_val(value v) {
-  return (GIOModuleScope *)ml_gir_record_ptr_val(v, "GIOModuleScope");
+value GIOModuleScope_adopt_to_ml(const GIOModuleScope *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GIOModuleScope(const GIOModuleScope *ptr) {
+value GIOModuleScope_static_to_ml(const GIOModuleScope *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_static(ptr);
 }
 
-value Val_GIOModuleScope_option(const GIOModuleScope *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GIOModuleScope(ptr));
-}
 #endif
 
 #if GLIB_CHECK_VERSION(2,30,0)

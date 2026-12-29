@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoGlyphGeometry (opaque record with hidden fields) */
-PangoGlyphGeometry *PangoGlyphGeometry_val(value v) {
-  return (PangoGlyphGeometry *)ml_gir_record_ptr_val(v, "PangoGlyphGeometry");
+value PangoGlyphGeometry_adopt_to_ml(const PangoGlyphGeometry *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoGlyphGeometry(const PangoGlyphGeometry *ptr) {
+value PangoGlyphGeometry_copy_to_ml(const PangoGlyphGeometry *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(PangoGlyphGeometry)));
 }
 
-value Val_PangoGlyphGeometry_option(const PangoGlyphGeometry *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoGlyphGeometry(ptr));
+PangoGlyphGeometry *PangoGlyphGeometry_copy_from_ml(value val) {
+  return ml_gir_record_dup(PangoGlyphGeometry_val(val), sizeof(PangoGlyphGeometry));
 }
+
 

@@ -241,7 +241,7 @@ CAMLexport CAMLprim value ml_gdk_surface_create_similar_surface(value self, valu
 CAMLparam4(self, arg1, arg2, arg3);
 
 cairo_surface_t* result = gdk_surface_create_similar_surface(GdkSurface_val(self), cairoContent_val(arg1), Int_val(arg2), Int_val(arg3));
-CAMLreturn(Val_cairo_surface_t(result));
+CAMLreturn(cairo_surface_t_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_surface_create_gl_context(value self)

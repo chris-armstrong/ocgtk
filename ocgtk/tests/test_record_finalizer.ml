@@ -4,11 +4,11 @@
     records (those whose GIR carries [glib:get-type]) are freed via
     [g_boxed_free] so per-type destructors run; plain records fall back to
     [g_free]. The generator threads the get-type call through
-    [ml_gir_record_val_ptr_with_type], so [Val_GtkTreePath] et al. now record
-    the GType at allocation time. This file exercises the runtime side of that
-    contract using [GtkTreePath] — the canonical example because [g_free] does
-    not run [gtk_tree_path_free], silently leaking the path's internal indices
-    array.
+    [ml_gir_record_val_ptr_with_type], so [GtkTreePath_adopt_to_ml] et al.
+    record the GType at allocation time. This file exercises the runtime side of
+    that contract using [GtkTreePath] — the canonical example because [g_free]
+    does not run [gtk_tree_path_free], silently leaking the path's internal
+    indices array.
 
     What the test would have caught had it run before the cleanup:
 

@@ -861,187 +861,165 @@
 #define Val_GVolume(obj) ((value)(ml_gobject_val_of_ext(obj)))
 #endif /* Val_GVolume */
 
-/* Forward declarations for record converters (non-opaque records) */
-/* Forward declarations for GActionEntry converters */
-GActionEntry *GActionEntry_val(value val);
-value Val_GActionEntry(const GActionEntry *ptr);
-value Val_GActionEntry_option(const GActionEntry *ptr);
+/* Record converters. X_copy_to_ml copies a record C keeps, X_adopt_to_ml
+   takes over one the caller owns, and X_static_to_ml wraps one that C owns
+   for the life of the program. X_val lends a record to C, and
+   X_copy_from_ml gives C a copy to keep. */
+#define GActionEntry_val(val) ((GActionEntry*)ml_gir_record_ptr_val((val), "GActionEntry"))
+value GActionEntry_adopt_to_ml(const GActionEntry *ptr);
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusAnnotationInfo converters */
-GDBusAnnotationInfo *GDBusAnnotationInfo_val(value val);
-value Val_GDBusAnnotationInfo(const GDBusAnnotationInfo *ptr);
-value Val_GDBusAnnotationInfo_option(const GDBusAnnotationInfo *ptr);
+#define GDBusAnnotationInfo_val(val) ((GDBusAnnotationInfo*)ml_gir_record_ptr_val((val), "GDBusAnnotationInfo"))
+value GDBusAnnotationInfo_adopt_to_ml(const GDBusAnnotationInfo *ptr);
+value GDBusAnnotationInfo_copy_to_ml(const GDBusAnnotationInfo *ptr);
+GDBusAnnotationInfo *GDBusAnnotationInfo_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusArgInfo converters */
-GDBusArgInfo *GDBusArgInfo_val(value val);
-value Val_GDBusArgInfo(const GDBusArgInfo *ptr);
-value Val_GDBusArgInfo_option(const GDBusArgInfo *ptr);
+#define GDBusArgInfo_val(val) ((GDBusArgInfo*)ml_gir_record_ptr_val((val), "GDBusArgInfo"))
+value GDBusArgInfo_adopt_to_ml(const GDBusArgInfo *ptr);
+value GDBusArgInfo_copy_to_ml(const GDBusArgInfo *ptr);
+GDBusArgInfo *GDBusArgInfo_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusErrorEntry converters */
-GDBusErrorEntry *GDBusErrorEntry_val(value val);
-value Val_GDBusErrorEntry(const GDBusErrorEntry *ptr);
-value Val_GDBusErrorEntry_option(const GDBusErrorEntry *ptr);
+#define GDBusErrorEntry_val(val) ((GDBusErrorEntry*)ml_gir_record_ptr_val((val), "GDBusErrorEntry"))
+value GDBusErrorEntry_adopt_to_ml(const GDBusErrorEntry *ptr);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusInterfaceInfo converters */
-GDBusInterfaceInfo *GDBusInterfaceInfo_val(value val);
-value Val_GDBusInterfaceInfo(const GDBusInterfaceInfo *ptr);
-value Val_GDBusInterfaceInfo_option(const GDBusInterfaceInfo *ptr);
+#define GDBusInterfaceInfo_val(val) ((GDBusInterfaceInfo*)ml_gir_record_ptr_val((val), "GDBusInterfaceInfo"))
+value GDBusInterfaceInfo_adopt_to_ml(const GDBusInterfaceInfo *ptr);
+value GDBusInterfaceInfo_copy_to_ml(const GDBusInterfaceInfo *ptr);
+GDBusInterfaceInfo *GDBusInterfaceInfo_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusInterfaceVTable converters */
-GDBusInterfaceVTable *GDBusInterfaceVTable_val(value val);
-value Val_GDBusInterfaceVTable(const GDBusInterfaceVTable *ptr);
-value Val_GDBusInterfaceVTable_option(const GDBusInterfaceVTable *ptr);
+#define GDBusInterfaceVTable_val(val) ((GDBusInterfaceVTable*)ml_gir_record_ptr_val((val), "GDBusInterfaceVTable"))
+value GDBusInterfaceVTable_adopt_to_ml(const GDBusInterfaceVTable *ptr);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusMethodInfo converters */
-GDBusMethodInfo *GDBusMethodInfo_val(value val);
-value Val_GDBusMethodInfo(const GDBusMethodInfo *ptr);
-value Val_GDBusMethodInfo_option(const GDBusMethodInfo *ptr);
+#define GDBusMethodInfo_val(val) ((GDBusMethodInfo*)ml_gir_record_ptr_val((val), "GDBusMethodInfo"))
+value GDBusMethodInfo_adopt_to_ml(const GDBusMethodInfo *ptr);
+value GDBusMethodInfo_copy_to_ml(const GDBusMethodInfo *ptr);
+GDBusMethodInfo *GDBusMethodInfo_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusNodeInfo converters */
-GDBusNodeInfo *GDBusNodeInfo_val(value val);
-value Val_GDBusNodeInfo(const GDBusNodeInfo *ptr);
-value Val_GDBusNodeInfo_option(const GDBusNodeInfo *ptr);
+#define GDBusNodeInfo_val(val) ((GDBusNodeInfo*)ml_gir_record_ptr_val((val), "GDBusNodeInfo"))
+value GDBusNodeInfo_adopt_to_ml(const GDBusNodeInfo *ptr);
+value GDBusNodeInfo_copy_to_ml(const GDBusNodeInfo *ptr);
+GDBusNodeInfo *GDBusNodeInfo_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusPropertyInfo converters */
-GDBusPropertyInfo *GDBusPropertyInfo_val(value val);
-value Val_GDBusPropertyInfo(const GDBusPropertyInfo *ptr);
-value Val_GDBusPropertyInfo_option(const GDBusPropertyInfo *ptr);
+#define GDBusPropertyInfo_val(val) ((GDBusPropertyInfo*)ml_gir_record_ptr_val((val), "GDBusPropertyInfo"))
+value GDBusPropertyInfo_adopt_to_ml(const GDBusPropertyInfo *ptr);
+value GDBusPropertyInfo_copy_to_ml(const GDBusPropertyInfo *ptr);
+GDBusPropertyInfo *GDBusPropertyInfo_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusSignalInfo converters */
-GDBusSignalInfo *GDBusSignalInfo_val(value val);
-value Val_GDBusSignalInfo(const GDBusSignalInfo *ptr);
-value Val_GDBusSignalInfo_option(const GDBusSignalInfo *ptr);
+#define GDBusSignalInfo_val(val) ((GDBusSignalInfo*)ml_gir_record_ptr_val((val), "GDBusSignalInfo"))
+value GDBusSignalInfo_adopt_to_ml(const GDBusSignalInfo *ptr);
+value GDBusSignalInfo_copy_to_ml(const GDBusSignalInfo *ptr);
+GDBusSignalInfo *GDBusSignalInfo_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Forward declarations for GDBusSubtreeVTable converters */
-GDBusSubtreeVTable *GDBusSubtreeVTable_val(value val);
-value Val_GDBusSubtreeVTable(const GDBusSubtreeVTable *ptr);
-value Val_GDBusSubtreeVTable_option(const GDBusSubtreeVTable *ptr);
+#define GDBusSubtreeVTable_val(val) ((GDBusSubtreeVTable*)ml_gir_record_ptr_val((val), "GDBusSubtreeVTable"))
+value GDBusSubtreeVTable_adopt_to_ml(const GDBusSubtreeVTable *ptr);
 #endif
 
-/* Forward declarations for GFileAttributeInfo converters */
-GFileAttributeInfo *GFileAttributeInfo_val(value val);
-value Val_GFileAttributeInfo(const GFileAttributeInfo *ptr);
-value Val_GFileAttributeInfo_option(const GFileAttributeInfo *ptr);
+#define GFileAttributeInfo_val(val) ((GFileAttributeInfo*)ml_gir_record_ptr_val((val), "GFileAttributeInfo"))
+value GFileAttributeInfo_adopt_to_ml(const GFileAttributeInfo *ptr);
 
-/* Forward declarations for GFileAttributeInfoList converters */
-GFileAttributeInfoList *GFileAttributeInfoList_val(value val);
-value Val_GFileAttributeInfoList(const GFileAttributeInfoList *ptr);
-value Val_GFileAttributeInfoList_option(const GFileAttributeInfoList *ptr);
+#define GFileAttributeInfoList_val(val) ((GFileAttributeInfoList*)ml_gir_record_ptr_val((val), "GFileAttributeInfoList"))
+value GFileAttributeInfoList_adopt_to_ml(const GFileAttributeInfoList *ptr);
+value GFileAttributeInfoList_copy_to_ml(const GFileAttributeInfoList *ptr);
+GFileAttributeInfoList *GFileAttributeInfoList_copy_from_ml(value val);
 
-/* Forward declarations for GFileAttributeMatcher converters */
-GFileAttributeMatcher *GFileAttributeMatcher_val(value val);
-value Val_GFileAttributeMatcher(const GFileAttributeMatcher *ptr);
-value Val_GFileAttributeMatcher_option(const GFileAttributeMatcher *ptr);
+#define GFileAttributeMatcher_val(val) ((GFileAttributeMatcher*)ml_gir_record_ptr_val((val), "GFileAttributeMatcher"))
+value GFileAttributeMatcher_adopt_to_ml(const GFileAttributeMatcher *ptr);
+value GFileAttributeMatcher_copy_to_ml(const GFileAttributeMatcher *ptr);
+GFileAttributeMatcher *GFileAttributeMatcher_copy_from_ml(value val);
 
-/* Forward declarations for GIOExtension converters */
-GIOExtension *GIOExtension_val(value val);
-value Val_GIOExtension(const GIOExtension *ptr);
-value Val_GIOExtension_option(const GIOExtension *ptr);
+#define GIOExtension_val(val) ((GIOExtension*)ml_gir_record_ptr_val((val), "GIOExtension"))
+value GIOExtension_adopt_to_ml(const GIOExtension *ptr);
+value GIOExtension_static_to_ml(const GIOExtension *ptr);
 
-/* Forward declarations for GIOExtensionPoint converters */
-GIOExtensionPoint *GIOExtensionPoint_val(value val);
-value Val_GIOExtensionPoint(const GIOExtensionPoint *ptr);
-value Val_GIOExtensionPoint_option(const GIOExtensionPoint *ptr);
+#define GIOExtensionPoint_val(val) ((GIOExtensionPoint*)ml_gir_record_ptr_val((val), "GIOExtensionPoint"))
+value GIOExtensionPoint_adopt_to_ml(const GIOExtensionPoint *ptr);
+value GIOExtensionPoint_static_to_ml(const GIOExtensionPoint *ptr);
 
 #if GLIB_CHECK_VERSION(2,30,0)
-/* Forward declarations for GIOModuleScope converters */
-GIOModuleScope *GIOModuleScope_val(value val);
-value Val_GIOModuleScope(const GIOModuleScope *ptr);
-value Val_GIOModuleScope_option(const GIOModuleScope *ptr);
+#define GIOModuleScope_val(val) ((GIOModuleScope*)ml_gir_record_ptr_val((val), "GIOModuleScope"))
+value GIOModuleScope_adopt_to_ml(const GIOModuleScope *ptr);
+value GIOModuleScope_static_to_ml(const GIOModuleScope *ptr);
 #endif
 
-/* Forward declarations for GIOSchedulerJob converters */
-GIOSchedulerJob *GIOSchedulerJob_val(value val);
-value Val_GIOSchedulerJob(const GIOSchedulerJob *ptr);
-value Val_GIOSchedulerJob_option(const GIOSchedulerJob *ptr);
+#define GIOSchedulerJob_val(val) ((GIOSchedulerJob*)ml_gir_record_ptr_val((val), "GIOSchedulerJob"))
+value GIOSchedulerJob_adopt_to_ml(const GIOSchedulerJob *ptr);
+value GIOSchedulerJob_static_to_ml(const GIOSchedulerJob *ptr);
 
-/* Forward declarations for GIOStreamAdapter converters */
-GIOStreamAdapter *GIOStreamAdapter_val(value val);
-value Val_GIOStreamAdapter(const GIOStreamAdapter *ptr);
-value Val_GIOStreamAdapter_option(const GIOStreamAdapter *ptr);
+#define GIOStreamAdapter_val(val) ((GIOStreamAdapter*)ml_gir_record_ptr_val((val), "GIOStreamAdapter"))
+value GIOStreamAdapter_adopt_to_ml(const GIOStreamAdapter *ptr);
+value GIOStreamAdapter_static_to_ml(const GIOStreamAdapter *ptr);
 
 #if GLIB_CHECK_VERSION(2,48,0)
-/* Forward declarations for GInputMessage converters */
-GInputMessage *GInputMessage_val(value val);
-value Val_GInputMessage(const GInputMessage *ptr);
-value Val_GInputMessage_option(const GInputMessage *ptr);
+#define GInputMessage_val(val) ((GInputMessage*)ml_gir_record_ptr_val((val), "GInputMessage"))
+value GInputMessage_adopt_to_ml(const GInputMessage *ptr);
 #endif
 
 #if GLIB_CHECK_VERSION(2,22,0)
-/* Forward declarations for GInputVector converters */
-GInputVector *GInputVector_val(value val);
-value Val_GInputVector(const GInputVector *ptr);
-value Val_GInputVector_option(const GInputVector *ptr);
+#define GInputVector_val(val) ((GInputVector*)ml_gir_record_ptr_val((val), "GInputVector"))
+value GInputVector_adopt_to_ml(const GInputVector *ptr);
 #endif
 
 #if GLIB_CHECK_VERSION(2,44,0)
-/* Forward declarations for GOutputMessage converters */
-GOutputMessage *GOutputMessage_val(value val);
-value Val_GOutputMessage(const GOutputMessage *ptr);
-value Val_GOutputMessage_option(const GOutputMessage *ptr);
+#define GOutputMessage_val(val) ((GOutputMessage*)ml_gir_record_ptr_val((val), "GOutputMessage"))
+value GOutputMessage_adopt_to_ml(const GOutputMessage *ptr);
 #endif
 
 #if GLIB_CHECK_VERSION(2,22,0)
-/* Forward declarations for GOutputVector converters */
-GOutputVector *GOutputVector_val(value val);
-value Val_GOutputVector(const GOutputVector *ptr);
-value Val_GOutputVector_option(const GOutputVector *ptr);
+#define GOutputVector_val(val) ((GOutputVector*)ml_gir_record_ptr_val((val), "GOutputVector"))
+value GOutputVector_adopt_to_ml(const GOutputVector *ptr);
 #endif
 
 #if GLIB_CHECK_VERSION(2,32,0)
-/* Forward declarations for GResource converters */
-GResource *GResource_val(value val);
-value Val_GResource(const GResource *ptr);
-value Val_GResource_option(const GResource *ptr);
+#define GResource_val(val) ((GResource*)ml_gir_record_ptr_val((val), "GResource"))
+value GResource_adopt_to_ml(const GResource *ptr);
+value GResource_copy_to_ml(const GResource *ptr);
+GResource *GResource_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,32,0)
-/* Forward declarations for GSettingsSchema converters */
-GSettingsSchema *GSettingsSchema_val(value val);
-value Val_GSettingsSchema(const GSettingsSchema *ptr);
-value Val_GSettingsSchema_option(const GSettingsSchema *ptr);
+#define GSettingsSchema_val(val) ((GSettingsSchema*)ml_gir_record_ptr_val((val), "GSettingsSchema"))
+value GSettingsSchema_adopt_to_ml(const GSettingsSchema *ptr);
+value GSettingsSchema_copy_to_ml(const GSettingsSchema *ptr);
+GSettingsSchema *GSettingsSchema_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GSettingsSchemaKey converters */
-GSettingsSchemaKey *GSettingsSchemaKey_val(value val);
-value Val_GSettingsSchemaKey(const GSettingsSchemaKey *ptr);
-value Val_GSettingsSchemaKey_option(const GSettingsSchemaKey *ptr);
+#define GSettingsSchemaKey_val(val) ((GSettingsSchemaKey*)ml_gir_record_ptr_val((val), "GSettingsSchemaKey"))
+value GSettingsSchemaKey_adopt_to_ml(const GSettingsSchemaKey *ptr);
+value GSettingsSchemaKey_copy_to_ml(const GSettingsSchemaKey *ptr);
+GSettingsSchemaKey *GSettingsSchemaKey_copy_from_ml(value val);
 
 #if GLIB_CHECK_VERSION(2,32,0)
-/* Forward declarations for GSettingsSchemaSource converters */
-GSettingsSchemaSource *GSettingsSchemaSource_val(value val);
-value Val_GSettingsSchemaSource(const GSettingsSchemaSource *ptr);
-value Val_GSettingsSchemaSource_option(const GSettingsSchemaSource *ptr);
+#define GSettingsSchemaSource_val(val) ((GSettingsSchemaSource*)ml_gir_record_ptr_val((val), "GSettingsSchemaSource"))
+value GSettingsSchemaSource_adopt_to_ml(const GSettingsSchemaSource *ptr);
+value GSettingsSchemaSource_copy_to_ml(const GSettingsSchemaSource *ptr);
+GSettingsSchemaSource *GSettingsSchemaSource_copy_from_ml(value val);
 #endif
 
-/* Forward declarations for GSrvTarget converters */
-GSrvTarget *GSrvTarget_val(value val);
-value Val_GSrvTarget(const GSrvTarget *ptr);
-value Val_GSrvTarget_option(const GSrvTarget *ptr);
+#define GSrvTarget_val(val) ((GSrvTarget*)ml_gir_record_ptr_val((val), "GSrvTarget"))
+value GSrvTarget_adopt_to_ml(const GSrvTarget *ptr);
+value GSrvTarget_copy_to_ml(const GSrvTarget *ptr);
+GSrvTarget *GSrvTarget_copy_from_ml(value val);
 
-/* Forward declarations for GStaticResource converters */
-GStaticResource *GStaticResource_val(value val);
-value Val_GStaticResource(const GStaticResource *ptr);
-value Val_GStaticResource_option(const GStaticResource *ptr);
+#define GStaticResource_val(val) ((GStaticResource*)ml_gir_record_ptr_val((val), "GStaticResource"))
+value GStaticResource_adopt_to_ml(const GStaticResource *ptr);
 
 /* Const-safe string extraction for setters */
 #define ML_DECL_CONST_STRING(name, expr) const gchar *name = (const gchar *)(expr)

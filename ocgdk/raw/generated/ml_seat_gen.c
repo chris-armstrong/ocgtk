@@ -22,7 +22,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gdk_seat_get_tools(GdkSeat_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GdkDeviceTool((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, Val_GdkDeviceTool(g_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -60,7 +60,7 @@ CAMLparam2(self, arg1);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gdk_seat_get_devices(GdkSeat_val(self), GdkSeatCapabilities_val(arg1));
-Val_GList_with(c_result, result, item, cell, Val_GdkDevice((gpointer)_tmp->data));
+Val_GList_with(c_result, result, item, cell, Val_GdkDevice(g_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }

@@ -16,20 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkTreeRowReference (opaque record with hidden fields) */
-GtkTreeRowReference *GtkTreeRowReference_val(value v) {
-  return (GtkTreeRowReference *)ml_gir_record_ptr_val(v, "GtkTreeRowReference");
-}
-
-value Val_GtkTreeRowReference(const GtkTreeRowReference *ptr) {
+value GtkTreeRowReference_adopt_to_ml(const GtkTreeRowReference *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_tree_row_reference_get_type(), ptr);
 }
 
-value Val_GtkTreeRowReference_option(const GtkTreeRowReference *ptr) {
+value GtkTreeRowReference_copy_to_ml(const GtkTreeRowReference *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkTreeRowReference(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_tree_row_reference_get_type(), g_boxed_copy(gtk_tree_row_reference_get_type(), ptr));
 }
+
+GtkTreeRowReference *GtkTreeRowReference_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_tree_row_reference_get_type(), GtkTreeRowReference_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_tree_row_reference_new(value arg1, value arg2)
@@ -38,7 +38,7 @@ CAMLparam2(arg1, arg2);
 
 GtkTreeRowReference *obj = gtk_tree_row_reference_new(GtkTreeModel_val(arg1), GtkTreePath_val(arg2));
 
-CAMLreturn(Val_GtkTreeRowReference(obj));
+CAMLreturn(GtkTreeRowReference_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_tree_row_reference_new_proxy(value arg1, value arg2, value arg3)
 {
@@ -46,7 +46,7 @@ CAMLparam3(arg1, arg2, arg3);
 
 GtkTreeRowReference *obj = gtk_tree_row_reference_new_proxy(GObject_ext_of_val(arg1), GtkTreeModel_val(arg2), GtkTreePath_val(arg3));
 
-CAMLreturn(Val_GtkTreeRowReference(obj));
+CAMLreturn(GtkTreeRowReference_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gtk_tree_row_reference_valid(value self)
 {
@@ -61,7 +61,7 @@ CAMLexport CAMLprim value ml_gtk_tree_row_reference_get_path(value self)
 CAMLparam1(self);
 
 GtkTreePath* result = gtk_tree_row_reference_get_path(GtkTreeRowReference_val(self));
-CAMLreturn(Val_option(result, Val_GtkTreePath));
+CAMLreturn(Val_option(result, GtkTreePath_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_row_reference_get_model(value self)

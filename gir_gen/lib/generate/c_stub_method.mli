@@ -24,6 +24,7 @@ val handle_out_param :
   param_index:int ->
   base_type:string ->
   acc:C_stub_helpers.param_acc ->
+  tm:Types.type_mapping option ->
   Types.gir_param ->
   C_stub_helpers.param_acc
 

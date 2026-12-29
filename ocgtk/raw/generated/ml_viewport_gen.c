@@ -48,7 +48,7 @@ CAMLexport CAMLprim value ml_gtk_viewport_scroll_to(value self, value arg1, valu
 {
 CAMLparam3(self, arg1, arg2);
 
-gtk_viewport_scroll_to(GtkViewport_val(self), GtkWidget_val(arg1), Option_val(arg2, GtkScrollInfo_val, NULL));
+gtk_viewport_scroll_to(GtkViewport_val(self), GtkWidget_val(arg1), Option_val(arg2, GtkScrollInfo_copy_from_ml, NULL));
 CAMLreturn(Val_unit);
 }
 

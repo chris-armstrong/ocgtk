@@ -60,6 +60,14 @@ CAMLexport value ml_gir_record_val_ptr_with_type(GType type, const void *src);
  */
 CAMLexport value ml_gir_record_val_ptr(const void *src);
 
+/* Wrap a pointer to a record that C owns for the life of the program. The
+ * finalizer leaves it alone. */
+CAMLexport value ml_gir_record_val_static(const void *src);
+
+/* Copy a record's bytes into g_malloc'd memory. Only for records whose struct
+ * holds no pointers. */
+CAMLexport void *ml_gir_record_dup(const void *src, size_t size);
+
 /* Extract a C pointer from a gir_record custom block.
  * Raises Failure if the value is not a gir_record custom block or has a NULL pointer.
  */

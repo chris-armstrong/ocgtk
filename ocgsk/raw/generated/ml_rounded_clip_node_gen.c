@@ -30,7 +30,7 @@ CAMLexport CAMLprim value ml_gsk_rounded_clip_node_get_clip(value self)
 CAMLparam1(self);
 
 const GskRoundedRect* result = gsk_rounded_clip_node_get_clip(GskRoundedClipNode_val(self));
-CAMLreturn(Val_GskRoundedRect(result));
+CAMLreturn(GskRoundedRect_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_rounded_clip_node_get_child(value self)

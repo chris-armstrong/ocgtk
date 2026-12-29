@@ -16,20 +16,20 @@
 #include "gsk_decls.h"
 
 #if GTK_CHECK_VERSION(4,14,0)
-/* Conversion functions for GskPathBuilder (opaque record with hidden fields) */
-GskPathBuilder *GskPathBuilder_val(value v) {
-  return (GskPathBuilder *)ml_gir_record_ptr_val(v, "GskPathBuilder");
-}
-
-value Val_GskPathBuilder(const GskPathBuilder *ptr) {
+value GskPathBuilder_adopt_to_ml(const GskPathBuilder *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gsk_path_builder_get_type(), ptr);
 }
 
-value Val_GskPathBuilder_option(const GskPathBuilder *ptr) {
+value GskPathBuilder_copy_to_ml(const GskPathBuilder *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GskPathBuilder(ptr));
+  return ml_gir_record_val_ptr_with_type(gsk_path_builder_get_type(), g_boxed_copy(gsk_path_builder_get_type(), ptr));
 }
+
+GskPathBuilder *GskPathBuilder_copy_from_ml(value val) {
+  return g_boxed_copy(gsk_path_builder_get_type(), GskPathBuilder_val(val));
+}
+
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)
@@ -41,14 +41,14 @@ CAMLparam1(unit);
 
 GskPathBuilder *obj = gsk_path_builder_new();
 
-CAMLreturn(Val_GskPathBuilder(obj));
+CAMLreturn(GskPathBuilder_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gsk_path_builder_to_path(value self)
 {
 CAMLparam1(self);
 
 GskPath* result = gsk_path_builder_to_path(GskPathBuilder_val(self));
-CAMLreturn(Val_GskPath(result));
+CAMLreturn(GskPath_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_path_builder_svg_arc_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
@@ -153,8 +153,7 @@ CAMLexport CAMLprim value ml_gsk_path_builder_ref(value self)
 CAMLparam1(self);
 
 GskPathBuilder* result = gsk_path_builder_ref(GskPathBuilder_val(self));
-if (result) result = g_boxed_copy(gsk_path_builder_get_type(), result);
-CAMLreturn(Val_GskPathBuilder(result));
+CAMLreturn(GskPathBuilder_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_path_builder_quad_to(value self, value arg1, value arg2, value arg3, value arg4)
@@ -199,8 +198,7 @@ CAMLexport CAMLprim value ml_gsk_path_builder_get_current_point(value self)
 CAMLparam1(self);
 
 const graphene_point_t* result = gsk_path_builder_get_current_point(GskPathBuilder_val(self));
-if (result) result = g_boxed_copy(graphene_point_get_type(), result);
-CAMLreturn(Val_graphene_point_t(result));
+CAMLreturn(graphene_point_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_path_builder_cubic_to_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)

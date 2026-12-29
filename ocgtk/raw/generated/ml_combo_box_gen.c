@@ -210,13 +210,13 @@ CAMLreturn(Val_GtkSensitivityType(result));
 CAMLexport CAMLprim value ml_gtk_combo_box_get_active_iter(value self)
 {
 CAMLparam1(self);
-GtkTreeIter out1;
+GtkTreeIter out1 = {0};
 
 gboolean result = gtk_combo_box_get_active_iter(GtkComboBox_val(self), &out1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
-    Store_field(ret, 1, Val_GtkTreeIter(&out1));
+    Store_field(ret, 1, GtkTreeIter_copy_to_ml(&out1));
     CAMLreturn(ret);
 }
 

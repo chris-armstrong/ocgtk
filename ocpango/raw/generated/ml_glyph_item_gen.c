@@ -15,13 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Copy function for PangoGlyphItem (value-like record with copy method) */
-value copy_PangoGlyphItem(const PangoGlyphItem *ptr)
-{
+value PangoGlyphItem_adopt_to_ml(const PangoGlyphItem *ptr) {
   if (ptr == NULL) return Val_none;
-  PangoGlyphItem *copy = g_boxed_copy(pango_glyph_item_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(pango_glyph_item_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(pango_glyph_item_get_type(), ptr);
 }
+
+value PangoGlyphItem_copy_to_ml(const PangoGlyphItem *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(pango_glyph_item_get_type(), g_boxed_copy(pango_glyph_item_get_type(), ptr));
+}
+
+PangoGlyphItem *PangoGlyphItem_copy_from_ml(value val) {
+  return g_boxed_copy(pango_glyph_item_get_type(), PangoGlyphItem_val(val));
+}
+
 
 
 #if PANGO_VERSION_CHECK(1,2,0)
@@ -31,7 +38,7 @@ CAMLexport CAMLprim value ml_pango_glyph_item_split(value self, value arg1, valu
 CAMLparam3(self, arg1, arg2);
 
 PangoGlyphItem* result = pango_glyph_item_split(PangoGlyphItem_val(self), String_val(arg1), Int_val(arg2));
-CAMLreturn(Val_option(result, Val_PangoGlyphItem));
+CAMLreturn(Val_option(result, PangoGlyphItem_adopt_to_ml));
 }
 
 #else
@@ -54,8 +61,8 @@ CAMLexport CAMLprim value ml_pango_glyph_item_apply_attrs(value self, value arg1
 CAMLparam3(self, arg1, arg2);
 
 CAMLlocal3(result, item, cell);
-    GList* c_result = pango_glyph_item_apply_attrs(PangoGlyphItem_val(self), String_val(arg1), PangoAttrList_val(arg2));
-Val_GSList_with(c_result, result, item, cell, Val_PangoGlyphItem((gpointer)_tmp->data));
+    GList* c_result = pango_glyph_item_apply_attrs(PangoGlyphItem_copy_from_ml(self), String_val(arg1), PangoAttrList_val(arg2));
+Val_GSList_with(c_result, result, item, cell, PangoGlyphItem_adopt_to_ml((gpointer)_tmp->data));
     g_slist_free(c_result);
     CAMLreturn(result);
 }

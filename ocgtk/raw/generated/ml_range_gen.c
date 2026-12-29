@@ -162,10 +162,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_range_get_range_rect(value self)
 {
 CAMLparam1(self);
-GdkRectangle out1;
+GdkRectangle out1 = {0};
 
 gtk_range_get_range_rect(GtkRange_val(self), &out1);
-CAMLreturn(Val_GdkRectangle(&out1));
+CAMLreturn(GdkRectangle_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gtk_range_get_inverted(value self)

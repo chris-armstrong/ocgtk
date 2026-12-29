@@ -15,18 +15,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoAttrClass (opaque record with hidden fields) */
-PangoAttrClass *PangoAttrClass_val(value v) {
-  return (PangoAttrClass *)ml_gir_record_ptr_val(v, "PangoAttrClass");
+value PangoAttrClass_adopt_to_ml(const PangoAttrClass *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoAttrClass(const PangoAttrClass *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_PangoAttrClass_option(const PangoAttrClass *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoAttrClass(ptr));
-}
 

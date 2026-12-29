@@ -15,18 +15,18 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoRectangle (opaque record with hidden fields) */
-PangoRectangle *PangoRectangle_val(value v) {
-  return (PangoRectangle *)ml_gir_record_ptr_val(v, "PangoRectangle");
+value PangoRectangle_adopt_to_ml(const PangoRectangle *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_PangoRectangle(const PangoRectangle *ptr) {
+value PangoRectangle_copy_to_ml(const PangoRectangle *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
+  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(PangoRectangle)));
 }
 
-value Val_PangoRectangle_option(const PangoRectangle *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoRectangle(ptr));
+PangoRectangle *PangoRectangle_copy_from_ml(value val) {
+  return ml_gir_record_dup(PangoRectangle_val(val), sizeof(PangoRectangle));
 }
+
 

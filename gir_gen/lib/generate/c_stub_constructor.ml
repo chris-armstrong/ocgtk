@@ -103,7 +103,7 @@ let generate_constructor_c_call_args ~ctx ~ctor_parameters =
                   in
                   let arg_expr =
                     C_stub_helpers.nullable_ml_to_c_expr ~var:arg_name
-                      ~gir_type:param_type ~mapping
+                      ~gir_type:param_type ~mapping ()
                   in
                   (args @ [ arg_expr ], next_idx)
               | None ->
@@ -189,7 +189,13 @@ let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
    version guards if the class or constructor has a version. Returns the complete C function
    code as a string. *)
 let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
-  let val_macro = Fmt.str "Val_%s" c_type in
+  let is_record =
+    List.exists ctx.records ~f:(fun (r : gir_record) ->
+        String.equal r.c_type c_type)
+  in
+  let val_macro =
+    if is_record then Record_ownership.adopt_to_ml c_type else "Val_" ^ c_type
+  in
   let var_name = "obj" in
 
   (* Check if this is a GObject constructor - for GObjects, always ref_sink *)

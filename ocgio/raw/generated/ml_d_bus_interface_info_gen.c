@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusInterfaceInfo (opaque record with hidden fields) */
-GDBusInterfaceInfo *GDBusInterfaceInfo_val(value v) {
-  return (GDBusInterfaceInfo *)ml_gir_record_ptr_val(v, "GDBusInterfaceInfo");
-}
-
-value Val_GDBusInterfaceInfo(const GDBusInterfaceInfo *ptr) {
+value GDBusInterfaceInfo_adopt_to_ml(const GDBusInterfaceInfo *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_dbus_interface_info_get_type(), ptr);
 }
 
-value Val_GDBusInterfaceInfo_option(const GDBusInterfaceInfo *ptr) {
+value GDBusInterfaceInfo_copy_to_ml(const GDBusInterfaceInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusInterfaceInfo(ptr));
+  return ml_gir_record_val_ptr_with_type(g_dbus_interface_info_get_type(), g_boxed_copy(g_dbus_interface_info_get_type(), ptr));
 }
+
+GDBusInterfaceInfo *GDBusInterfaceInfo_copy_from_ml(value val) {
+  return g_boxed_copy(g_dbus_interface_info_get_type(), GDBusInterfaceInfo_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_g_dbus_interface_info_ref(value self)
 CAMLparam1(self);
 
 GDBusInterfaceInfo* result = g_dbus_interface_info_ref(GDBusInterfaceInfo_val(self));
-CAMLreturn(Val_GDBusInterfaceInfo(result));
+CAMLreturn(GDBusInterfaceInfo_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_interface_info_lookup_signal(value self, value arg1)
@@ -48,8 +48,7 @@ CAMLexport CAMLprim value ml_g_dbus_interface_info_lookup_signal(value self, val
 CAMLparam2(self, arg1);
 
 GDBusSignalInfo* result = g_dbus_interface_info_lookup_signal(GDBusInterfaceInfo_val(self), String_val(arg1));
-if (result) result = g_boxed_copy(g_dbus_signal_info_get_type(), result);
-CAMLreturn(Val_option(result, Val_GDBusSignalInfo));
+CAMLreturn(Val_option(result, GDBusSignalInfo_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_interface_info_lookup_property(value self, value arg1)
@@ -57,8 +56,7 @@ CAMLexport CAMLprim value ml_g_dbus_interface_info_lookup_property(value self, v
 CAMLparam2(self, arg1);
 
 GDBusPropertyInfo* result = g_dbus_interface_info_lookup_property(GDBusInterfaceInfo_val(self), String_val(arg1));
-if (result) result = g_boxed_copy(g_dbus_property_info_get_type(), result);
-CAMLreturn(Val_option(result, Val_GDBusPropertyInfo));
+CAMLreturn(Val_option(result, GDBusPropertyInfo_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_interface_info_lookup_method(value self, value arg1)
@@ -66,8 +64,7 @@ CAMLexport CAMLprim value ml_g_dbus_interface_info_lookup_method(value self, val
 CAMLparam2(self, arg1);
 
 GDBusMethodInfo* result = g_dbus_interface_info_lookup_method(GDBusInterfaceInfo_val(self), String_val(arg1));
-if (result) result = g_boxed_copy(g_dbus_method_info_get_type(), result);
-CAMLreturn(Val_option(result, Val_GDBusMethodInfo));
+CAMLreturn(Val_option(result, GDBusMethodInfo_copy_to_ml));
 }
 
 #if GLIB_CHECK_VERSION(2,30,0)

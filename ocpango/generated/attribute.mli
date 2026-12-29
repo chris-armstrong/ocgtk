@@ -23,54 +23,6 @@
 class type attribute_t = object
   (** {2:methods Methods} *)
 
-  method as_color : unit -> Raw.Attr_color.t option
-  (** Returns the attribute cast to [PangoAttrColor].
-
-      This is mainly useful for language bindings. *)
-
-  method as_float : unit -> Raw.Attr_float.t option
-  (** Returns the attribute cast to [PangoAttrFloat].
-
-      This is mainly useful for language bindings. *)
-
-  method as_font_desc : unit -> Raw.Attr_font_desc.t option
-  (** Returns the attribute cast to [PangoAttrFontDesc].
-
-      This is mainly useful for language bindings. *)
-
-  method as_font_features : unit -> Raw.Attr_font_features.t option
-  (** Returns the attribute cast to [PangoAttrFontFeatures].
-
-      This is mainly useful for language bindings. *)
-
-  method as_int : unit -> Raw.Attr_int.t option
-  (** Returns the attribute cast to [PangoAttrInt].
-
-      This is mainly useful for language bindings. *)
-
-  method as_language : unit -> Raw.Attr_language.t option
-  (** Returns the attribute cast to [PangoAttrLanguage].
-
-      This is mainly useful for language bindings. *)
-
-  method as_shape : unit -> Raw.Attr_shape.t option
-  (** Returns the attribute cast to [PangoAttrShape].
-
-      This is mainly useful for language bindings. *)
-
-  method as_size : unit -> Raw.Attr_size.t option
-  (** Returns the attribute cast to [PangoAttrSize].
-
-      This is mainly useful for language bindings. *)
-
-  method as_string : unit -> Raw.Attr_string.t option
-  (** Returns the attribute cast to [PangoAttrString].
-
-      This is mainly useful for language bindings. *)
-
-  method destroy : unit -> unit
-  (** Destroy a [PangoAttribute] and free all associated memory. *)
-
   method equal : Raw.Attribute.t -> bool
   (** Compare two attributes for equality.
 

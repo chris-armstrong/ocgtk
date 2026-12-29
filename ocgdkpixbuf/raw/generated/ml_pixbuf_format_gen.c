@@ -16,13 +16,20 @@
 #include "gdkpixbuf_decls.h"
 
 #if GDK_PIXBUF_CHECK_VERSION(2,2,0)
-/* Copy function for GdkPixbufFormat (value-like record with copy method) */
-value copy_GdkPixbufFormat(const GdkPixbufFormat *ptr)
-{
+value GdkPixbufFormat_adopt_to_ml(const GdkPixbufFormat *ptr) {
   if (ptr == NULL) return Val_none;
-  GdkPixbufFormat *copy = g_boxed_copy(gdk_pixbuf_format_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(gdk_pixbuf_format_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(gdk_pixbuf_format_get_type(), ptr);
 }
+
+value GdkPixbufFormat_copy_to_ml(const GdkPixbufFormat *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(gdk_pixbuf_format_get_type(), g_boxed_copy(gdk_pixbuf_format_get_type(), ptr));
+}
+
+GdkPixbufFormat *GdkPixbufFormat_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_pixbuf_format_get_type(), GdkPixbufFormat_val(val));
+}
+
 #endif
 
 #if GDK_PIXBUF_CHECK_VERSION(2,2,0)

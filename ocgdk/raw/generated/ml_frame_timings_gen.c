@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkFrameTimings (opaque record with hidden fields) */
-GdkFrameTimings *GdkFrameTimings_val(value v) {
-  return (GdkFrameTimings *)ml_gir_record_ptr_val(v, "GdkFrameTimings");
-}
-
-value Val_GdkFrameTimings(const GdkFrameTimings *ptr) {
+value GdkFrameTimings_adopt_to_ml(const GdkFrameTimings *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_frame_timings_get_type(), ptr);
 }
 
-value Val_GdkFrameTimings_option(const GdkFrameTimings *ptr) {
+value GdkFrameTimings_copy_to_ml(const GdkFrameTimings *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkFrameTimings(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_frame_timings_get_type(), g_boxed_copy(gdk_frame_timings_get_type(), ptr));
 }
+
+GdkFrameTimings *GdkFrameTimings_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_frame_timings_get_type(), GdkFrameTimings_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gdk_frame_timings_ref(value self)
@@ -36,7 +36,7 @@ CAMLexport CAMLprim value ml_gdk_frame_timings_ref(value self)
 CAMLparam1(self);
 
 GdkFrameTimings* result = gdk_frame_timings_ref(GdkFrameTimings_val(self));
-CAMLreturn(Val_GdkFrameTimings(result));
+CAMLreturn(GdkFrameTimings_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_frame_timings_get_refresh_interval(value self)

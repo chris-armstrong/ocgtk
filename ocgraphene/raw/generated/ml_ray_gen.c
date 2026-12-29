@@ -16,20 +16,20 @@
 #include "graphene_decls.h"
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,4,0)
-/* Conversion functions for graphene_ray_t (opaque record with hidden fields) */
-graphene_ray_t *graphene_ray_t_val(value v) {
-  return (graphene_ray_t *)ml_gir_record_ptr_val(v, "graphene_ray_t");
-}
-
-value Val_graphene_ray_t(const graphene_ray_t *ptr) {
+value graphene_ray_t_adopt_to_ml(const graphene_ray_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(graphene_ray_get_type(), ptr);
 }
 
-value Val_graphene_ray_t_option(const graphene_ray_t *ptr) {
+value graphene_ray_t_copy_to_ml(const graphene_ray_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_graphene_ray_t(ptr));
+  return ml_gir_record_val_ptr_with_type(graphene_ray_get_type(), g_boxed_copy(graphene_ray_get_type(), ptr));
 }
+
+graphene_ray_t *graphene_ray_t_copy_from_ml(value val) {
+  return g_boxed_copy(graphene_ray_get_type(), graphene_ray_t_val(val));
+}
+
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,4,0)
@@ -41,7 +41,7 @@ CAMLparam1(unit);
 
 graphene_ray_t *obj = graphene_ray_alloc();
 
-CAMLreturn(Val_graphene_ray_t(obj));
+CAMLreturn(graphene_ray_t_adopt_to_ml(obj));
 }
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,10,0)
 
@@ -195,8 +195,7 @@ CAMLexport CAMLprim value ml_graphene_ray_init_from_vec3(value self, value arg1,
 CAMLparam3(self, arg1, arg2);
 
 graphene_ray_t* result = graphene_ray_init_from_vec3(graphene_ray_t_val(self), Option_val(arg1, graphene_vec3_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL));
-if (result) result = g_boxed_copy(graphene_ray_get_type(), result);
-CAMLreturn(Val_graphene_ray_t(result));
+CAMLreturn(graphene_ray_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_ray_init_from_ray(value self, value arg1)
@@ -204,8 +203,7 @@ CAMLexport CAMLprim value ml_graphene_ray_init_from_ray(value self, value arg1)
 CAMLparam2(self, arg1);
 
 graphene_ray_t* result = graphene_ray_init_from_ray(graphene_ray_t_val(self), graphene_ray_t_val(arg1));
-if (result) result = g_boxed_copy(graphene_ray_get_type(), result);
-CAMLreturn(Val_graphene_ray_t(result));
+CAMLreturn(graphene_ray_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_ray_init(value self, value arg1, value arg2)
@@ -213,26 +211,25 @@ CAMLexport CAMLprim value ml_graphene_ray_init(value self, value arg1, value arg
 CAMLparam3(self, arg1, arg2);
 
 graphene_ray_t* result = graphene_ray_init(graphene_ray_t_val(self), Option_val(arg1, graphene_point3d_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL));
-if (result) result = g_boxed_copy(graphene_ray_get_type(), result);
-CAMLreturn(Val_graphene_ray_t(result));
+CAMLreturn(graphene_ray_t_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_graphene_ray_get_position_at(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_point3d_t out2;
+graphene_point3d_t out2 = {0};
 
 graphene_ray_get_position_at(graphene_ray_t_val(self), Double_val(arg1), &out2);
-CAMLreturn(Val_graphene_point3d_t(&out2));
+CAMLreturn(graphene_point3d_t_copy_to_ml(&out2));
 }
 
 CAMLexport CAMLprim value ml_graphene_ray_get_origin(value self)
 {
 CAMLparam1(self);
-graphene_point3d_t out1;
+graphene_point3d_t out1 = {0};
 
 graphene_ray_get_origin(graphene_ray_t_val(self), &out1);
-CAMLreturn(Val_graphene_point3d_t(&out1));
+CAMLreturn(graphene_point3d_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_ray_get_distance_to_point(value self, value arg1)
@@ -254,19 +251,19 @@ CAMLreturn(caml_copy_double(result));
 CAMLexport CAMLprim value ml_graphene_ray_get_direction(value self)
 {
 CAMLparam1(self);
-graphene_vec3_t out1;
+graphene_vec3_t out1 = {0};
 
 graphene_ray_get_direction(graphene_ray_t_val(self), &out1);
-CAMLreturn(Val_graphene_vec3_t(&out1));
+CAMLreturn(graphene_vec3_t_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_graphene_ray_get_closest_point_to_point(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-graphene_point3d_t out2;
+graphene_point3d_t out2 = {0};
 
 graphene_ray_get_closest_point_to_point(graphene_ray_t_val(self), graphene_point3d_t_val(arg1), &out2);
-CAMLreturn(Val_graphene_point3d_t(&out2));
+CAMLreturn(graphene_point3d_t_copy_to_ml(&out2));
 }
 
 CAMLexport CAMLprim value ml_graphene_ray_equal(value self, value arg1)

@@ -16,20 +16,11 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,22,0)
-/* Conversion functions for GOutputVector (opaque record with hidden fields) */
-GOutputVector *GOutputVector_val(value v) {
-  return (GOutputVector *)ml_gir_record_ptr_val(v, "GOutputVector");
+value GOutputVector_adopt_to_ml(const GOutputVector *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GOutputVector(const GOutputVector *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GOutputVector_option(const GOutputVector *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GOutputVector(ptr));
-}
 #endif
 
 #if GLIB_CHECK_VERSION(2,22,0)

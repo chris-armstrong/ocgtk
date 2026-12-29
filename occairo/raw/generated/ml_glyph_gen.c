@@ -16,20 +16,20 @@
 #include "cairo_decls.h"
 
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1,18,0)
-/* Conversion functions for cairo_glyph_t (opaque record with hidden fields) */
-cairo_glyph_t *cairo_glyph_t_val(value v) {
-  return (cairo_glyph_t *)ml_gir_record_ptr_val(v, "cairo_glyph_t");
-}
-
-value Val_cairo_glyph_t(const cairo_glyph_t *ptr) {
+value cairo_glyph_t_adopt_to_ml(const cairo_glyph_t *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(cairo_gobject_glyph_get_type(), ptr);
 }
 
-value Val_cairo_glyph_t_option(const cairo_glyph_t *ptr) {
+value cairo_glyph_t_copy_to_ml(const cairo_glyph_t *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_cairo_glyph_t(ptr));
+  return ml_gir_record_val_ptr_with_type(cairo_gobject_glyph_get_type(), g_boxed_copy(cairo_gobject_glyph_get_type(), ptr));
 }
+
+cairo_glyph_t *cairo_glyph_t_copy_from_ml(value val) {
+  return g_boxed_copy(cairo_gobject_glyph_get_type(), cairo_glyph_t_val(val));
+}
+
 #endif
 
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1,18,0)

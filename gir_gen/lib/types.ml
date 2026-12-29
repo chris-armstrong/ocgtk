@@ -49,6 +49,9 @@ type gir_method = {
   method_name : string;
   c_identifier : string;
   return_type : gir_type;
+  instance_transfer : transfer_ownership;
+      (* transfer-ownership of the <instance-parameter>: [TransferFull] when
+         the C function consumes the instance it is called on *)
   parameters : gir_param list;
   doc : string option;
   return_doc : string option; (* <doc> child of the <return-value> element *)
@@ -348,11 +351,11 @@ type type_mapping = {
           ["GdkRGBA"], ["PangoAlignment"]. *)
   c_to_ml : string;
       (** C macro/function that converts a C value to an OCaml [value].
-          Same-namespace: ["Val_GtkWidget"], ["Val_GtkBitset"]. Cross-namespace:
-          ["Val_GdkRGBA"], ["Val_PangoAlignment"]. Primitives: ["Val_int"],
-          ["caml_copy_double"], ["caml_copy_string"]. For non-opaque records,
-          the generated function expects a const pointer argument, not a value.
-      *)
+          Same-namespace: ["Val_GtkWidget"]. Cross-namespace:
+          ["Val_PangoAlignment"]. Primitives: ["Val_int"], ["caml_copy_double"],
+          ["caml_copy_string"]. For records this is the converter for a borrowed
+          pointer (["GdkRGBA_copy_to_ml"]); use
+          [Record_ownership.c_to_ml_converter] to pick one by ownership. *)
   ml_to_c : string;
       (** C macro/function that converts an OCaml [value] to a C value.
           Same-namespace: ["GtkWidget_val"], ["GtkBitset_val"]. Cross-namespace:
@@ -385,13 +388,14 @@ type type_mapping = {
           non-opaque records ([Crt_Record {opaque=false}]). False for: classes,
           interfaces, opaque records, enums, bitfields, primitives. *)
   transfer_strategy : transfer_strategy;
-      (** How to handle ownership when wrapping a return value. Drives
-          [generate_ref_sink_stmt] in the C stub generator. *)
+      (** How values of the type are copied, referenced and freed. Together with
+          a value's GIR transfer annotation it selects the converter; see
+          [Record_ownership]. *)
 }
 (* Ownership strategy for wrapping a C return value into OCaml.
 
-   Used by [generate_ref_sink_stmt] to emit the correct ownership transfer
-   call after a C function returns a value with [transfer-ownership="none"]. *)
+   Combined with the GIR [transfer-ownership] annotation to pick the converter;
+   see [Record_ownership]. *)
 
 (** Maps a GIR type to its C and OCaml representations for code generation.
 
@@ -420,14 +424,14 @@ type type_mapping = {
     {b Same-namespace record} ([GtkBitset] within Gtk):
     - [ocaml_type = "Bitset.t"]
     - [c_type = "GtkBitset"]
-    - [c_to_ml = "Val_GtkBitset"], [ml_to_c = "GtkBitset_val"]
+    - [c_to_ml = "GtkBitset_copy_to_ml"], [ml_to_c = "GtkBitset_val"]
     - [layer2_class = None]
     - [is_value_type_record = true] (if non-opaque)
 
     {b Cross-namespace record} ([GdkRGBA] from Gdk, used in Gsk):
     - [ocaml_type = "Ocgtk_gdk.Wrappers.Rgb_a.t"]
     - [c_type = "GdkRGBA"]
-    - [c_to_ml = "Val_GdkRGBA"], [ml_to_c = "GdkRGBA_val"]
+    - [c_to_ml = "GdkRGBA_copy_to_ml"], [ml_to_c = "GdkRGBA_val"]
     - [layer2_class = Some {class_module="Ocgtk_gdk"; class_type="rgba"; ...}]
     - [is_value_type_record = true]
 
@@ -443,14 +447,24 @@ and transfer_strategy =
           and container types. The C value is copied or the OCaml runtime
           manages the memory. *)
   | Ts_gobject
-      (** GObject class or interface: emit [g_object_ref_sink(result)] for
-          transfer-none and floating returns so the OCaml finalizer always holds
-          a strong reference. *)
+      (** GObject class or interface: a borrowed value needs a reference of its
+          own ([g_object_ref_sink] for a scalar return, [g_object_ref] for an
+          array or list element) so the OCaml finalizer always holds a strong
+          one. *)
   | Ts_boxed of string
-      (** GObject boxed type (record with [glib:get-type]): emit
-          [result = g_boxed_copy(<get_type_func>(), result)] for transfer-none
-          returns. The string is the C get-type function name, e.g.
+      (** Record with a registered boxed type: copied and freed through GLib.
+          The string is the C get-type function name, e.g.
           ["gdk_content_formats_get_type"]. *)
+  | Ts_plain_data
+      (** Record with no registered type whose struct holds no pointers: copied
+          byte for byte, freed with [g_free]. *)
+  | Ts_plain_pointers
+      (** Record with no registered type whose struct holds pointers. A byte
+          copy would share what they point to, so one that C only lends cannot
+          be wrapped, and members that return one are not generated. *)
+  | Ts_c_owned
+      (** Opaque record with no registered type, so no way to copy or free it. C
+          owns it for the life of the program and OCaml never frees it. *)
   | Ts_gvariant
       (** [GVariant]: emit [g_variant_ref(result)] for transfer-none returns.
           GVariant is ref-counted but uses its own API rather than the generic
@@ -483,6 +497,7 @@ type cross_reference_type =
   | Crt_Record of {
       opaque : bool;
       get_type_func : string option; [@sexp.option]
+      plain_data : bool; [@sexp.bool]
     }
   | Crt_Enum
   | Crt_Bitfield

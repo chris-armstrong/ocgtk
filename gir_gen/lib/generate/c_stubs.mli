@@ -107,7 +107,12 @@ val nullable_c_to_ml_expr :
   string
 
 val nullable_ml_to_c_expr :
-  var:string -> gir_type:Types.gir_type -> mapping:Types.type_mapping -> string
+  ?consumed:bool ->
+  var:string ->
+  gir_type:Types.gir_type ->
+  mapping:Types.type_mapping ->
+  unit ->
+  string
 
 val generate_forward_decl_section :
   buf:Buffer.t ->
@@ -254,9 +259,6 @@ val generate_c_property_setter :
   Types.gir_property ->
   string ->
   string
-
-val has_copy_method : Types.gir_record -> bool
-val is_value_like_record : Types.gir_record -> bool
 
 val generate_record_c_code :
   ctx:Types.generation_context -> Types.gir_record -> string

@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoFontMetrics (opaque record with hidden fields) */
-PangoFontMetrics *PangoFontMetrics_val(value v) {
-  return (PangoFontMetrics *)ml_gir_record_ptr_val(v, "PangoFontMetrics");
-}
-
-value Val_PangoFontMetrics(const PangoFontMetrics *ptr) {
+value PangoFontMetrics_adopt_to_ml(const PangoFontMetrics *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(pango_font_metrics_get_type(), ptr);
 }
 
-value Val_PangoFontMetrics_option(const PangoFontMetrics *ptr) {
+value PangoFontMetrics_copy_to_ml(const PangoFontMetrics *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoFontMetrics(ptr));
+  return ml_gir_record_val_ptr_with_type(pango_font_metrics_get_type(), g_boxed_copy(pango_font_metrics_get_type(), ptr));
 }
+
+PangoFontMetrics *PangoFontMetrics_copy_from_ml(value val) {
+  return g_boxed_copy(pango_font_metrics_get_type(), PangoFontMetrics_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_pango_font_metrics_ref(value self)
@@ -36,7 +36,7 @@ CAMLexport CAMLprim value ml_pango_font_metrics_ref(value self)
 CAMLparam1(self);
 
 PangoFontMetrics* result = pango_font_metrics_ref(PangoFontMetrics_val(self));
-CAMLreturn(Val_option(result, Val_PangoFontMetrics));
+CAMLreturn(Val_option(result, PangoFontMetrics_adopt_to_ml));
 }
 
 #if PANGO_VERSION_CHECK(1,6,0)

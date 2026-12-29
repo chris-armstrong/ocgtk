@@ -56,7 +56,7 @@ CAMLexport CAMLprim value ml_gsk_border_node_get_outline(value self)
 CAMLparam1(self);
 
 const GskRoundedRect* result = gsk_border_node_get_outline(GskBorderNode_val(self));
-CAMLreturn(Val_GskRoundedRect(result));
+CAMLreturn(GskRoundedRect_copy_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_border_node_get_colors(value self)
@@ -68,7 +68,7 @@ const GdkRGBA* result = gsk_border_node_get_colors(GskBorderNode_val(self));
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
-      Store_field(ml_result, i, Val_GdkRGBA(&result[i]));
+      Store_field(ml_result, i, GdkRGBA_copy_to_ml(&result[i]));
     }
 CAMLreturn(ml_result);
 }

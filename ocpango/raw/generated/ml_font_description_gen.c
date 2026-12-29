@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-/* Conversion functions for PangoFontDescription (opaque record with hidden fields) */
-PangoFontDescription *PangoFontDescription_val(value v) {
-  return (PangoFontDescription *)ml_gir_record_ptr_val(v, "PangoFontDescription");
-}
-
-value Val_PangoFontDescription(const PangoFontDescription *ptr) {
+value PangoFontDescription_adopt_to_ml(const PangoFontDescription *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(pango_font_description_get_type(), ptr);
 }
 
-value Val_PangoFontDescription_option(const PangoFontDescription *ptr) {
+value PangoFontDescription_copy_to_ml(const PangoFontDescription *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_PangoFontDescription(ptr));
+  return ml_gir_record_val_ptr_with_type(pango_font_description_get_type(), g_boxed_copy(pango_font_description_get_type(), ptr));
 }
+
+PangoFontDescription *PangoFontDescription_copy_from_ml(value val) {
+  return g_boxed_copy(pango_font_description_get_type(), PangoFontDescription_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_pango_font_description_new(value unit)
@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 PangoFontDescription *obj = pango_font_description_new();
 
-CAMLreturn(Val_PangoFontDescription(obj));
+CAMLreturn(PangoFontDescription_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_pango_font_description_unset_fields(value self, value arg1)
 {
@@ -471,7 +471,7 @@ CAMLexport CAMLprim value ml_pango_font_description_copy_static(value self)
 CAMLparam1(self);
 
 PangoFontDescription* result = pango_font_description_copy_static(PangoFontDescription_val(self));
-CAMLreturn(Val_option(result, Val_PangoFontDescription));
+CAMLreturn(Val_option(result, PangoFontDescription_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_pango_font_description_better_match(value self, value arg1, value arg2)

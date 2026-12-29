@@ -21,7 +21,7 @@ CAMLexport CAMLprim value ml_gdk_cairo_context_cairo_create(value self)
 CAMLparam1(self);
 
 cairo_t* result = gdk_cairo_context_cairo_create(GdkCairoContext_val(self));
-CAMLreturn(Val_option(result, Val_cairo_t));
+CAMLreturn(Val_option(result, cairo_t_adopt_to_ml));
 }
 
 GType gdk_cairo_context_get_type (void);

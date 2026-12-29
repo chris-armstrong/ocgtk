@@ -16,13 +16,20 @@
 #include "pango_decls.h"
 
 #if PANGO_VERSION_CHECK(1,6,0)
-/* Copy function for PangoMatrix (value-like record with copy method) */
-value copy_PangoMatrix(const PangoMatrix *ptr)
-{
+value PangoMatrix_adopt_to_ml(const PangoMatrix *ptr) {
   if (ptr == NULL) return Val_none;
-  PangoMatrix *copy = g_boxed_copy(pango_matrix_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(pango_matrix_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(pango_matrix_get_type(), ptr);
 }
+
+value PangoMatrix_copy_to_ml(const PangoMatrix *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(pango_matrix_get_type(), g_boxed_copy(pango_matrix_get_type(), ptr));
+}
+
+PangoMatrix *PangoMatrix_copy_from_ml(value val) {
+  return g_boxed_copy(pango_matrix_get_type(), PangoMatrix_val(val));
+}
+
 #endif
 
 #if PANGO_VERSION_CHECK(1,6,0)
@@ -45,7 +52,7 @@ PangoRectangle inout1_val = *PangoRectangle_val(arg1);
 PangoRectangle *inout1 = &inout1_val;
 
 pango_matrix_transform_rectangle(PangoMatrix_val(self), inout1);
-CAMLreturn(Val_PangoRectangle(&inout1));
+CAMLreturn(PangoRectangle_copy_to_ml(inout1));
 }
 
 #else
@@ -98,7 +105,7 @@ PangoRectangle inout1_val = *PangoRectangle_val(arg1);
 PangoRectangle *inout1 = &inout1_val;
 
 pango_matrix_transform_pixel_rectangle(PangoMatrix_val(self), inout1);
-CAMLreturn(Val_PangoRectangle(&inout1));
+CAMLreturn(PangoRectangle_copy_to_ml(inout1));
 }
 
 #else

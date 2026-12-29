@@ -16,18 +16,9 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkRequestedSize (opaque record with hidden fields) */
-GtkRequestedSize *GtkRequestedSize_val(value v) {
-  return (GtkRequestedSize *)ml_gir_record_ptr_val(v, "GtkRequestedSize");
+value GtkRequestedSize_adopt_to_ml(const GtkRequestedSize *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(0, ptr);
 }
 
-value Val_GtkRequestedSize(const GtkRequestedSize *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr(ptr);
-}
-
-value Val_GtkRequestedSize_option(const GtkRequestedSize *ptr) {
-  if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkRequestedSize(ptr));
-}
 

@@ -16,20 +16,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* Conversion functions for GtkExpressionWatch (opaque record with hidden fields) */
-GtkExpressionWatch *GtkExpressionWatch_val(value v) {
-  return (GtkExpressionWatch *)ml_gir_record_ptr_val(v, "GtkExpressionWatch");
-}
-
-value Val_GtkExpressionWatch(const GtkExpressionWatch *ptr) {
+value GtkExpressionWatch_adopt_to_ml(const GtkExpressionWatch *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gtk_expression_watch_get_type(), ptr);
 }
 
-value Val_GtkExpressionWatch_option(const GtkExpressionWatch *ptr) {
+value GtkExpressionWatch_copy_to_ml(const GtkExpressionWatch *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GtkExpressionWatch(ptr));
+  return ml_gir_record_val_ptr_with_type(gtk_expression_watch_get_type(), g_boxed_copy(gtk_expression_watch_get_type(), ptr));
 }
+
+GtkExpressionWatch *GtkExpressionWatch_copy_from_ml(value val) {
+  return g_boxed_copy(gtk_expression_watch_get_type(), GtkExpressionWatch_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gtk_expression_watch_unwatch(value self)
@@ -45,7 +45,7 @@ CAMLexport CAMLprim value ml_gtk_expression_watch_ref(value self)
 CAMLparam1(self);
 
 GtkExpressionWatch* result = gtk_expression_watch_ref(GtkExpressionWatch_val(self));
-CAMLreturn(Val_GtkExpressionWatch(result));
+CAMLreturn(GtkExpressionWatch_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_expression_watch_evaluate(value self, value arg1)

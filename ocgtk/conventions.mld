@@ -950,11 +950,15 @@ GLib has its own list and array types which still appear in some APIs (particula
 
 Arrays are converted to the OCaml [array] type, and are similarly converted by creating a new array when moving back and forth between C and OCaml.
 
-In both cases, elements are converted as well. For primitive types like integers and strings, this is a full by-copy conversion, while reference types like objects are passed over without a full copy. (The records implementation currently depends on whether they are boxed, and may be buggy - see the next section).
+In both cases, elements are converted as well. For primitive types like integers and strings, this is a full by-copy conversion, while reference types like objects are passed over without a full copy. Records are copied - see the next section.
 
 {2:records Record types}
 
 Record types are currently stored and exposed as OCaml objects in Layer 2. There is pending work to expose their fields correctly in OCaml, which may change this interface.
+
+A record you get from a function or a property is yours: if GTK keeps the original, you get a copy, so changing one doesn't affect the other. The exception is a reference-counted record (such as [Pango.AttrList] or [Gdk.ContentFormats]), where the copy is another reference to the same one. A record you pass to a function stays valid afterwards, even if GTK takes ownership of it, as GTK is given a copy.
+
+A few functions return a pointer into GTK's own memory that can't be copied safely. These aren't bound (e.g. [pango_attribute_as_color]).
 
 {1 Version availability}
 

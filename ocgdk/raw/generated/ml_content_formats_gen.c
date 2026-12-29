@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gdk_decls.h"
 
-/* Conversion functions for GdkContentFormats (opaque record with hidden fields) */
-GdkContentFormats *GdkContentFormats_val(value v) {
-  return (GdkContentFormats *)ml_gir_record_ptr_val(v, "GdkContentFormats");
-}
-
-value Val_GdkContentFormats(const GdkContentFormats *ptr) {
+value GdkContentFormats_adopt_to_ml(const GdkContentFormats *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(gdk_content_formats_get_type(), ptr);
 }
 
-value Val_GdkContentFormats_option(const GdkContentFormats *ptr) {
+value GdkContentFormats_copy_to_ml(const GdkContentFormats *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GdkContentFormats(ptr));
+  return ml_gir_record_val_ptr_with_type(gdk_content_formats_get_type(), g_boxed_copy(gdk_content_formats_get_type(), ptr));
 }
+
+GdkContentFormats *GdkContentFormats_copy_from_ml(value val) {
+  return g_boxed_copy(gdk_content_formats_get_type(), GdkContentFormats_val(val));
+}
+
 
 
 CAMLexport CAMLprim value ml_gdk_content_formats_new(value arg1, value arg2)
@@ -49,7 +49,7 @@ CAMLparam2(arg1, arg2);
 GdkContentFormats *obj = gdk_content_formats_new(c_arg1, Int_val(arg2));
 
     if (c_arg1) g_free(c_arg1);
-CAMLreturn(Val_GdkContentFormats(obj));
+CAMLreturn(GdkContentFormats_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gdk_content_formats_new_for_gtype(value arg1)
 {
@@ -57,46 +57,46 @@ CAMLparam1(arg1);
 
 GdkContentFormats *obj = gdk_content_formats_new_for_gtype(GType_val(arg1));
 
-CAMLreturn(Val_GdkContentFormats(obj));
+CAMLreturn(GdkContentFormats_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gdk_content_formats_union_serialize_mime_types(value self)
 {
 CAMLparam1(self);
 
-GdkContentFormats* result = gdk_content_formats_union_serialize_mime_types(GdkContentFormats_val(self));
-CAMLreturn(Val_GdkContentFormats(result));
+GdkContentFormats* result = gdk_content_formats_union_serialize_mime_types(GdkContentFormats_copy_from_ml(self));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_union_serialize_gtypes(value self)
 {
 CAMLparam1(self);
 
-GdkContentFormats* result = gdk_content_formats_union_serialize_gtypes(GdkContentFormats_val(self));
-CAMLreturn(Val_GdkContentFormats(result));
+GdkContentFormats* result = gdk_content_formats_union_serialize_gtypes(GdkContentFormats_copy_from_ml(self));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_union_deserialize_mime_types(value self)
 {
 CAMLparam1(self);
 
-GdkContentFormats* result = gdk_content_formats_union_deserialize_mime_types(GdkContentFormats_val(self));
-CAMLreturn(Val_GdkContentFormats(result));
+GdkContentFormats* result = gdk_content_formats_union_deserialize_mime_types(GdkContentFormats_copy_from_ml(self));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_union_deserialize_gtypes(value self)
 {
 CAMLparam1(self);
 
-GdkContentFormats* result = gdk_content_formats_union_deserialize_gtypes(GdkContentFormats_val(self));
-CAMLreturn(Val_GdkContentFormats(result));
+GdkContentFormats* result = gdk_content_formats_union_deserialize_gtypes(GdkContentFormats_copy_from_ml(self));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_union(value self, value arg1)
 {
 CAMLparam2(self, arg1);
 
-GdkContentFormats* result = gdk_content_formats_union(GdkContentFormats_val(self), GdkContentFormats_val(arg1));
-CAMLreturn(Val_GdkContentFormats(result));
+GdkContentFormats* result = gdk_content_formats_union(GdkContentFormats_copy_from_ml(self), GdkContentFormats_val(arg1));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_to_string(value self)
@@ -112,7 +112,7 @@ CAMLexport CAMLprim value ml_gdk_content_formats_ref(value self)
 CAMLparam1(self);
 
 GdkContentFormats* result = gdk_content_formats_ref(GdkContentFormats_val(self));
-CAMLreturn(Val_GdkContentFormats(result));
+CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_match_mime_type(value self, value arg1)

@@ -2,16 +2,20 @@
 
 open C_ast
 
-(* Get the conversion macro used (Val_GtkButton, etc.) *)
+(* Val_GtkButton, or GtkTreePath_copy_to_ml and the like for a record *)
+let is_converter_to_ml name =
+  String.starts_with ~prefix:"Val_" name
+  || String.ends_with ~suffix:"_to_ml" name
+
+(* Get the converter used (Val_GtkButton, GtkTreePath_copy_to_ml, etc.) *)
 let rec get_conversion_macro expr =
   match expr with
-  | Macro (name, args) when String.starts_with ~prefix:"Val_" name ->
+  | (Macro (name, args) | Call (name, args)) when is_converter_to_ml name ->
       (* Skip nullable wrappers (Val_option, Val_some) to find the actual type conversion *)
       if name = "Val_option" || name = "Val_some" then
         (* Val_option(value, Val_TypeName) - the second arg is a Var with the macro name *)
         match args with
-        | [ _; Var macro_name ]
-          when String.starts_with ~prefix:"Val_" macro_name ->
+        | [ _; Var macro_name ] when is_converter_to_ml macro_name ->
             Some macro_name
         | _ -> List.find_map get_conversion_macro args
       else Some name
@@ -449,6 +453,7 @@ let extract_identifier s =
    - #define Val_<Type>(...)          (macro format)
    - #define <Type>_val(...)          (macro format)
    - value Val_<Type>(...);           (function declaration format)
+   - value <Type>_copy_to_ml(...);    (record converters)
    - <Type> <Type>_val(...);          (function declaration format)
    
    Returns just the declaration name (e.g., "Val_GtkWrapMode") without parameters. *)
@@ -478,8 +483,7 @@ let extract_forward_decls header_content =
         in
         (* Look for Val_<Type> pattern in function name *)
         match extract_identifier rest with
-        | Some name ->
-            if String.starts_with ~prefix:"Val_" name then Some name else None
+        | Some name -> if is_converter_to_ml name then Some name else None
         | None -> None
       (* Pattern 3: Function declarations like "<Type> <Type>_val(...);" or
            "<Type> *<Type>_val(...);" (pointer return type) *)
@@ -682,16 +686,16 @@ let assert_local_include_not_exists header_content unexpected_path =
          unexpected_path)
 
 (* Assert that a copy function declaration exists for the given C type.
-   Looks for a "value copy_<c_type>(" line in the header, which is the prototype
+   Looks for a "value <c_type>_copy_to_ml(" line in the header, which is the prototype
    for a value-like record's copy helper. *)
 let assert_copy_func_decl_exists header_content c_type =
   let lines = String.split_on_char '\n' header_content in
-  let copy_func_name = "copy_" ^ c_type in
+  let copy_func_name = c_type ^ "_copy_to_ml" in
   let found =
     List.exists
       (fun line ->
         let stripped = String.trim line in
-        (* Match "value copy_<c_type>(" pattern *)
+        (* Match "value <c_type>_copy_to_ml(" pattern *)
         if String.starts_with ~prefix:"value " stripped then
           let rest =
             String.sub stripped 6 (String.length stripped - 6) |> String.trim

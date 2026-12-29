@@ -16,20 +16,20 @@
 #include "gio_decls.h"
 
 #if GLIB_CHECK_VERSION(2,26,0)
-/* Conversion functions for GDBusMethodInfo (opaque record with hidden fields) */
-GDBusMethodInfo *GDBusMethodInfo_val(value v) {
-  return (GDBusMethodInfo *)ml_gir_record_ptr_val(v, "GDBusMethodInfo");
-}
-
-value Val_GDBusMethodInfo(const GDBusMethodInfo *ptr) {
+value GDBusMethodInfo_adopt_to_ml(const GDBusMethodInfo *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_dbus_method_info_get_type(), ptr);
 }
 
-value Val_GDBusMethodInfo_option(const GDBusMethodInfo *ptr) {
+value GDBusMethodInfo_copy_to_ml(const GDBusMethodInfo *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GDBusMethodInfo(ptr));
+  return ml_gir_record_val_ptr_with_type(g_dbus_method_info_get_type(), g_boxed_copy(g_dbus_method_info_get_type(), ptr));
 }
+
+GDBusMethodInfo *GDBusMethodInfo_copy_from_ml(value val) {
+  return g_boxed_copy(g_dbus_method_info_get_type(), GDBusMethodInfo_val(val));
+}
+
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_g_dbus_method_info_ref(value self)
 CAMLparam1(self);
 
 GDBusMethodInfo* result = g_dbus_method_info_ref(GDBusMethodInfo_val(self));
-CAMLreturn(Val_GDBusMethodInfo(result));
+CAMLreturn(GDBusMethodInfo_adopt_to_ml(result));
 }
 
 GType g_dbus_method_info_get_type (void);

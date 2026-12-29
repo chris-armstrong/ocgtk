@@ -156,16 +156,24 @@ val nullable_c_to_ml_expr :
   ?direction:Types.gir_direction ->
   unit ->
   string
-(** Generate C-to-ML conversion expression handling nullable types. out
-    parameters that are record types are stack allocated, so we need to pass by
-    reference to their Val_x function, which will copy them into the OCaml heap
-*)
+(** Generate C-to-ML conversion expression handling nullable types. A record is
+    copied or adopted according to [gir_type]'s transfer; one filled in by an
+    out or inout parameter is a struct on the C stack and is always copied. *)
 
 val nullable_ml_to_c_expr :
-  var:string -> gir_type:Types.gir_type -> mapping:Types.type_mapping -> string
+  ?consumed:bool ->
+  var:string ->
+  gir_type:Types.gir_type ->
+  mapping:Types.type_mapping ->
+  unit ->
+  string
 (** Generate ML-to-C conversion expression handling nullable types. Check for
-    string types with transfer-ownership="full" - need to copy to mutable buffer
-*)
+    string types with transfer-ownership="full" - need to copy to mutable
+    buffer.
+
+    A record is copied when the C function takes ownership of it. [consumed]
+    says so, and defaults to whether [gir_type] is [transfer full]; pass [false]
+    where the stub itself makes the copy. *)
 
 val generate_forward_decl_section :
   buf:Buffer.t ->

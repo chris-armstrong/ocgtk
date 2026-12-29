@@ -953,7 +953,7 @@ g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "settings-schema", &prop_gvalue);
           prop_value = (GSettingsSchema*)g_value_get_boxed(&prop_gvalue);
 
-      result = Val_GSettingsSchema(prop_value);
+      result = GSettingsSchema_copy_to_ml(prop_value);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 

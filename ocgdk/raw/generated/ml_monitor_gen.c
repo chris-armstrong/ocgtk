@@ -104,10 +104,10 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_gdk_monitor_get_geometry(value self)
 {
 CAMLparam1(self);
-GdkRectangle out1;
+GdkRectangle out1 = {0};
 
 gdk_monitor_get_geometry(GdkMonitor_val(self), &out1);
-CAMLreturn(Val_GdkRectangle(&out1));
+CAMLreturn(GdkRectangle_copy_to_ml(&out1));
 }
 
 CAMLexport CAMLprim value ml_gdk_monitor_get_display(value self)

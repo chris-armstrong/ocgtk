@@ -427,7 +427,7 @@ CAMLexport CAMLprim value ml_gtk_print_settings_get_paper_size(value self)
 CAMLparam1(self);
 
 GtkPaperSize* result = gtk_print_settings_get_paper_size(GtkPrintSettings_val(self));
-CAMLreturn(Val_option(result, Val_GtkPaperSize));
+CAMLreturn(Val_option(result, GtkPaperSize_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_settings_get_paper_height(value self, value arg1)
@@ -456,7 +456,7 @@ GtkPageRange* result = gtk_print_settings_get_page_ranges(GtkPrintSettings_val(s
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
-      Store_field(ml_result, i, Val_GtkPageRange(&result[i]));
+      Store_field(ml_result, i, GtkPageRange_copy_to_ml(&result[i]));
     }
     g_free(result);
 CAMLlocal1(ret);

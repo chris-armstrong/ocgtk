@@ -20,11 +20,16 @@ let list_kind_of_type (gir_type : gir_type) : list_kind option =
 (** Get the C type for a list kind *)
 let c_type_of_list_kind = function `GList -> "GList*" | `GSList -> "GSList*"
 
-(** Get the element converter name for a given element type. This returns the
-    Val_* converter function name for converting C element data to OCaml values.
-*)
-let element_converter_name ~(ctx : generation_context) (elem_type : gir_type) :
-    string option =
+(** Get the expression converting a list element to OCaml. [xfer] is the list's
+    transfer: only [TransferFull] and [TransferFloating] hand over the elements
+    along with it. *)
+let element_converter_name ~(ctx : generation_context)
+    ~(xfer : transfer_ownership) (elem_type : gir_type) : string option =
+  let owned =
+    match xfer with
+    | TransferFull | TransferFloating -> true
+    | TransferNone | TransferContainer -> false
+  in
   match elem_type.name with
   | "utf8" | "filename" | "gchararray" | "gchar*" | "const gchar*" ->
       Some "caml_copy_string((const char*)_tmp->data)"
@@ -36,8 +41,9 @@ let element_converter_name ~(ctx : generation_context) (elem_type : gir_type) :
             (* Nested list - shouldn't happen in practice *)
             "Val_GList(_tmp->data, Val_GList_string)"
           else
-            Fmt.str "%s((%s)_tmp->data)" tm.c_to_ml
-              (Option.value ~default:"gpointer" elem_type.c_type))
+            Fmt.str "(%s)_tmp->data"
+              (Option.value ~default:"gpointer" elem_type.c_type)
+            |> Record_ownership.element_to_ml ~owned tm)
 
 (** Generate cleanup code for a GList based on transfer_ownership.
 
@@ -100,7 +106,7 @@ let generate_list_c_to_ml ~(ctx : generation_context) ~var
     match kind with `GList -> "Val_GList_with" | `GSList -> "Val_GSList_with"
   in
 
-  match element_converter_name ~ctx elem_type with
+  match element_converter_name ~ctx ~xfer elem_type with
   | None ->
       (* Unknown element type - generate a placeholder that will fail to compile
          This helps us identify what converters need to be added *)

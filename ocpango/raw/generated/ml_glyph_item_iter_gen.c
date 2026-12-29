@@ -16,13 +16,20 @@
 #include "pango_decls.h"
 
 #if PANGO_VERSION_CHECK(1,22,0)
-/* Copy function for PangoGlyphItemIter (value-like record with copy method) */
-value copy_PangoGlyphItemIter(const PangoGlyphItemIter *ptr)
-{
+value PangoGlyphItemIter_adopt_to_ml(const PangoGlyphItemIter *ptr) {
   if (ptr == NULL) return Val_none;
-  PangoGlyphItemIter *copy = g_boxed_copy(pango_glyph_item_iter_get_type(), ptr);
-  return ml_gir_record_val_ptr_with_type(pango_glyph_item_iter_get_type(), copy);
+  return ml_gir_record_val_ptr_with_type(pango_glyph_item_iter_get_type(), ptr);
 }
+
+value PangoGlyphItemIter_copy_to_ml(const PangoGlyphItemIter *ptr) {
+  if (ptr == NULL) return Val_none;
+  return ml_gir_record_val_ptr_with_type(pango_glyph_item_iter_get_type(), g_boxed_copy(pango_glyph_item_iter_get_type(), ptr));
+}
+
+PangoGlyphItemIter *PangoGlyphItemIter_copy_from_ml(value val) {
+  return g_boxed_copy(pango_glyph_item_iter_get_type(), PangoGlyphItemIter_val(val));
+}
+
 #endif
 
 #if PANGO_VERSION_CHECK(1,22,0)

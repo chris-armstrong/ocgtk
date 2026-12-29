@@ -15,20 +15,20 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gio_decls.h"
 
-/* Conversion functions for GSettingsSchemaKey (opaque record with hidden fields) */
-GSettingsSchemaKey *GSettingsSchemaKey_val(value v) {
-  return (GSettingsSchemaKey *)ml_gir_record_ptr_val(v, "GSettingsSchemaKey");
-}
-
-value Val_GSettingsSchemaKey(const GSettingsSchemaKey *ptr) {
+value GSettingsSchemaKey_adopt_to_ml(const GSettingsSchemaKey *ptr) {
   if (ptr == NULL) return Val_none;
   return ml_gir_record_val_ptr_with_type(g_settings_schema_key_get_type(), ptr);
 }
 
-value Val_GSettingsSchemaKey_option(const GSettingsSchemaKey *ptr) {
+value GSettingsSchemaKey_copy_to_ml(const GSettingsSchemaKey *ptr) {
   if (ptr == NULL) return Val_none;
-  return Val_some(Val_GSettingsSchemaKey(ptr));
+  return ml_gir_record_val_ptr_with_type(g_settings_schema_key_get_type(), g_boxed_copy(g_settings_schema_key_get_type(), ptr));
 }
+
+GSettingsSchemaKey *GSettingsSchemaKey_copy_from_ml(value val) {
+  return g_boxed_copy(g_settings_schema_key_get_type(), GSettingsSchemaKey_val(val));
+}
+
 
 
 #if GLIB_CHECK_VERSION(2,40,0)
@@ -38,7 +38,7 @@ CAMLexport CAMLprim value ml_g_settings_schema_key_ref(value self)
 CAMLparam1(self);
 
 GSettingsSchemaKey* result = g_settings_schema_key_ref(GSettingsSchemaKey_val(self));
-CAMLreturn(Val_GSettingsSchemaKey(result));
+CAMLreturn(GSettingsSchemaKey_adopt_to_ml(result));
 }
 
 #else
