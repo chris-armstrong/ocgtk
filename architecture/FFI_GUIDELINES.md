@@ -59,8 +59,9 @@ each kind:
   `GIOExtension`.
   - Converters: `<X>_static_to_ml`, `<X>_adopt_to_ml` and `<X>_val`.
   - A borrowed record uses `<X>_static_to_ml`. Its finaliser does nothing,
-    because C keeps the record for the life of the program. The few functions
-    that hand one over use `<X>_adopt_to_ml`, whose finaliser calls `g_free`.
+    because C keeps the record for the life of the program. A
+    function that hands one over would use `<X>_adopt_to_ml`, whose finaliser
+    calls `g_free`; no bound function does at present.
 
 ## The Registry and `ocgtk_classify`
 
