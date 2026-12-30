@@ -400,8 +400,8 @@ type type_mapping = {
           structs, not GObjects with floating references.
 
           True for: same-namespace non-opaque records, cross-namespace
-          non-opaque records ([Crt_Record {opaque=false}]). False for: classes,
-          interfaces, opaque records, enums, bitfields, primitives. *)
+          non-opaque records (any [record_layout] but [Rl_opaque]). False for:
+          classes, interfaces, opaque records, enums, bitfields, primitives. *)
   transfer_strategy : transfer_strategy;
       (** How values of the type are copied, referenced and freed. Together with
           a value's GIR transfer annotation it selects the converter; see
@@ -508,6 +508,9 @@ type gir_repository = {
       (* <doc:format name=...> of the repository (diagnostics only) *)
 }
 
+type record_layout = Rl_opaque | Rl_pointers | Rl_private_data | Rl_value
+[@@deriving sexp]
+
 type cross_reference_type =
   | Crt_Class of {
       parent : string option;
@@ -515,10 +518,8 @@ type cross_reference_type =
     }
   | Crt_Interface
   | Crt_Record of {
-      opaque : bool;
+      layout : record_layout;
       get_type_func : string option; [@sexp.option]
-      plain_data : bool; [@sexp.bool]
-      value_record : bool; [@sexp.bool]
     }
   | Crt_Enum
   | Crt_Bitfield

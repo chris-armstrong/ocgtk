@@ -78,26 +78,33 @@ and is_plain_entity ~ctx type_name =
   else
     match find_cross_reference ~ctx ~namespace name with
     | Some (Crt_Enum | Crt_Bitfield) -> true
-    | Some (Crt_Record { plain_data; _ }) -> plain_data
+    | Some (Crt_Record { layout = Rl_value | Rl_private_data; _ }) -> true
+    | Some (Crt_Record { layout = Rl_opaque | Rl_pointers; _ }) -> false
     | Some (Crt_Class _ | Crt_Interface | Crt_Constant) | None -> false
 
-let is_value_record ~ctx (record : gir_record) =
-  is_plain_data ~ctx record
-  && not (List.exists record.fields ~f:(fun field -> field.is_private))
+let layout ~ctx (record : gir_record) =
+  if record.opaque then Rl_opaque
+  else if not (is_plain_data ~ctx record) then Rl_pointers
+  else if List.exists record.fields ~f:(fun field -> field.is_private) then
+    Rl_private_data
+  else Rl_value
 
-let strategy ~opaque ~get_type_func ~plain_data ~value_record =
-  match get_type_func with
-  | _ when value_record -> Ts_value get_type_func
-  | Some get_type -> Ts_boxed get_type
-  | None ->
-      if opaque then Ts_c_owned
-      else if plain_data then Ts_plain_data
-      else Ts_plain_pointers
+let is_value_record ~ctx record =
+  match layout ~ctx record with
+  | Rl_value -> true
+  | Rl_opaque | Rl_pointers | Rl_private_data -> false
+
+let strategy ~get_type_func layout =
+  match (layout, get_type_func) with
+  | Rl_value, _ -> Ts_value get_type_func
+  | (Rl_opaque | Rl_pointers | Rl_private_data), Some get_type ->
+      Ts_boxed get_type
+  | Rl_opaque, None -> Ts_c_owned
+  | Rl_pointers, None -> Ts_plain_pointers
+  | Rl_private_data, None -> Ts_plain_data
 
 let strategy_of_record ~ctx (record : gir_record) =
-  strategy ~opaque:record.opaque ~get_type_func:record.glib_get_type
-    ~plain_data:(is_plain_data ~ctx record)
-    ~value_record:(is_value_record ~ctx record)
+  strategy ~get_type_func:record.glib_get_type (layout ~ctx record)
 
 let is_value_mapping (mapping : type_mapping) =
   match mapping.transfer_strategy with

@@ -345,8 +345,8 @@ type type_mapping = {
           structs, not GObjects with floating references.
 
           True for: same-namespace non-opaque records, cross-namespace
-          non-opaque records ([Crt_Record {opaque=false}]). False for: classes,
-          interfaces, opaque records, enums, bitfields, primitives. *)
+          non-opaque records (any [record_layout] but [Rl_opaque]). False for:
+          classes, interfaces, opaque records, enums, bitfields, primitives. *)
   transfer_strategy : transfer_strategy;
       (** How values of the type are copied, referenced and freed. Together with
           a value's GIR transfer annotation it selects the converter; see
@@ -385,17 +385,27 @@ type gir_repository = {
       (* <doc:format name=...> of the repository (diagnostics only) *)
 }
 
+(** What the GIR says about a record's struct. [Record_ownership.layout] works
+    it out. *)
+type record_layout =
+  | Rl_opaque  (** The GIR marks the record opaque. *)
+  | Rl_pointers
+      (** The struct holds pointers, or fields the GIR does not describe well
+          enough to rule them out. *)
+  | Rl_private_data
+      (** The struct holds no pointers, so a byte copy shares nothing with the
+          original, but some of its fields are private. *)
+  | Rl_value
+      (** The struct holds no pointers and all its fields are public: an
+          immutable OCaml record. *)
+
+val record_layout_of_sexp : Sexplib0.Sexp.t -> record_layout
+val sexp_of_record_layout : record_layout -> Sexplib0.Sexp.t
+
 type cross_reference_type =
   | Crt_Class of { parent : string option; implements : string list }
   | Crt_Interface
-  | Crt_Record of {
-      opaque : bool;
-      get_type_func : string option;
-      plain_data : bool;
-          (** The struct holds no pointers; see
-              [Record_ownership.is_plain_data]. *)
-      value_record : bool;  (** See [Record_ownership.is_value_record]. *)
-    }
+  | Crt_Record of { layout : record_layout; get_type_func : string option }
   | Crt_Enum
   | Crt_Bitfield
   | Crt_Constant

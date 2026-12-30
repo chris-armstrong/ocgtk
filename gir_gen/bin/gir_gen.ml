@@ -1525,11 +1525,8 @@ let write_references ~output_file
         typed ~cr_name:rec_.record_name ~cr_c_type:rec_.c_type
           (Crt_Record
              {
-               opaque = rec_.opaque;
+               layout = Gir_gen_lib.Record_ownership.layout ~ctx rec_;
                get_type_func = rec_.glib_get_type;
-               plain_data = Gir_gen_lib.Record_ownership.is_plain_data ~ctx rec_;
-               value_record =
-                 Gir_gen_lib.Record_ownership.is_value_record ~ctx rec_;
              }))
     @ (constants
       |> List.filter ~f:Constant_code.is_generated

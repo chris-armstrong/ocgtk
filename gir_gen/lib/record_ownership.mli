@@ -15,6 +15,9 @@
     [<c_type>_copy_from_ml] makes a copy for a C function that consumes its
     argument. For a value record both fill a new C struct from the fields. *)
 
+val layout :
+  ctx:Types.generation_context -> Types.gir_record -> Types.record_layout
+
 val is_plain_data : ctx:Types.generation_context -> Types.gir_record -> bool
 (** [is_plain_data ~ctx record] is [true] when the struct's fields are all
     numbers, enumerations, or fixed arrays and nested structs of the same, so a
@@ -23,16 +26,12 @@ val is_plain_data : ctx:Types.generation_context -> Types.gir_record -> bool
 
 val is_value_record : ctx:Types.generation_context -> Types.gir_record -> bool
 (** [is_value_record ~ctx record] is [true] for plain data whose fields are all
-    public. It is an immutable OCaml record instead of a C pointer. A struct
-    with private fields can't be, because its fields say nothing about what they
-    hold. *)
+    public, so every value record is plain data. It is an immutable OCaml record
+    instead of a C pointer. A struct with private fields can't be, because its
+    fields say nothing about what they hold. *)
 
 val strategy :
-  opaque:bool ->
-  get_type_func:string option ->
-  plain_data:bool ->
-  value_record:bool ->
-  Types.transfer_strategy
+  get_type_func:string option -> Types.record_layout -> Types.transfer_strategy
 
 val strategy_of_record :
   ctx:Types.generation_context -> Types.gir_record -> Types.transfer_strategy
