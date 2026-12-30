@@ -148,6 +148,11 @@ type gir_record_field = {
           lacks it. *)
   field_non_null : bool;
       (** From the override file: a pointer that C never sets to [NULL]. *)
+  field_readonly : bool;
+      (** From the override file: the field gets no setter, even when the record
+          has them. *)
+  field_length : string option;
+      (** For an array, the field that holds its length. *)
   field_doc : string option;
   field_version : string option;
   field_version_namespace : string option;
@@ -166,6 +171,9 @@ type gir_record = {
   c_symbol_prefix : string option;
   is_gtype_struct_for : string option;
       (* glib:is-gtype-struct-for attribute - class structs to skip *)
+  deep_copy : bool;
+      (** From the override file, for a boxed type: its copy function duplicates
+          everything the fields point to, and its free function frees it. *)
   fields : gir_record_field list;
   constructors : gir_constructor list;
   methods : gir_method list;

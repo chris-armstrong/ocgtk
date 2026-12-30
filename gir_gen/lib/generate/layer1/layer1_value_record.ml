@@ -54,18 +54,20 @@ let make_signature fields buf =
     (List.map fields ~f:argument |> String.concat ~sep:"")
     (if List.exists fields ~f:is_optional then "unit -> " else "")
 
-let make_definition fields buf =
+let make_parameters fields =
   let parameter (field : Value_record.field) =
     match Value_record.default field with
     | Some { ml; _ } -> Fmt.str "?(%s = %s) " field.name ml
     | None -> Fmt.str "%s%s " (if field.is_option then "?" else "~") field.name
   in
+  (List.map fields ~f:parameter |> String.concat ~sep:"")
+  ^ if List.exists fields ~f:is_optional then "() " else ""
+
+let make_definition fields buf =
   let names =
     List.map fields ~f:(fun (field : Value_record.field) -> field.name)
   in
-  bprintf buf "let make %s%s= { %s }\n\n"
-    (List.map fields ~f:parameter |> String.concat ~sep:"")
-    (if List.exists fields ~f:is_optional then "() " else "")
+  bprintf buf "let make %s= { %s }\n\n" (make_parameters fields)
     (String.concat ~sep:"; " names)
 
 let gvalue_functions =

@@ -11,8 +11,8 @@ let make_version_spec ?(namespace = None) ~version () =
   { vs_version = version; vs_namespace = namespace }
 
 let make_component ?(action = None) ?(os = None) ?default ?(non_null = false)
-    ~name () =
-  { component_name = name; action; os; default; non_null }
+    ?(readonly = false) ?length ~name () =
+  { component_name = name; action; os; default; non_null; readonly; length }
 
 (** [ignore_component ~name] is the single most common [component_override] in
     the test suite — a component marked [Some Ignore]. *)
@@ -48,12 +48,14 @@ let make_interface_override ?(action = None) ?(os = None) ?(methods = [])
     signals;
   }
 
-let make_record_override ?(action = None) ?(os = None) ?(fields = [])
-    ?(constructors = []) ?(methods = []) ?(functions = []) ~name () =
+let make_record_override ?(action = None) ?(os = None) ?(deep_copy = false)
+    ?(fields = []) ?(constructors = []) ?(methods = []) ?(functions = []) ~name
+    () =
   {
     record_name = name;
     record_action = action;
     record_os = os;
+    deep_copy;
     fields;
     constructors;
     methods;

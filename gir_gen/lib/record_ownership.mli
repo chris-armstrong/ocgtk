@@ -39,6 +39,9 @@ val is_value_record : ctx:Types.generation_context -> Types.gir_record -> bool
     the kinds in {!pointer}. A registered type has its own way to copy what it
     points to, so it stays a C pointer. *)
 
+val is_plain_type : ctx:Types.generation_context -> Types.gir_type -> bool
+(** Whether a field of this type is plain data, held in the struct itself. *)
+
 type pointer =
   | String
   | String_array  (** Ends with [NULL]. *)
@@ -48,6 +51,9 @@ val pointer_field :
   ctx:Types.generation_context -> Types.gir_type -> pointer option
 (** What a value record's field points to. [None] when it isn't a pointer, or is
     one that can't be converted, such as a [gpointer]. *)
+
+val is_reference : ctx:Types.generation_context -> Types.gir_type -> bool
+(** Whether the type is a pointer to a GObject or a boxed record. *)
 
 val strategy :
   get_type_func:string option -> Types.record_layout -> Types.transfer_strategy

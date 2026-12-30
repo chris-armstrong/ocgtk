@@ -83,3 +83,30 @@ val extents : t -> Font.font_t -> Raw.Rectangle.t * Raw.Rectangle.t
     the interpretation of the rectangles.
 
     Examples of logical (red) and ink (green) rects: *)
+
+external glyphs : t -> Raw.Glyph_info.t array
+  = "ml_pango_glyph_string_field_get_glyphs"
+(** array of glyph information
+
+    The array is empty when C has [NULL]. *)
+
+external log_clusters : t -> int array
+  = "ml_pango_glyph_string_field_get_log_clusters"
+(** logical cluster info, indexed by the byte index within the text
+    corresponding to the glyph string
+
+    The array is empty when C has [NULL]. *)
+
+external set_glyphs : t -> Raw.Glyph_info.t array -> unit
+  = "ml_pango_glyph_string_field_set_glyphs"
+(** Sets [glyphs], in this copy of the record only.
+
+    @raise Invalid_argument if the array's length differs from the current one.
+*)
+
+val update : ?glyphs:Raw.Glyph_info.t array -> t -> unit
+(** Sets the fields that are given. *)
+
+external copy : t -> t = "ml_pango_glyph_string_field_copy"
+(** A new record with the same fields. Setting them doesn't change the original.
+*)

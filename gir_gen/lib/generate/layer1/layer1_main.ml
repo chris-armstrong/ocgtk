@@ -84,6 +84,8 @@ let generate_ml_interface_internal ~ctx ~output_mode ~class_name ~c_type
   generate_constructors_section ~ctx ~class_name ~constructors buf;
   generate_methods_section ~ctx ~class_name ~c_type ~c_symbol_prefix
     ~entity_kind ~methods buf;
+  Record_accessors.find ~ctx ~c_type
+  |> Layer1_record_accessors.generate ~ctx ~output_mode ~class_name ~buf;
   generate_properties_section ~ctx ~class_name ~methods ~properties buf;
   generate_signal_bindings_section ~ctx ~output_mode ~class_name signals buf
 

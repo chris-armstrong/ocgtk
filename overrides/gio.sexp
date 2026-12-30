@@ -180,6 +180,30 @@
   (record DBusErrorEntry
     (field dbus_error_name (non_null))
   )
+  ;; The parser of introspection XML refuses elements without these attributes.
+  (record DBusAnnotationInfo
+    (field key (non_null))
+    (field value (non_null))
+  )
+  (record DBusArgInfo
+    (field signature (non_null))
+  )
+  (record DBusInterfaceInfo
+    (field name (non_null))
+  )
+  (record DBusMethodInfo
+    (field name (non_null))
+  )
+  (record DBusPropertyInfo
+    (field name (non_null))
+    (field signature (non_null))
+  )
+  (record DBusSignalInfo
+    (field name (non_null))
+  )
+  (record FileAttributeInfoList
+    (field infos (length n_infos))
+  )
   (record FileAttributeInfo
     (field name (non_null))
   )

@@ -77,3 +77,25 @@ external init_end : t -> Glyph_item.t -> string -> bool
     a glyph item.
 
     See [PangoGlyphItemIter] for details of cluster orders. *)
+
+(* Fields *)
+
+external start_glyph : t -> int
+  = "ml_pango_glyph_item_iter_field_get_start_glyph"
+(** The field [start_glyph]. *)
+
+external start_index : t -> int
+  = "ml_pango_glyph_item_iter_field_get_start_index"
+(** The field [start_index]. *)
+
+external start_char : t -> int = "ml_pango_glyph_item_iter_field_get_start_char"
+(** The field [start_char]. *)
+
+external end_glyph : t -> int = "ml_pango_glyph_item_iter_field_get_end_glyph"
+(** The field [end_glyph]. *)
+
+external end_index : t -> int = "ml_pango_glyph_item_iter_field_get_end_index"
+(** The field [end_index]. *)
+
+external end_char : t -> int = "ml_pango_glyph_item_iter_field_get_end_char"
+(** The field [end_char]. *)

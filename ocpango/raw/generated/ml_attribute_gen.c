@@ -258,3 +258,43 @@ CAMLprim value ml_pango_attribute_get_type(value unit)
   CAMLparam1(unit);
   CAMLreturn(Val_long(pango_attribute_get_type()));
 }
+
+CAMLprim value ml_pango_attribute_field_get_start_index(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoAttribute *ptr = PangoAttribute_val(self);
+  result = Val_int(ptr->start_index);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_attribute_field_set_start_index(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoAttribute *ptr = PangoAttribute_val(self);
+  ptr->start_index = ml_int_in_range(val, 0, G_MAXUINT, "Pango.Attribute.start_index");
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_attribute_field_get_end_index(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoAttribute *ptr = PangoAttribute_val(self);
+  result = Val_int(ptr->end_index);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_attribute_field_set_end_index(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoAttribute *ptr = PangoAttribute_val(self);
+  ptr->end_index = ml_int_in_range(val, 0, G_MAXUINT, "Pango.Attribute.end_index");
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_attribute_field_copy(value self)
+{
+  CAMLparam1(self);
+  CAMLreturn(PangoAttribute_copy_to_ml(PangoAttribute_val(self)));
+}

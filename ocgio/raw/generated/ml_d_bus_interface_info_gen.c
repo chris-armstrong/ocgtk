@@ -118,6 +118,68 @@ CAMLprim value ml_gio_d_bus_interface_info_get_type(value unit)
   CAMLreturn(Val_long(g_dbus_interface_info_get_type()));
 }
 
+CAMLprim value ml_gio_d_bus_interface_info_field_get_name(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const GDBusInterfaceInfo *ptr = GDBusInterfaceInfo_val(self);
+  ml_check_non_null(ptr->name, "Gio.DBusInterfaceInfo.name");
+  result = caml_copy_string(ptr->name);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_gio_d_bus_interface_info_field_get_methods(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const GDBusInterfaceInfo *ptr = GDBusInterfaceInfo_val(self);
+  int length = 0;
+  while (ptr->methods != NULL && ptr->methods[length] != NULL) length++;
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, GDBusMethodInfo_copy_to_ml(ptr->methods[i]));
+  result = item;
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_gio_d_bus_interface_info_field_get_signals(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const GDBusInterfaceInfo *ptr = GDBusInterfaceInfo_val(self);
+  int length = 0;
+  while (ptr->signals != NULL && ptr->signals[length] != NULL) length++;
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, GDBusSignalInfo_copy_to_ml(ptr->signals[i]));
+  result = item;
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_gio_d_bus_interface_info_field_get_properties(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const GDBusInterfaceInfo *ptr = GDBusInterfaceInfo_val(self);
+  int length = 0;
+  while (ptr->properties != NULL && ptr->properties[length] != NULL) length++;
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, GDBusPropertyInfo_copy_to_ml(ptr->properties[i]));
+  result = item;
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_gio_d_bus_interface_info_field_get_annotations(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const GDBusInterfaceInfo *ptr = GDBusInterfaceInfo_val(self);
+  int length = 0;
+  while (ptr->annotations != NULL && ptr->annotations[length] != NULL) length++;
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, GDBusAnnotationInfo_copy_to_ml(ptr->annotations[i]));
+  result = item;
+  CAMLreturn(result);
+}
+
 #else
 
 
@@ -182,6 +244,46 @@ CAMLexport CAMLprim value ml_gio_d_bus_interface_info_get_type(value unit)
 {
 CAMLparam1(unit);
 (void)unit;
+caml_failwith("DBusInterfaceInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_interface_info_field_get_name(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("DBusInterfaceInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_interface_info_field_get_methods(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("DBusInterfaceInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_interface_info_field_get_signals(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("DBusInterfaceInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_interface_info_field_get_properties(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("DBusInterfaceInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_interface_info_field_get_annotations(value self)
+{
+CAMLparam1(self);
+(void)self;
 caml_failwith("DBusInterfaceInfo requires GLib >= 2.26");
 return Val_unit;
 }

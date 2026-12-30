@@ -38,6 +38,7 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `parse/gir_parser.ml` | XML parsing → AST |
 | `method_instance.ml` | Whether a record's method reads, changes or fills in its record, and the arguments and result that follow |
 | `record_ownership.ml` | Which converters a record has, and which one fits a given transfer |
+| `record_fields.ml` | Which fields of a record that is a C pointer have accessors |
 | `type_mappings.ml` | Maps C types to OCaml types (`gint` → `int`, etc.) + cross-namespace resolution |
 | `override_types.ml` / `override_parser.ml` / `override_apply.ml` | Override sexp parsing and application |
 | `dependency_analysis.ml` | Tarjan SCC for cyclic dependency resolution |
@@ -52,6 +53,9 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `generate/c_float_array.ml` | C access to the elements of an OCaml array, unboxed for floats |
 | `generate/c_stub_value_record.ml` | C converters and `GValue` stubs of such a record |
 | `generate/layer1/layer1_value_record.ml` | OCaml type, `make` and `GValue` functions of such a record |
+| `generate/record_accessors.ml` | The getters, setters and helpers of a record that is a C pointer, and their names |
+| `generate/c_stub_record_accessors.ml` | C stubs of those accessors |
+| `generate/layer1/layer1_record_accessors.ml` | OCaml declarations of those accessors |
 | `generate/layer2_record.ml` | Record modules (Layer 2) |
 | `generate/signal_gen.ml` / `signal_marshaller.ml` | Signal handler generation |
 | `generate/enum_code.ml` | Enum/bitfield type and converter generation |

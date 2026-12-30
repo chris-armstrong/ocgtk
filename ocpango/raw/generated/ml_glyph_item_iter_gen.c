@@ -76,6 +76,60 @@ CAMLprim value ml_pango_glyph_item_iter_get_type(value unit)
   CAMLreturn(Val_long(pango_glyph_item_iter_get_type()));
 }
 
+CAMLprim value ml_pango_glyph_item_iter_field_get_start_glyph(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItemIter *ptr = PangoGlyphItemIter_val(self);
+  result = Val_int(ptr->start_glyph);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_iter_field_get_start_index(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItemIter *ptr = PangoGlyphItemIter_val(self);
+  result = Val_int(ptr->start_index);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_iter_field_get_start_char(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItemIter *ptr = PangoGlyphItemIter_val(self);
+  result = Val_int(ptr->start_char);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_iter_field_get_end_glyph(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItemIter *ptr = PangoGlyphItemIter_val(self);
+  result = Val_int(ptr->end_glyph);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_iter_field_get_end_index(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItemIter *ptr = PangoGlyphItemIter_val(self);
+  result = Val_int(ptr->end_index);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_iter_field_get_end_char(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItemIter *ptr = PangoGlyphItemIter_val(self);
+  result = Val_int(ptr->end_char);
+  CAMLreturn(result);
+}
+
 #else
 
 
@@ -123,6 +177,54 @@ CAMLexport CAMLprim value ml_pango_glyph_item_iter_get_type(value unit)
 {
 CAMLparam1(unit);
 (void)unit;
+caml_failwith("GlyphItemIter requires Pango >= 1.22");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_glyph_item_iter_field_get_start_glyph(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("GlyphItemIter requires Pango >= 1.22");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_glyph_item_iter_field_get_start_index(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("GlyphItemIter requires Pango >= 1.22");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_glyph_item_iter_field_get_start_char(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("GlyphItemIter requires Pango >= 1.22");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_glyph_item_iter_field_get_end_glyph(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("GlyphItemIter requires Pango >= 1.22");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_glyph_item_iter_field_get_end_index(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("GlyphItemIter requires Pango >= 1.22");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_glyph_item_iter_field_get_end_char(value self)
+{
+CAMLparam1(self);
+(void)self;
 caml_failwith("GlyphItemIter requires Pango >= 1.22");
 return Val_unit;
 }

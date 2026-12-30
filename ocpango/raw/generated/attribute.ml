@@ -79,3 +79,30 @@ external as_color : t -> Attr_color.t option = "ml_pango_attribute_as_color"
 (** Returns the attribute cast to [PangoAttrColor].
 
     This is mainly useful for language bindings. *)
+
+(* Fields *)
+
+external start_index : t -> int = "ml_pango_attribute_field_get_start_index"
+(** the start index of the range (in bytes). *)
+
+external end_index : t -> int = "ml_pango_attribute_field_get_end_index"
+(** end index of the range (in bytes). The character at this index is not
+    included in the range. *)
+
+external set_start_index : t -> int -> unit
+  = "ml_pango_attribute_field_set_start_index"
+(** Sets [start_index], in this copy of the record only. *)
+
+external set_end_index : t -> int -> unit
+  = "ml_pango_attribute_field_set_end_index"
+(** Sets [end_index], in this copy of the record only. *)
+
+let update ?start_index ?end_index self =
+  (match start_index with
+  | None -> ()
+  | Some value -> set_start_index self value);
+  match end_index with None -> () | Some value -> set_end_index self value
+
+external copy : t -> t = "ml_pango_attribute_field_copy"
+(** A new record with the same fields. Setting them doesn't change the original.
+*)

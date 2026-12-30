@@ -25,6 +25,7 @@ type error =
   | Override_error of { file : string; error : Override_parser.parse_error }
   | Reference_error of { file : string; reason : string }
   | Missing_field_default of { record : string; field : string }
+  | Override_without_effect of { subject : string; reason : string }
       (** A field of a value record that only some versions of the library have
           needs a [(default ...)] in the overrides file. *)
 

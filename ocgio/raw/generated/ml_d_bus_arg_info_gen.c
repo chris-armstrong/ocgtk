@@ -52,6 +52,38 @@ CAMLprim value ml_gio_d_bus_arg_info_get_type(value unit)
   CAMLreturn(Val_long(g_dbus_arg_info_get_type()));
 }
 
+CAMLprim value ml_gio_d_bus_arg_info_field_get_name(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const GDBusArgInfo *ptr = GDBusArgInfo_val(self);
+  result = ptr->name ? caml_alloc_some(caml_copy_string(ptr->name)) : Val_none;
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_gio_d_bus_arg_info_field_get_signature(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const GDBusArgInfo *ptr = GDBusArgInfo_val(self);
+  ml_check_non_null(ptr->signature, "Gio.DBusArgInfo.signature");
+  result = caml_copy_string(ptr->signature);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_gio_d_bus_arg_info_field_get_annotations(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const GDBusArgInfo *ptr = GDBusArgInfo_val(self);
+  int length = 0;
+  while (ptr->annotations != NULL && ptr->annotations[length] != NULL) length++;
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, GDBusAnnotationInfo_copy_to_ml(ptr->annotations[i]));
+  result = item;
+  CAMLreturn(result);
+}
+
 #else
 
 
@@ -68,6 +100,30 @@ CAMLexport CAMLprim value ml_gio_d_bus_arg_info_get_type(value unit)
 {
 CAMLparam1(unit);
 (void)unit;
+caml_failwith("DBusArgInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_arg_info_field_get_name(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("DBusArgInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_arg_info_field_get_signature(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("DBusArgInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_arg_info_field_get_annotations(value self)
+{
+CAMLparam1(self);
+(void)self;
 caml_failwith("DBusArgInfo requires GLib >= 2.26");
 return Val_unit;
 }

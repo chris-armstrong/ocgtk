@@ -22,6 +22,11 @@ type component_override = {
   non_null : bool;
       (** [(non_null)], on record fields only: a pointer that C never sets to
           [NULL]. *)
+  readonly : bool;
+      (** [(readonly)], on record fields only: the field gets no setter. *)
+  length : string option;
+      (** [(length f)], on record fields only: the field points to an array, and
+          the field [f] holds the number of elements. *)
 }
 [@@deriving sexp, eq]
 
@@ -50,6 +55,9 @@ type record_override = {
   record_name : string;
   record_action : override_action option;
   record_os : Os_filter.t option;
+  deep_copy : bool;
+      (** [(ownership deep)]: the type's copy function duplicates everything its
+          fields point to. *)
   fields : component_override list;
   constructors : component_override list;
   methods : component_override list;

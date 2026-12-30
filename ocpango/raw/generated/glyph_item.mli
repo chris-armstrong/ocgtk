@@ -49,3 +49,76 @@ external apply_attrs : t -> string -> Attr_list.t -> t list
 
     This function takes ownership of [glyph_item]; it will be reused as one of
     the elements in the list. *)
+
+(* Fields *)
+
+external item : t -> Item.t = "ml_pango_glyph_item_field_get_item"
+(** corresponding [PangoItem] *)
+
+external glyphs : t -> Glyph_string.t = "ml_pango_glyph_item_field_get_glyphs"
+(** corresponding [PangoGlyphString] *)
+
+external y_offset : t -> int = "ml_pango_glyph_item_field_get_y_offset"
+(** shift of the baseline, relative to the baseline of the containing line.
+    Positive values shift upwards
+
+    Needs Pango 1.50. With an older library it reads as [(0)], and a value you
+    set is ignored. *)
+
+external start_x_offset : t -> int
+  = "ml_pango_glyph_item_field_get_start_x_offset"
+(** horizontal displacement to apply before the glyph item. Positive values
+    shift right
+
+    Needs Pango 1.50. With an older library it reads as [(0)], and a value you
+    set is ignored. *)
+
+external end_x_offset : t -> int = "ml_pango_glyph_item_field_get_end_x_offset"
+(** horizontal displacement to apply after th glyph item. Positive values shift
+    right
+
+    Needs Pango 1.50. With an older library it reads as [(0)], and a value you
+    set is ignored. *)
+
+external set_item : t -> Item.t -> unit = "ml_pango_glyph_item_field_set_item"
+(** Sets [item], in this copy of the record only. *)
+
+external set_glyphs : t -> Glyph_string.t -> unit
+  = "ml_pango_glyph_item_field_set_glyphs"
+(** Sets [glyphs], in this copy of the record only. *)
+
+external set_y_offset : t -> int -> unit
+  = "ml_pango_glyph_item_field_set_y_offset"
+(** Sets [y_offset], in this copy of the record only. *)
+
+external set_start_x_offset : t -> int -> unit
+  = "ml_pango_glyph_item_field_set_start_x_offset"
+(** Sets [start_x_offset], in this copy of the record only. *)
+
+external set_end_x_offset : t -> int -> unit
+  = "ml_pango_glyph_item_field_set_end_x_offset"
+(** Sets [end_x_offset], in this copy of the record only. *)
+
+val update :
+  ?item:Item.t ->
+  ?glyphs:Glyph_string.t ->
+  ?y_offset:int ->
+  ?start_x_offset:int ->
+  ?end_x_offset:int ->
+  t ->
+  unit
+(** Sets the fields that are given. *)
+
+external copy : t -> t = "ml_pango_glyph_item_field_copy"
+(** A new record with the same fields. Setting them doesn't change the original.
+*)
+
+val make :
+  item:Item.t ->
+  glyphs:Glyph_string.t ->
+  ?y_offset:int ->
+  ?start_x_offset:int ->
+  ?end_x_offset:int ->
+  unit ->
+  t
+(** A record with these fields. *)

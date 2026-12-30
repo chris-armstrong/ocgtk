@@ -1,5 +1,5 @@
 (* GENERATED CODE - DO NOT EDIT *)
-(* Layout, a member of the cyclic module Layout_and__layout_iter *)
+(* Layout, a member of the cyclic module Layout_and__layout_iter_and__layout_line *)
 
 (** A [PangoLayout] structure represents an entire paragraph of text.
 
@@ -31,5 +31,5 @@
     The class built on this module is in {!Ocpango.Layout}. *)
 
 include module type of struct
-  include Layout_and__layout_iter.Layout
+  include Layout_and__layout_iter_and__layout_line.Layout
 end

@@ -177,3 +177,43 @@ CAMLprim value ml_pango_glyph_string_get_type(value unit)
   CAMLparam1(unit);
   CAMLreturn(Val_long(pango_glyph_string_get_type()));
 }
+
+CAMLprim value ml_pango_glyph_string_field_get_glyphs(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const PangoGlyphString *ptr = PangoGlyphString_val(self);
+  int length = ptr->glyphs == NULL ? 0 : MAX(0, (int)ptr->num_glyphs);
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, PangoGlyphInfo_copy_to_ml(&ptr->glyphs[i]));
+  result = item;
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_string_field_set_glyphs(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoGlyphString *ptr = PangoGlyphString_val(self);
+  int length = ptr->glyphs == NULL ? 0 : MAX(0, (int)ptr->num_glyphs);
+  ml_check_array_length(val, length, "Pango.GlyphString.glyphs");
+  for (int i = 0; i < length; i++) ptr->glyphs[i] = *PangoGlyphInfo_val(Field(val, i));
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_glyph_string_field_get_log_clusters(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const PangoGlyphString *ptr = PangoGlyphString_val(self);
+  int length = ptr->log_clusters == NULL ? 0 : MAX(0, (int)ptr->num_glyphs);
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, Val_int(ptr->log_clusters[i]));
+  result = item;
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_string_field_copy(value self)
+{
+  CAMLparam1(self);
+  CAMLreturn(PangoGlyphString_copy_to_ml(PangoGlyphString_val(self)));
+}

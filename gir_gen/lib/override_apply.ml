@@ -171,7 +171,16 @@ let apply_interface_components (ov : interface_override) (intf : gir_interface)
 let field_set_values ~overrides (field : gir_record_field) =
   find_component_override ~overrides ~name:field.field_name
   |> Option.fold ~none:field ~some:(fun (c : component_override) ->
-      { field with field_default = c.default; field_non_null = c.non_null })
+      {
+        field with
+        field_default = c.default;
+        field_non_null = c.non_null;
+        field_readonly = c.readonly;
+        field_length =
+          (match c.length with
+          | Some _ -> c.length
+          | None -> field.field_length);
+      })
 
 let apply_record_components (ov : record_override) (rec_ : gir_record) :
     gir_record =
@@ -200,7 +209,14 @@ let apply_record_components (ov : record_override) (rec_ : gir_record) :
       ~set_version:function_set_version ~set_os:function_set_os
       ~overrides:ov.functions rec_.functions
   in
-  { rec_ with fields; constructors; methods; functions }
+  {
+    rec_ with
+    deep_copy = ov.deep_copy;
+    fields;
+    constructors;
+    methods;
+    functions;
+  }
 
 let apply_enum_components (ov : enum_override) (enm : gir_enum) : gir_enum =
   let members =

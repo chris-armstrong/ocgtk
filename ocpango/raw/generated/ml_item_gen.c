@@ -98,3 +98,69 @@ CAMLprim value ml_pango_item_get_type(value unit)
   CAMLparam1(unit);
   CAMLreturn(Val_long(pango_item_get_type()));
 }
+
+CAMLprim value ml_pango_item_field_get_offset(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoItem *ptr = PangoItem_val(self);
+  result = Val_int(ptr->offset);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_item_field_set_offset(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoItem *ptr = PangoItem_val(self);
+  ptr->offset = ml_int_in_range(val, G_MININT, G_MAXINT, "Pango.Item.offset");
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_item_field_get_length(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoItem *ptr = PangoItem_val(self);
+  result = Val_int(ptr->length);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_item_field_set_length(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoItem *ptr = PangoItem_val(self);
+  ptr->length = ml_int_in_range(val, G_MININT, G_MAXINT, "Pango.Item.length");
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_item_field_get_num_chars(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoItem *ptr = PangoItem_val(self);
+  result = Val_int(ptr->num_chars);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_item_field_set_num_chars(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoItem *ptr = PangoItem_val(self);
+  ptr->num_chars = ml_int_in_range(val, G_MININT, G_MAXINT, "Pango.Item.num_chars");
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_item_field_get_analysis(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoItem *ptr = PangoItem_val(self);
+  result = PangoAnalysis_copy_to_ml(&ptr->analysis);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_item_field_copy(value self)
+{
+  CAMLparam1(self);
+  CAMLreturn(PangoItem_copy_to_ml(PangoItem_val(self)));
+}

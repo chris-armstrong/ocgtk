@@ -61,6 +61,15 @@ usable OCaml GTK 4 binding library.
 
 ### Added
 
+- **The fields of boxed and reference counted records can be read**, with a
+  function named after each field: `Gio.DBusNodeInfo` and the six other D-Bus
+  introspection types, `Gio.FileAttributeInfoList`, `Pango.LayoutLine`,
+  `Attribute`, `Item`, `GlyphItem`, `GlyphItemIter` and `GlyphString`, and
+  `Gtk.TreeIter`.
+- **Four Pango records can be changed**: `Attribute`, `Item`, `GlyphItem` and
+  `GlyphString` have `set_` functions, `update` and `copy`. An attribute can now
+  be given the range of text it applies to. `GlyphItem.make` builds a glyph
+  item, which nothing could do before.
 - Signals that pass a plain data type: `Gtk.ColorChooser::color-activated`,
   `Gtk.CellArea::add-editable` and `Gtk.Overlay::get-child-position`. The
   handler of the last one returns the child's rectangle, or `None` to leave it

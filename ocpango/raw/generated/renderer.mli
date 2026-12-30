@@ -57,7 +57,8 @@ external get_matrix : t -> Matrix.t option = "ml_pango_renderer_get_matrix"
 
     See {{!Ocpango.Raw.Renderer.val-set_matrix}[Pango.Renderer.set_matrix]}. *)
 
-external get_layout_line : t -> Layout_line.t option
+external get_layout_line :
+  t -> Layout_and__layout_iter_and__layout_line.Layout_line.t option
   = "ml_pango_renderer_get_layout_line"
 (** Gets the layout line currently being rendered using [renderer].
 
@@ -67,7 +68,8 @@ external get_layout_line : t -> Layout_line.t option
     The returned layout line should not be modified while still being rendered.
 *)
 
-external get_layout : t -> Layout_and__layout_iter.Layout.t option
+external get_layout :
+  t -> Layout_and__layout_iter_and__layout_line.Layout.t option
   = "ml_pango_renderer_get_layout"
 (** Gets the layout currently being rendered using [renderer].
 
@@ -110,8 +112,12 @@ external draw_rectangle :
     {{!Ocpango.Raw.Renderer.val-activate}[Pango.Renderer.activate]} to activate
     a renderer. *)
 
-external draw_layout_line : t -> Layout_line.t -> int -> int -> unit
-  = "ml_pango_renderer_draw_layout_line"
+external draw_layout_line :
+  t ->
+  Layout_and__layout_iter_and__layout_line.Layout_line.t ->
+  int ->
+  int ->
+  unit = "ml_pango_renderer_draw_layout_line"
 (** Draws [line] with the specified [PangoRenderer].
 
     This draws the glyph items that make up the line, as well as shapes,
@@ -119,7 +125,7 @@ external draw_layout_line : t -> Layout_line.t -> int -> int -> unit
 *)
 
 external draw_layout :
-  t -> Layout_and__layout_iter.Layout.t -> int -> int -> unit
+  t -> Layout_and__layout_iter_and__layout_line.Layout.t -> int -> int -> unit
   = "ml_pango_renderer_draw_layout"
 (** Draws [layout] with the specified [PangoRenderer].
 

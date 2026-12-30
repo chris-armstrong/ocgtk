@@ -148,6 +148,33 @@ let test_field_non_null () =
        (fun (c : component_override) -> (c.component_name, c.non_null))
        r.fields)
 
+let accessors_text =
+  "(overrides (library \"Pango\") (record GlyphString (ownership deep) (field \
+   log_clusters (length num_glyphs) (readonly))))"
+
+let test_record_accessors () =
+  let ov = parse_ok accessors_text in
+  let r = hd_exn "Expected one record" ov.records in
+  Alcotest.(check bool) "deep_copy" true r.deep_copy;
+  Alcotest.(check (list (triple string bool (option string))))
+    "name, readonly, length"
+    [ ("log_clusters", true, Some "num_glyphs") ]
+    (List.map
+       (fun (c : component_override) ->
+         (c.component_name, c.readonly, c.length))
+       r.fields)
+
+let test_unknown_ownership () =
+  match
+    parse_err
+      "(overrides (library \"Pango\") (record Item (ownership shallow)))"
+  with
+  | Invalid_format { location; _ } ->
+      Alcotest.(check string) "location" "Item" location
+  | e ->
+      Alcotest.failf "Expected Invalid_format, got: %s"
+        (Gir_gen_lib.Override_parser.format_error e)
+
 let test_default_only_on_fields () =
   let err =
     parse_err
@@ -446,6 +473,7 @@ let test_roundtrip_record () =
 
 let test_roundtrip_field_default () = roundtrip (parse_ok default_text)
 let test_roundtrip_field_non_null () = roundtrip (parse_ok non_null_text)
+let test_roundtrip_record_accessors () = roundtrip (parse_ok accessors_text)
 
 let test_roundtrip_enum () =
   let original =
@@ -657,6 +685,7 @@ let test_suite_roundtrip =
     ("record", `Quick, test_roundtrip_record);
     ("field_default", `Quick, test_roundtrip_field_default);
     ("field_non_null", `Quick, test_roundtrip_field_non_null);
+    ("record_accessors", `Quick, test_roundtrip_record_accessors);
     ("enum", `Quick, test_roundtrip_enum);
     ("bitfield", `Quick, test_roundtrip_bitfield);
     ("standalone_function", `Quick, test_roundtrip_standalone_function);
@@ -677,6 +706,8 @@ let test_suite =
     ("record_override", `Quick, test_record_override);
     ("field_default", `Quick, test_field_default);
     ("field_non_null", `Quick, test_field_non_null);
+    ("record_accessors", `Quick, test_record_accessors);
+    ("unknown_ownership", `Quick, test_unknown_ownership);
     ("default_only_on_fields", `Quick, test_default_only_on_fields);
     ("enum_override", `Quick, test_enum_override);
     ("bitfield_override", `Quick, test_bitfield_override);

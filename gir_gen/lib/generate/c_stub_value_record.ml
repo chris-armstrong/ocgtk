@@ -37,11 +37,24 @@ let element_to_ml element expr =
 let store_array ~size element expr =
   let is_float = is_float element in
   let item = expr ^ "[i]" in
-  Fmt.str "  item = %s;\n  for (int i = 0; i < %d; i++) %s\n"
-    (C_float_array.alloc ~is_float (string_of_int size))
+  Fmt.str "  item = %s;\n  for (int i = 0; i < %s; i++) %s\n"
+    (C_float_array.alloc ~is_float size)
     size
     (C_float_array.store ~is_float "item"
        (if is_float then item else element_to_ml element item))
+
+(* Declares [length], the number of elements in [ptr]'s array. *)
+let counted_length ~length expr =
+  Fmt.str "  int length = %s == NULL ? 0 : MAX(0, (int)ptr->%s);\n" expr length
+
+let store_reference_array mapping expr =
+  Fmt.str
+    "  int length = 0;\n\
+    \  while (%s != NULL && %s[length] != NULL) length++;\n\
+    \  item = caml_alloc(length, 0);\n\
+    \  for (int i = 0; i < length; i++) Store_field(item, i, %s);\n"
+    expr expr
+    (Record_ownership.element_to_ml ~owned:false mapping (expr ^ "[i]"))
 
 let store_pointer ~record_label ~store (field : field) pointer expr =
   let optional present =
@@ -57,6 +70,11 @@ let store_pointer ~record_label ~store (field : field) pointer expr =
   | Reference mapping ->
       optional (Record_ownership.element_to_ml ~owned:false mapping expr)
   | String_array -> store (Fmt.str "ml_array_of_strv(%s)" expr)
+  | Reference_array mapping -> store_reference_array mapping expr ^ store "item"
+  | Counted_array { length; element } ->
+      counted_length ~length expr
+      ^ store_array ~size:"length" element expr
+      ^ store "item"
 
 (* Emits [present], or [missing] when the library is older than the field *)
 let with_field_guard ~ctx ~buf ?missing (field : field) present =
@@ -68,6 +86,18 @@ let with_field_guard ~ctx ~buf ?missing (field : field) present =
       Option.iter (bprintf buf "#else\n%s") missing;
       Buffer.add_string buf "#endif\n"
 
+let store_shape ~record_label ~store (field : field) expr =
+  match field.shape with
+  | One element -> store (element_to_ml element expr)
+  | Fixed_array { size; element } ->
+      store_array ~size:(string_of_int size) element expr ^ store "item"
+  | Pointer pointer -> store_pointer ~record_label ~store field pointer expr
+
+let needs_item (field : field) =
+  match field.shape with
+  | Fixed_array _ | Pointer (Reference_array _ | Counted_array _) -> true
+  | One _ | Pointer (String | String_array | Reference _) -> false
+
 let store_field ~ctx ~buf ~record_label ~is_flat index (field : field) =
   let expr = "ptr->" ^ field.gir.field_name in
   let store = Fmt.str "  Store_field(result, %d, %s);\n" index in
@@ -77,10 +107,8 @@ let store_field ~ctx ~buf ~record_label ~is_flat index (field : field) =
   let present =
     match field.shape with
     | One _ when is_flat -> store_float expr
-    | One element -> store (element_to_ml element expr)
-    | Fixed_array { size; element } ->
-        store_array ~size element expr ^ store "item"
-    | Pointer pointer -> store_pointer ~record_label ~store field pointer expr
+    | One _ | Fixed_array _ | Pointer _ ->
+        store_shape ~record_label ~store field expr
   in
   let missing =
     Value_record.default field
@@ -91,12 +119,7 @@ let store_field ~ctx ~buf ~record_label ~is_flat index (field : field) =
 let emit_copy_to_ml ~ctx ~buf (record : gir_record) fields =
   let c_type = record.c_type in
   let is_flat = Value_record.is_flat fields in
-  let has_array =
-    List.exists fields ~f:(fun field ->
-        match field.shape with
-        | Fixed_array _ -> true
-        | One _ | Pointer _ -> false)
-  in
+  let has_array = List.exists fields ~f:needs_item in
   bprintf buf "value %s(const %s *ptr) {\n"
     (Record_ownership.copy_to_ml c_type)
     c_type;
@@ -135,13 +158,28 @@ let pointer_from_ml (field : field) pointer source =
   | Reference { ml_to_c; _ } ->
       if field.is_option then Fmt.str "Option_val(%s, %s, NULL)" source ml_to_c
       else Fmt.str "%s(%s)" ml_to_c source
+  | Reference_array _ | Counted_array _ ->
+      Fmt.failwith "field %s: a value record cannot hold this array"
+        field.gir.field_name
 
 (* The C function that frees what [from_ml] allocated for a field *)
 let free_function (field : field) =
   match field.shape with
   | Pointer String -> Some "g_free"
   | Pointer String_array -> Some "g_strfreev"
-  | Pointer (Reference _) | One _ | Fixed_array _ -> None
+  | Pointer (Reference _ | Reference_array _ | Counted_array _)
+  | One _ | Fixed_array _ ->
+      None
+
+(* Raises unless the OCaml array [source] has [size] elements. *)
+let fill_array ~label ~size element ~source target =
+  Fmt.str
+    "  ml_check_array_length(%s, %s, %S);\n\
+    \  for (int i = 0; i < %s; i++) %s[i] = %s;\n"
+    source size label size target
+    (C_float_array.get ~is_float:(is_float element)
+       ~convert:(element_from_ml ~label element)
+       source)
 
 let read_field ~record_label ~is_flat index (field : field) =
   let name = field.gir.field_name in
@@ -155,16 +193,9 @@ let read_field ~record_label ~is_flat index (field : field) =
       `Initializer
         (Fmt.str "    .%s = %s,\n" name (element_from_ml ~label element source))
   | Fixed_array { size; element } ->
-      let item =
-        C_float_array.get ~is_float:(is_float element)
-          ~convert:(element_from_ml ~label element)
-          source
-      in
       `Statement
-        (Fmt.str
-           "  ml_check_array_length(%s, %d, %S);\n\
-           \  for (int i = 0; i < %d; i++) out->%s[i] = %s;\n"
-           source size label size name item)
+        (fill_array ~label ~size:(string_of_int size) element ~source
+           ("out->" ^ name))
   | Pointer pointer -> (
       let value = pointer_from_ml field pointer source in
       match free_function field with

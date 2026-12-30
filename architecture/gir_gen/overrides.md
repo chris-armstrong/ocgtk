@@ -101,13 +101,29 @@ Key parser decisions:
 - **Record fields accept `(default v)`**, next to `(version ...)`. A plain data
   record is an OCaml record that always has every field, so `v` is the value of
   a field that the installed library lacks. It is `true`, `false` or a number,
-  and loading fails if a versioned field of such a record has none:
+  and loading fails if a versioned field of such a record, or one with a getter,
+  has none:
   `(field is_word_boundary (version "1.22") (default false))`.
 - **Record fields accept `(non_null)`** when they point to a string, a GObject or
   a boxed record. Such a field is an `option` in OCaml, because the GIR doesn't
   say which pointers can be `NULL`. With `(non_null)` it isn't, `make` requires
   it, and a `NULL` from C raises `Failure`. Check the C source first:
   `(field mime_type (non_null))`.
+- **Records accept `(ownership deep)`** when they are boxed types whose copy
+  function duplicates everything the fields point to. Check the C source first:
+  `g_boxed_copy` doesn't say. Without it, the record only has getters for
+  numbers, enumerations and structs of them, because a pointer in a shallow copy
+  can outlive what it points to. With it, pointer fields have getters, and the
+  record has setters, `update` and `copy`, and `make` if the setters reach every
+  field. Loading fails if the record is plain data or reference counted. A
+  reference counted record owns what it points to, so it has all the getters, but
+  it is shared, so it never has setters.
+- **Record fields accept `(readonly)`** to leave out the setter. It is required
+  for a pointer that a setter can't replace, such as a GObject.
+- **Record fields accept `(length f)`** when they point to an array whose number
+  of elements is in the field `f`, and the GIR doesn't say so:
+  `(field log_clusters (length num_glyphs) (readonly))`. The setter of such an
+  array only accepts one of the same length.
 - **`(ignore)` on a record field** also decides whether the record is an OCaml
   record, because it needs a type for every field that is left. An ignored field
   is zero in the struct that C gets.

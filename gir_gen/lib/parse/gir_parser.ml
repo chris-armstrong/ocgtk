@@ -335,6 +335,21 @@ let array_of_element_type ~type_name = function
           array_name = Some type_name;
         }
 
+(* The GIR gives the position of an array's length field, which no longer holds
+   once an override drops a field. *)
+let name_length_fields (fields : Types.gir_record_field list) =
+  let length_field (field : Types.gir_record_field) =
+    let open Containers.Option.Infix in
+    let* gir_type = field.field_type in
+    let* array = gir_type.array in
+    let* position = array.length in
+    let+ length = List.nth_opt fields position in
+    length.Types.field_name
+  in
+  List.map
+    ~f:(fun field -> { field with Types.field_length = length_field field })
+    fields
+
 (* Shared: Parse bitfield element. [Gir_xml_fold.fold_element] owns the
    sibling-advance loop; each <member> handler consumes its child (recursing
    into [parse_member_doc] for its <doc>) and prepends to [flags]. The list is
@@ -1394,6 +1409,7 @@ let parse_gir_input input filter_classes =
           introspectable;
           c_symbol_prefix;
           is_gtype_struct_for;
+          deep_copy = false;
           fields = [];
           constructors = [];
           methods = [];
@@ -1436,6 +1452,8 @@ let parse_gir_input input filter_classes =
                               int_of_string_opt;
                           field_default = None;
                           field_non_null = false;
+                          field_readonly = false;
+                          field_length = None;
                           field_doc;
                           field_version = get_attr ~ctx "version" attrs;
                           field_version_namespace = None;
@@ -1479,7 +1497,7 @@ let parse_gir_input input filter_classes =
       Some
         {
           result with
-          fields = List.rev result.fields;
+          fields = name_length_fields (List.rev result.fields);
           constructors = List.rev result.constructors;
           methods = List.rev result.methods;
         }

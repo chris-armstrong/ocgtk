@@ -40,3 +40,12 @@ CAMLprim value ml_gtk_tree_iter_get_type(value unit)
   CAMLparam1(unit);
   CAMLreturn(Val_long(gtk_tree_iter_get_type()));
 }
+
+CAMLprim value ml_gtk_tree_iter_field_get_stamp(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const GtkTreeIter *ptr = GtkTreeIter_val(self);
+  result = Val_int(ptr->stamp);
+  CAMLreturn(result);
+}

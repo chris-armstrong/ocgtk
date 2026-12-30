@@ -240,3 +240,39 @@ CAMLprim value ml_pango_layout_line_get_type(value unit)
   CAMLparam1(unit);
   CAMLreturn(Val_long(pango_layout_line_get_type()));
 }
+
+CAMLprim value ml_pango_layout_line_field_get_layout(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoLayoutLine *ptr = PangoLayoutLine_val(self);
+  result = ptr->layout ? caml_alloc_some(Val_PangoLayout(g_object_ref(ptr->layout))) : Val_none;
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_layout_line_field_get_start_index(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoLayoutLine *ptr = PangoLayoutLine_val(self);
+  result = Val_int(ptr->start_index);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_layout_line_field_get_length(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoLayoutLine *ptr = PangoLayoutLine_val(self);
+  result = Val_int(ptr->length);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_layout_line_field_get_resolved_dir(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoLayoutLine *ptr = PangoLayoutLine_val(self);
+  result = Val_int(ptr->resolved_dir);
+  CAMLreturn(result);
+}

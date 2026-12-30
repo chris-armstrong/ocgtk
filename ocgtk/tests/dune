@@ -296,3 +296,11 @@
   alcotest
   gtk_test_helpers
   pointer_record_stubs))
+
+(test
+ (name test_record_accessors)
+ (package ocgtk)
+ (modules test_record_accessors)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgtk ocgio ocpango alcotest gtk_test_helpers))

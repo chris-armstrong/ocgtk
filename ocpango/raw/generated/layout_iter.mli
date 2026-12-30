@@ -1,5 +1,5 @@
 (* GENERATED CODE - DO NOT EDIT *)
-(* LayoutIter, a member of the cyclic module Layout_and__layout_iter *)
+(* LayoutIter, a member of the cyclic module Layout_and__layout_iter_and__layout_line *)
 
 (** A [PangoLayoutIter] can be used to iterate over the visual extents of a
     [PangoLayout].
@@ -12,5 +12,5 @@
     Layer 2 code can use {!Ocpango.Layout_iter}, with the same [t]. *)
 
 include module type of struct
-  include Layout_and__layout_iter.Layout_iter
+  include Layout_and__layout_iter_and__layout_line.Layout_iter
 end

@@ -88,6 +88,21 @@ let of_constructor ~ctx ~class_name (ctor : gir_constructor) =
     optional = false;
   }
 
+let of_getter ~ctx ~class_name (field : Value_record.field) name =
+  let result =
+    match field.gir.field_type with
+    | Some gir_type -> value ~ctx ~class_name ~nullable:field.is_option gir_type
+    | None -> { ocaml_type = Value_record.field_type field; objects = None }
+  in
+  {
+    name;
+    has_self = true;
+    params = [];
+    results = [ result ];
+    throws = false;
+    optional = false;
+  }
+
 let is_wrapped { params; results; _ } =
   List.exists params ~f:(fun (_, value) -> has_objects value)
   || List.exists results ~f:has_objects
@@ -160,9 +175,21 @@ let methods ~ctx (entity : entity) =
   |> List.rev_map ~f:(fun meth ->
       (meth, of_method ~ctx ~class_name:entity.name ~c_type:entity.c_type meth))
 
+let accessors ~ctx (entity : entity) =
+  Record_accessors.find ~ctx ~c_type:entity.c_type
+
+let getters ~ctx (entity : entity) =
+  (accessors ~ctx entity).accessors
+  |> List.filter_map ~f:(fun { Record_accessors.field; getter; _ } ->
+      Option.map
+        (fun name ->
+          (field, name, of_getter ~ctx ~class_name:entity.name field name))
+        getter)
+
 let wrapped_functions ~ctx entity =
   List.map (constructors ~ctx entity) ~f:snd
   @ List.map (methods ~ctx entity) ~f:snd
+  @ List.map (getters ~ctx entity) ~f:(fun (_, _, func) -> func)
   |> List.filter ~f:is_wrapped
 
 let wraps_objects ~ctx entity =
@@ -202,6 +229,14 @@ let method_declaration ~ctx ~class_name ~c_type buf ((meth : gir_method), func)
     Layer1.Layer1_method.generate_method_decl ~ctx ~class_name ~c_type
       ~c_symbol_prefix:None ~buf meth
 
+let getter_declaration ~ctx ~class_name buf (field, name, func) =
+  if is_wrapped func then
+    bprintf buf "%s\n"
+      (Doc_emit.around
+         (Layer1.Layer1_record_accessors.getter_doc ~ctx field)
+         (signature func))
+  else Layer1.Layer1_record_accessors.getter ~ctx ~class_name ~buf field name
+
 let explicit_interface ~ctx buf (entity : entity) =
   let class_name = entity.name in
   let layer1_type = layer1_module ~ctx entity ^ ".t" in
@@ -216,7 +251,11 @@ let explicit_interface ~ctx buf (entity : entity) =
   List.iter (constructors ~ctx entity)
     ~f:(constructor_declaration ~ctx ~class_name buf);
   List.iter (methods ~ctx entity)
-    ~f:(method_declaration ~ctx ~class_name ~c_type:entity.c_type buf)
+    ~f:(method_declaration ~ctx ~class_name ~c_type:entity.c_type buf);
+  List.iter (getters ~ctx entity) ~f:(getter_declaration ~ctx ~class_name buf);
+  accessors ~ctx entity
+  |> Layer1.Layer1_record_accessors.setters ~ctx
+       ~output_mode:Layer1_helpers.Interface ~class_name ~buf
 
 let generate_interface ~ctx (entity : entity) =
   let ctx = Module_paths.main_library_ctx ctx in
