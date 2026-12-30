@@ -232,7 +232,7 @@ class toplevel (obj : Raw.Toplevel.t) : toplevel_t =
 
     method set_icon_list : Texture.texture_t list -> unit =
       fun surfaces ->
-        let surfaces = (List.map (fun c -> c#as_texture)) surfaces in
+        let surfaces = List.map (fun c -> c#as_texture) surfaces in
         Raw.Toplevel.set_icon_list obj surfaces
 
     method set_modal : bool -> unit =

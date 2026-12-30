@@ -53,7 +53,8 @@ class size_group (obj : Raw.Size_group.t) : size_group_t =
 
     method get_widgets : unit -> Widget.widget_t list =
       fun () ->
-        (List.map (fun ret -> new Widget.widget ret))
+        List.map
+          (fun ret -> new Widget.widget ret)
           (Raw.Size_group.get_widgets obj)
 
     method remove_widget : Widget.widget_t -> unit =

@@ -40,7 +40,8 @@ class emblemed_icon (obj : Raw.Emblemed_icon.t) : emblemed_icon_t =
 
     method get_emblems : unit -> Emblem.emblem_t list =
       fun () ->
-        (List.map (fun ret -> new Emblem.emblem ret))
+        List.map
+          (fun ret -> new Emblem.emblem ret)
           (Raw.Emblemed_icon.get_emblems obj)
 
     method get_icon : unit -> Icon.icon_t =

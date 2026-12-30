@@ -1839,7 +1839,7 @@ and app_launch_context (obj : Raw.App_launch_context.t) : app_launch_context_t =
     method get_display : app_info_t -> file_t list -> string option =
       fun info files ->
         let info = info#as_app_info in
-        let files = (List.map (fun c -> c#as_file)) files in
+        let files = List.map (fun c -> c#as_file) files in
         Raw.App_launch_context.get_display obj info files
 
     method get_environment : unit -> string array =
@@ -1924,8 +1924,7 @@ and drive (obj : Raw.Drive.t) : drive_t =
       fun () -> new Icon.icon (Raw.Drive.get_symbolic_icon obj)
 
     method get_volumes : unit -> volume_t list =
-      fun () ->
-        (List.map (fun ret -> new volume ret)) (Raw.Drive.get_volumes obj)
+      fun () -> List.map (fun ret -> new volume ret) (Raw.Drive.get_volumes obj)
 
     method has_media : unit -> bool = fun () -> Raw.Drive.has_media obj
     method has_volumes : unit -> bool = fun () -> Raw.Drive.has_volumes obj
@@ -2567,7 +2566,7 @@ and file_enumerator (obj : Raw.File_enumerator.t) : file_enumerator_t =
       fun cancellable ->
         let cancellable = Option.map (fun c -> c#as_cancellable) cancellable in
         Result.map
-          (fun ret -> Option.map (fun ret -> new File_info.file_info ret) ret)
+          (Option.map (fun ret -> new File_info.file_info ret))
           (Raw.File_enumerator.next_file obj cancellable)
 
     method next_files_finish :

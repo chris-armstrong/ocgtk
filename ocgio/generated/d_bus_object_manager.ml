@@ -107,7 +107,8 @@ class d_bus_object_manager (obj : Raw.D_bus_object_manager.t) :
 
     method get_objects : unit -> D_bus_object.d_bus_object_t list =
       fun () ->
-        (List.map (fun ret -> new D_bus_object.d_bus_object ret))
+        List.map
+          (fun ret -> new D_bus_object.d_bus_object ret)
           (Raw.D_bus_object_manager.get_objects obj)
 
     method as_d_bus_object_manager = obj

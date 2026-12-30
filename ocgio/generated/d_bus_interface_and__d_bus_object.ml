@@ -94,7 +94,8 @@ and d_bus_object (obj : Raw.D_bus_object.t) : d_bus_object_t =
 
     method get_interfaces : unit -> d_bus_interface_t list =
       fun () ->
-        (List.map (fun ret -> new d_bus_interface ret))
+        List.map
+          (fun ret -> new d_bus_interface ret)
           (Raw.D_bus_object.get_interfaces obj)
 
     method get_object_path : unit -> string =

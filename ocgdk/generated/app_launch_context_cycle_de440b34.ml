@@ -1238,7 +1238,7 @@ and clipboard (obj : Raw.Clipboard.t) : clipboard_t =
       fun result ->
         let result = result#as_async_result in
         Result.map
-          (fun ret -> Option.map (fun ret -> new Texture.texture ret) ret)
+          (Option.map (fun ret -> new Texture.texture ret))
           (Raw.Clipboard.read_texture_finish obj result)
 
     method read_value_finish :
@@ -1411,8 +1411,7 @@ and display (obj : Raw.Display.t) : display_t =
     method is_rgba : unit -> bool = fun () -> Raw.Display.is_rgba obj
 
     method list_seats : unit -> seat_t list =
-      fun () ->
-        (List.map (fun ret -> new seat ret)) (Raw.Display.list_seats obj)
+      fun () -> List.map (fun ret -> new seat ret) (Raw.Display.list_seats obj)
 
     method notify_startup_complete : string -> unit =
       fun startup_id -> Raw.Display.notify_startup_complete obj startup_id
@@ -1620,7 +1619,8 @@ and seat (obj : Raw.Seat.t) : seat_t =
 
     method get_devices : Enums.seatcapabilities -> device_t list =
       fun capabilities ->
-        (List.map (fun ret -> new device ret))
+        List.map
+          (fun ret -> new device ret)
           (Raw.Seat.get_devices obj capabilities)
 
     method get_display : unit -> display_t =
@@ -1636,7 +1636,8 @@ and seat (obj : Raw.Seat.t) : seat_t =
 
     method get_tools : unit -> Device_tool.device_tool_t list =
       fun () ->
-        (List.map (fun ret -> new Device_tool.device_tool ret))
+        List.map
+          (fun ret -> new Device_tool.device_tool ret)
           (Raw.Seat.get_tools obj)
 
     method as_seat = obj

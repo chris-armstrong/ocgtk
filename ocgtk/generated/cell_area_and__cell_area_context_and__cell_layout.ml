@@ -504,7 +504,8 @@ class cell_area (obj : Raw.Cell_area.t) : cell_area_t =
         Cell_renderer.cell_renderer_t -> Cell_renderer.cell_renderer_t list =
       fun renderer ->
         let renderer = renderer#as_cell_renderer in
-        (List.map (fun ret -> new Cell_renderer.cell_renderer ret))
+        List.map
+          (fun ret -> new Cell_renderer.cell_renderer ret)
           (Raw.Cell_area.get_focus_siblings obj renderer)
 
     method get_request_mode : unit -> Enums.sizerequestmode =
@@ -611,7 +612,8 @@ and cell_layout (obj : Raw.Cell_layout.t) : cell_layout_t =
 
     method get_cells : unit -> Cell_renderer.cell_renderer_t list =
       fun () ->
-        (List.map (fun ret -> new Cell_renderer.cell_renderer ret))
+        List.map
+          (fun ret -> new Cell_renderer.cell_renderer ret)
           (Raw.Cell_layout.get_cells obj)
 
     method pack_end : Cell_renderer.cell_renderer_t -> bool -> unit =

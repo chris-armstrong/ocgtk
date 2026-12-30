@@ -179,7 +179,7 @@ class gesture (obj : Raw.Gesture.t) : gesture_t =
 
     method get_group : unit -> gesture_t list =
       fun () ->
-        (List.map (fun ret -> new gesture ret)) (Raw.Gesture.get_group obj)
+        List.map (fun ret -> new gesture ret) (Raw.Gesture.get_group obj)
 
     method get_last_event :
         Ocgdk.Raw.Event_sequence.t option -> Ocgdk.Event.event_t option =

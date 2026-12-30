@@ -2128,7 +2128,8 @@ and widget (obj : Raw.Widget.t) : widget_t =
 
     method list_mnemonic_labels : unit -> widget_t list =
       fun () ->
-        (List.map (fun ret -> new widget ret))
+        List.map
+          (fun ret -> new widget ret)
           (Raw.Widget.list_mnemonic_labels obj)
 
     method map : unit -> unit = fun () -> Raw.Widget.map obj

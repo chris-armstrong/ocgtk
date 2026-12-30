@@ -304,7 +304,8 @@ class flow_box (obj : Raw.Flow_box.t) : flow_box_t =
     method get_selected_children : unit -> Flow_box_child.flow_box_child_t list
         =
       fun () ->
-        (List.map (fun ret -> new Flow_box_child.flow_box_child ret))
+        List.map
+          (fun ret -> new Flow_box_child.flow_box_child ret)
           (Raw.Flow_box.get_selected_children obj)
 
     method get_selection_mode : unit -> Enums.selectionmode =
