@@ -45,6 +45,18 @@ usable OCaml GTK 4 binding library.
 - **`of_value` and `to_value`** in each of these modules replace
   `Gobject.Value.get_boxed` and `set_boxed`.
 
+### Breaking: array lengths are not parameters or results
+
+- **Functions that take an array no longer take its length.** Replace
+  `app#run 0 None` with `app#run None`, and
+  `drop_target#set_gtypes (Some types) n` with
+  `drop_target#set_gtypes (Some types)`. Pass `Array.sub` to give only some of
+  the elements.
+- **Functions that return an array no longer return its length.**
+  `Gtk.PrintSettings.get_page_ranges` returns an array instead of a pair, and
+  `Gdk.Display.map_keycode` returns three values instead of four.
+- Functions that take a string and its length still take both.
+
 ### Breaking: structs with strings and references are OCaml records
 
 - **15 more C structs are immutable OCaml records**: `Gtk.RecentData`,
@@ -61,6 +73,9 @@ usable OCaml GTK 4 binding library.
 
 ### Added
 
+- Layer 2 methods for functions that return an array and its length, such as
+  `print_settings#get_page_ranges ()`, `drop_target#get_gtypes ()` and
+  `text_child_anchor#get_widgets ()`.
 - Signals that pass a plain data type: `Gtk.ColorChooser::color-activated`,
   `Gtk.CellArea::add-editable` and `Gtk.Overlay::get-child-position`. The
   handler of the last one returns the child's rectangle, or `None` to leave it
@@ -79,11 +94,9 @@ usable OCaml GTK 4 binding library.
   `Pango.Layout.get_lines` gave the last line first. This affects 12 functions,
   including `Gtk.SizeGroup.get_widgets`, `Gtk.TextIter.get_tags` and
   `Gdk.FileList.get_files`. Remove any `List.rev` that made up for it.
-- **A count that goes with an array argument is ignored**, and C gets the length
-  of the OCaml array. A larger count made C read past the end of the array, in
-  functions such as `Gtk.PadController.set_action_entries` and
-  `Gtk.TreePath.new_from_indicesv`. The parameter is still there, but it can no
-  longer select the first few elements: pass `Array.sub` for that.
+- **A count larger than its array can't make C read past the end** any more, as
+  in `Gtk.PadController.set_action_entries`, because the stub passes the length
+  of the OCaml array.
 - `Gtk.ListStore` and `Gtk.TreeStore` functions that take an array of columns and
   one of values raise `Invalid_argument` when the lengths differ.
 - **An array that C expects to have a fixed size must have that size**, or the

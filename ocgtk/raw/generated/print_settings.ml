@@ -138,7 +138,7 @@ external set_page_set : t -> Ocgtk_enums.pageset -> unit
     {{!Ocgtk.Constants.print_settings_page_set}[GTK_PRINT_SETTINGS_PAGE_SET]}.
 *)
 
-external set_page_ranges : t -> Page_range.t array -> int -> unit
+external set_page_ranges : t -> Page_range.t array -> unit
   = "ml_gtk_print_settings_set_page_ranges"
 (** Sets the value of
     {{!Ocgtk.Constants.print_settings_page_ranges}[GTK_PRINT_SETTINGS_PAGE_RANGES]}.
@@ -308,7 +308,7 @@ external get_page_set : t -> Ocgtk_enums.pageset
     {{!Ocgtk.Constants.print_settings_page_set}[GTK_PRINT_SETTINGS_PAGE_SET]}.
 *)
 
-external get_page_ranges : t -> Page_range.t array * int
+external get_page_ranges : t -> Page_range.t array
   = "ml_gtk_print_settings_get_page_ranges"
 (** Gets the value of
     {{!Ocgtk.Constants.print_settings_page_ranges}[GTK_PRINT_SETTINGS_PAGE_RANGES]}.

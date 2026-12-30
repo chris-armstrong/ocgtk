@@ -57,18 +57,18 @@ CAMLlocal1(ret);
     CAMLreturn(ret);
 }
 
-CAMLexport CAMLprim value ml_graphene_box_init_from_vectors(value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_box_init_from_vectors(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 graphene_box_t *instance = &(graphene_box_t){0};
-    int arg2_length = Wosize_val(arg2);
-    graphene_vec3_t* c_arg2 = (graphene_vec3_t*)g_malloc(sizeof(graphene_vec3_t) * arg2_length);
-    for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = *graphene_vec3_t_val(Field(arg2, i));
+    int arg1_length = Wosize_val(arg1);
+    graphene_vec3_t* c_arg1 = (graphene_vec3_t*)g_malloc(sizeof(graphene_vec3_t) * arg1_length);
+    for (int i = 0; i < arg1_length; i++) {
+      c_arg1[i] = *graphene_vec3_t_val(Field(arg1, i));
     }
 
-graphene_box_init_from_vectors(instance, arg2_length, c_arg2);
-    g_free(c_arg2);
+graphene_box_init_from_vectors(instance, arg1_length, c_arg1);
+    g_free(c_arg1);
 CAMLreturn(graphene_box_t_copy_to_ml(instance));
 }
 
@@ -81,18 +81,18 @@ graphene_box_init_from_vec3(instance, Option_val(arg1, graphene_vec3_t_val, NULL
 CAMLreturn(graphene_box_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_box_init_from_points(value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_box_init_from_points(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 graphene_box_t *instance = &(graphene_box_t){0};
-    int arg2_length = Wosize_val(arg2);
-    graphene_point3d_t* c_arg2 = (graphene_point3d_t*)g_malloc(sizeof(graphene_point3d_t) * arg2_length);
-    for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = *graphene_point3d_t_val(Field(arg2, i));
+    int arg1_length = Wosize_val(arg1);
+    graphene_point3d_t* c_arg1 = (graphene_point3d_t*)g_malloc(sizeof(graphene_point3d_t) * arg1_length);
+    for (int i = 0; i < arg1_length; i++) {
+      c_arg1[i] = *graphene_point3d_t_val(Field(arg1, i));
     }
 
-graphene_box_init_from_points(instance, arg2_length, c_arg2);
-    g_free(c_arg2);
+graphene_box_init_from_points(instance, arg1_length, c_arg1);
+    g_free(c_arg1);
 CAMLreturn(graphene_box_t_copy_to_ml(instance));
 }
 
@@ -422,11 +422,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_box_init_from_points(value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_box_init_from_points(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("Box requires Graphene >= 1.2");
 return Val_unit;
 }
@@ -442,11 +441,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_box_init_from_vectors(value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_box_init_from_vectors(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("Box requires Graphene >= 1.2");
 return Val_unit;
 }

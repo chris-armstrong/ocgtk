@@ -16,8 +16,7 @@ module rec Font_face : sig
 
   (* Methods *)
 
-  external list_sizes : t -> int array option * int
-    = "ml_pango_font_face_list_sizes"
+  external list_sizes : t -> int array option = "ml_pango_font_face_list_sizes"
   (** List the available sizes for a font.
 
       This is only applicable to bitmap fonts. For scalable fonts, stores [None]
@@ -61,7 +60,7 @@ and Font_family : sig
 
   (* Methods *)
 
-  external list_faces : t -> Font_face.t array * int
+  external list_faces : t -> Font_face.t array
     = "ml_pango_font_family_list_faces"
   (** Lists the different font faces that make up [family].
 

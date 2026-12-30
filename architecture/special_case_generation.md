@@ -51,11 +51,11 @@ Arrays accompanied by a separate length parameter, the most common form in GLib:
 ```
 
 The `length="1"` attribute is an index into the parameter list (0-based), not a
-name. The C stub **ignores the caller's count** and derives it from the OCaml
-array, so C can't read past the end:
+name. The length parameter is **not in the OCaml signature** — the C stub derives it from
+the OCaml array, so C can't read past the end:
 
 ```c
-/* OCaml sees: val set_gtypes : t -> int array -> int -> unit */
+/* OCaml sees: val set_gtypes : t -> int array -> unit */
 int n_types = Wosize_val(ml_types);
 GType* c_types = ...;
 gtk_drop_target_set_gtypes(self, c_types, n_types);
@@ -63,8 +63,12 @@ gtk_drop_target_set_gtypes(self, c_types, n_types);
 
 `c_stub_array_length.ml` finds the length parameters of methods and constructors.
 When several arrays share one, the stub raises `Invalid_argument` if their lengths
-differ. The OCaml signature still exposes the length parameter; hiding it is
-tracked in [ROADMAP.md](../ROADMAP.md) (Array length hiding).
+differ. A length that C gives back, for a returned array or one in an out
+parameter, is only used to build the OCaml array and is not part of the result.
+
+`array_length.ml` decides which parameters are lengths, from the `length` attribute
+alone. GIR has no such attribute for the length of a string, so functions such as
+`gtk_text_buffer_set_text` still take it.
 
 ### Fixed-size arrays
 

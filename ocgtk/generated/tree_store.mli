@@ -60,7 +60,7 @@ class type tree_store_t = object
       After being removed, [iter] is set to the next valid row at that level, or
       invalidated if it previously pointed to the last one. *)
 
-  method set_column_types : int -> Gobject.Type.t array -> unit
+  method set_column_types : Gobject.Type.t array -> unit
   (** Sets the type of the columns in a tree store.
 
       This function is meant primarily for types that inherit from
@@ -76,7 +76,7 @@ class type tree_store_t = object
       The type of [value] must be convertible to the type of the column. *)
 
   method set_valuesv :
-    Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> int -> unit
+    Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> unit
   (** A variant of [gtk_tree_store_set_valist ()] which takes the columns and
       values as two arrays, instead of using variadic arguments.
 
@@ -179,7 +179,7 @@ class tree_store : Raw.Tree_store.t -> tree_store_t
 
 (** {1:constructors Constructors} *)
 
-val newv : int -> Gobject.Type.t array -> tree_store_t
+val newv : Gobject.Type.t array -> tree_store_t
 (** Creates a new tree store.
 
     This constructor is meant for language bindings. *)

@@ -30,6 +30,9 @@ class type conic_gradient_node_t = object
   method get_center : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the center pointer for the gradient. *)
 
+  method get_color_stops : unit -> Raw.Color_stop.t array
+  (** Retrieves the color stops in the gradient. *)
+
   method get_n_color_stops : unit -> Gsize.t
   (** Retrieves the number of color stops in the gradient. *)
 
@@ -51,7 +54,6 @@ val new_ :
   Ocgraphene.Raw.Point.t ->
   float ->
   Raw.Color_stop.t array ->
-  Gsize.t ->
   conic_gradient_node_t
 (** Creates a [GskRenderNode] that draws a conic gradient.
 

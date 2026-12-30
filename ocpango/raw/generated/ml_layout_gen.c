@@ -526,11 +526,7 @@ const PangoLogAttr* result = pango_layout_get_log_attrs_readonly(PangoLayout_val
     for (int i = 0; i < result_length; i++) {
       Store_field(ml_result, i, PangoLogAttr_copy_to_ml(&result[i]));
     }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 #else
@@ -559,11 +555,7 @@ pango_layout_get_log_attrs(PangoLayout_val(self), &out1, &out2);
     }
 
     g_free(out1);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_out1);
-    Store_field(ret, 1, Val_int(out2));
-    CAMLreturn(ret);
+CAMLreturn(ml_out1);
 }
 
 #if PANGO_VERSION_CHECK(1,16,0)

@@ -48,11 +48,7 @@ val handle_in_array_param :
   string * string list
 
 val handle_scalar_param :
-  arg_name:string ->
-  length_var:string option ->
-  p:Types.gir_param ->
-  tm:Types.type_mapping option ->
-  string
+  arg_name:string -> p:Types.gir_param -> tm:Types.type_mapping option -> string
 
 val handle_in_list_param :
   ctx:Types.generation_context ->
@@ -64,7 +60,6 @@ val handle_in_list_param :
 val handle_in_param :
   ctx:Types.generation_context ->
   acc:C_stub_helpers.param_acc ->
-  length_var:string option ->
   base_type:string ->
   tm:Types.type_mapping option ->
   Types.gir_param ->

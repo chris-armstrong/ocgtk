@@ -196,20 +196,17 @@ let handle_in_array_param ~ctx ~acc ~arg_name ~base_type ~tm (p : gir_param)
       (c_array_var, new_cleanups)
   | None -> (arg_name, acc.cleanups)
 
-(* [handle_scalar_param ~arg_name ~length_var ~p ~tm] processes a scalar
-    (non-array) in-direction parameter. [length_var] is the variable to pass when
-    the parameter is the length of an array. Otherwise uses type mapping or returns
-    the argument name. *)
-let handle_scalar_param ~arg_name ~length_var ~p ~tm =
-  match (length_var, tm) with
-  | Some length_var, _ -> length_var
-  | None, Some mapping ->
+(* [handle_scalar_param ~arg_name ~p ~tm] processes a scalar (non-array)
+    in-direction parameter. Uses type mapping or returns the argument name. *)
+let handle_scalar_param ~arg_name ~p ~tm =
+  match tm with
+  | Some mapping ->
       let param_type =
         { p.param_type with nullable = p.nullable || p.param_type.nullable }
       in
       C_stub_helpers.nullable_ml_to_c_expr ~var:arg_name ~gir_type:param_type
         ~mapping ()
-  | None, None -> arg_name
+  | None -> arg_name
 
 (* [handle_in_list_param ~ctx ~acc ~arg_name p] processes an in-direction GList/GSList parameter.
    Generates conversion code from OCaml list to C list. *)
@@ -267,11 +264,11 @@ let handle_struct_param ~ocaml_idx ~acc ~arg_name ~c_type (p : gir_param) =
       @ [ Fmt.str "%s(&c_%s);" (Record_ownership.clear c_type) arg_name ];
   }
 
-(* [handle_in_param ~ctx ~acc ~length_var ~base_type ~tm p] processes an in-direction parameter.
+(* [handle_in_param ~ctx ~acc ~base_type ~tm p] processes an in-direction parameter.
    Handles both array and scalar types. For arrays, generates conversion code. For scalars,
-   uses type mapping or substitutes [length_var]. Returns updated
+   uses type mapping. Returns updated
    accumulator with arguments, declarations, and cleanup code. *)
-let handle_in_param ~ctx ~acc ~length_var ~base_type ~tm (p : gir_param) =
+let handle_in_param ~ctx ~acc ~base_type ~tm (p : gir_param) =
   let ocaml_idx = acc.C_stub_helpers.ocaml_idx + 1 in
   let arg_name = Fmt.str "arg%d" ocaml_idx in
   (* Check for GList/GSList types first *)
@@ -298,7 +295,7 @@ let handle_in_param ~ctx ~acc ~length_var ~base_type ~tm (p : gir_param) =
     | None, Some mapping when Record_ownership.needs_clearing mapping ->
         handle_struct_param ~ocaml_idx ~acc ~arg_name ~c_type:mapping.c_type p
     | None, _ ->
-        let arg_expr = handle_scalar_param ~arg_name ~length_var ~p ~tm in
+        let arg_expr = handle_scalar_param ~arg_name ~p ~tm in
         {
           C_stub_helpers.ocaml_idx;
           decls = acc.decls;
@@ -554,11 +551,10 @@ let build_method_params ~ctx ~(meth : gir_method) =
       match p.direction with
       | Out -> handle_out_param ~param_index ~base_type ~acc ~tm p
       | InOut -> handle_inout_param ~ctx ~param_index ~base_type ~acc ~tm p
-      | In ->
-          let length_var =
-            C_stub_array_length.variable array_lengths ~param_index
-          in
-          handle_in_param ~ctx ~acc ~length_var ~base_type ~tm p
+      | In -> (
+          match C_stub_array_length.variable array_lengths ~param_index with
+          | Some length_var -> { acc with args = acc.args @ [ length_var ] }
+          | None -> handle_in_param ~ctx ~acc ~base_type ~tm p)
     in
     (new_acc, ())
   in
@@ -597,7 +593,11 @@ let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args
           Out_conv.process_out_param_conversion ~ctx ~out_array_length_map
             ~out_array_conversions_buf ~parameters:meth.parameters (p, idx)
         in
-        match result with
+        let is_length =
+          Array_length.is_length ~return_type:meth.return_type meth.parameters
+            ~param_index:idx
+        in
+        match Option.filter (fun _ -> not is_length) result with
         | Some r -> (r :: results_rev, List.rev_append new_cleanups cleanups_rev)
         | None -> (results_rev, List.rev_append new_cleanups cleanups_rev))
       ~init:([], []) params_with_idx

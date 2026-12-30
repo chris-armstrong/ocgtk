@@ -42,7 +42,7 @@ external get_device_tool : t -> Ocgdk_raw.Device_tool.t option
     {{!Ocgtk.Raw.Gesture_stylus.val-on_proximity}[Gtk.GestureStylus::proximity]}
     signals. *)
 
-external get_backlog : t -> bool * Ocgdk_raw.Time_coord.t array * int
+external get_backlog : t -> bool * Ocgdk_raw.Time_coord.t array
   = "ml_gtk_gesture_stylus_get_backlog"
 (** Returns the accumulated backlog of tracking information.
 

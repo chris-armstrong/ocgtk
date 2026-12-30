@@ -105,14 +105,14 @@ val new_ : string -> unix_socket_address_t
     {{!Ocgio.Unix_socket_address.val-new_abstract}[g_unix_socket_address_new_abstract
                                                    ()]}. *)
 
-val new_abstract : int array -> int -> unix_socket_address_t
+val new_abstract : int array -> unix_socket_address_t
 (** Creates a new
     {{!Ocgio.Enums.type-unixsocketaddresstype.constructor-ABSTRACT_PADDED}[G_UNIX_SOCKET_ADDRESS_ABSTRACT_PADDED]}
     {{!Ocgio.Unix_socket_address.class-type-unix_socket_address_t}[GUnixSocketAddress]}
     for [path]. *)
 
 val new_with_type :
-  int array -> int -> Enums.unixsocketaddresstype -> unix_socket_address_t
+  int array -> Enums.unixsocketaddresstype -> unix_socket_address_t
 [@@ocaml.doc
   "Creates a new \
    {{!Ocgio.Unix_socket_address.class-type-unix_socket_address_t}[GUnixSocketAddress]} \

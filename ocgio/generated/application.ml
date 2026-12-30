@@ -153,7 +153,7 @@ class type application_t = object
 
       The application must be registered before calling this function. *)
 
-  method open_ : Raw.File.t array -> int -> string -> unit
+  method open_ : Raw.File.t array -> string -> unit
   [@@ocaml.doc
     "Opens the given files.\n\n\
      In essence, this results in the [GApplication::open] signal being emitted\n\
@@ -219,7 +219,7 @@ class type application_t = object
       Never call this function except to cancel the effect of a previous call to
       [g_application_hold ()]. *)
 
-  method run : int -> string array option -> int
+  method run : string array option -> int
   [@@ocaml.doc
     "Runs the application.\n\n\
      This function is intended to be run from main() and its return value\n\
@@ -512,8 +512,8 @@ class application (obj : Raw.Application.t) : application_t =
     method hold : unit -> unit = fun () -> Raw.Application.hold obj
     method mark_busy : unit -> unit = fun () -> Raw.Application.mark_busy obj
 
-    method open_ : Raw.File.t array -> int -> string -> unit =
-      fun files n_files hint -> Raw.Application.open_ obj files n_files hint
+    method open_ : Raw.File.t array -> string -> unit =
+      fun files hint -> Raw.Application.open_ obj files hint
 
     method quit : unit -> unit = fun () -> Raw.Application.quit obj
 
@@ -525,8 +525,8 @@ class application (obj : Raw.Application.t) : application_t =
 
     method release : unit -> unit = fun () -> Raw.Application.release obj
 
-    method run : int -> string array option -> int =
-      fun argc argv -> Raw.Application.run obj argc argv
+    method run : string array option -> int =
+      fun argv -> Raw.Application.run obj argv
 
     method send_notification :
         string option -> Notification.notification_t -> unit =

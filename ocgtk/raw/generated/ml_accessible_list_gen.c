@@ -36,9 +36,9 @@ GtkAccessibleList *GtkAccessibleList_copy_from_ml(value val) {
 #if GTK_CHECK_VERSION(4,14,0)
 
 
-CAMLexport CAMLprim value ml_gtk_accessible_list_new_from_array(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_accessible_list_new_from_array(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
     int arg1_length = Wosize_val(arg1);
     GtkAccessible** c_arg1 = (GtkAccessible**)g_malloc(sizeof(GtkAccessible*) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
@@ -84,11 +84,10 @@ CAMLprim value ml_gtk_accessible_list_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_gtk_accessible_list_new_from_array(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_accessible_list_new_from_array(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("AccessibleList requires GTK >= 4.14");
 return Val_unit;
 }

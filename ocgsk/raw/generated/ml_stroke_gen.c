@@ -91,9 +91,9 @@ gsk_stroke_set_dash_offset(GskStroke_val(self), Double_val(arg1));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gsk_stroke_set_dash(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gsk_stroke_set_dash(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
     int arg1_length = 0;
     float* c_arg1 = NULL;
     
@@ -168,11 +168,7 @@ const float* result = gsk_stroke_get_dash(GskStroke_val(self), &out1);
       }
       ml_result_opt = Val_some(ml_result);
           }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result_opt);
-    Store_field(ret, 1, Val_gsize(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result_opt);
 }
 
 GType gsk_stroke_get_type (void);
@@ -250,12 +246,11 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_gsk_stroke_set_dash(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gsk_stroke_set_dash(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 (void)self;
 (void)arg1;
-(void)arg2;
 caml_failwith("Stroke requires GTK >= 4.14");
 return Val_unit;
 }

@@ -36,7 +36,6 @@ class shadow_node : Raw.Shadow_node.t -> shadow_node_t
 
 (** {1:constructors Constructors} *)
 
-val new_ :
-  Render_node.render_node_t -> Raw.Shadow.t array -> Gsize.t -> shadow_node_t
+val new_ : Render_node.render_node_t -> Raw.Shadow.t array -> shadow_node_t
 (** Creates a [GskRenderNode] that will draw a [child] with the given [shadows]
     below it. *)

@@ -10,8 +10,7 @@ type t = [ `gtk_accessible_list ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_accessible_list_get_type"
 
-external new_from_array :
-  At_context_and__accessible.Accessible.t array -> Gsize.t -> t
+external new_from_array : At_context_and__accessible.Accessible.t array -> t
   = "ml_gtk_accessible_list_new_from_array"
 (** Allocates a new list of accessible objects. *)
 

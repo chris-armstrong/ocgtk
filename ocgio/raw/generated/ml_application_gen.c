@@ -279,23 +279,23 @@ return Val_unit;
 }
 #endif
 
-CAMLexport CAMLprim value ml_g_application_run(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_application_run(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
-    int arg2_length = 0;
-    const char** c_arg2 = NULL;
+CAMLparam2(self, arg1);
+    int arg1_length = 0;
+    const char** c_arg1 = NULL;
     
-    if (Is_some(arg2)) {
-        value array = Some_val(arg2);
-        arg2_length = Wosize_val(array);
-        c_arg2 = (const char**)g_malloc(sizeof(const char*) * arg2_length);
-        for (int i = 0; i < arg2_length; i++) {
-          c_arg2[i] = String_val(Field(array, i));
+    if (Is_some(arg1)) {
+        value array = Some_val(arg1);
+        arg1_length = Wosize_val(array);
+        c_arg1 = (const char**)g_malloc(sizeof(const char*) * arg1_length);
+        for (int i = 0; i < arg1_length; i++) {
+          c_arg1[i] = String_val(Field(array, i));
         }
     }
 
-int result = g_application_run(GApplication_val(self), arg2_length, c_arg2);
-    if (c_arg2) g_free(c_arg2);
+int result = g_application_run(GApplication_val(self), arg1_length, c_arg1);
+    if (c_arg1) g_free(c_arg1);
 CAMLreturn(Val_int(result));
 }
 
@@ -337,16 +337,16 @@ return Val_unit;
 }
 #endif
 
-CAMLexport CAMLprim value ml_g_application_open(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_g_application_open(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
     int arg1_length = Wosize_val(arg1);
     GFile** c_arg1 = (GFile**)g_malloc(sizeof(GFile*) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
       c_arg1[i] = GFile_val(Field(arg1, i));
     }
 
-g_application_open(GApplication_val(self), c_arg1, arg1_length, String_val(arg3));
+g_application_open(GApplication_val(self), c_arg1, arg1_length, String_val(arg2));
     g_free(c_arg1);
 CAMLreturn(Val_unit);
 }
@@ -707,13 +707,12 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_application_open(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_g_application_open(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 (void)self;
 (void)arg1;
 (void)arg2;
-(void)arg3;
 caml_failwith("Application requires GLib >= 2.28");
 return Val_unit;
 }
@@ -747,12 +746,11 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_application_run(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_application_run(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 (void)self;
 (void)arg1;
-(void)arg2;
 caml_failwith("Application requires GLib >= 2.28");
 return Val_unit;
 }

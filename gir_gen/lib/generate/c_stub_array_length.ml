@@ -34,12 +34,15 @@ let sized_array ~arg_index (p : gir_param) =
           })
 
 let of_parameters parameters =
-  List.fold_left parameters ~init:(1, [])
-    ~f:(fun (arg_index, arrays) (p : gir_param) ->
-      match p.direction with
-      | Out -> (arg_index, arrays)
-      | In | InOut ->
-          (arg_index + 1, Option.to_list (sized_array ~arg_index p) @ arrays))
+  List.mapi parameters ~f:(fun param_index p -> (param_index, p))
+  |> List.fold_left ~init:(1, [])
+       ~f:(fun (arg_index, arrays) (param_index, (p : gir_param)) ->
+         match p.direction with
+         | In when Array_length.is_length parameters ~param_index ->
+             (arg_index, arrays)
+         | Out -> (arg_index, arrays)
+         | In | InOut ->
+             (arg_index + 1, Option.to_list (sized_array ~arg_index p) @ arrays))
   |> snd |> List.rev
 
 let has_length_parameter ~param_index array =

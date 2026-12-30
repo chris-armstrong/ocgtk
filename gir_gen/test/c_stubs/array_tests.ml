@@ -107,9 +107,9 @@ let test_array_with_length_parameter () =
     Helpers.generate_and_find_c_method ~log_label:"array with length parameter"
       ~c_type:"GtkList" ~class_name:"List" meth
   in
-  Alcotest.(check bool)
-    "Has multiple parameters" true
-    (C_ast.get_param_count func >= 2);
+  Alcotest.(check int)
+    "Takes self and the array, not the length" 2
+    (C_ast.get_param_count func);
   let var_decls = C_ast.get_var_decls func in
   Alcotest.(check bool)
     "Has variable declarations" true
@@ -175,7 +175,7 @@ let test_length_before_array_is_array_length () =
       ]
   in
   check_length_argument func ~c_function:"gtk_list_set_items"
-    ~length_var:"arg3_length"
+    ~length_var:"arg2_length"
     [ false; false; true; false ]
 
 let test_constructor_length_is_array_length () =
@@ -196,6 +196,47 @@ let test_constructor_length_is_array_length () =
   in
   check_length_argument func ~c_function:"gtk_list_new_from_items"
     ~length_var:"arg1_length" [ false; true ]
+
+let parameter_names = List.map (fun (p : gir_param) -> p.param_name)
+
+let test_lengths_are_not_ocaml_parameters () =
+  let visible = Gir_gen_lib.Array_length.method_parameters in
+  Alcotest.(check (list string))
+    "in-array keeps the other parameters" [ "per_line"; "items" ]
+    (make_set_items
+       [
+         gint_param "per_line";
+         gint_param "n_items";
+         gint_array_param ~length:1 "items";
+       ]
+    |> visible |> parameter_names);
+  Alcotest.(check (list string))
+    "an out-length of an in-array is a result" [ "items"; "n_used" ]
+    (make_set_items
+       [
+         gint_array_param ~length:1 "items";
+         make_gir_param ~param_name:"n_used" ~param_type:gint_type
+           ~direction:Out ();
+       ]
+    |> visible |> parameter_names);
+  Alcotest.(check (list string))
+    "length of the returned array" [ "n_other" ]
+    (make_gir_method ~method_name:"get_items" ~c_identifier:"gtk_list_get_items"
+       ~return_type:
+         (make_gir_type ~name:"gint" ~c_type:"gint*"
+            ~array:
+              (make_gir_array ~length:0 ~zero_terminated:false
+                 ~element_type:gint_element ())
+            ())
+       ~parameters:
+         [
+           make_gir_param ~param_name:"n_items" ~param_type:gint_type
+             ~direction:Out ();
+           make_gir_param ~param_name:"n_other" ~param_type:gint_type
+             ~direction:Out ();
+         ]
+       ()
+    |> visible |> parameter_names)
 
 let test_arrays_sharing_a_length_are_checked () =
   let checks_length parameters =
@@ -700,6 +741,8 @@ let tests =
       test_length_before_array_is_array_length;
     Alcotest.test_case "Constructor length is the array's length" `Quick
       test_constructor_length_is_array_length;
+    Alcotest.test_case "Array lengths are not OCaml parameters" `Quick
+      test_lengths_are_not_ocaml_parameters;
     Alcotest.test_case "Arrays that share a length are checked" `Quick
       test_arrays_sharing_a_length_are_checked;
     Alcotest.test_case "Nullable arrays that share a length raise" `Quick

@@ -43,7 +43,7 @@ external includes_script : t -> Ocpango_enums.script -> bool
     {{!Ocpango.Raw.Language.val-get_scripts}[Pango.Language.get_scripts]}
     internally. *)
 
-external get_scripts : t -> Ocpango_enums.script array option * int
+external get_scripts : t -> Ocpango_enums.script array option
   = "ml_pango_language_get_scripts"
 (** Determines the scripts used to to write [language].
 

@@ -16,10 +16,10 @@
 #include "gsk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gsk_repeating_radial_gradient_node_new_native(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8)
+CAMLexport CAMLprim value ml_gsk_repeating_radial_gradient_node_new_native(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
 {
 CAMLparam5(arg1, arg2, arg3, arg4, arg5);
-CAMLxparam3(arg6, arg7, arg8);
+CAMLxparam2(arg6, arg7);
     int arg7_length = Wosize_val(arg7);
     GskColorStop* c_arg7 = (GskColorStop*)g_malloc(sizeof(GskColorStop) * arg7_length);
     for (int i = 0; i < arg7_length; i++) {
@@ -34,7 +34,7 @@ CAMLreturn(Val_GskRepeatingRadialGradientNode(obj));}
 
 CAMLexport CAMLprim value ml_gsk_repeating_radial_gradient_node_new_bytecode(value * argv, int argn)
 {
-return ml_gsk_repeating_radial_gradient_node_new_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
+return ml_gsk_repeating_radial_gradient_node_new_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 
 GType gsk_repeating_radial_gradient_node_get_type (void);

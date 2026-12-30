@@ -50,23 +50,23 @@ gtk_color_chooser_get_rgba(GtkColorChooser_val(self), &out1);
 CAMLreturn(GdkRGBA_copy_to_ml(&out1));
 }
 
-CAMLexport CAMLprim value ml_gtk_color_chooser_add_palette(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_gtk_color_chooser_add_palette(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
-    int arg4_length = 0;
-    GdkRGBA* c_arg4 = NULL;
+CAMLparam4(self, arg1, arg2, arg3);
+    int arg3_length = 0;
+    GdkRGBA* c_arg3 = NULL;
     
-    if (Is_some(arg4)) {
-        value array = Some_val(arg4);
-        arg4_length = Wosize_val(array);
-        c_arg4 = (GdkRGBA*)g_malloc(sizeof(GdkRGBA) * arg4_length);
-        for (int i = 0; i < arg4_length; i++) {
-          c_arg4[i] = *GdkRGBA_val(Field(array, i));
+    if (Is_some(arg3)) {
+        value array = Some_val(arg3);
+        arg3_length = Wosize_val(array);
+        c_arg3 = (GdkRGBA*)g_malloc(sizeof(GdkRGBA) * arg3_length);
+        for (int i = 0; i < arg3_length; i++) {
+          c_arg3[i] = *GdkRGBA_val(Field(array, i));
         }
     }
 
-gtk_color_chooser_add_palette(GtkColorChooser_val(self), GtkOrientation_val(arg1), Int_val(arg2), arg4_length, c_arg4);
-    if (c_arg4) g_free(c_arg4);
+gtk_color_chooser_add_palette(GtkColorChooser_val(self), GtkOrientation_val(arg1), Int_val(arg2), arg3_length, c_arg3);
+    if (c_arg3) g_free(c_arg3);
 CAMLreturn(Val_unit);
 }
 CAMLexport CAMLprim value ml_gtk_color_chooser_from_gobject(value obj)

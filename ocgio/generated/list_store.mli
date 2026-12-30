@@ -53,7 +53,7 @@ class type list_store_t = object
   method remove_all : unit -> unit
   (** Removes all items from [store]. *)
 
-  method splice : int -> int -> [ `object_ ] Gobject.obj array -> int -> unit
+  method splice : int -> int -> [ `object_ ] Gobject.obj array -> unit
   (** Changes [store] by removing [n_removals] items and adding [n_additions]
       items to it. [additions] must contain [n_additions] items of type
       [GListStore:item-type]. [None] is not permitted.

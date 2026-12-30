@@ -216,9 +216,9 @@ CAMLreturn(Val_unit);
 
 #if GLIB_CHECK_VERSION(2,44,0)
 
-CAMLexport CAMLprim value ml_g_socket_send_messages(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_g_socket_send_messages(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
     int arg1_length = Wosize_val(arg1);
     GOutputMessage* c_arg1 = (GOutputMessage*)g_malloc(sizeof(GOutputMessage) * arg1_length);
@@ -226,21 +226,20 @@ GError *error = NULL;
       c_arg1[i] = *GOutputMessage_val(Field(arg1, i));
     }
 
-gint result = g_socket_send_messages(GSocket_val(self), c_arg1, arg1_length, Int_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
+gint result = g_socket_send_messages(GSocket_val(self), c_arg1, arg1_length, Int_val(arg2), Option_val(arg3, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 #else
 
-CAMLexport CAMLprim value ml_g_socket_send_messages(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_g_socket_send_messages(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
-(void)arg4;
 caml_failwith("Socket requires GLib >= 2.44");
 return Val_unit;
 }
@@ -248,32 +247,32 @@ return Val_unit;
 
 #if GLIB_CHECK_VERSION(2,60,0)
 
-CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8)
+CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam4(arg5, arg6, arg7, arg8);
+CAMLxparam2(arg5, arg6);
 GError *error = NULL;
     int arg2_length = Wosize_val(arg2);
     GOutputVector* c_arg2 = (GOutputVector*)g_malloc(sizeof(GOutputVector) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
       c_arg2[i] = *GOutputVector_val(Field(arg2, i));
     }
-    int arg4_length = 0;
-    GSocketControlMessage** c_arg4 = NULL;
+    int arg3_length = 0;
+    GSocketControlMessage** c_arg3 = NULL;
     
-    if (Is_some(arg4)) {
-        value array = Some_val(arg4);
-        arg4_length = Wosize_val(array);
-        c_arg4 = (GSocketControlMessage**)g_malloc(sizeof(GSocketControlMessage*) * arg4_length);
-        for (int i = 0; i < arg4_length; i++) {
-          c_arg4[i] = GSocketControlMessage_val(Field(array, i));
+    if (Is_some(arg3)) {
+        value array = Some_val(arg3);
+        arg3_length = Wosize_val(array);
+        c_arg3 = (GSocketControlMessage**)g_malloc(sizeof(GSocketControlMessage*) * arg3_length);
+        for (int i = 0; i < arg3_length; i++) {
+          c_arg3[i] = GSocketControlMessage_val(Field(array, i));
         }
     }
 gsize out8;
 
-GPollableReturn result = g_socket_send_message_with_timeout(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, arg2_length, c_arg4, arg4_length, Int_val(arg6), Int64_val(arg7), &out8, Option_val(arg8, GCancellable_val, NULL), &error);
+GPollableReturn result = g_socket_send_message_with_timeout(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, arg2_length, c_arg3, arg3_length, Int_val(arg4), Int64_val(arg5), &out8, Option_val(arg6, GCancellable_val, NULL), &error);
     g_free(c_arg2);
-    if (c_arg4) g_free(c_arg4);
+    if (c_arg3) g_free(c_arg3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_GioPollableReturn(result));
@@ -282,15 +281,15 @@ CAMLlocal1(ret);
 
 CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_bytecode(value * argv, int argn)
 {
-return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]);
+return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 
 #else
 
-CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8)
+CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam4(arg5, arg6, arg7, arg8);
+CAMLxparam2(arg5, arg6);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -298,55 +297,53 @@ CAMLxparam4(arg5, arg6, arg7, arg8);
 (void)arg4;
 (void)arg5;
 (void)arg6;
-(void)arg7;
-(void)arg8;
 caml_failwith("Socket requires GLib >= 2.60");
 return Val_unit;
 }
 
 CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_bytecode(value * argv, int argn)
 {
-return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]);
+return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 #endif
 
-CAMLexport CAMLprim value ml_g_socket_send_message_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+CAMLexport CAMLprim value ml_g_socket_send_message_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam3(arg5, arg6, arg7);
+CAMLxparam1(arg5);
 GError *error = NULL;
     int arg2_length = Wosize_val(arg2);
     GOutputVector* c_arg2 = (GOutputVector*)g_malloc(sizeof(GOutputVector) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
       c_arg2[i] = *GOutputVector_val(Field(arg2, i));
     }
-    int arg4_length = 0;
-    GSocketControlMessage** c_arg4 = NULL;
+    int arg3_length = 0;
+    GSocketControlMessage** c_arg3 = NULL;
     
-    if (Is_some(arg4)) {
-        value array = Some_val(arg4);
-        arg4_length = Wosize_val(array);
-        c_arg4 = (GSocketControlMessage**)g_malloc(sizeof(GSocketControlMessage*) * arg4_length);
-        for (int i = 0; i < arg4_length; i++) {
-          c_arg4[i] = GSocketControlMessage_val(Field(array, i));
+    if (Is_some(arg3)) {
+        value array = Some_val(arg3);
+        arg3_length = Wosize_val(array);
+        c_arg3 = (GSocketControlMessage**)g_malloc(sizeof(GSocketControlMessage*) * arg3_length);
+        for (int i = 0; i < arg3_length; i++) {
+          c_arg3[i] = GSocketControlMessage_val(Field(array, i));
         }
     }
 
-gssize result = g_socket_send_message(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, arg2_length, c_arg4, arg4_length, Int_val(arg6), Option_val(arg7, GCancellable_val, NULL), &error);
+gssize result = g_socket_send_message(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, arg2_length, c_arg3, arg3_length, Int_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
     g_free(c_arg2);
-    if (c_arg4) g_free(c_arg4);
+    if (c_arg3) g_free(c_arg3);
 if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
 
 CAMLexport CAMLprim value ml_g_socket_send_message_bytecode(value * argv, int argn)
 {
-return ml_g_socket_send_message_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
+return ml_g_socket_send_message_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 #if GLIB_CHECK_VERSION(2,48,0)
 
-CAMLexport CAMLprim value ml_g_socket_receive_messages(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_g_socket_receive_messages(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
     int arg1_length = Wosize_val(arg1);
     GInputMessage* c_arg1 = (GInputMessage*)g_malloc(sizeof(GInputMessage) * arg1_length);
@@ -354,21 +351,20 @@ GError *error = NULL;
       c_arg1[i] = *GInputMessage_val(Field(arg1, i));
     }
 
-gint result = g_socket_receive_messages(GSocket_val(self), c_arg1, arg1_length, Int_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
+gint result = g_socket_receive_messages(GSocket_val(self), c_arg1, arg1_length, Int_val(arg2), Option_val(arg3, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 #else
 
-CAMLexport CAMLprim value ml_g_socket_receive_messages(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_g_socket_receive_messages(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
-(void)arg4;
 caml_failwith("Socket requires GLib >= 2.48");
 return Val_unit;
 }
@@ -1178,45 +1174,42 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_socket_receive_messages(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_g_socket_receive_messages(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
-(void)arg4;
 caml_failwith("Socket requires GLib >= 2.22");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_socket_send_message_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
+CAMLexport CAMLprim value ml_g_socket_send_message_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam3(arg5, arg6, arg7);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
 (void)arg4;
 (void)arg5;
-(void)arg6;
-(void)arg7;
 caml_failwith("Socket requires GLib >= 2.22");
 return Val_unit;
 }
 
 CAMLexport CAMLprim value ml_g_socket_send_message_bytecode(value * argv, int argn)
 {
-return ml_g_socket_send_message_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7]);
+return ml_g_socket_send_message_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 
-CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8)
+CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam4(arg5, arg6, arg7, arg8);
+CAMLxparam2(arg5, arg6);
 (void)self;
 (void)arg1;
 (void)arg2;
@@ -1224,26 +1217,23 @@ CAMLxparam4(arg5, arg6, arg7, arg8);
 (void)arg4;
 (void)arg5;
 (void)arg6;
-(void)arg7;
-(void)arg8;
 caml_failwith("Socket requires GLib >= 2.22");
 return Val_unit;
 }
 
 CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_bytecode(value * argv, int argn)
 {
-return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]);
+return ml_g_socket_send_message_with_timeout_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
 }
 
 
-CAMLexport CAMLprim value ml_g_socket_send_messages(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_g_socket_send_messages(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
-(void)arg4;
 caml_failwith("Socket requires GLib >= 2.22");
 return Val_unit;
 }

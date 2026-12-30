@@ -38,12 +38,8 @@ external get_rgba : t -> Ocgdk_raw.Rgb_a.t = "ml_gtk_color_chooser_get_rgba"
 (** Gets the currently-selected color. *)
 
 external add_palette :
-  t ->
-  Ocgtk_enums.orientation ->
-  int ->
-  int ->
-  Ocgdk_raw.Rgb_a.t array option ->
-  unit = "ml_gtk_color_chooser_add_palette"
+  t -> Ocgtk_enums.orientation -> int -> Ocgdk_raw.Rgb_a.t array option -> unit
+  = "ml_gtk_color_chooser_add_palette"
 (** Adds a palette to the color chooser.
 
     If [orientation] is horizontal, the colors are grouped in rows, with

@@ -16,7 +16,7 @@ type t = [ `gsk_component_transfer ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gsk_component_transfer_get_type"
 
-external new_discrete : int -> float array -> t
+external new_discrete : float array -> t
   = "ml_gsk_component_transfer_new_discrete"
 (** Creates a new component transfer that applies a step function.
 
@@ -85,8 +85,7 @@ external new_linear : float -> float -> t
 
     </figure> *)
 
-external new_table : int -> float array -> t
-  = "ml_gsk_component_transfer_new_table"
+external new_table : float array -> t = "ml_gsk_component_transfer_new_table"
 (** Creates a new component transfer that applies a piecewise linear function.
 
     The new value is computed as

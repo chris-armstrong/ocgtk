@@ -40,9 +40,9 @@ return Val_unit;
 
 #if GLIB_CHECK_VERSION(2,24,0)
 
-CAMLexport CAMLprim value ml_g_unix_fd_list_new_from_array(value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_unix_fd_list_new_from_array(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
     int arg1_length = Wosize_val(arg1);
     gint* c_arg1 = (gint*)g_malloc(sizeof(gint) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
@@ -57,11 +57,10 @@ CAMLreturn(Val_GUnixFDList(obj));
 }
 #else
 
-CAMLexport CAMLprim value ml_g_unix_fd_list_new_from_array(value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_unix_fd_list_new_from_array(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("UnixFDList requires GLib >= 2.24");
 return Val_unit;
 }
@@ -82,11 +81,7 @@ gint* result = g_unix_fd_list_steal_fds(GUnixFDList_val(self), &out1);
       Store_field(ml_result, i, Val_int(result[i]));
     }
     g_free(result);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 #else
@@ -114,11 +109,7 @@ const gint* result = g_unix_fd_list_peek_fds(GUnixFDList_val(self), &out1);
     for (int i = 0; i < result_length; i++) {
       Store_field(ml_result, i, Val_int(result[i]));
     }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 #else

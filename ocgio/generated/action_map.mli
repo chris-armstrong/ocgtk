@@ -28,7 +28,7 @@ class type action_map_t = object
 
       If no action of this name is in the map then nothing happens. *)
 
-  method remove_action_entries : Raw.Action_entry.t array -> int -> unit
+  method remove_action_entries : Raw.Action_entry.t array -> unit
   [@@ocaml.doc
     "Remove actions from a [Gio.ActionMap]. This is meant as the reverse of\n\
      [Gio.ActionMap.add_action_entries].\n\n\

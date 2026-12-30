@@ -52,7 +52,7 @@ let is_optional meth =
 
 let c_param_names (meth : gir_method) =
   let args =
-    List.filter meth.parameters ~f:(fun (p : gir_param) ->
+    List.filter (Array_length.method_parameters meth) ~f:(fun (p : gir_param) ->
         Gir_type_pred.Gir_direction.is_in p.direction)
     |> List.mapi ~f:(fun i _ -> Fmt.str "arg%d" (i + 1))
   in

@@ -52,33 +52,33 @@ bool result = graphene_sphere_is_empty(graphene_sphere_t_val(self));
 CAMLreturn(Val_bool(result));
 }
 
-CAMLexport CAMLprim value ml_graphene_sphere_init_from_vectors(value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_sphere_init_from_vectors(value arg1, value arg2)
 {
-CAMLparam3(arg1, arg2, arg3);
+CAMLparam2(arg1, arg2);
 graphene_sphere_t *instance = &(graphene_sphere_t){0};
-    int arg2_length = Wosize_val(arg2);
-    graphene_vec3_t* c_arg2 = (graphene_vec3_t*)g_malloc(sizeof(graphene_vec3_t) * arg2_length);
-    for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = *graphene_vec3_t_val(Field(arg2, i));
+    int arg1_length = Wosize_val(arg1);
+    graphene_vec3_t* c_arg1 = (graphene_vec3_t*)g_malloc(sizeof(graphene_vec3_t) * arg1_length);
+    for (int i = 0; i < arg1_length; i++) {
+      c_arg1[i] = *graphene_vec3_t_val(Field(arg1, i));
     }
 
-graphene_sphere_init_from_vectors(instance, arg2_length, c_arg2, Option_val(arg3, graphene_point3d_t_val, NULL));
-    g_free(c_arg2);
+graphene_sphere_init_from_vectors(instance, arg1_length, c_arg1, Option_val(arg2, graphene_point3d_t_val, NULL));
+    g_free(c_arg1);
 CAMLreturn(graphene_sphere_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_sphere_init_from_points(value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_sphere_init_from_points(value arg1, value arg2)
 {
-CAMLparam3(arg1, arg2, arg3);
+CAMLparam2(arg1, arg2);
 graphene_sphere_t *instance = &(graphene_sphere_t){0};
-    int arg2_length = Wosize_val(arg2);
-    graphene_point3d_t* c_arg2 = (graphene_point3d_t*)g_malloc(sizeof(graphene_point3d_t) * arg2_length);
-    for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = *graphene_point3d_t_val(Field(arg2, i));
+    int arg1_length = Wosize_val(arg1);
+    graphene_point3d_t* c_arg1 = (graphene_point3d_t*)g_malloc(sizeof(graphene_point3d_t) * arg1_length);
+    for (int i = 0; i < arg1_length; i++) {
+      c_arg1[i] = *graphene_point3d_t_val(Field(arg1, i));
     }
 
-graphene_sphere_init_from_points(instance, arg2_length, c_arg2, Option_val(arg3, graphene_point3d_t_val, NULL));
-    g_free(c_arg2);
+graphene_sphere_init_from_points(instance, arg1_length, c_arg1, Option_val(arg2, graphene_point3d_t_val, NULL));
+    g_free(c_arg1);
 CAMLreturn(graphene_sphere_t_copy_to_ml(instance));
 }
 
@@ -220,23 +220,21 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_sphere_init_from_points(value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_sphere_init_from_points(value arg1, value arg2)
 {
-CAMLparam3(arg1, arg2, arg3);
+CAMLparam2(arg1, arg2);
 (void)arg1;
 (void)arg2;
-(void)arg3;
 caml_failwith("Sphere requires Graphene >= 1.2");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_sphere_init_from_vectors(value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_sphere_init_from_vectors(value arg1, value arg2)
 {
-CAMLparam3(arg1, arg2, arg3);
+CAMLparam2(arg1, arg2);
 (void)arg1;
 (void)arg2;
-(void)arg3;
 caml_failwith("Sphere requires Graphene >= 1.2");
 return Val_unit;
 }

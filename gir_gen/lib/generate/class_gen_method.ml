@@ -94,7 +94,7 @@ let generate_method_wrappers ~ctx ~module_name ~class_name ~c_type
   else
     (* Check for hierarchy parameters *)
     let param_info =
-      List.map meth.parameters ~f:(fun p ->
+      List.map (Array_length.method_parameters meth) ~f:(fun p ->
           (Utils.ocaml_parameter_name p.param_name, p))
     in
 
@@ -210,7 +210,7 @@ let generate_signature_content ~ctx ~same_cluster_classes ~current_layer2_module
     List.map
       ~f:(fun p ->
         map_param_sig ~ctx ~same_cluster_classes ~current_layer2_module p)
-      meth.parameters
+      (Array_length.method_parameters meth)
   in
   let return_type =
     let result =

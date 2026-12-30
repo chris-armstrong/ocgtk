@@ -35,18 +35,18 @@ GskComponentTransfer *GskComponentTransfer_copy_from_ml(value val) {
 #if GTK_CHECK_VERSION(4,20,0)
 
 
-CAMLexport CAMLprim value ml_gsk_component_transfer_new_discrete(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gsk_component_transfer_new_discrete(value arg1)
 {
-CAMLparam2(arg1, arg2);
-    int arg2_length = Wosize_val(arg2);
-    float* c_arg2 = (float*)g_malloc(sizeof(float) * arg2_length);
-    for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = Double_array_field(arg2, i);
+CAMLparam1(arg1);
+    int arg1_length = Wosize_val(arg1);
+    float* c_arg1 = (float*)g_malloc(sizeof(float) * arg1_length);
+    for (int i = 0; i < arg1_length; i++) {
+      c_arg1[i] = Double_array_field(arg1, i);
     }
 
-GskComponentTransfer *obj = gsk_component_transfer_new_discrete(arg2_length, c_arg2);
+GskComponentTransfer *obj = gsk_component_transfer_new_discrete(arg1_length, c_arg1);
 
-    g_free(c_arg2);
+    g_free(c_arg1);
 CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
 }
 CAMLexport CAMLprim value ml_gsk_component_transfer_new_gamma(value arg1, value arg2, value arg3)
@@ -81,18 +81,18 @@ GskComponentTransfer *obj = gsk_component_transfer_new_linear(Double_val(arg1), 
 
 CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
 }
-CAMLexport CAMLprim value ml_gsk_component_transfer_new_table(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gsk_component_transfer_new_table(value arg1)
 {
-CAMLparam2(arg1, arg2);
-    int arg2_length = Wosize_val(arg2);
-    float* c_arg2 = (float*)g_malloc(sizeof(float) * arg2_length);
-    for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = Double_array_field(arg2, i);
+CAMLparam1(arg1);
+    int arg1_length = Wosize_val(arg1);
+    float* c_arg1 = (float*)g_malloc(sizeof(float) * arg1_length);
+    for (int i = 0; i < arg1_length; i++) {
+      c_arg1[i] = Double_array_field(arg1, i);
     }
 
-GskComponentTransfer *obj = gsk_component_transfer_new_table(arg2_length, c_arg2);
+GskComponentTransfer *obj = gsk_component_transfer_new_table(arg1_length, c_arg1);
 
-    g_free(c_arg2);
+    g_free(c_arg1);
 CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
 }
 GType gsk_component_transfer_get_type (void);
@@ -107,11 +107,10 @@ CAMLprim value ml_gsk_component_transfer_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_gsk_component_transfer_new_discrete(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gsk_component_transfer_new_discrete(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("ComponentTransfer requires GTK >= 4.20");
 return Val_unit;
 }
@@ -156,11 +155,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_gsk_component_transfer_new_table(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gsk_component_transfer_new_table(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("ComponentTransfer requires GTK >= 4.20");
 return Val_unit;
 }

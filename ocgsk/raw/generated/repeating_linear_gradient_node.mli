@@ -16,7 +16,6 @@ external new_ :
   Ocgraphene_raw.Point.t ->
   Ocgraphene_raw.Point.t ->
   Color_stop.t array ->
-  Gsize.t ->
   t = "ml_gsk_repeating_linear_gradient_node_new"
 (** Creates a [GskRenderNode] that will create a repeating linear gradient from
     the given points and color stops, and render that into the area given by

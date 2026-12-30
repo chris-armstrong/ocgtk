@@ -18,10 +18,9 @@
 #if GLIB_CHECK_VERSION(2,48,0)
 
 
-CAMLexport CAMLprim value ml_g_datagram_based_send_messages_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_g_datagram_based_send_messages(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam1(arg5);
 GError *error = NULL;
     int arg1_length = Wosize_val(arg1);
     GOutputMessage* c_arg1 = (GOutputMessage*)g_malloc(sizeof(GOutputMessage) * arg1_length);
@@ -29,19 +28,14 @@ GError *error = NULL;
       c_arg1[i] = *GOutputMessage_val(Field(arg1, i));
     }
 
-gint result = g_datagram_based_send_messages(GDatagramBased_val(self), c_arg1, arg1_length, Int_val(arg3), Int64_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
+gint result = g_datagram_based_send_messages(GDatagramBased_val(self), c_arg1, arg1_length, Int_val(arg2), Int64_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
     g_free(c_arg1);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
-
-CAMLexport CAMLprim value ml_g_datagram_based_send_messages_bytecode(value * argv, int argn)
-{
-return ml_g_datagram_based_send_messages_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
-CAMLexport CAMLprim value ml_g_datagram_based_receive_messages_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_g_datagram_based_receive_messages(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam1(arg5);
 GError *error = NULL;
     int arg1_length = Wosize_val(arg1);
     GInputMessage* c_arg1 = (GInputMessage*)g_malloc(sizeof(GInputMessage) * arg1_length);
@@ -49,13 +43,9 @@ GError *error = NULL;
       c_arg1[i] = *GInputMessage_val(Field(arg1, i));
     }
 
-gint result = g_datagram_based_receive_messages(GDatagramBased_val(self), c_arg1, arg1_length, Int_val(arg3), Int64_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
+gint result = g_datagram_based_receive_messages(GDatagramBased_val(self), c_arg1, arg1_length, Int_val(arg2), Int64_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
     g_free(c_arg1);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
-
-CAMLexport CAMLprim value ml_g_datagram_based_receive_messages_bytecode(value * argv, int argn)
-{
-return ml_g_datagram_based_receive_messages_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 CAMLexport CAMLprim value ml_gio_datagram_based_from_gobject(value obj)
 {
@@ -84,43 +74,29 @@ CAMLprim value ml_gio_datagram_based_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_g_datagram_based_receive_messages_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_g_datagram_based_receive_messages(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
 (void)arg4;
-(void)arg5;
 caml_failwith("DatagramBased requires GLib >= 2.48");
 return Val_unit;
 }
 
-CAMLexport CAMLprim value ml_g_datagram_based_receive_messages_bytecode(value * argv, int argn)
-{
-return ml_g_datagram_based_receive_messages_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
-}
 
-
-CAMLexport CAMLprim value ml_g_datagram_based_send_messages_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_g_datagram_based_send_messages(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
 (void)arg4;
-(void)arg5;
 caml_failwith("DatagramBased requires GLib >= 2.48");
 return Val_unit;
-}
-
-CAMLexport CAMLprim value ml_g_datagram_based_send_messages_bytecode(value * argv, int argn)
-{
-return ml_g_datagram_based_send_messages_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 CAMLexport CAMLprim value ml_gio_datagram_based_from_gobject(value obj)

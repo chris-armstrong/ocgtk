@@ -136,10 +136,7 @@ let test_array_argument () =
             Pad_action_entry.make ~type_:`BUTTON ~index ~mode:(-1)
               ~label:(fresh "label") ~action_name:(fresh "pad.action"))
       in
-      Pad_controller.set_action_entries controller entries
-        (Array.length entries);
-      (* The stub counts the entries itself. *)
-      Pad_controller.set_action_entries controller entries 1_000_000)
+      Pad_controller.set_action_entries controller entries)
 
 (* ========== Functions that return one ========== *)
 

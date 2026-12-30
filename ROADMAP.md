@@ -29,10 +29,6 @@ Add type mappings for GObject.Value, GObject.Closure, and simple GLib types (Qua
 
 **Plan**: `gir_gen/docs/plans/gobject_glib_type_mappings.md`
 
-### P2. Elide Length-Linked Array Parameters
-
-When GIR marks an array with `length=N`, the OCaml binding should hide the length parameter and compute it from `Array.length` at the C level. Affects the signature of many generated methods.
-
 ### P3. GIR `<constant>` Bindings
 
 2,536 constants across all namespaces (2,287 are GDK key syms). Simple `let` bindings for typed values. Required for `PANGO_SCALE`, `GTK_STYLE_PROVIDER_PRIORITY_*`, and GDK key constants (the latter needed for Milestone 2's keyboard demo).

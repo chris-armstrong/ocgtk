@@ -17,7 +17,7 @@ external new_first : unit -> t = "ml_gtk_tree_path_new_first"
 
     The string representation of this path is “0”. *)
 
-external new_from_indicesv : int array -> Gsize.t -> t
+external new_from_indicesv : int array -> t
   = "ml_gtk_tree_path_new_from_indicesv"
 (** Creates a new path with the given [indices] array of [length]. *)
 
@@ -59,7 +59,7 @@ external is_descendant : t -> t -> bool = "ml_gtk_tree_path_is_descendant"
 external is_ancestor : t -> t -> bool = "ml_gtk_tree_path_is_ancestor"
 (** Returns [true] if [descendant] is a descendant of [path]. *)
 
-external get_indices_with_depth : t -> int array option * int
+external get_indices_with_depth : t -> int array option
   = "ml_gtk_tree_path_get_indices_with_depth"
 (** Returns the current indices of [path].
 

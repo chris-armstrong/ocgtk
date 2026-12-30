@@ -15,7 +15,7 @@ class type color_chooser_t = object
   (** {2:methods Methods} *)
 
   method add_palette :
-    Enums.orientation -> int -> int -> Ocgdk.Raw.Rgb_a.t array option -> unit
+    Enums.orientation -> int -> Ocgdk.Raw.Rgb_a.t array option -> unit
   (** Adds a palette to the color chooser.
 
       If [orientation] is horizontal, the colors are grouped in rows, with
@@ -55,14 +55,9 @@ class color_chooser (obj : Raw.Color_chooser.t) : color_chooser_t =
         ~callback
 
     method add_palette :
-        Enums.orientation ->
-        int ->
-        int ->
-        Ocgdk.Raw.Rgb_a.t array option ->
-        unit =
-      fun orientation colors_per_line n_colors colors ->
-        Raw.Color_chooser.add_palette obj orientation colors_per_line n_colors
-          colors
+        Enums.orientation -> int -> Ocgdk.Raw.Rgb_a.t array option -> unit =
+      fun orientation colors_per_line colors ->
+        Raw.Color_chooser.add_palette obj orientation colors_per_line colors
 
     method get_use_alpha : unit -> bool =
       fun () -> Raw.Color_chooser.get_use_alpha obj

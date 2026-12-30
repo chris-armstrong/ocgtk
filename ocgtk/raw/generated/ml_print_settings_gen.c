@@ -175,9 +175,9 @@ gtk_print_settings_set_page_set(GtkPrintSettings_val(self), GtkPageSet_val(arg1)
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_print_settings_set_page_ranges(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_print_settings_set_page_ranges(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
     int arg1_length = Wosize_val(arg1);
     GtkPageRange* c_arg1 = (GtkPageRange*)g_malloc(sizeof(GtkPageRange) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
@@ -459,11 +459,7 @@ GtkPageRange* result = gtk_print_settings_get_page_ranges(GtkPrintSettings_val(s
       Store_field(ml_result, i, GtkPageRange_copy_to_ml(&result[i]));
     }
     g_free(result);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 CAMLexport CAMLprim value ml_gtk_print_settings_get_output_bin(value self)

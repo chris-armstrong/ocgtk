@@ -32,6 +32,35 @@ class type unix_fd_list_t = object
   (** Gets the length of [list] (ie: the number of file descriptors contained
       within). *)
 
+  method peek_fds : unit -> int array
+  (** Returns the array of file descriptors that is contained in this object.
+
+      After this call, the descriptors remain the property of [list]. The caller
+      must not close them and must not free the array. The array is valid only
+      until [list] is changed in any way.
+
+      If [length] is non-[None] then it is set to the number of file descriptors
+      in the returned array. The returned array is also terminated with -1.
+
+      This function never returns [None]. In case there are no file descriptors
+      contained in [list], an empty array is returned. *)
+
+  method steal_fds : unit -> int array
+  (** Returns the array of file descriptors that is contained in this object.
+
+      After this call, the descriptors are no longer contained in [list].
+      Further calls will return an empty list (unless more descriptors have been
+      added).
+
+      The caller is also responsible for closing all of the file descriptors.
+      The file descriptors in the array are set to close-on-exec.
+
+      If [length] is non-[None] then it is set to the number of file descriptors
+      in the returned array. The returned array is also terminated with -1.
+
+      This function never returns [None]. In case there are no file descriptors
+      contained in [list], an empty array is returned. *)
+
   (** {2:conversions Conversions} *)
 
   method as_unix_fd_list : Raw.Unix_fd_list.t
@@ -47,11 +76,18 @@ class unix_fd_list (obj : Raw.Unix_fd_list.t) : unix_fd_list_t =
       fun index_ -> Raw.Unix_fd_list.get obj index_
 
     method get_length : unit -> int = fun () -> Raw.Unix_fd_list.get_length obj
+
+    method peek_fds : unit -> int array =
+      fun () -> Raw.Unix_fd_list.peek_fds obj
+
+    method steal_fds : unit -> int array =
+      fun () -> Raw.Unix_fd_list.steal_fds obj
+
     method as_unix_fd_list = obj
   end
 
 let new_ () : unix_fd_list_t = new unix_fd_list (Raw.Unix_fd_list.new_ ())
 
-let new_from_array (fds : int array) (n_fds : int) : unix_fd_list_t =
-  let obj_ = Raw.Unix_fd_list.new_from_array fds n_fds in
+let new_from_array (fds : int array) : unix_fd_list_t =
+  let obj_ = Raw.Unix_fd_list.new_from_array fds in
   new unix_fd_list obj_

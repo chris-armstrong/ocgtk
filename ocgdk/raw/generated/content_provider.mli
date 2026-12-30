@@ -29,8 +29,7 @@ external new_for_value : Gobject.Value.t -> t
   = "ml_gdk_content_provider_new_for_value"
 (** Create a content provider that provides the given [value]. *)
 
-external new_union : t array option -> Gsize.t -> t
-  = "ml_gdk_content_provider_new_union"
+external new_union : t array option -> t = "ml_gdk_content_provider_new_union"
 (** Creates a content provider that represents all the given [providers].
 
     Whenever data needs to be written, the union provider will try the given

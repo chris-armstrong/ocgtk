@@ -26,6 +26,19 @@ class type application_command_line_t = object
       object is disposed — so you can omit the call in non-garbage collected
       languages. *)
 
+  method get_arguments : unit -> string array
+  (** Gets the list of arguments that was passed on the command line.
+
+      The strings in the array may contain non-UTF-8 data on UNIX (such as
+      filenames or arguments given in the system locale) but are always in UTF-8
+      on Windows.
+
+      If you wish to use the return value with [GOptionContext], you must use
+      [g_option_context_parse_strv ()].
+
+      The return value is null-terminated and should be freed using
+      [g_strfreev ()]. *)
+
   method get_cwd : unit -> string option
   (** Gets the working directory of the command line invocation. The string may
       contain non-utf8 data.
@@ -152,6 +165,9 @@ class application_command_line (obj : Raw.Application_command_line.t) :
 
     method done_ : unit -> unit =
       fun () -> Raw.Application_command_line.done_ obj
+
+    method get_arguments : unit -> string array =
+      fun () -> Raw.Application_command_line.get_arguments obj
 
     method get_cwd : unit -> string option =
       fun () -> Raw.Application_command_line.get_cwd obj

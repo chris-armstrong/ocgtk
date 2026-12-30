@@ -20,8 +20,7 @@ let expected = [| (0, 2); (4, 6); (9, 9) |]
 let check_pairs = check (array (pair int int))
 
 let test_get_page_ranges () =
-  let ranges, n = Raw.Print_settings.get_page_ranges (make_settings ()) in
-  check int "n_ranges" 3 n;
+  let ranges = Raw.Print_settings.get_page_ranges (make_settings ()) in
   check_pairs "ranges" expected (pairs ranges)
 
 let test_set_page_ranges () =
@@ -29,12 +28,12 @@ let test_set_page_ranges () =
   let ranges =
     Array.map (fun (start, end_) -> Raw.Page_range.make ~start ~end_) expected
   in
-  Raw.Print_settings.set_page_ranges settings ranges (Array.length ranges);
+  Raw.Print_settings.set_page_ranges settings ranges;
   check_pairs "ranges" expected
-    (pairs (fst (Raw.Print_settings.get_page_ranges settings)))
+    (pairs (Raw.Print_settings.get_page_ranges settings))
 
 let test_page_ranges_survive_gc () =
-  let ranges, _ = Raw.Print_settings.get_page_ranges (make_settings ()) in
+  let ranges = Raw.Print_settings.get_page_ranges (make_settings ()) in
   Gc.compact ();
   (* Reuse the memory the stub freed, so that a stale pointer reads something
      else. *)

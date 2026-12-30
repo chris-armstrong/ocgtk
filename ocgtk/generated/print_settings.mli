@@ -93,6 +93,9 @@ class type print_settings_t = object
   method get_output_bin : unit -> string option
   (** Gets the value of [GTK_PRINT_SETTINGS_OUTPUT_BIN]. *)
 
+  method get_page_ranges : unit -> Raw.Page_range.t array
+  (** Gets the value of [GTK_PRINT_SETTINGS_PAGE_RANGES]. *)
+
   method get_page_set : unit -> Enums.pageset
   (** Gets the value of [GTK_PRINT_SETTINGS_PAGE_SET]. *)
 
@@ -200,7 +203,7 @@ class type print_settings_t = object
   method set_output_bin : string -> unit
   (** Sets the value of [GTK_PRINT_SETTINGS_OUTPUT_BIN]. *)
 
-  method set_page_ranges : Raw.Page_range.t array -> int -> unit
+  method set_page_ranges : Raw.Page_range.t array -> unit
   (** Sets the value of [GTK_PRINT_SETTINGS_PAGE_RANGES]. *)
 
   method set_page_set : Enums.pageset -> unit

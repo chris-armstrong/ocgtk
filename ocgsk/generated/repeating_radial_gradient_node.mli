@@ -37,7 +37,6 @@ val new_ :
   float ->
   float ->
   Raw.Color_stop.t array ->
-  Gsize.t ->
   repeating_radial_gradient_node_t
 (** Creates a [GskRenderNode] that draws a repeating radial gradient.
 

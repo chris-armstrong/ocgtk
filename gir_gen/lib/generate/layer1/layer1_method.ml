@@ -6,10 +6,11 @@ open Types
 
 (** Build the OCaml method signature type string *)
 let build_method_signature ~ctx ~class_name (meth : gir_method) =
+  let parameters = Array_length.method_parameters meth in
   let param_types =
     List.filter_map
       ~f:(Layer1_helpers.convert_method_param_to_ocaml_type ~ctx ~class_name)
-      meth.parameters
+      parameters
   in
 
   let ret_type_ocaml =
@@ -22,7 +23,7 @@ let build_method_signature ~ctx ~class_name (meth : gir_method) =
   let out_types =
     List.filter_map
       ~f:(Layer1_helpers.convert_out_param_to_ocaml_type ~ctx ~class_name)
-      meth.parameters
+      parameters
   in
 
   let final_ret_type =

@@ -442,7 +442,7 @@ module rec Layout : sig
       such that the rounded rectangles fully contain the unrounded one (that is,
       passes them as first argument to [Pango.extents_to_pixels]). *)
 
-  external get_log_attrs_readonly : t -> Log_attr.t array * int
+  external get_log_attrs_readonly : t -> Log_attr.t array
     = "ml_pango_layout_get_log_attrs_readonly"
   (** Retrieves an array of logical attributes for each character in the
       [layout].
@@ -457,7 +457,7 @@ module rec Layout : sig
       attributes corresponding to both the position before the first character
       and the position after the last character. *)
 
-  external get_log_attrs : t -> Log_attr.t array * int
+  external get_log_attrs : t -> Log_attr.t array
     = "ml_pango_layout_get_log_attrs"
   (** Retrieves an array of logical attributes for each character in the
       [layout]. *)
@@ -1077,7 +1077,7 @@ end = struct
       such that the rounded rectangles fully contain the unrounded one (that is,
       passes them as first argument to [Pango.extents_to_pixels]). *)
 
-  external get_log_attrs_readonly : t -> Log_attr.t array * int
+  external get_log_attrs_readonly : t -> Log_attr.t array
     = "ml_pango_layout_get_log_attrs_readonly"
   (** Retrieves an array of logical attributes for each character in the
       [layout].
@@ -1092,7 +1092,7 @@ end = struct
       attributes corresponding to both the position before the first character
       and the position after the last character. *)
 
-  external get_log_attrs : t -> Log_attr.t array * int
+  external get_log_attrs : t -> Log_attr.t array
     = "ml_pango_layout_get_log_attrs"
   (** Retrieves an array of logical attributes for each character in the
       [layout]. *)

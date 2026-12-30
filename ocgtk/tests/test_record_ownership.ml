@@ -144,7 +144,7 @@ let test_list_order () =
 let test_borrowed_object_elements () =
   let label = Raw.Label.new_ None in
   let context = Raw.Widget.get_pango_context (label :> Raw.Widget.t) in
-  let count () = snd (Ocpango.Raw.Context.list_families context) in
+  let count () = Array.length (Ocpango.Raw.Context.list_families context) in
   let expected = count () in
   for _ = 1 to 10 do
     ignore (Sys.opaque_identity (Ocpango.Raw.Context.list_families context));

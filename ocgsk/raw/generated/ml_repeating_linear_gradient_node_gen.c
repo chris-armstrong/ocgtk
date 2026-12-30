@@ -16,9 +16,9 @@
 #include "gsk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gsk_repeating_linear_gradient_node_new(value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gsk_repeating_linear_gradient_node_new(value arg1, value arg2, value arg3, value arg4)
 {
-CAMLparam5(arg1, arg2, arg3, arg4, arg5);
+CAMLparam4(arg1, arg2, arg3, arg4);
     int arg4_length = Wosize_val(arg4);
     GskColorStop* c_arg4 = (GskColorStop*)g_malloc(sizeof(GskColorStop) * arg4_length);
     for (int i = 0; i < arg4_length; i++) {

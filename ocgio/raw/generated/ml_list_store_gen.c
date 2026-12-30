@@ -40,9 +40,9 @@ return Val_unit;
 
 #if GLIB_CHECK_VERSION(2,44,0)
 
-CAMLexport CAMLprim value ml_g_list_store_splice(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_g_list_store_splice(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
     int arg3_length = Wosize_val(arg3);
     gpointer* c_arg3 = (gpointer*)g_malloc(sizeof(gpointer) * arg3_length);
     for (int i = 0; i < arg3_length; i++) {
@@ -56,14 +56,13 @@ CAMLreturn(Val_unit);
 
 #else
 
-CAMLexport CAMLprim value ml_g_list_store_splice(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_g_list_store_splice(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
-(void)arg4;
 caml_failwith("ListStore requires GLib >= 2.44");
 return Val_unit;
 }

@@ -25,9 +25,9 @@ gtk_tree_model_unref_node(GtkTreeModel_val(self), GtkTreeIter_val(arg1));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_tree_model_rows_reordered_with_length(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_gtk_tree_model_rows_reordered_with_length(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
     int arg3_length = Wosize_val(arg3);
     int* c_arg3 = (int*)g_malloc(sizeof(int) * arg3_length);
     for (int i = 0; i < arg3_length; i++) {

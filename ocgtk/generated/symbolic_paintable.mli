@@ -31,7 +31,6 @@ class type symbolic_paintable_t = object
     float ->
     float ->
     Ocgdk.Raw.Rgb_a.t array ->
-    Gsize.t ->
     unit
   (** Snapshots the paintable with the given colors.
 

@@ -14,7 +14,6 @@ external new_ :
   Ocgraphene_raw.Point.t ->
   float ->
   Color_stop.t array ->
-  Gsize.t ->
   t = "ml_gsk_conic_gradient_node_new"
 (** Creates a [GskRenderNode] that draws a conic gradient.
 
@@ -31,7 +30,7 @@ external get_n_color_stops : t -> Gsize.t
   = "ml_gsk_conic_gradient_node_get_n_color_stops"
 (** Retrieves the number of color stops in the gradient. *)
 
-external get_color_stops : t -> Color_stop.t array * Gsize.t
+external get_color_stops : t -> Color_stop.t array
   = "ml_gsk_conic_gradient_node_get_color_stops"
 (** Retrieves the color stops in the gradient. *)
 

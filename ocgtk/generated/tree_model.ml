@@ -98,7 +98,7 @@ class type tree_model_t = object
       See [Gtk.TreeModel::row-inserted]. *)
 
   method rows_reordered_with_length :
-    Raw.Tree_path.t -> Raw.Tree_iter.t option -> int array -> int -> unit
+    Raw.Tree_path.t -> Raw.Tree_iter.t option -> int array -> unit
   (** Emits the ::rows-reordered signal on [tree_model].
 
       See [Gtk.TreeModel::rows-reordered].
@@ -169,9 +169,9 @@ class tree_model (obj : Raw.Tree_model.t) : tree_model_t =
       fun path iter -> Raw.Tree_model.row_inserted obj path iter
 
     method rows_reordered_with_length :
-        Raw.Tree_path.t -> Raw.Tree_iter.t option -> int array -> int -> unit =
-      fun path iter new_order length ->
-        Raw.Tree_model.rows_reordered_with_length obj path iter new_order length
+        Raw.Tree_path.t -> Raw.Tree_iter.t option -> int array -> unit =
+      fun path iter new_order ->
+        Raw.Tree_model.rows_reordered_with_length obj path iter new_order
 
     method unref_node : Raw.Tree_iter.t -> unit =
       fun iter -> Raw.Tree_model.unref_node obj iter

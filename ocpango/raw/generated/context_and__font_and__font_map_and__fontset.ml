@@ -106,8 +106,7 @@ module rec Context : sig
   (** Loads the font in one of the fontmaps in the context that is the closest
       match for [desc]. *)
 
-  external list_families :
-    t -> Font_face_and__font_family.Font_family.t array * int
+  external list_families : t -> Font_face_and__font_family.Font_family.t array
     = "ml_pango_context_list_families"
   (** List all families for a context. *)
 
@@ -307,8 +306,7 @@ end = struct
   (** Loads the font in one of the fontmaps in the context that is the closest
       match for [desc]. *)
 
-  external list_families :
-    t -> Font_face_and__font_family.Font_family.t array * int
+  external list_families : t -> Font_face_and__font_family.Font_family.t array
     = "ml_pango_context_list_families"
   (** List all families for a context. *)
 
@@ -606,8 +604,7 @@ and Font_map : sig
     = "ml_pango_font_map_load_font"
   (** Load the font in the fontmap that is the closest match for [desc]. *)
 
-  external list_families :
-    t -> Font_face_and__font_family.Font_family.t array * int
+  external list_families : t -> Font_face_and__font_family.Font_family.t array
     = "ml_pango_font_map_list_families"
   (** List all families for a fontmap.
 
@@ -698,8 +695,7 @@ end = struct
     = "ml_pango_font_map_load_font"
   (** Load the font in the fontmap that is the closest match for [desc]. *)
 
-  external list_families :
-    t -> Font_face_and__font_family.Font_family.t array * int
+  external list_families : t -> Font_face_and__font_family.Font_family.t array
     = "ml_pango_font_map_list_families"
   (** List all families for a fontmap.
 

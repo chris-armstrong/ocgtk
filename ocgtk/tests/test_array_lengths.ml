@@ -1,7 +1,8 @@
-(** Functions that take an array and its length.
+(** Functions that take or return an array and its length.
 
-    C is told the length of the OCaml array, whatever count the caller gives. An
-    array that C expects to have a fixed size must have that size. *)
+    OCaml sees only the array. The stub gives C its length, or uses the length
+    it gets from C. An array that C expects to have a fixed size must have that
+    size. *)
 
 open Alcotest
 open Ocglib
@@ -12,28 +13,35 @@ module Value = Gobject.Value
 
 let require_gtk = Gtk_test_helpers.require_gtk
 
-let test_constructor_ignores_count () =
-  let depth count =
-    Tree_path.new_from_indicesv [| 4; 5 |] (Gsize.of_int count)
-    |> Tree_path.get_depth
-  in
-  check (list int) "depth" [ 2; 2; 2 ] (List.map depth [ 2; 1000; 0 ])
+let test_round_trip () =
+  let path = Tree_path.new_from_indicesv [| 4; 5 |] in
+  check int "depth" 2 (Tree_path.get_depth path);
+  check
+    (option (array int))
+    "indices"
+    (Some [| 4; 5 |])
+    (Tree_path.get_indices_with_depth path)
+
+let test_layer2_result () =
+  let settings = Print_settings.new_ () in
+  settings#set_page_ranges [| Raw.Page_range.make ~start:1 ~end_:3 |];
+  check int "ranges" 1 (Array.length (settings#get_page_ranges ()))
 
 let int_value n =
   let value = Value.create Gobject.Type.int_ in
   Value.set_int value n;
   value
 
-let store () = List_store.newv 1000 [| Gobject.Type.int_; Gobject.Type.int_ |]
+let store () = List_store.newv [| Gobject.Type.int_; Gobject.Type.int_ |]
 
-let test_count_before_array () =
+let test_length_before_array () =
   let model = Raw.Tree_model.from_gobject (store ()) in
   check int "columns" 2 (Raw.Tree_model.get_n_columns model)
 
-let test_arrays_that_share_a_count () =
+let test_arrays_that_share_a_length () =
   let store = store () in
   let insert columns values =
-    ignore (List_store.insert_with_valuesv store 0 columns values 1000)
+    ignore (List_store.insert_with_valuesv store 0 columns values)
   in
   insert [| 0; 1 |] [| int_value 1; int_value 2 |];
   check_raises "too few values"
@@ -71,11 +79,12 @@ let () =
   let case name f = test_case name `Quick (require_gtk f) in
   run "Array lengths"
     [
-      ( "count",
+      ( "length",
         [
-          case "constructor ignores it" test_constructor_ignores_count;
-          case "before its array" test_count_before_array;
-          case "shared by two arrays" test_arrays_that_share_a_count;
+          case "after its array, and as a result" test_round_trip;
+          case "layer 2 result" test_layer2_result;
+          case "before its array" test_length_before_array;
+          case "shared by two arrays" test_arrays_that_share_a_length;
         ] );
       ("fixed size", [ case "must match" test_fixed_size_arrays ]);
     ]

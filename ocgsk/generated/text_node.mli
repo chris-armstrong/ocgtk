@@ -26,6 +26,9 @@ class type text_node_t = object
   method get_font : unit -> Ocpango.Font.font_t
   (** Returns the font used by the text [node]. *)
 
+  method get_glyphs : unit -> Ocpango.Raw.Glyph_info.t array
+  (** Retrieves the glyph information in the [node]. *)
+
   method get_num_glyphs : unit -> int
   (** Retrieves the number of glyphs in the text node. *)
 

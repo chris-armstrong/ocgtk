@@ -16,9 +16,9 @@
 #include "gsk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gsk_container_node_new(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gsk_container_node_new(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
     int arg1_length = Wosize_val(arg1);
     GskRenderNode** c_arg1 = (GskRenderNode**)g_malloc(sizeof(GskRenderNode*) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {

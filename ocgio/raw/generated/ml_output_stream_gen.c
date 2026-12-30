@@ -74,9 +74,9 @@ return Val_unit;
 
 #if GLIB_CHECK_VERSION(2,60,0)
 
-CAMLexport CAMLprim value ml_g_output_stream_writev_all(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_g_output_stream_writev_all(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
     int arg1_length = Wosize_val(arg1);
     GOutputVector* c_arg1 = (GOutputVector*)g_malloc(sizeof(GOutputVector) * arg1_length);
@@ -85,7 +85,7 @@ GError *error = NULL;
     }
 gsize out3;
 
-gboolean result = g_output_stream_writev_all(GOutputStream_val(self), c_arg1, arg1_length, &out3, Option_val(arg3, GCancellable_val, NULL), &error);
+gboolean result = g_output_stream_writev_all(GOutputStream_val(self), c_arg1, arg1_length, &out3, Option_val(arg2, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
@@ -96,13 +96,12 @@ CAMLlocal1(ret);
 
 #else
 
-CAMLexport CAMLprim value ml_g_output_stream_writev_all(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_g_output_stream_writev_all(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 (void)self;
 (void)arg1;
 (void)arg2;
-(void)arg3;
 caml_failwith("OutputStream requires GLib >= 2.60");
 return Val_unit;
 }
@@ -110,9 +109,9 @@ return Val_unit;
 
 #if GLIB_CHECK_VERSION(2,60,0)
 
-CAMLexport CAMLprim value ml_g_output_stream_writev(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_g_output_stream_writev(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
     int arg1_length = Wosize_val(arg1);
     GOutputVector* c_arg1 = (GOutputVector*)g_malloc(sizeof(GOutputVector) * arg1_length);
@@ -121,7 +120,7 @@ GError *error = NULL;
     }
 gsize out3;
 
-gboolean result = g_output_stream_writev(GOutputStream_val(self), c_arg1, arg1_length, &out3, Option_val(arg3, GCancellable_val, NULL), &error);
+gboolean result = g_output_stream_writev(GOutputStream_val(self), c_arg1, arg1_length, &out3, Option_val(arg2, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
@@ -132,13 +131,12 @@ CAMLlocal1(ret);
 
 #else
 
-CAMLexport CAMLprim value ml_g_output_stream_writev(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_g_output_stream_writev(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 (void)self;
 (void)arg1;
 (void)arg2;
-(void)arg3;
 caml_failwith("OutputStream requires GLib >= 2.60");
 return Val_unit;
 }

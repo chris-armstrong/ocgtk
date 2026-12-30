@@ -1,9 +1,8 @@
 (** The lengths that a C function expects of its array parameters.
 
     The C function reads as many elements as it is told there are, so a stub
-    passes the length of the OCaml array and ignores the caller's own count. A
-    function that takes an array of a fixed size is told nothing, so the stub
-    checks the length. *)
+    passes the length of the OCaml array. A function that takes an array of a
+    fixed size is told nothing, so the stub checks the length. *)
 
 type t
 

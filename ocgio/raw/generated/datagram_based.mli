@@ -68,12 +68,9 @@ external send_messages :
   t ->
   Output_message.t array ->
   int ->
-  int ->
   int64 ->
   Cancellable.t option ->
-  (int, GError.t) result
-  = "ml_g_datagram_based_send_messages_bytecode"
-    "ml_g_datagram_based_send_messages_native"
+  (int, GError.t) result = "ml_g_datagram_based_send_messages"
 (** Send one or more data messages from [datagram_based] in one go.
 
     [messages] must point to an array of
@@ -135,12 +132,9 @@ external receive_messages :
   t ->
   Input_message.t array ->
   int ->
-  int ->
   int64 ->
   Cancellable.t option ->
-  (int, GError.t) result
-  = "ml_g_datagram_based_receive_messages_bytecode"
-    "ml_g_datagram_based_receive_messages_native"
+  (int, GError.t) result = "ml_g_datagram_based_receive_messages"
 (** Receive one or more data messages from [datagram_based] in one go.
 
     [messages] must point to an array of

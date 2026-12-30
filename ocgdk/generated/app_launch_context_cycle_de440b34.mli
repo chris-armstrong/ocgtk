@@ -711,6 +711,17 @@ and event_t = object
   method get_event_type : unit -> Enums.eventtype
   (** Retrieves the type of the event. *)
 
+  method get_history : unit -> Raw.Time_coord.t array option
+  (** Retrieves the history of the device that [event] is for, as a list of time
+      and coordinates.
+
+      The history includes positions that are not delivered as separate events
+      to the application because they occurred in the same frame as [event].
+
+      Note that only motion and scroll events record history, and motion events
+      do it only if one of the mouse buttons is down, or the device has a tool.
+  *)
+
   method get_modifier_state : unit -> Enums.modifiertype
   (** Returns the modifier state field of an event. *)
 

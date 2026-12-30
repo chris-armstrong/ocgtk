@@ -34,8 +34,8 @@ class shadow_node (obj : Raw.Shadow_node.t) : shadow_node_t =
     method as_shadow_node = obj
   end
 
-let new_ (child : Render_node.render_node_t) (shadows : Raw.Shadow.t array)
-    (n_shadows : Gsize.t) : shadow_node_t =
+let new_ (child : Render_node.render_node_t) (shadows : Raw.Shadow.t array) :
+    shadow_node_t =
   let child = child#as_render_node in
-  let obj_ = Raw.Shadow_node.new_ child shadows n_shadows in
+  let obj_ = Raw.Shadow_node.new_ child shadows in
   new shadow_node obj_

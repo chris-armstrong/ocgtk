@@ -25,9 +25,9 @@ if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GThemedIcon(obj));
 }
-CAMLexport CAMLprim value ml_g_themed_icon_new_from_names(value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_themed_icon_new_from_names(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
     int arg1_length = Wosize_val(arg1);
     const char** c_arg1 = (const char**)g_malloc(sizeof(const char*) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {

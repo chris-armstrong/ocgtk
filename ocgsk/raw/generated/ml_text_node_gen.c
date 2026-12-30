@@ -74,11 +74,7 @@ const PangoGlyphInfo* result = gsk_text_node_get_glyphs(GskTextNode_val(self), &
     for (int i = 0; i < result_length; i++) {
       Store_field(ml_result, i, PangoGlyphInfo_copy_to_ml(&result[i]));
     }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 CAMLexport CAMLprim value ml_gsk_text_node_get_font(value self)

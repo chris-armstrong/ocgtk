@@ -31,7 +31,7 @@ external get_offset : t -> Ocgraphene_raw.Point.t
 external get_num_glyphs : t -> int = "ml_gsk_text_node_get_num_glyphs"
 (** Retrieves the number of glyphs in the text node. *)
 
-external get_glyphs : t -> Ocpango_raw.Glyph_info.t array * int
+external get_glyphs : t -> Ocpango_raw.Glyph_info.t array
   = "ml_gsk_text_node_get_glyphs"
 (** Retrieves the glyph information in the [node]. *)
 

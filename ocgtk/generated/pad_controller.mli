@@ -24,7 +24,7 @@ class type pad_controller_t = object
       internationalization rules apply. Some windowing systems may be able to
       use those for user feedback. *)
 
-  method set_action_entries : Raw.Pad_action_entry.t array -> int -> unit
+  method set_action_entries : Raw.Pad_action_entry.t array -> unit
   (** A convenience function to add a group of action entries on [controller].
 
       See [Gtk.PadActionEntry] and [Gtk.PadController.set_action]. *)
