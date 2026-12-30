@@ -10,9 +10,9 @@
     Toplevel surfaces are sovereign windows that can be presented to the user in
     various states (maximized, on all workspaces, etc).
 
-    The class built on this module is in {!Ocgdk.Toplevel_layout}. *)
+    Layer 2 code can use {!Ocgdk.Toplevel_layout}, with the same [t]. *)
 
-type t = [ `toplevel_layout ] Gobject.obj
+type t = [ `gdk_toplevel_layout ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_toplevel_layout_get_type"
 

@@ -49,7 +49,7 @@ let build_context ?(cross_references = StringMap.empty)
     bitfields;
     records;
     constants = [];
-    module_groups = Hashtbl.create 0;
+    module_groups = { l1 = Hashtbl.create 0; l2 = Hashtbl.create 0 };
     current_cycle_classes = [];
     cross_references;
     target_library = Raw_library;

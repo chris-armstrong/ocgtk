@@ -3,9 +3,9 @@
 
 (** Bindings for [Device].
 
-    The class built on this module is in {!Occairo.Device}. *)
+    Layer 2 code can use {!Occairo.Device}, with the same [t]. *)
 
-type t = [ `device ] Gobject.obj
+type t = [ `cairo_device ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_device_get_type"
 

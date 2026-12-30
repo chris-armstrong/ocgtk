@@ -1,6 +1,8 @@
 (* GENERATED CODE - DO NOT EDIT *)
-(* Shim module for LayoutIter from cyclic group Layout_and__layout_iter *)
 
-class type layout_iter_t = Layout_and__layout_iter.layout_iter_t
+include Raw.Layout_iter
 
-class layout_iter = Layout_and__layout_iter.layout_iter
+let get_layout self =
+  Option.map
+    (fun ret -> new Layout.layout ret)
+    (Raw.Layout_iter.get_layout self)

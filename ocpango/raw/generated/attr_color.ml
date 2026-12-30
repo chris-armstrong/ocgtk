@@ -4,8 +4,8 @@
 (** The [PangoAttrColor] structure is used to represent attributes that are
     colors.
 
-    The class built on this module is in {!Ocpango.Attr_color}. *)
+    Layer 2 code can use {!Ocpango.Attr_color}, with the same [t]. *)
 
-type t = [ `attr_color ] Gobject.obj
+type t = [ `pango_attr_color ] Gobject.record
 
 (* Methods *)

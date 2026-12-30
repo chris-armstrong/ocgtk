@@ -22,9 +22,8 @@ class texture_node (obj : Raw.Texture_node.t) : texture_node_t =
     method as_texture_node = obj
   end
 
-let new_ (texture : Ocgdk.Texture.texture_t) (bounds : Ocgraphene.Rect.rect_t) :
+let new_ (texture : Ocgdk.Texture.texture_t) (bounds : Ocgraphene.Raw.Rect.t) :
     texture_node_t =
   let texture = texture#as_texture in
-  let bounds = bounds#as_rect in
   let obj_ = Raw.Texture_node.new_ texture bounds in
   new texture_node obj_

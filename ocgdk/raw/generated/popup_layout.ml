@@ -36,9 +36,9 @@
     But you have to be careful avoid changing the size of the popover, or it has
     to be presented again.
 
-    The class built on this module is in {!Ocgdk.Popup_layout}. *)
+    Layer 2 code can use {!Ocgdk.Popup_layout}, with the same [t]. *)
 
-type t = [ `popup_layout ] Gobject.obj
+type t = [ `gdk_popup_layout ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_popup_layout_get_type"
 

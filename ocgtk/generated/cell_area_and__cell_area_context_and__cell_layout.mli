@@ -36,7 +36,7 @@ class type cell_area_t = object
   method activate :
     cell_area_context_t ->
     Widget.widget_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     bool ->
     bool
@@ -48,7 +48,7 @@ class type cell_area_t = object
     Widget.widget_t ->
     Cell_renderer.cell_renderer_t ->
     Ocgdk.Event.event_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     bool
   (** This is used by [GtkCellArea] subclasses when handling events to activate
@@ -116,7 +116,7 @@ class type cell_area_t = object
     cell_area_context_t ->
     Widget.widget_t ->
     Ocgdk.Event.event_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     int
   (** Delegates event handling to a [GtkCellArea]. *)
@@ -194,8 +194,8 @@ class type cell_area_t = object
     cell_area_context_t ->
     Widget.widget_t ->
     Snapshot.snapshot_t ->
-    Ocgdk.Rectangle.rectangle_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     bool ->
     unit

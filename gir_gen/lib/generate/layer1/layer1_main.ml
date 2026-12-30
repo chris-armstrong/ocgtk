@@ -4,9 +4,8 @@ open StdLabels
 open Gen_buffer
 open Types
 
-(** Generate type declaration for the module. Both records and classes are
-    represented as [[ tag... ] Gobject.obj], computed by the caller; we just
-    emit it. *)
+(** Generate type declaration for the module, with the definition computed by
+    {!Layer1_helpers.base_type}. *)
 let generate_type_declaration ~output_mode:_ ~base_type buf : unit =
   bprintf buf "type t = %s\n\n" base_type
 
@@ -59,24 +58,24 @@ let generate_signal_bindings_section ~ctx ~output_mode ~class_name
     (Emitted_members.classified_signals ~ctx signals)
     ~f:(emit_one_signal ~ctx ~output_mode ~class_name buf)
 
+(* [gtype], not [get_type]: entities can have a GIR method or property accessor
+   named [get_type] (e.g. GSocketClient's [type] property getter), so the bare
+   name would collide. Emitted at the top of the module because OCaml
+   implementations are sequential: the signal closure bodies further down
+   reference it. *)
+let generate_gtype_external ~ctx ~class_name buf =
+  bprintf buf
+    "external gtype : unit -> Gobject.Type.t = \"ml_%s_%s_get_type\"\n\n"
+    (Utils.to_snake_case ctx.namespace.namespace_name)
+    (Utils.to_snake_case class_name)
+
 let generate_ml_interface_internal ~ctx ~output_mode ~class_name ~c_type
     ~constructors ~methods ~properties ~base_type ?c_symbol_prefix ~entity_kind
     ?from_gobject_c_name ?(signals = []) ?glib_get_type buf : unit =
   generate_type_declaration ~output_mode ~base_type buf;
-  (match glib_get_type with
-  | Some _ ->
-      (* [gtype], not [get_type]: entities can have a GIR method or property
-         accessor named [get_type] (e.g. GSocketClient's [type] property
-         getter), so the bare name would collide. Emitted at the top of the
-         module because OCaml implementations are sequential: the signal
-         closure bodies further down reference it. Records were previously
-         emitted with a bottom-of-module [get_type] external; they now use
-         the same [gtype] name as classes and interfaces. *)
-      let ns_snake = Utils.to_snake_case ctx.namespace.namespace_name in
-      let class_snake = Utils.to_snake_case class_name in
-      let c_stub = Fmt.str "ml_%s_%s_get_type" ns_snake class_snake in
-      bprintf buf "external gtype : unit -> Gobject.Type.t = \"%s\"\n\n" c_stub
-  | _ -> ());
+  Option.iter
+    (fun _ -> generate_gtype_external ~ctx ~class_name buf)
+    glib_get_type;
   Option.iter (fun c_name ->
       bprintf buf "external from_gobject : 'a Gobject.obj -> t = \"%s\"\n\n"
         c_name)
@@ -94,21 +93,20 @@ let generate_ml_interface ~ctx ~output_mode ~class_name ~class_doc ~c_type
   let ctx = Module_paths.raw_library_ctx ctx in
   let buf = Buffer.create 1024 in
 
-  let class_type_name, base_type =
-    Layer1_helpers.detect_class_hierarchy_names ~ctx ~class_name ~parent_chain
-      ()
+  let base_type =
+    Layer1_helpers.base_type ~ctx ~entity_kind ~class_name ~parent_chain
   in
 
   bprintf buf "(* GENERATED CODE - DO NOT EDIT *)\n";
-  bprintf buf "(* %s: %s *)\n\n" class_type_name class_name;
+  bprintf buf "(* %s: %s *)\n\n" class_name class_name;
 
   (* The blank line makes this a floating module comment. Without it, the
      comment attaches to the first type, odoc no longer shows it as the
      module's synopsis on parent pages, and ocamlformat keeps it there. *)
-  Option.iter (fun doc -> bprintf buf "%s\n\n" (Doc_emit.floating doc))
+  bprintf buf "%s" @@ Doc_emit.floating_item
   @@ Entity_doc.l1_module
        ~refs:(Doc_resolve.env_of_ctx ctx)
-       ~class_name ~class_doc;
+       ~entity_kind ~class_name ~class_doc;
   generate_ml_interface_internal ~ctx ~output_mode ~class_name ~c_type
     ~constructors ~methods ~properties ?c_symbol_prefix ~base_type ~entity_kind
     ?from_gobject_c_name ~signals ?glib_get_type buf;
@@ -165,9 +163,9 @@ let generate_combined_module_entity ~ctx ~output_mode ~entity
     ~parent_chain_for_entity ~index ~from_gobject_c_name_for_entity buf : unit =
   let parent_chain = parent_chain_for_entity entity.name in
   let class_name = entity.name in
-  let _, base_type =
-    Layer1_helpers.detect_class_hierarchy_names ~ctx ~class_name ~parent_chain
-      ()
+  let entity_kind = Filtering.entity_kind_of_entity entity in
+  let base_type =
+    Layer1_helpers.base_type ~ctx ~entity_kind ~class_name ~parent_chain
   in
   let module_name = Utils.module_name_of_class class_name in
   let is_impl =
@@ -183,7 +181,7 @@ let generate_combined_module_entity ~ctx ~output_mode ~entity
     else
       Entity_doc.l1_module
         ~refs:(Doc_resolve.env_of_ctx ctx)
-        ~class_name ~class_doc:entity.doc
+        ~entity_kind ~class_name ~class_doc:entity.doc
   in
 
   format_module_declaration buf ~doc module_name is_start;
@@ -213,7 +211,7 @@ let generate_combined_ml_modules ~ctx ~output_mode ~entities
   (match output_mode with
   | Layer1_helpers.Implementation -> ()
   | Layer1_helpers.Interface ->
-      Option.iter (fun doc -> bprintf buf "%s\n\n" (Doc_emit.floating doc))
+      bprintf buf "%s" @@ Doc_emit.floating_item
       @@ Entity_doc.combined_module ~namespace:ctx.namespace.namespace_name
            ~layer:Entity_doc.Layer1
            ~class_names:(List.map ~f:(fun e -> e.name) entities));
@@ -236,7 +234,7 @@ let generate_combined_ml_modules ~ctx ~output_mode ~entities
    other namespaces and [Raw] refer to; the strengthened signature keeps its
    types equal to the combined module's. *)
 let generate_cycle_member_shim ~output_mode ~refs ~combined_module_name
-    ~member_name ~member_doc =
+    ~entity_kind ~member_name ~member_doc =
   let member =
     combined_module_name ^ "." ^ Utils.module_name_of_class member_name
   in
@@ -247,10 +245,9 @@ let generate_cycle_member_shim ~output_mode ~refs ~combined_module_name
            which the included signature does not carry, so the shim repeats
            it. *)
         let preamble =
-          Entity_doc.l1_module ~refs ~class_name:member_name
+          Entity_doc.l1_module ~refs ~entity_kind ~class_name:member_name
             ~class_doc:member_doc
-          |> Option.fold ~none:"" ~some:(fun doc ->
-              Doc_emit.floating doc ^ "\n\n")
+          |> Doc_emit.floating_item
         in
         Fmt.str "%sinclude module type of struct\n  include %s\nend\n" preamble
           member

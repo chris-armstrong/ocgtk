@@ -3,8 +3,8 @@
 
 (** A location in a parse buffer.
 
-    The class built on this module is in {!Ocgsk.Parse_location}. *)
+    Layer 2 code can use {!Ocgsk.Parse_location}, with the same [t]. *)
 
-type t = [ `parse_location ] Gobject.obj
+type t = [ `gsk_parse_location ] Gobject.record
 
 (* Methods *)

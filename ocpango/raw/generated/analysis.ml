@@ -4,8 +4,8 @@
 (** The [PangoAnalysis] structure stores information about the properties of a
     segment of text.
 
-    The class built on this module is in {!Ocpango.Analysis}. *)
+    Layer 2 code can use {!Ocpango.Analysis}, with the same [t]. *)
 
-type t = [ `analysis ] Gobject.obj
+type t = [ `pango_analysis ] Gobject.record
 
 (* Methods *)

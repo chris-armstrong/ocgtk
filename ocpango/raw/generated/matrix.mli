@@ -11,9 +11,9 @@
     y_device = x_user * matrix->yx + y_user * matrix->yy + matrix->y0;
     ]}
 
-    The class built on this module is in {!Ocpango.Matrix}. *)
+    Layer 2 code can use {!Ocpango.Matrix}, with the same [t]. *)
 
-type t = [ `matrix ] Gobject.obj
+type t = [ `pango_matrix ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_matrix_get_type"
 

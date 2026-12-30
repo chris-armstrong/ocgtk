@@ -3,8 +3,8 @@
 
 (** Bindings for [Simd4X4F].
 
-    The class built on this module is in {!Ocgraphene.Simd4_x4_f}. *)
+    Layer 2 code can use {!Ocgraphene.Simd4_x4_f}, with the same [t]. *)
 
-type t = [ `simd4_x4_f ] Gobject.obj
+type t = [ `graphene_simd4_x4_f ] Gobject.record
 
 (* Methods *)

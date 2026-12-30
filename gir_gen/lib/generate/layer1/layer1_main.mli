@@ -20,6 +20,10 @@ val generate_ml_interface :
 (** Generate a single OCaml interface (.mli) or implementation (.ml) string for
     a GObject class, interface, or record. *)
 
+val generate_gtype_external :
+  ctx:Types.generation_context -> class_name:string -> Buffer.t -> unit
+(** The [external gtype] of an entity registered with the GType system. *)
+
 val generate_combined_ml_modules :
   ctx:Types.generation_context ->
   output_mode:Layer1_helpers.output_mode ->
@@ -35,6 +39,7 @@ val generate_cycle_member_shim :
   output_mode:Layer1_helpers.output_mode ->
   refs:Doc_resolve.env ->
   combined_module_name:string ->
+  entity_kind:Filtering.entity_kind ->
   member_name:string ->
   member_doc:string option ->
   string

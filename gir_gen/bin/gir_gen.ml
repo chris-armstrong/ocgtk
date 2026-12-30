@@ -737,6 +737,18 @@ let generate_ml_interfaces ~ctx ~dirs ~parent_chain entity =
         generate_ml_file ~ctx ~dirs ~kind:Implementation ~parent_chain entity
       end
 
+(* Generate a record's module in the main library *)
+let generate_layer2_record ~ctx ~dirs (entity : Gir_gen_lib.Types.entity) =
+  let open Gir_gen_lib in
+  let path ext =
+    Filename.concat dirs.main_generated
+      (Module_paths.layer2_module_filename entity.name ^ ext)
+  in
+  write_file ~path:(path ".ml")
+    ~content:(Generate.Layer2_record.generate_implementation ~ctx entity);
+  write_file ~path:(path ".mli")
+    ~content:(Generate.Layer2_record.generate_interface ~ctx entity)
+
 (* Generate the layer 2 module (widget.ml) for a class entity *)
 let generate_high_level_class ~ctx ~dirs entity parent_chain =
   let generate_ () =
@@ -784,9 +796,7 @@ let generate_high_level_class ~ctx ~dirs entity parent_chain =
   | Gir_gen_lib.Types.Interface intf ->
       if Gir_gen_lib.Generate.Filtering.should_generate_interface intf then
         generate_ ()
-  | Gir_gen_lib.Types.Record record ->
-      if Gir_gen_lib.Generate.Filtering.should_generate_record record then
-        generate_ ()
+  | Gir_gen_lib.Types.Record _ -> ()
 
 (* Generate combined .ml + .mli for cyclic Layer 1 modules *)
 let generate_combined_ml_files ~ctx ~dirs ~module_group ~parent_chain_for_class
@@ -858,8 +868,9 @@ let generate_cycle_member_shims ~ctx ~dirs ~module_group =
                  ~refs:
                    (Generate.Doc_resolve.env_of_ctx
                       (Module_paths.raw_library_ctx ctx))
-                 ~combined_module_name ~member_name:entity.name
-                 ~member_doc:entity.doc))
+                 ~combined_module_name
+                 ~entity_kind:(Generate.Filtering.entity_kind_of_entity entity)
+                 ~member_name:entity.name ~member_doc:entity.doc))
         [
           (Generate.Ml_interface.Interface, ".mli");
           (Generate.Ml_interface.Implementation, ".ml");
@@ -1116,7 +1127,7 @@ let load_namespace ?filter_classes ~overrides_file ~reference_files gir_file =
 
 (* Write the bindings of a loaded namespace *)
 let generate_namespace ~dirs ~generated_stubs
-    ({ ctx; entities; module_groups = module_groups_list; header_overrides; _ } :
+    ({ ctx; entities; module_groups; header_overrides; _ } :
       Gir_gen_lib.Namespace_loader.t) =
   let classes = ctx.classes in
   let interfaces = ctx.interfaces in
@@ -1260,12 +1271,12 @@ let generate_namespace ~dirs ~generated_stubs
   (* Use the already computed module groups *)
   Fmt.pr "\nUsing computed dependency groups...\n";
   Fmt.pr "Found %d module groups (%d cyclic, %d acyclic)\n"
-    (List.length module_groups_list)
+    (List.length module_groups.l1)
     (List.length
-       (List.filter module_groups_list
+       (List.filter module_groups.l1
           ~f:Gir_gen_lib.Dependency_analysis.is_cyclic_group))
     (List.length
-       (List.filter module_groups_list ~f:(fun g ->
+       (List.filter module_groups.l1 ~f:(fun g ->
             not (Gir_gen_lib.Dependency_analysis.is_cyclic_group g))));
 
   (* Generate Layer 1 files (OCaml interfaces) *)
@@ -1287,9 +1298,9 @@ let generate_namespace ~dirs ~generated_stubs
           generate_combined_ml_files ~ctx ~dirs ~module_group:group
             ~parent_chain_for_class;
           generate_cycle_member_shims ~ctx ~dirs ~module_group:group)
-    module_groups_list;
+    module_groups.l1;
 
-  (* Generate Layer 2 files (high-level wrapper classes) *)
+  (* Generate Layer 2 files: wrapper classes, then a module per record *)
   Fmt.pr "\nGenerating Layer 2 class files...\n";
   List.iter
     ~f:(fun group ->
@@ -1314,7 +1325,11 @@ let generate_namespace ~dirs ~generated_stubs
           List.iter cycle_entities ~f:(fun entity ->
               generate_cyclic_shim_files ~ctx ~dirs ~combined_module_name
                 ~entity))
-    module_groups_list;
+    module_groups.l2;
+  List.iter entities ~f:(fun (entity : entity) ->
+      match entity.kind with
+      | Record _ -> generate_layer2_record ~ctx ~dirs entity
+      | Class _ | Interface _ -> ());
 
   (* ==== MAIN LIBRARY MODULES ==== *)
   let core_modules = core_module_names dirs.raw_core in

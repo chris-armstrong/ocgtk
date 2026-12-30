@@ -151,13 +151,13 @@ and tree_view_t = object
       image is used for a drag icon. *)
 
   method enable_model_drag_dest :
-    Ocgdk.Content_formats.content_formats_t -> Ocgdk.Enums.dragaction -> unit
+    Ocgdk.Raw.Content_formats.t -> Ocgdk.Enums.dragaction -> unit
   (** Turns [tree_view] into a drop destination for automatic DND. Calling this
       method sets [GtkTreeView]:reorderable to [false]. *)
 
   method enable_model_drag_source :
     Ocgdk.Enums.modifiertype ->
-    Ocgdk.Content_formats.content_formats_t ->
+    Ocgdk.Raw.Content_formats.t ->
     Ocgdk.Enums.dragaction ->
     unit
   (** Turns [tree_view] into a drag source for automatic DND. Calling this
@@ -623,20 +623,16 @@ and tree_view (obj : Raw.Tree_view.t) : tree_view_t =
           (Raw.Tree_view.create_row_drag_icon obj path)
 
     method enable_model_drag_dest :
-        Ocgdk.Content_formats.content_formats_t ->
-        Ocgdk.Enums.dragaction ->
-        unit =
+        Ocgdk.Raw.Content_formats.t -> Ocgdk.Enums.dragaction -> unit =
       fun formats actions ->
-        let formats = formats#as_content_formats in
         Raw.Tree_view.enable_model_drag_dest obj formats actions
 
     method enable_model_drag_source :
         Ocgdk.Enums.modifiertype ->
-        Ocgdk.Content_formats.content_formats_t ->
+        Ocgdk.Raw.Content_formats.t ->
         Ocgdk.Enums.dragaction ->
         unit =
       fun start_button_mask formats actions ->
-        let formats = formats#as_content_formats in
         Raw.Tree_view.enable_model_drag_source obj start_button_mask formats
           actions
 
@@ -659,7 +655,8 @@ and tree_view (obj : Raw.Tree_view.t) : tree_view_t =
 
     method get_columns : unit -> Tree_view_column.tree_view_column_t list =
       fun () ->
-        (List.map (fun ret -> new Tree_view_column.tree_view_column ret))
+        List.map
+          (fun ret -> new Tree_view_column.tree_view_column ret)
           (Raw.Tree_view.get_columns obj)
 
     method get_enable_search : unit -> bool =

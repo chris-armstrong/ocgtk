@@ -98,13 +98,13 @@ class type icon_view_t = object
       is used for a drag icon. *)
 
   method enable_model_drag_dest :
-    Ocgdk.Content_formats.content_formats_t -> Ocgdk.Enums.dragaction -> unit
+    Ocgdk.Raw.Content_formats.t -> Ocgdk.Enums.dragaction -> unit
   (** Turns [icon_view] into a drop destination for automatic DND. Calling this
       method sets [GtkIconView]:reorderable to [false]. *)
 
   method enable_model_drag_source :
     Ocgdk.Enums.modifiertype ->
-    Ocgdk.Content_formats.content_formats_t ->
+    Ocgdk.Raw.Content_formats.t ->
     Ocgdk.Enums.dragaction ->
     unit
   (** Turns [icon_view] into a drag source for automatic DND. Calling this
@@ -392,20 +392,16 @@ class icon_view (obj : Raw.Icon_view.t) : icon_view_t =
           (Raw.Icon_view.create_drag_icon obj path)
 
     method enable_model_drag_dest :
-        Ocgdk.Content_formats.content_formats_t ->
-        Ocgdk.Enums.dragaction ->
-        unit =
+        Ocgdk.Raw.Content_formats.t -> Ocgdk.Enums.dragaction -> unit =
       fun formats actions ->
-        let formats = formats#as_content_formats in
         Raw.Icon_view.enable_model_drag_dest obj formats actions
 
     method enable_model_drag_source :
         Ocgdk.Enums.modifiertype ->
-        Ocgdk.Content_formats.content_formats_t ->
+        Ocgdk.Raw.Content_formats.t ->
         Ocgdk.Enums.dragaction ->
         unit =
       fun start_button_mask formats actions ->
-        let formats = formats#as_content_formats in
         Raw.Icon_view.enable_model_drag_source obj start_button_mask formats
           actions
 

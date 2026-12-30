@@ -71,6 +71,31 @@ let test_polymorphic_variant_type () =
   Ml_validation.assert_has_variant_tag type_decl "widget"
 
 (* ========================================================================= *)
+(* Test: Record Type *)
+(* ========================================================================= *)
+
+let test_record_type () =
+  let ml_code =
+    Gir_gen_lib.Generate.Ml_interface.generate_ml_interface
+      ~ctx:(create_test_context ()) ~output_mode:Interface
+      ~class_name:"TextIter" ~class_doc:None ~c_type:"GtkTextIter"
+      ~parent_chain:[] ~constructors:None ~methods:[] ~properties:[]
+      ~entity_kind:Gir_gen_lib.Generate.Filtering.Record ()
+  in
+  let type_decl =
+    Ml_ast_helpers.find_type_declaration_sig
+      (Ml_ast_helpers.parse_interface ml_code)
+      "t"
+    |> Helpers.assert_some_value "t"
+  in
+  Alcotest.(check (option string))
+    "a Gobject.record, not a Gobject.obj, tagged with its namespace"
+    (Some "[ `gtk_text_iter ] Gobject.record")
+    (Option.map
+       (Fmt.str "%a" Ppxlib.Pprintast.core_type)
+       type_decl.ptype_manifest)
+
+(* ========================================================================= *)
 (* Test: Constructor External Declaration *)
 (* ========================================================================= *)
 
@@ -243,6 +268,7 @@ let tests =
       test_abstract_type_in_interface;
     Alcotest.test_case "Polymorphic variant type" `Quick
       test_polymorphic_variant_type;
+    Alcotest.test_case "Record type" `Quick test_record_type;
     Alcotest.test_case "Constructor external declaration" `Quick
       test_constructor_external_declaration;
     Alcotest.test_case "Method with nullable parameter" `Quick

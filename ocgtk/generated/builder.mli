@@ -310,12 +310,12 @@ end
      e.g., “GTK_INPUT_HINT_EMOJI|GTK_INPUT_HINT_LOWERCASE”, or \
      “emoji|lowercase” or 520).\n\
      - colors (in the format understood by \
-     {{!Ocgdk.Rgb_a.class-type-rgb_a_t.method-parse}[Gdk.RGBA.parse]})\n\
+     {{!Ocgdk.Rgb_a.val-parse}[Gdk.RGBA.parse]})\n\
      - transforms (in the format understood by [Gsk.Transform.parse])\n\
      - Pango attribute lists (in the format understood by \
-     {{!Ocpango.Attr_list.class-type-attr_list_t.method-to_string}[Pango.AttrList.to_string]})\n\
+     {{!Ocpango.Attr_list.val-to_string}[Pango.AttrList.to_string]})\n\
      - Pango tab arrays (in the format understood by \
-     {{!Ocpango.Tab_array.class-type-tab_array_t.method-to_string}[Pango.TabArray.to_string]})\n\
+     {{!Ocpango.Tab_array.val-to_string}[Pango.TabArray.to_string]})\n\
      - Pango font descriptions (in the format understood by \
      [Pango.FontDescription.from_string])\n\
      - [GVariant] (in the format understood by [GLib.Variant.parse])\n\
@@ -655,12 +655,12 @@ class builder : Raw.Builder.t -> builder_t
  e.g., “GTK_INPUT_HINT_EMOJI|GTK_INPUT_HINT_LOWERCASE”, or “emoji|lowercase” \
  or 520).\n\
  - colors (in the format understood by \
- {{!Ocgdk.Rgb_a.class-type-rgb_a_t.method-parse}[Gdk.RGBA.parse]})\n\
+ {{!Ocgdk.Rgb_a.val-parse}[Gdk.RGBA.parse]})\n\
  - transforms (in the format understood by [Gsk.Transform.parse])\n\
  - Pango attribute lists (in the format understood by \
- {{!Ocpango.Attr_list.class-type-attr_list_t.method-to_string}[Pango.AttrList.to_string]})\n\
+ {{!Ocpango.Attr_list.val-to_string}[Pango.AttrList.to_string]})\n\
  - Pango tab arrays (in the format understood by \
- {{!Ocpango.Tab_array.class-type-tab_array_t.method-to_string}[Pango.TabArray.to_string]})\n\
+ {{!Ocpango.Tab_array.val-to_string}[Pango.TabArray.to_string]})\n\
  - Pango font descriptions (in the format understood by \
  [Pango.FontDescription.from_string])\n\
  - [GVariant] (in the format understood by [GLib.Variant.parse])\n\

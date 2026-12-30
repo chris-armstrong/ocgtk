@@ -8,8 +8,8 @@
     If [address] is [None] then the message is sent to the default receiver (as
     previously set by {{!Ocgio.Raw.Socket.val-connect}[g_socket_connect ()]}).
 
-    The class built on this module is in {!Ocgio.Output_message}. *)
+    Layer 2 code can use {!Ocgio.Output_message}, with the same [t]. *)
 
-type t = [ `output_message ] Gobject.obj
+type t = [ `gio_output_message ] Gobject.record
 
 (* Methods *)

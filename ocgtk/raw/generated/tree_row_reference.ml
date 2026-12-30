@@ -6,9 +6,9 @@
     new GtkTreeRowReference with
     {{!Ocgtk.Raw.Tree_row_reference.val-new_}[gtk_tree_row_reference_new ()]}.
 
-    The class built on this module is in {!Ocgtk.Tree_row_reference}. *)
+    Layer 2 code can use {!Ocgtk.Tree_row_reference}, with the same [t]. *)
 
-type t = [ `tree_row_reference ] Gobject.obj
+type t = [ `gtk_tree_row_reference ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_tree_row_reference_get_type"
 

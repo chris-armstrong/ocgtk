@@ -3,9 +3,9 @@
 
 (** Bindings for [Surface].
 
-    The class built on this module is in {!Occairo.Surface}. *)
+    Layer 2 code can use {!Occairo.Surface}, with the same [t]. *)
 
-type t = [ `surface ] Gobject.obj
+type t = [ `cairo_surface ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_surface_get_type"
 

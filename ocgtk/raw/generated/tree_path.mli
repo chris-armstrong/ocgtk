@@ -3,9 +3,9 @@
 
 (** An opaque structure representing a path to a row in a model.
 
-    The class built on this module is in {!Ocgtk.Tree_path}. *)
+    Layer 2 code can use {!Ocgtk.Tree_path}, with the same [t]. *)
 
-type t = [ `tree_path ] Gobject.obj
+type t = [ `gtk_tree_path ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_tree_path_get_type"
 

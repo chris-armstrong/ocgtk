@@ -68,12 +68,12 @@ class type cell_renderer_text_t = object
      [GtkCellRenderer],\n\
      on the other hand, sets the horizontal alignment of the whole text."]
 
-  method attributes : Ocpango.Attr_list.attr_list_t
+  method attributes : Ocpango.Raw.Attr_list.t
   (** Get property: [attributes] ([Pango.AttrList]). See
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.attributes.html}upstream
        docs}. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t -> unit
   (** Set property: [attributes] ([Pango.AttrList]). See
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.attributes.html}upstream
        docs}. *)
@@ -83,10 +83,10 @@ class type cell_renderer_text_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.background.html}upstream
        docs}. *)
 
-  method background_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method background_rgba : Ocgdk.Raw.Rgb_a.t
   (** Background color as a [GdkRGBA] *)
 
-  method set_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Background color as a [GdkRGBA] *)
 
   method background_set : bool
@@ -171,12 +171,12 @@ class type cell_renderer_text_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.font.html}upstream
        docs}. *)
 
-  method font_desc : Ocpango.Font_description.font_description_t
+  method font_desc : Ocpango.Raw.Font_description.t
   (** Get property: [font-desc] ([Pango.FontDescription]). See
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.font-desc.html}upstream
        docs}. *)
 
-  method set_font_desc : Ocpango.Font_description.font_description_t -> unit
+  method set_font_desc : Ocpango.Raw.Font_description.t -> unit
   (** Set property: [font-desc] ([Pango.FontDescription]). See
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.font-desc.html}upstream
        docs}. *)
@@ -186,10 +186,10 @@ class type cell_renderer_text_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.foreground.html}upstream
        docs}. *)
 
-  method foreground_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method foreground_rgba : Ocgdk.Raw.Rgb_a.t
   (** Foreground color as a [GdkRGBA] *)
 
-  method set_foreground_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_foreground_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Foreground color as a [GdkRGBA] *)
 
   method foreground_set : bool

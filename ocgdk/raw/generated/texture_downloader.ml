@@ -11,9 +11,9 @@
     formats. Create a [GdkTexture] for the existing format and then download it
     in a different format.
 
-    The class built on this module is in {!Ocgdk.Texture_downloader}. *)
+    Layer 2 code can use {!Ocgdk.Texture_downloader}, with the same [t]. *)
 
-type t = [ `texture_downloader ] Gobject.obj
+type t = [ `gdk_texture_downloader ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_texture_downloader_get_type"
 

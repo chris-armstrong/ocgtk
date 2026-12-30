@@ -9,7 +9,7 @@
 
     The [PangoLayoutIter] structure is opaque, and has no user-visible fields.
 
-    The class built on this module is in {!Ocpango.Layout_iter}. *)
+    Layer 2 code can use {!Ocpango.Layout_iter}, with the same [t]. *)
 
 include module type of struct
   include Layout_and__layout_iter.Layout_iter

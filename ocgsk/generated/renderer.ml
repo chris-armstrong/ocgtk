@@ -27,7 +27,7 @@ class type renderer_t = object
       destroying the renderer. *)
 
   method render :
-    Render_node.render_node_t -> Occairo.Region.region_t option -> unit
+    Render_node.render_node_t -> Occairo.Raw.Region.t option -> unit
   (** Renders the scene graph, described by a tree of [GskRenderNode] instances
       to the renderer's surface, ensuring that the given region gets redrawn.
 
@@ -43,7 +43,7 @@ class type renderer_t = object
 
   method render_texture :
     Render_node.render_node_t ->
-    Ocgraphene.Rect.rect_t option ->
+    Ocgraphene.Raw.Rect.t option ->
     Ocgdk.Texture.texture_t
   (** Renders a scene graph, described by a tree of [GskRenderNode] instances,
       to a texture.
@@ -85,19 +85,17 @@ class renderer (obj : Raw.Renderer.t) : renderer_t =
         Raw.Renderer.realize_for_display obj display
 
     method render :
-        Render_node.render_node_t -> Occairo.Region.region_t option -> unit =
+        Render_node.render_node_t -> Occairo.Raw.Region.t option -> unit =
       fun root region ->
         let root = root#as_render_node in
-        let region = Option.map (fun c -> c#as_region) region in
         Raw.Renderer.render obj root region
 
     method render_texture :
         Render_node.render_node_t ->
-        Ocgraphene.Rect.rect_t option ->
+        Ocgraphene.Raw.Rect.t option ->
         Ocgdk.Texture.texture_t =
       fun root viewport ->
         let root = root#as_render_node in
-        let viewport = Option.map (fun c -> c#as_rect) viewport in
         new Ocgdk.Texture.texture
           (Raw.Renderer.render_texture obj root viewport)
 

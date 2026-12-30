@@ -4,8 +4,8 @@
 (** The [PangoAttrInt] structure is used to represent attributes with an integer
     or enumeration value.
 
-    The class built on this module is in {!Ocpango.Attr_int}. *)
+    Layer 2 code can use {!Ocpango.Attr_int}, with the same [t]. *)
 
-type t = [ `attr_int ] Gobject.obj
+type t = [ `pango_attr_int ] Gobject.record
 
 (* Methods *)

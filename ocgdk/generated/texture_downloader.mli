@@ -1,76 +1,75 @@
+(* GENERATED CODE - DO NOT EDIT *)
+
 (** Used to download the contents of a
     {{!Ocgdk.Texture.class-type-texture_t}[Gdk.Texture]}.
 
-    Its methods, signals and properties are on
-    {!class-type-texture_downloader_t}. Its full description is under
-    {!section-description}. Its constructors are under {!section-constructors}.
-    The functions it is built on are in {!Ocgdk.Raw.Texture_downloader}. *)
-
-(** {1:class Class} *)
-
-(** {b The methods, signals and properties of a [TextureDownloader].}
-
-    Used to download the contents of a
-    {{!Ocgdk.Texture.class-type-texture_t}[Gdk.Texture]}.
-
     It is intended to be created as a short-term object for a single download,
     but can be used for multiple downloads of different textures or with
     different settings.
 
     [GdkTextureDownloader] can be used to convert data between different
     formats. Create a [GdkTexture] for the existing format and then download it
-    in a different format. *)
-class type texture_downloader_t = object
-  (** {2:methods Methods} *)
+    in a different format.
 
-  method get_color_state : unit -> Raw.Color_state.t
-  (** Gets the color state that the data will be downloaded in. *)
+    The same type and functions as {!Ocgdk.Raw.Texture_downloader}, except that
+    objects are passed and returned as layer 2 objects. *)
 
-  method get_format : unit -> Enums.memoryformat
-  (** Gets the format that the data will be downloaded in. *)
+type t = Raw.Texture_downloader.t
 
-  method get_texture : unit -> Texture.texture_t
-  (** Gets the texture that the downloader will download. *)
+external gtype : unit -> Gobject.Type.t = "ml_gdk_texture_downloader_get_type"
 
-  method set_color_state : Raw.Color_state.t -> unit
-  (** Sets the color state the downloader will convert the data to.
-
-      By default, the sRGB colorstate returned by [ColorState.get_srgb] is used.
-  *)
-
-  method set_format : Enums.memoryformat -> unit
-  (** Sets the format the downloader will download.
-
-      By default, GDK_MEMORY_DEFAULT is set. *)
-
-  method set_texture : Texture.texture_t -> unit
-  (** Changes the texture the downloader will download. *)
-
-  (** {2:conversions Conversions} *)
-
-  method as_texture_downloader : Raw.Texture_downloader.t
-end
-
-class texture_downloader : Raw.Texture_downloader.t -> texture_downloader_t
-(** Wraps a raw handle of {!Ocgdk.Raw.Texture_downloader.t}. *)
-
-(** {1:description Description}
-
-    Used to download the contents of a
-    {{!Ocgdk.Texture.class-type-texture_t}[Gdk.Texture]}.
-
-    It is intended to be created as a short-term object for a single download,
-    but can be used for multiple downloads of different textures or with
-    different settings.
-
-    [GdkTextureDownloader] can be used to convert data between different
-    formats. Create a [GdkTexture] for the existing format and then download it
-    in a different format. *)
-
-(** {1:constructors Constructors} *)
-
-val new_ : Texture.texture_t -> texture_downloader_t
+val new_ : Texture.texture_t -> t
 (** Creates a new texture downloader for [texture].
 
     By default, the downloader will convert the data to the default memory
     format, and to the sRGB color state. *)
+
+val set_texture : t -> Texture.texture_t -> unit
+(** Changes the texture the downloader will download. *)
+
+external set_format : t -> Enums.memoryformat -> unit
+  = "ml_gdk_texture_downloader_set_format"
+(** Sets the format the downloader will download.
+
+    By default, GDK_MEMORY_DEFAULT is set. *)
+
+external set_color_state : t -> Raw.Color_state.t -> unit
+  = "ml_gdk_texture_downloader_set_color_state"
+(** Sets the color state the downloader will convert the data to.
+
+    By default, the sRGB colorstate returned by [ColorState.get_srgb] is used.
+*)
+
+val get_texture : t -> Texture.texture_t
+(** Gets the texture that the downloader will download. *)
+
+external get_format : t -> Enums.memoryformat
+  = "ml_gdk_texture_downloader_get_format"
+(** Gets the format that the data will be downloaded in. *)
+
+external get_color_state : t -> Raw.Color_state.t
+  = "ml_gdk_texture_downloader_get_color_state"
+(** Gets the color state that the data will be downloaded in. *)
+
+external download_bytes_with_planes :
+  t -> Glib_bytes.t * Gsize.t array * Gsize.t array
+  = "ml_gdk_texture_downloader_download_bytes_with_planes"
+(** Downloads the given texture pixels into a [GBytes]. The offsets and strides
+    of the resulting buffer will be stored in the respective values.
+
+    If the format does have less than 4 planes, the remaining offsets and
+    strides will be set to [0]. *)
+
+external download_bytes : t -> Glib_bytes.t * Gsize.t
+  = "ml_gdk_texture_downloader_download_bytes"
+(** Downloads the given texture pixels into a [GBytes]. The rowstride will be
+    stored in the stride value.
+
+    This function will abort if it tries to download a large texture and fails
+    to allocate memory. If you think that may happen, you should handle memory
+    allocation yourself and use [Gdk.TextureDownloader.download_into] once
+    allocation succeeded.
+
+    This function cannot be used with a multiplanar format. Use
+    {{!Ocgdk.Texture_downloader.val-download_bytes_with_planes}[Gdk.TextureDownloader.download_bytes_with_planes]}
+    for that purpose. *)

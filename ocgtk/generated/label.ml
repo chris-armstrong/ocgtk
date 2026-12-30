@@ -61,7 +61,7 @@ class type label_t = object
 
   (** {2:methods Methods} *)
 
-  method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option
+  method get_attributes : unit -> Ocpango.Raw.Attr_list.t option
   (** Gets the label's attribute list.
 
       This is the [Pango.AttrList] that was set on the label using
@@ -143,7 +143,7 @@ class type label_t = object
   method get_single_line_mode : unit -> bool
   (** Returns whether the label is in single line mode. *)
 
-  method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option
+  method get_tabs : unit -> Ocpango.Raw.Tab_array.t option
   (** Gets the tab stops for the label.
 
       The returned array will be [None] if “standard” (8-space) tabs are used.
@@ -198,7 +198,7 @@ class type label_t = object
       function has no effect. If [start_offset] or [end_offset] are -1, then the
       end of the label will be substituted. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t option -> unit
   (** Apply attributes to the label text.
 
       The attributes set with this function will be applied and merged with any
@@ -310,7 +310,7 @@ class type label_t = object
   method set_single_line_mode : bool -> unit
   (** Sets whether the label is in single line mode. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t option -> unit
   (** Sets tab stops for the label. *)
 
   method set_text : string -> unit
@@ -400,11 +400,8 @@ class label (obj : Raw.Label.t) : label_t =
     method on_move_cursor ?(after = false) ~callback () =
       Raw.Label.on_move_cursor ~after self#as_label ~callback
 
-    method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Attr_list.attr_list ret)
-          (Raw.Label.get_attributes obj)
+    method get_attributes : unit -> Ocpango.Raw.Attr_list.t option =
+      fun () -> Raw.Label.get_attributes obj
 
     method get_current_uri : unit -> string option =
       fun () -> Raw.Label.get_current_uri obj
@@ -449,11 +446,8 @@ class label (obj : Raw.Label.t) : label_t =
     method get_single_line_mode : unit -> bool =
       fun () -> Raw.Label.get_single_line_mode obj
 
-    method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Tab_array.tab_array ret)
-          (Raw.Label.get_tabs obj)
+    method get_tabs : unit -> Ocpango.Raw.Tab_array.t option =
+      fun () -> Raw.Label.get_tabs obj
 
     method get_text : unit -> string = fun () -> Raw.Label.get_text obj
 
@@ -478,10 +472,8 @@ class label (obj : Raw.Label.t) : label_t =
       fun start_offset end_offset ->
         Raw.Label.select_region obj start_offset end_offset
 
-    method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit =
-      fun attrs ->
-        let attrs = Option.map (fun c -> c#as_attr_list) attrs in
-        Raw.Label.set_attributes obj attrs
+    method set_attributes : Ocpango.Raw.Attr_list.t option -> unit =
+      fun attrs -> Raw.Label.set_attributes obj attrs
 
     method set_ellipsize : Ocpango.Enums.ellipsizemode -> unit =
       fun mode -> Raw.Label.set_ellipsize obj mode
@@ -519,10 +511,8 @@ class label (obj : Raw.Label.t) : label_t =
       fun single_line_mode ->
         Raw.Label.set_single_line_mode obj single_line_mode
 
-    method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit =
-      fun tabs ->
-        let tabs = Option.map (fun c -> c#as_tab_array) tabs in
-        Raw.Label.set_tabs obj tabs
+    method set_tabs : Ocpango.Raw.Tab_array.t option -> unit =
+      fun tabs -> Raw.Label.set_tabs obj tabs
 
     method set_text : string -> unit = fun str -> Raw.Label.set_text obj str
 

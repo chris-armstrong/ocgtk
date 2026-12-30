@@ -3,8 +3,8 @@
 
 (** Bindings for [IOStreamAdapter].
 
-    The class built on this module is in {!Ocgio.Io_stream_adapter}. *)
+    Layer 2 code can use {!Ocgio.Io_stream_adapter}, with the same [t]. *)
 
-type t = [ `io_stream_adapter ] Gobject.obj
+type t = [ `gio_io_stream_adapter ] Gobject.record
 
 (* Methods *)

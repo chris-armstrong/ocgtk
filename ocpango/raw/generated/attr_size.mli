@@ -4,8 +4,8 @@
 (** The [PangoAttrSize] structure is used to represent attributes which set font
     size.
 
-    The class built on this module is in {!Ocpango.Attr_size}. *)
+    Layer 2 code can use {!Ocpango.Attr_size}, with the same [t]. *)
 
-type t = [ `attr_size ] Gobject.obj
+type t = [ `pango_attr_size ] Gobject.record
 
 (* Methods *)

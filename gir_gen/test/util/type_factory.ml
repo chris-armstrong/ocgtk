@@ -396,7 +396,7 @@ let make_generation_context ?(namespace = make_gir_namespace ())
     bitfields;
     records;
     constants;
-    module_groups = module_groups_table;
+    module_groups = { l1 = module_groups_table; l2 = module_groups_table };
     current_cycle_classes;
     cross_references;
     target_library;

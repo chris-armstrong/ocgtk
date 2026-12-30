@@ -4,9 +4,9 @@
 (** A [PangoScriptIter] is used to iterate through a string and identify ranges
     in different scripts.
 
-    The class built on this module is in {!Ocpango.Script_iter}. *)
+    Layer 2 code can use {!Ocpango.Script_iter}, with the same [t]. *)
 
-type t = [ `script_iter ] Gobject.obj
+type t = [ `pango_script_iter ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_script_iter_get_type"
 

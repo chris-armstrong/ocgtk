@@ -25,7 +25,7 @@ let build_context (namespace : Types.gir_namespace)
     bitfields;
     records;
     constants;
-    module_groups = Hashtbl.create 0;
+    module_groups = { l1 = Hashtbl.create 0; l2 = Hashtbl.create 0 };
     current_cycle_classes = [];
     cross_references = Types.StringMap.empty;
     target_library = Types.Raw_library;

@@ -4,8 +4,8 @@
 (** The [PangoAttrFloat] structure is used to represent attributes with a float
     or double value.
 
-    The class built on this module is in {!Ocpango.Attr_float}. *)
+    Layer 2 code can use {!Ocpango.Attr_float}, with the same [t]. *)
 
-type t = [ `attr_float ] Gobject.obj
+type t = [ `pango_attr_float ] Gobject.record
 
 (* Methods *)

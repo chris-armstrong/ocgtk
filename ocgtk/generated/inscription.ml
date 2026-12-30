@@ -4,7 +4,7 @@ class type inscription_t = object
 
   (** {2:methods Methods} *)
 
-  method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option
+  method get_attributes : unit -> Ocpango.Raw.Attr_list.t option
   (** Gets the inscription's attribute list. *)
 
   method get_min_chars : unit -> int
@@ -48,7 +48,7 @@ class type inscription_t = object
 
       See the [Gtk.Inscription:yalign] property. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t option -> unit
   (** Apply attributes to the inscription text.
 
       These attributes will not be evaluated for sizing the inscription. *)
@@ -110,11 +110,8 @@ class inscription (obj : Raw.Inscription.t) : inscription_t =
     inherit
       Accessible_text.accessible_text (Raw.Accessible_text.from_gobject obj)
 
-    method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Attr_list.attr_list ret)
-          (Raw.Inscription.get_attributes obj)
+    method get_attributes : unit -> Ocpango.Raw.Attr_list.t option =
+      fun () -> Raw.Inscription.get_attributes obj
 
     method get_min_chars : unit -> int =
       fun () -> Raw.Inscription.get_min_chars obj
@@ -140,10 +137,8 @@ class inscription (obj : Raw.Inscription.t) : inscription_t =
     method get_xalign : unit -> float = fun () -> Raw.Inscription.get_xalign obj
     method get_yalign : unit -> float = fun () -> Raw.Inscription.get_yalign obj
 
-    method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit =
-      fun attrs ->
-        let attrs = Option.map (fun c -> c#as_attr_list) attrs in
-        Raw.Inscription.set_attributes obj attrs
+    method set_attributes : Ocpango.Raw.Attr_list.t option -> unit =
+      fun attrs -> Raw.Inscription.set_attributes obj attrs
 
     method set_markup : string option -> unit =
       fun markup -> Raw.Inscription.set_markup obj markup

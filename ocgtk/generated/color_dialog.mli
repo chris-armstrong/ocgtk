@@ -25,7 +25,7 @@ class type color_dialog_t = object
   (** {2:methods Methods} *)
 
   method choose_rgba_finish :
-    Ocgio.Async_result.async_result_t -> (Ocgdk.Rgb_a.rgb_a_t, GError.t) result
+    Ocgio.Async_result.async_result_t -> (Ocgdk.Raw.Rgb_a.t, GError.t) result
   (** Finishes the [Gtk.ColorDialog.choose_rgba] call
 
       Note that this function returns a [Gtk.DialogError.DISMISSED] error if the

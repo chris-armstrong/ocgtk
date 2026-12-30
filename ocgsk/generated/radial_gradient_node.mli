@@ -18,7 +18,7 @@ class type radial_gradient_node_t = object
 
   (** {2:methods Methods} *)
 
-  method get_center : unit -> Ocgraphene.Point.point_t
+  method get_center : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the center pointer for the gradient. *)
 
   method get_end : unit -> float
@@ -49,8 +49,8 @@ class radial_gradient_node :
 (** {1:constructors Constructors} *)
 
 val new_ :
-  Ocgraphene.Rect.rect_t ->
-  Ocgraphene.Point.point_t ->
+  Ocgraphene.Raw.Rect.t ->
+  Ocgraphene.Raw.Point.t ->
   float ->
   float ->
   float ->

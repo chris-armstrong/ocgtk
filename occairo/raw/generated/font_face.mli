@@ -3,9 +3,9 @@
 
 (** Bindings for [FontFace].
 
-    The class built on this module is in {!Occairo.Font_face}. *)
+    Layer 2 code can use {!Occairo.Font_face}, with the same [t]. *)
 
-type t = [ `font_face ] Gobject.obj
+type t = [ `cairo_font_face ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_font_face_get_type"
 

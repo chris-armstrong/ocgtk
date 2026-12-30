@@ -691,8 +691,7 @@ and tls_database (obj : Raw.Tls_database.t) : tls_database_t =
         in
         let cancellable = Option.map (fun c -> c#as_cancellable) cancellable in
         Result.map
-          (fun ret ->
-            Option.map (fun ret -> new Tls_certificate.tls_certificate ret) ret)
+          (Option.map (fun ret -> new Tls_certificate.tls_certificate ret))
           (Raw.Tls_database.lookup_certificate_for_handle obj handle interaction
              flags cancellable)
 

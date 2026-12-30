@@ -4,7 +4,8 @@
    accessors a class, interface or record emits, and under which OCaml names.
    The layer 1 and layer 2 emitters take their member lists from here, and
    [Doc_index] builds its member tables from [names], so a doc reference links
-   to a member exactly when the member is emitted.
+   to a member exactly when the member is emitted. A record has no layer 2
+   class: its layer 2 module has the same functions as its layer 1 module.
 
    Members dropped before emission:
    - methods: [Filtering.should_skip_method_binding] at both layers (unknown

@@ -106,7 +106,7 @@ class type popover_t = object
       These values are used when preparing the [Gdk.PopupLayout] for positioning
       the popover. *)
 
-  method set_pointing_to : Ocgdk.Rectangle.rectangle_t option -> unit
+  method set_pointing_to : Ocgdk.Raw.Rectangle.t option -> unit
   (** Sets the rectangle that [popover] points to.
 
       This is in the coordinate space of the [popover] parent. *)

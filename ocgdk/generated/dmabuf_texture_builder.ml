@@ -37,7 +37,7 @@ class type dmabuf_texture_builder_t = object
   method get_stride : int -> int
   (** Gets the stride value for a plane. *)
 
-  method get_update_region : unit -> Occairo.Region.region_t option
+  method get_update_region : unit -> Occairo.Raw.Region.t option
   (** Gets the region previously set via
       [gdk_dmabuf_texture_builder_set_update_region ()] or [None] if none was
       set. *)
@@ -99,7 +99,7 @@ class type dmabuf_texture_builder_t = object
       The stride must be set for all planes before calling
       [Gdk.DmabufTextureBuilder.build]. *)
 
-  method set_update_region : Occairo.Region.region_t option -> unit
+  method set_update_region : Occairo.Raw.Region.t option -> unit
   (** Sets the region to be updated by this texture. Together with
       [Gdk.DmabufTextureBuilder:update-texture] this describes an update of a
       previous texture.
@@ -160,11 +160,8 @@ class dmabuf_texture_builder (obj : Raw.Dmabuf_texture_builder.t) :
     method get_stride : int -> int =
       fun plane -> Raw.Dmabuf_texture_builder.get_stride obj plane
 
-    method get_update_region : unit -> Occairo.Region.region_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Occairo.Region.region ret)
-          (Raw.Dmabuf_texture_builder.get_update_region obj)
+    method get_update_region : unit -> Occairo.Raw.Region.t option =
+      fun () -> Raw.Dmabuf_texture_builder.get_update_region obj
 
     method get_update_texture : unit -> Texture.texture_t option =
       fun () ->
@@ -209,10 +206,8 @@ class dmabuf_texture_builder (obj : Raw.Dmabuf_texture_builder.t) :
     method set_stride : int -> int -> unit =
       fun plane stride -> Raw.Dmabuf_texture_builder.set_stride obj plane stride
 
-    method set_update_region : Occairo.Region.region_t option -> unit =
-      fun region ->
-        let region = Option.map (fun c -> c#as_region) region in
-        Raw.Dmabuf_texture_builder.set_update_region obj region
+    method set_update_region : Occairo.Raw.Region.t option -> unit =
+      fun region -> Raw.Dmabuf_texture_builder.set_update_region obj region
 
     method set_update_texture : Texture.texture_t option -> unit =
       fun texture ->

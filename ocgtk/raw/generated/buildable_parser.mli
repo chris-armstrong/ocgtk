@@ -3,8 +3,8 @@
 
 (** A sub-parser for [GtkBuildable] implementations.
 
-    The class built on this module is in {!Ocgtk.Buildable_parser}. *)
+    Layer 2 code can use {!Ocgtk.Buildable_parser}, with the same [t]. *)
 
-type t = [ `buildable_parser ] Gobject.obj
+type t = [ `gtk_buildable_parser ] Gobject.record
 
 (* Methods *)

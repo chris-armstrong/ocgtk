@@ -5,9 +5,9 @@
 
     Each side can have a different width.
 
-    The class built on this module is in {!Ocgtk.Border}. *)
+    Layer 2 code can use {!Ocgtk.Border}, with the same [t]. *)
 
-type t = [ `border ] Gobject.obj
+type t = [ `gtk_border ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_border_get_type"
 

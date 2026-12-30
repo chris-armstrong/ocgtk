@@ -15,7 +15,7 @@ class type color_dialog_button_t = object
   method get_dialog : unit -> Color_dialog.color_dialog_t option
   (** Returns the [GtkColorDialog] of [self]. *)
 
-  method get_rgba : unit -> Ocgdk.Rgb_a.rgb_a_t
+  method get_rgba : unit -> Ocgdk.Raw.Rgb_a.t
   [@@ocaml.doc
     "Returns the color of the button.\n\n\
      This function is what should be used to obtain\n\
@@ -26,7 +26,7 @@ class type color_dialog_button_t = object
   (** Sets a [GtkColorDialog] object to use for creating the color chooser
       dialog that is presented when the user clicks the button. *)
 
-  method set_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Sets the color of the button. *)
 
   (** {2:conversions Conversions} *)
@@ -50,18 +50,16 @@ class color_dialog_button (obj : Raw.Color_dialog_button.t) :
           (fun ret -> new Color_dialog.color_dialog ret)
           (Raw.Color_dialog_button.get_dialog obj)
 
-    method get_rgba : unit -> Ocgdk.Rgb_a.rgb_a_t =
-      fun () -> new Ocgdk.Rgb_a.rgb_a (Raw.Color_dialog_button.get_rgba obj)
+    method get_rgba : unit -> Ocgdk.Raw.Rgb_a.t =
+      fun () -> Raw.Color_dialog_button.get_rgba obj
 
     method set_dialog : Color_dialog.color_dialog_t -> unit =
       fun dialog ->
         let dialog = dialog#as_color_dialog in
         Raw.Color_dialog_button.set_dialog obj dialog
 
-    method set_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun color ->
-        let color = color#as_rgb_a in
-        Raw.Color_dialog_button.set_rgba obj color
+    method set_rgba : Ocgdk.Raw.Rgb_a.t -> unit =
+      fun color -> Raw.Color_dialog_button.set_rgba obj color
 
     method as_color_dialog_button = obj
   end

@@ -13,9 +13,9 @@
     print setup and copy them to the PrintDialog if they want to keep using
     them.
 
-    The class built on this module is in {!Ocgtk.Print_setup}. *)
+    Layer 2 code can use {!Ocgtk.Print_setup}, with the same [t]. *)
 
-type t = [ `print_setup ] Gobject.obj
+type t = [ `gtk_print_setup ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_print_setup_get_type"
 

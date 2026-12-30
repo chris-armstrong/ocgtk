@@ -3,9 +3,9 @@
 
 (** A point with two coordinates.
 
-    The class built on this module is in {!Ocgraphene.Point}. *)
+    Layer 2 code can use {!Ocgraphene.Point}, with the same [t]. *)
 
-type t = [ `point ] Gobject.obj
+type t = [ `graphene_point ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_point_get_type"
 

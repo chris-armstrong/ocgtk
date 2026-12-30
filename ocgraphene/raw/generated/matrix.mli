@@ -6,7 +6,7 @@
     The contents of the #graphene_matrix_t structure are private and should
     never be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Matrix}. *)
+    Layer 2 code can use {!Ocgraphene.Matrix}, with the same [t]. *)
 
 include module type of struct
   include

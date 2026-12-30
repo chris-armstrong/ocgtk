@@ -44,37 +44,92 @@ let resolve_layer2_class_name ~ctx ~current_layer2_module ~(gir_type : gir_type)
   find_layer2_class_for_type ~ctx gir_type
   |> Option.map (qualify_layer2_class_name ~current_layer2_module)
 
+type container = Bare | List_of | Array_of
+
+type object_value = {
+  class_type : string;
+  class_name : string;
+  accessor : string;
+  container : container;
+  nullable : bool;
+}
+
+let object_value ~ctx ~current_layer2_module ~nullable (gir_type : gir_type) =
+  let container, element_type =
+    match gir_type.array with
+    | None -> (Bare, gir_type)
+    | Some { element_type; _ } when Gir_type_pred.is_list gir_type ->
+        (List_of, element_type)
+    | Some { element_type; _ } -> (Array_of, element_type)
+  in
+  find_layer2_class_for_type ~ctx element_type
+  |> Option.map (fun lc ->
+      {
+        class_type = qualify_layer2_class_type ~current_layer2_module lc;
+        class_name = qualify_layer2_class_name ~current_layer2_module lc;
+        accessor = lc.class_layer1_accessor;
+        container;
+        nullable;
+      })
+
+let class_object_value ~ctx ~current_layer2_module ~nullable gir_type =
+  match object_value ~ctx ~current_layer2_module ~nullable gir_type with
+  | Some { container = Array_of; _ } | None -> None
+  | Some { container = Bare | List_of; _ } as value -> value
+
+let object_type { class_type; container; nullable; _ } =
+  let contained =
+    match container with
+    | Bare -> class_type
+    | List_of -> class_type ^ " list"
+    | Array_of -> class_type ^ " array"
+  in
+  if nullable then contained ^ " option" else contained
+
+(* The function that applies [convert] to each object of a value *)
+let mapper { container; nullable; _ } ~convert =
+  let contained =
+    match container with
+    | Bare -> convert
+    | List_of -> Fmt.str "List.map (%s)" convert
+    | Array_of -> Fmt.str "Array.map (%s)" convert
+  in
+  if nullable then Fmt.str "Option.map (%s)" contained else contained
+
+let to_layer1 value expr =
+  match value with
+  | { container = Bare; nullable = false; accessor; _ } ->
+      Fmt.str "%s#%s" expr accessor
+  | { accessor; _ } ->
+      Fmt.str "%s %s"
+        (mapper value ~convert:(Fmt.str "fun c -> c#%s" accessor))
+        expr
+
+let to_layer2 ~throws value expr =
+  match value with
+  | { container = Bare; nullable = false; class_name; _ } when not throws ->
+      Fmt.str "new %s (%s)" class_name expr
+  | { class_name; _ } ->
+      let mapper =
+        mapper value ~convert:(Fmt.str "fun ret -> new %s ret" class_name)
+      in
+      if throws then Fmt.str "Result.map (%s) (%s)" mapper expr
+      else Fmt.str "%s (%s)" mapper expr
+
 (** Resolve a GIR type to its OCaml type string. Returns the OCaml type
     representation with proper nullable handling. Returns None if no type
     mapping exists. *)
 let resolve_ocaml_type ~ctx ~current_layer2_module ~(gir_type : gir_type) =
-  let qualify = qualify_layer2_class_type ~current_layer2_module in
-  let list_l2_type =
-    if Gir_type_pred.is_list gir_type then
-      match gir_type.array with
-      | Some arr -> (
-          match find_layer2_class_for_type ~ctx arr.element_type with
-          | Some lc -> Some (qualify lc ^ " list")
-          | None -> None)
-      | None -> None
-    else None
-  in
-  let base_type =
-    match list_l2_type with
-    | Some t -> Some t
-    | None -> (
-        match find_layer2_class_for_type ~ctx gir_type with
-        | Some lc -> Some (qualify lc)
-        | None -> (
-            match
-              Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type
-            with
-            | Some mapping -> Some mapping.ocaml_type
-            | None -> None))
-  in
-  match base_type with
-  | Some base when gir_type.nullable -> Some (base ^ " option")
-  | _ -> base_type
+  match
+    class_object_value ~ctx ~current_layer2_module ~nullable:gir_type.nullable
+      gir_type
+  with
+  | Some value -> Some (object_type value)
+  | None ->
+      Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type
+      |> Option.map (fun mapping ->
+          if gir_type.nullable then mapping.ocaml_type ^ " option"
+          else mapping.ocaml_type)
 
 let map_param_sig ~ctx ~same_cluster_classes:_ ~current_layer2_module p =
   (* Regular type *)

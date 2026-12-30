@@ -3,9 +3,9 @@
 
 (** An opaque type representing a list of files.
 
-    The class built on this module is in {!Ocgdk.File_list}. *)
+    Layer 2 code can use {!Ocgdk.File_list}, with the same [t]. *)
 
-type t = [ `file_list ] Gobject.obj
+type t = [ `gdk_file_list ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_file_list_get_type"
 

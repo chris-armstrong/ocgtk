@@ -11,9 +11,9 @@
     style change, the range of the current style segment and the attributes
     currently in effect can be queried.
 
-    The class built on this module is in {!Ocpango.Attr_iterator}. *)
+    Layer 2 code can use {!Ocpango.Attr_iterator}, with the same [t]. *)
 
-type t = [ `attr_iterator ] Gobject.obj
+type t = [ `pango_attr_iterator ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_attr_iterator_get_type"
 

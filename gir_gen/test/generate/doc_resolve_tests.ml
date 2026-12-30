@@ -149,9 +149,9 @@ let test_interface_from_both_layers () =
   check_links ~refs:l1 "layer 1" "[iface@Gtk.Actionable]"
     "{{!Ocgtk.Raw.Actionable}[Gtk.Actionable]}"
 
-let test_record_links_like_a_class () =
-  check_links ~refs:l2 "a record has a class type" "[struct@Gtk.TextIter]"
-    "{{!Ocgtk.Text_iter.class-type-text_iter_t}[Gtk.TextIter]}";
+let test_record_links_its_module () =
+  check_links ~refs:l2 "a record has no class type" "[struct@Gtk.TextIter]"
+    "{{!Ocgtk.Text_iter}[Gtk.TextIter]}";
   check_links ~refs:l1 "and a layer 1 module" "[struct@Gtk.TextIter]"
     "{{!Ocgtk.Raw.Text_iter}[Gtk.TextIter]}"
 
@@ -186,6 +186,29 @@ let test_method_from_both_layers () =
     "{{!Ocgtk.Button.class-type-button_t.method-set_label}[Gtk.Button.set_label]}";
   check_links ~refs:l1 "layer 1: the external" "[method@Gtk.Button.set_label]"
     "{{!Ocgtk.Raw.Button.val-set_label}[Gtk.Button.set_label]}"
+
+let test_record_method_from_both_layers () =
+  let ctx = Member_fixture.ctx () in
+  let record =
+    make_gir_record ~record_name:"TextIter" ~c_type:"GtkTextIter"
+      ~methods:
+        [
+          make_void_method ~method_name:"set_line"
+            ~c_identifier:"gtk_text_iter_set_line" ();
+        ]
+      ()
+  in
+  let index =
+    Doc_index.with_members
+      ~ctx:{ ctx with records = [ record ]; doc_index = index }
+      [ Types.entity_of_record record ]
+  in
+  check_links ~refs:{ l2 with index } "layer 2: the module's function"
+    "[method@Gtk.TextIter.set_line]"
+    "{{!Ocgtk.Text_iter.val-set_line}[Gtk.TextIter.set_line]}";
+  check_links ~refs:{ l1 with index } "layer 1: the external"
+    "[method@Gtk.TextIter.set_line]"
+    "{{!Ocgtk.Raw.Text_iter.val-set_line}[Gtk.TextIter.set_line]}"
 
 let test_filtered_method () =
   List.iter
@@ -506,7 +529,10 @@ let tests =
   [
     ("class from both layers", `Quick, test_class_from_both_layers);
     ("interface from both layers", `Quick, test_interface_from_both_layers);
-    ("record links like a class", `Quick, test_record_links_like_a_class);
+    ( "record method from both layers",
+      `Quick,
+      test_record_method_from_both_layers );
+    ("record links its module", `Quick, test_record_links_its_module);
     ("enum and flags from both layers", `Quick, test_enum_same_from_both_layers);
     ("constant from both layers", `Quick, test_constant_same_from_both_layers);
     ( "type fragment takes its kind from the index",

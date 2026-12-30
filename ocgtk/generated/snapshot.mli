@@ -34,19 +34,16 @@ class type snapshot_t = object
   (** {2:methods Methods} *)
 
   method append_border :
-    Ocgsk.Rounded_rect.rounded_rect_t ->
-    float array ->
-    Ocgdk.Raw.Rgb_a.t array ->
-    unit
+    Ocgsk.Raw.Rounded_rect.t -> float array -> Ocgdk.Raw.Rgb_a.t array -> unit
   (** Appends a stroked border rectangle inside the given [outline].
 
       The four sides of the border can have different widths and colors. *)
 
-  method append_cairo : Ocgraphene.Rect.rect_t -> Occairo.Context.context_t
+  method append_cairo : Ocgraphene.Raw.Rect.t -> Occairo.Raw.Context.t
   (** Creates a new [Gsk.CairoNode] and appends it to the current render node of
       [snapshot], without changing the current node. *)
 
-  method append_color : Ocgdk.Rgb_a.rgb_a_t -> Ocgraphene.Rect.rect_t -> unit
+  method append_color : Ocgdk.Raw.Rgb_a.t -> Ocgraphene.Raw.Rect.t -> unit
   (** Creates a new render node drawing the [color] into the given [bounds] and
       appends it to the current render node of [snapshot].
 
@@ -54,8 +51,8 @@ class type snapshot_t = object
   *)
 
   method append_conic_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
     float ->
     Ocgsk.Raw.Color_stop.t array ->
     Gsize.t ->
@@ -63,15 +60,15 @@ class type snapshot_t = object
   (** Appends a conic gradient node with the given stops to [snapshot]. *)
 
   method append_fill :
-    Ocgsk.Path.path_t -> Ocgsk.Enums.fillrule -> Ocgdk.Rgb_a.rgb_a_t -> unit
+    Ocgsk.Raw.Path.t -> Ocgsk.Enums.fillrule -> Ocgdk.Raw.Rgb_a.t -> unit
   (** A convenience method to fill a path with a color.
 
       See [Gtk.Snapshot.push_fill] if you need to fill a path with more complex
       content than a color. *)
 
   method append_inset_shadow :
-    Ocgsk.Rounded_rect.rounded_rect_t ->
-    Ocgdk.Rgb_a.rgb_a_t ->
+    Ocgsk.Raw.Rounded_rect.t ->
+    Ocgdk.Raw.Rgb_a.t ->
     float ->
     float ->
     float ->
@@ -79,7 +76,7 @@ class type snapshot_t = object
     unit
   (** Appends an inset shadow into the box given by [outline]. *)
 
-  method append_layout : Ocpango.Layout.layout_t -> Ocgdk.Rgb_a.rgb_a_t -> unit
+  method append_layout : Ocpango.Layout.layout_t -> Ocgdk.Raw.Rgb_a.t -> unit
   (** Creates render nodes for rendering [layout] in the given foregound [color]
       and appends them to the current node of [snapshot] without changing the
       current node. The current theme's foreground color for a widget can be
@@ -89,9 +86,9 @@ class type snapshot_t = object
       may not be added to the [snapshot]. *)
 
   method append_linear_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
+    Ocgraphene.Raw.Point.t ->
     Ocgsk.Raw.Color_stop.t array ->
     Gsize.t ->
     unit
@@ -105,8 +102,8 @@ class type snapshot_t = object
       initial node. *)
 
   method append_outset_shadow :
-    Ocgsk.Rounded_rect.rounded_rect_t ->
-    Ocgdk.Rgb_a.rgb_a_t ->
+    Ocgsk.Raw.Rounded_rect.t ->
+    Ocgdk.Raw.Rgb_a.t ->
     float ->
     float ->
     float ->
@@ -115,8 +112,8 @@ class type snapshot_t = object
   (** Appends an outset shadow node around the box given by [outline]. *)
 
   method append_radial_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
     float ->
     float ->
     float ->
@@ -127,9 +124,9 @@ class type snapshot_t = object
   (** Appends a radial gradient node with the given stops to [snapshot]. *)
 
   method append_repeating_linear_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
+    Ocgraphene.Raw.Point.t ->
     Ocgsk.Raw.Color_stop.t array ->
     Gsize.t ->
     unit
@@ -137,8 +134,8 @@ class type snapshot_t = object
       [snapshot]. *)
 
   method append_repeating_radial_gradient :
-    Ocgraphene.Rect.rect_t ->
-    Ocgraphene.Point.point_t ->
+    Ocgraphene.Raw.Rect.t ->
+    Ocgraphene.Raw.Point.t ->
     float ->
     float ->
     float ->
@@ -152,7 +149,7 @@ class type snapshot_t = object
   method append_scaled_texture :
     Ocgdk.Texture.texture_t ->
     Ocgsk.Enums.scalingfilter ->
-    Ocgraphene.Rect.rect_t ->
+    Ocgraphene.Raw.Rect.t ->
     unit
   (** Creates a new render node drawing the [texture] into the given [bounds]
       and appends it to the current render node of [snapshot].
@@ -161,14 +158,14 @@ class type snapshot_t = object
       control about how the filter that is used when scaling. *)
 
   method append_stroke :
-    Ocgsk.Path.path_t -> Ocgsk.Stroke.stroke_t -> Ocgdk.Rgb_a.rgb_a_t -> unit
+    Ocgsk.Raw.Path.t -> Ocgsk.Raw.Stroke.t -> Ocgdk.Raw.Rgb_a.t -> unit
   (** A convenience method to stroke a path with a color.
 
       See [Gtk.Snapshot.push_stroke] if you need to stroke a path with more
       complex content than a color. *)
 
   method append_texture :
-    Ocgdk.Texture.texture_t -> Ocgraphene.Rect.rect_t -> unit
+    Ocgdk.Texture.texture_t -> Ocgraphene.Raw.Rect.t -> unit
   (** Creates a new render node drawing the [texture] into the given [bounds]
       and appends it to the current render node of [snapshot].
 
@@ -207,13 +204,13 @@ class type snapshot_t = object
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
-  method push_clip : Ocgraphene.Rect.rect_t -> unit
+  method push_clip : Ocgraphene.Raw.Rect.t -> unit
   (** Clips an image to a rectangle.
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
   method push_color_matrix :
-    Ocgraphene.Matrix.matrix_t -> Ocgraphene.Vec4.vec4_t -> unit
+    Ocgraphene.Raw.Matrix.t -> Ocgraphene.Raw.Vec4.t -> unit
   (** Modifies the colors of an image by applying an affine transformation in
       RGB space.
 
@@ -227,10 +224,10 @@ class type snapshot_t = object
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
   method push_component_transfer :
-    Ocgsk.Component_transfer.component_transfer_t ->
-    Ocgsk.Component_transfer.component_transfer_t ->
-    Ocgsk.Component_transfer.component_transfer_t ->
-    Ocgsk.Component_transfer.component_transfer_t ->
+    Ocgsk.Raw.Component_transfer.t ->
+    Ocgsk.Raw.Component_transfer.t ->
+    Ocgsk.Raw.Component_transfer.t ->
+    Ocgsk.Raw.Component_transfer.t ->
     unit
   (** Modifies the colors of an image by applying a transfer function for each
       component.
@@ -250,7 +247,7 @@ class type snapshot_t = object
       Calling this function requires two subsequent calls to [Gtk.Snapshot.pop].
   *)
 
-  method push_fill : Ocgsk.Path.path_t -> Ocgsk.Enums.fillrule -> unit
+  method push_fill : Ocgsk.Raw.Path.t -> Ocgsk.Enums.fillrule -> unit
   (** Fills the area given by [path] and [fill_rule] with an image and discards
       everything outside of it.
 
@@ -261,10 +258,7 @@ class type snapshot_t = object
   *)
 
   method push_gl_shader :
-    Ocgsk.Gl_shader.gl_shader_t ->
-    Ocgraphene.Rect.rect_t ->
-    Glib_bytes.t ->
-    unit
+    Ocgsk.Gl_shader.gl_shader_t -> Ocgraphene.Raw.Rect.t -> Glib_bytes.t -> unit
   (** Push a [Gsk.GLShaderNode].
 
       The node uses the given [Gsk.GLShader] and uniform values Additionally
@@ -314,12 +308,12 @@ class type snapshot_t = object
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
   method push_repeat :
-    Ocgraphene.Rect.rect_t -> Ocgraphene.Rect.rect_t option -> unit
+    Ocgraphene.Raw.Rect.t -> Ocgraphene.Raw.Rect.t option -> unit
   (** Creates a node that repeats the child node.
 
       The child is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
-  method push_rounded_clip : Ocgsk.Rounded_rect.rounded_rect_t -> unit
+  method push_rounded_clip : Ocgsk.Raw.Rounded_rect.t -> unit
   (** Clips an image to a rounded rectangle.
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
@@ -329,7 +323,7 @@ class type snapshot_t = object
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
-  method push_stroke : Ocgsk.Path.path_t -> Ocgsk.Stroke.stroke_t -> unit
+  method push_stroke : Ocgsk.Raw.Path.t -> Ocgsk.Raw.Stroke.t -> unit
   (** Strokes the given [path] with the attributes given by [stroke] and an
       image.
 
@@ -392,7 +386,7 @@ class type snapshot_t = object
       To rotate around axes other than the Z axis, use
       [Gsk.Transform.rotate_3d]. *)
 
-  method rotate_3d : float -> Ocgraphene.Vec3.vec3_t -> unit
+  method rotate_3d : float -> Ocgraphene.Raw.Vec3.t -> unit
   (** Rotates [snapshot]'s coordinate system by [angle] degrees around [axis].
 
       For a rotation in 2D space, use [Gsk.Transform.rotate]. *)
@@ -431,7 +425,7 @@ class type snapshot_t = object
       [GObject.Object.unref]. *)
 
   method to_paintable :
-    Ocgraphene.Size.size_t option -> Ocgdk.Paintable.paintable_t option
+    Ocgraphene.Raw.Size.t option -> Ocgdk.Paintable.paintable_t option
   (** Returns a paintable encapsulating the render node that was constructed by
       [snapshot].
 
@@ -439,17 +433,17 @@ class type snapshot_t = object
       [snapshot]. The only function that should be called after this is
       [GObject.Object.unref]. *)
 
-  method transform : Ocgsk.Transform.transform_t option -> unit
+  method transform : Ocgsk.Raw.Transform.t option -> unit
   (** Transforms [snapshot]'s coordinate system with the given [transform]. *)
 
-  method transform_matrix : Ocgraphene.Matrix.matrix_t -> unit
+  method transform_matrix : Ocgraphene.Raw.Matrix.t -> unit
   (** Transforms [snapshot]'s coordinate system with the given [matrix]. *)
 
-  method translate : Ocgraphene.Point.point_t -> unit
+  method translate : Ocgraphene.Raw.Point.t -> unit
   (** Translates [snapshot]'s coordinate system by [point] in 2-dimensional
       space. *)
 
-  method translate_3d : Ocgraphene.Point3_d.point3_d_t -> unit
+  method translate_3d : Ocgraphene.Raw.Point3_d.t -> unit
   (** Translates [snapshot]'s coordinate system by [point]. *)
 end
 

@@ -3,9 +3,9 @@
 
 (** Bindings for [ScaledFont].
 
-    The class built on this module is in {!Occairo.Scaled_font}. *)
+    Layer 2 code can use {!Occairo.Scaled_font}, with the same [t]. *)
 
-type t = [ `scaled_font ] Gobject.obj
+type t = [ `cairo_scaled_font ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_scaled_font_get_type"
 

@@ -309,7 +309,8 @@ class list_box (obj : Raw.List_box.t) : list_box_t =
 
     method get_selected_rows : unit -> List_box_row.list_box_row_t list =
       fun () ->
-        (List.map (fun ret -> new List_box_row.list_box_row ret))
+        List.map
+          (fun ret -> new List_box_row.list_box_row ret)
           (Raw.List_box.get_selected_rows obj)
 
     method get_selection_mode : unit -> Enums.selectionmode =

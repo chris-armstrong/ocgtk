@@ -30,9 +30,9 @@ class repeating_linear_gradient_node :
 (** {1:constructors Constructors} *)
 
 val new_ :
-  Ocgraphene.Rect.rect_t ->
-  Ocgraphene.Point.point_t ->
-  Ocgraphene.Point.point_t ->
+  Ocgraphene.Raw.Rect.t ->
+  Ocgraphene.Raw.Point.t ->
+  Ocgraphene.Raw.Point.t ->
   Raw.Color_stop.t array ->
   Gsize.t ->
   repeating_linear_gradient_node_t

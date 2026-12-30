@@ -38,9 +38,9 @@
     {{!Ocgdk.Raw.Content_formats_builder}[Gdk.ContentFormatsBuilder]} structure
     is meant to help in this endeavor.
 
-    The class built on this module is in {!Ocgdk.Content_formats}. *)
+    Layer 2 code can use {!Ocgdk.Content_formats}, with the same [t]. *)
 
-type t = [ `content_formats ] Gobject.obj
+type t = [ `gdk_content_formats ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_content_formats_get_type"
 

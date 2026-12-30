@@ -139,7 +139,8 @@ class d_bus_interface_skeleton (obj : Raw.D_bus_interface_skeleton.t) :
 
     method get_connections : unit -> D_bus_connection.d_bus_connection_t list =
       fun () ->
-        (List.map (fun ret -> new D_bus_connection.d_bus_connection ret))
+        List.map
+          (fun ret -> new D_bus_connection.d_bus_connection ret)
           (Raw.D_bus_interface_skeleton.get_connections obj)
 
     method get_flags : unit -> Enums.dbusinterfaceskeletonflags =

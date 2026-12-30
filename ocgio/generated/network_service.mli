@@ -24,8 +24,8 @@
     service, handling service priority/weighting, multiple IP addresses, and
     multiple address families.
 
-    See {{!Ocgio.Srv_target.class-type-srv_target_t}[Gio.SrvTarget]} for more
-    information about SRV records, and see
+    See {{!Ocgio.Srv_target}[Gio.SrvTarget]} for more information about SRV
+    records, and see
     {{!Ocgio.Socket_connectable.class-type-socket_connectable_t}[Gio.SocketConnectable]}
     for an example of using the connectable interface. *)
 class type network_service_t = object
@@ -68,8 +68,8 @@ class network_service : Raw.Network_service.t -> network_service_t
     service, handling service priority/weighting, multiple IP addresses, and
     multiple address families.
 
-    See {{!Ocgio.Srv_target.class-type-srv_target_t}[Gio.SrvTarget]} for more
-    information about SRV records, and see
+    See {{!Ocgio.Srv_target}[Gio.SrvTarget]} for more information about SRV
+    records, and see
     {{!Ocgio.Socket_connectable.class-type-socket_connectable_t}[Gio.SocketConnectable]}
     for an example of using the connectable interface. *)
 

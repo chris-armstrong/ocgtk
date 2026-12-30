@@ -134,7 +134,7 @@ class type drop_target_async_t = object
   method get_actions : unit -> Ocgdk.Enums.dragaction
   (** Gets the actions that this drop target supports. *)
 
-  method get_formats : unit -> Ocgdk.Content_formats.content_formats_t option
+  method get_formats : unit -> Ocgdk.Raw.Content_formats.t option
   (** Gets the data formats that this drop target accepts.
 
       If the result is [None], all formats are expected to be supported. *)
@@ -148,7 +148,7 @@ class type drop_target_async_t = object
   method set_actions : Ocgdk.Enums.dragaction -> unit
   (** Sets the actions that this drop target supports. *)
 
-  method set_formats : Ocgdk.Content_formats.content_formats_t option -> unit
+  method set_formats : Ocgdk.Raw.Content_formats.t option -> unit
   (** Sets the data formats that this drop target will accept. *)
 
   (** {2:conversions Conversions} *)
@@ -208,7 +208,7 @@ class drop_target_async : Raw.Drop_target_async.t -> drop_target_async_t
 (** {1:constructors Constructors} *)
 
 val new_ :
-  Ocgdk.Content_formats.content_formats_t option ->
+  Ocgdk.Raw.Content_formats.t option ->
   Ocgdk.Enums.dragaction ->
   drop_target_async_t
 (** Creates a new [GtkDropTargetAsync] object. *)

@@ -776,9 +776,9 @@ end
     gives an overview of all the objects and data types related to the text
     widget and how they work together.
 
-    The class built on this module is in {!Ocgtk.Text_iter}. *)
+    Layer 2 code can use {!Ocgtk.Text_iter}, with the same [t]. *)
 and Text_iter : sig
-  type t = [ `text_iter ] Gobject.obj
+  type t = [ `gtk_text_iter ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gtk_text_iter_get_type"
 

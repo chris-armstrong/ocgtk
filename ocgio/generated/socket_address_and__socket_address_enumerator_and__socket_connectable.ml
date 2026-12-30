@@ -96,7 +96,7 @@ and socket_address_enumerator (obj : Raw.Socket_address_enumerator.t) :
       fun cancellable ->
         let cancellable = Option.map (fun c -> c#as_cancellable) cancellable in
         Result.map
-          (fun ret -> Option.map (fun ret -> new socket_address ret) ret)
+          (Option.map (fun ret -> new socket_address ret))
           (Raw.Socket_address_enumerator.next obj cancellable)
 
     method next_finish :
@@ -105,7 +105,7 @@ and socket_address_enumerator (obj : Raw.Socket_address_enumerator.t) :
       fun result ->
         let result = result#as_async_result in
         Result.map
-          (fun ret -> Option.map (fun ret -> new socket_address ret) ret)
+          (Option.map (fun ret -> new socket_address ret))
           (Raw.Socket_address_enumerator.next_finish obj result)
 
     method as_socket_address_enumerator = obj

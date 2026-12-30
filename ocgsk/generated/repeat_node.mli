@@ -20,7 +20,7 @@ class type repeat_node_t = object
   method get_child : unit -> Render_node.render_node_t
   (** Retrieves the child of [node]. *)
 
-  method get_child_bounds : unit -> Ocgraphene.Rect.rect_t
+  method get_child_bounds : unit -> Ocgraphene.Raw.Rect.t
   (** Retrieves the bounding rectangle of the child of [node]. *)
 
   (** {2:conversions Conversions} *)
@@ -34,9 +34,9 @@ class repeat_node : Raw.Repeat_node.t -> repeat_node_t
 (** {1:constructors Constructors} *)
 
 val new_ :
-  Ocgraphene.Rect.rect_t ->
+  Ocgraphene.Raw.Rect.t ->
   Render_node.render_node_t ->
-  Ocgraphene.Rect.rect_t option ->
+  Ocgraphene.Raw.Rect.t option ->
   repeat_node_t
 (** Creates a [GskRenderNode] that will repeat the drawing of [child] across the
     given [bounds]. *)

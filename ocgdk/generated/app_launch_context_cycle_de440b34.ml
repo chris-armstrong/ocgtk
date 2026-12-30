@@ -58,7 +58,7 @@ end
 and cairo_context_t = object
   (** {2:methods Methods} *)
 
-  method cairo_create : unit -> Occairo.Context.context_t option
+  method cairo_create : unit -> Occairo.Raw.Context.t option
   (** Retrieves a Cairo context to be used to draw on the [GdkSurface] of
       [context].
 
@@ -514,7 +514,7 @@ end
 and draw_context_t = object
   (** {2:methods Methods} *)
 
-  method begin_frame : Occairo.Region.region_t -> unit
+  method begin_frame : Occairo.Raw.Region.t -> unit
   (** Indicates that you are beginning the process of redrawing [region] on the
       [context]'s surface.
 
@@ -552,7 +552,7 @@ and draw_context_t = object
   method get_display : unit -> display_t option
   (** Retrieves the [GdkDisplay] the [context] is created for *)
 
-  method get_frame_region : unit -> Occairo.Region.region_t option
+  method get_frame_region : unit -> Occairo.Raw.Region.t option
   (** Retrieves the region that is currently being repainted.
 
       After a call to [Gdk.DrawContext.begin_frame] this function will return a
@@ -982,7 +982,7 @@ and surface_t = object
       [Gdk.GLContext.make_current] or [Gdk.GLContext.realize]. *)
 
   method create_similar_surface :
-    Occairo.Enums.content -> int -> int -> Occairo.Surface.surface_t
+    Occairo.Enums.content -> int -> int -> Occairo.Raw.Surface.t
   (** Create a new Cairo surface that is as compatible as possible with the
       given [surface].
 
@@ -1125,7 +1125,7 @@ and surface_t = object
       Use [Gdk.Cursor.new_from_name] or [Gdk.Cursor.new_from_texture] to create
       the cursor. To make the cursor invisible, use [GDK_BLANK_CURSOR]. *)
 
-  method set_input_region : Occairo.Region.region_t option -> unit
+  method set_input_region : Occairo.Raw.Region.t option -> unit
   (** Apply the region to the surface for the purpose of event handling.
 
       Mouse events which happen while the pointer position corresponds to an
@@ -1139,7 +1139,7 @@ and surface_t = object
       Use [Gdk.Display.supports_input_shapes] to find out if a particular
       backend supports input regions. *)
 
-  method set_opaque_region : Occairo.Region.region_t option -> unit
+  method set_opaque_region : Occairo.Raw.Region.t option -> unit
   (** Marks a region of the [GdkSurface] as opaque.
 
       For optimisation purposes, compositing window managers may like to not
@@ -1201,11 +1201,8 @@ class app_launch_context (obj : Raw.App_launch_context.t) : app_launch_context_t
 
 and cairo_context (obj : Raw.Cairo_context.t) : cairo_context_t =
   object (self)
-    method cairo_create : unit -> Occairo.Context.context_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Occairo.Context.context ret)
-          (Raw.Cairo_context.cairo_create obj)
+    method cairo_create : unit -> Occairo.Raw.Context.t option =
+      fun () -> Raw.Cairo_context.cairo_create obj
 
     method as_cairo_context = obj
   end
@@ -1241,7 +1238,7 @@ and clipboard (obj : Raw.Clipboard.t) : clipboard_t =
       fun result ->
         let result = result#as_async_result in
         Result.map
-          (fun ret -> Option.map (fun ret -> new Texture.texture ret) ret)
+          (Option.map (fun ret -> new Texture.texture ret))
           (Raw.Clipboard.read_texture_finish obj result)
 
     method read_value_finish :
@@ -1414,8 +1411,7 @@ and display (obj : Raw.Display.t) : display_t =
     method is_rgba : unit -> bool = fun () -> Raw.Display.is_rgba obj
 
     method list_seats : unit -> seat_t list =
-      fun () ->
-        (List.map (fun ret -> new seat ret)) (Raw.Display.list_seats obj)
+      fun () -> List.map (fun ret -> new seat ret) (Raw.Display.list_seats obj)
 
     method notify_startup_complete : string -> unit =
       fun startup_id -> Raw.Display.notify_startup_complete obj startup_id
@@ -1440,10 +1436,8 @@ and display (obj : Raw.Display.t) : display_t =
 
 and draw_context (obj : Raw.Draw_context.t) : draw_context_t =
   object (self)
-    method begin_frame : Occairo.Region.region_t -> unit =
-      fun region ->
-        let region = region#as_region in
-        Raw.Draw_context.begin_frame obj region
+    method begin_frame : Occairo.Raw.Region.t -> unit =
+      fun region -> Raw.Draw_context.begin_frame obj region
 
     method end_frame : unit -> unit = fun () -> Raw.Draw_context.end_frame obj
 
@@ -1453,11 +1447,8 @@ and draw_context (obj : Raw.Draw_context.t) : draw_context_t =
           (fun ret -> new display ret)
           (Raw.Draw_context.get_display obj)
 
-    method get_frame_region : unit -> Occairo.Region.region_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Occairo.Region.region ret)
-          (Raw.Draw_context.get_frame_region obj)
+    method get_frame_region : unit -> Occairo.Raw.Region.t option =
+      fun () -> Raw.Draw_context.get_frame_region obj
 
     method get_surface : unit -> surface_t option =
       fun () ->
@@ -1628,7 +1619,8 @@ and seat (obj : Raw.Seat.t) : seat_t =
 
     method get_devices : Enums.seatcapabilities -> device_t list =
       fun capabilities ->
-        (List.map (fun ret -> new device ret))
+        List.map
+          (fun ret -> new device ret)
           (Raw.Seat.get_devices obj capabilities)
 
     method get_display : unit -> display_t =
@@ -1644,7 +1636,8 @@ and seat (obj : Raw.Seat.t) : seat_t =
 
     method get_tools : unit -> Device_tool.device_tool_t list =
       fun () ->
-        (List.map (fun ret -> new Device_tool.device_tool ret))
+        List.map
+          (fun ret -> new Device_tool.device_tool ret)
           (Raw.Seat.get_tools obj)
 
     method as_seat = obj
@@ -1679,10 +1672,9 @@ and surface (obj : Raw.Surface.t) : surface_t =
           (Raw.Surface.create_gl_context obj)
 
     method create_similar_surface :
-        Occairo.Enums.content -> int -> int -> Occairo.Surface.surface_t =
+        Occairo.Enums.content -> int -> int -> Occairo.Raw.Surface.t =
       fun content width height ->
-        new Occairo.Surface.surface
-          (Raw.Surface.create_similar_surface obj content width height)
+        Raw.Surface.create_similar_surface obj content width height
 
     method create_vulkan_context : unit -> (vulkan_context_t, GError.t) result =
       fun () ->
@@ -1737,15 +1729,11 @@ and surface (obj : Raw.Surface.t) : surface_t =
         let cursor = cursor#as_cursor in
         Raw.Surface.set_device_cursor obj device cursor
 
-    method set_input_region : Occairo.Region.region_t option -> unit =
-      fun region ->
-        let region = Option.map (fun c -> c#as_region) region in
-        Raw.Surface.set_input_region obj region
+    method set_input_region : Occairo.Raw.Region.t option -> unit =
+      fun region -> Raw.Surface.set_input_region obj region
 
-    method set_opaque_region : Occairo.Region.region_t option -> unit =
-      fun region ->
-        let region = Option.map (fun c -> c#as_region) region in
-        Raw.Surface.set_opaque_region obj region
+    method set_opaque_region : Occairo.Raw.Region.t option -> unit =
+      fun region -> Raw.Surface.set_opaque_region obj region
 
     method as_surface = obj
   end

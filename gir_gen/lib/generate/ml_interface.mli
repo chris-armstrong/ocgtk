@@ -46,8 +46,8 @@ val generate_ml_interface :
       a Class, Interface, or Record. Forwarded to the central
       [Filtering.should_skip_method_binding] so the record copy/free/unref
       filter is folded into the same answer as varargs/unsupported-arrays etc.
-      Does NOT affect the type-declaration shape — records and classes both emit
-      [[ \`tag... ] Gobject.obj].
+      Also decides the type declaration: a [Gobject.record] for a Record and a
+      [Gobject.obj] otherwise.
     - from_gobject_c_name: Optional C function name for the from_gobject
       external
     - signals: Optional list of GIR signals to emit as [val on_<sig>] /
@@ -84,6 +84,7 @@ val generate_cycle_member_shim :
   output_mode:output_mode ->
   refs:Doc_resolve.env ->
   combined_module_name:string ->
+  entity_kind:Filtering.entity_kind ->
   member_name:string ->
   member_doc:string option ->
   string

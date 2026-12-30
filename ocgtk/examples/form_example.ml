@@ -232,10 +232,9 @@ let build_signature_section ~window ~dirty =
            | None -> None
            | Some v ->
                if Gobject.Type.equal (Gobject.Value.get_type v) fl_type then
-                 let raw : Ocgdk.Raw.File_list.t = Gobject.Value.get_boxed v in
-                 let fl = new Ocgdk.File_list.file_list raw in
+                 let fl : Ocgdk.File_list.t = Gobject.Value.get_boxed v in
                  let ( let* ) = Option.bind in
-                 let* file = List.nth_opt (fl#get_files ()) 0 in
+                 let* file = List.nth_opt (Ocgdk.File_list.get_files fl) 0 in
                  file#get_path ()
                else None
          in

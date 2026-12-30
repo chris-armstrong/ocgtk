@@ -9,8 +9,8 @@
     values of the {{!Ocgdk.Enums.type-axisuse}[Gdk.AxisUse]} enumerations as
     indices.
 
-    The class built on this module is in {!Ocgdk.Time_coord}. *)
+    Layer 2 code can use {!Ocgdk.Time_coord}, with the same [t]. *)
 
-type t = [ `time_coord ] Gobject.obj
+type t = [ `gdk_time_coord ] Gobject.record
 
 (* Methods *)

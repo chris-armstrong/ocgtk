@@ -10,9 +10,9 @@
     represents transparent black and (1.0, 1.0, 1.0, 1.0) is opaque white. Other
     values will be clamped to this range when drawing.
 
-    The class built on this module is in {!Ocgdk.Rgb_a}. *)
+    Layer 2 code can use {!Ocgdk.Rgb_a}, with the same [t]. *)
 
-type t = [ `rgb_a ] Gobject.obj
+type t = [ `gdk_rgb_a ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_rgb_a_get_type"
 

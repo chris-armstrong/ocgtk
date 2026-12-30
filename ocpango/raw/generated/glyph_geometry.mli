@@ -17,8 +17,8 @@
     + Advance the current point to (x + width, y)
     + Render the next glyph
 
-    The class built on this module is in {!Ocpango.Glyph_geometry}. *)
+    Layer 2 code can use {!Ocpango.Glyph_geometry}, with the same [t]. *)
 
-type t = [ `glyph_geometry ] Gobject.obj
+type t = [ `pango_glyph_geometry ] Gobject.record
 
 (* Methods *)

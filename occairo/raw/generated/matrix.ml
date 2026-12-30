@@ -3,8 +3,8 @@
 
 (** Bindings for [Matrix].
 
-    The class built on this module is in {!Occairo.Matrix}. *)
+    Layer 2 code can use {!Occairo.Matrix}, with the same [t]. *)
 
-type t = [ `matrix ] Gobject.obj
+type t = [ `cairo_matrix ] Gobject.record
 
 (* Methods *)

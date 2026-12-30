@@ -163,7 +163,8 @@ class volume_monitor (obj : Raw.Volume_monitor.t) : volume_monitor_t =
 
     method get_connected_drives : unit -> Drive.drive_t list =
       fun () ->
-        (List.map (fun ret -> new Drive.drive ret))
+        List.map
+          (fun ret -> new Drive.drive ret)
           (Raw.Volume_monitor.get_connected_drives obj)
 
     method get_mount_for_uuid : string -> Mount.mount_t option =
@@ -174,7 +175,8 @@ class volume_monitor (obj : Raw.Volume_monitor.t) : volume_monitor_t =
 
     method get_mounts : unit -> Mount.mount_t list =
       fun () ->
-        (List.map (fun ret -> new Mount.mount ret))
+        List.map
+          (fun ret -> new Mount.mount ret)
           (Raw.Volume_monitor.get_mounts obj)
 
     method get_volume_for_uuid : string -> Volume.volume_t option =
@@ -185,7 +187,8 @@ class volume_monitor (obj : Raw.Volume_monitor.t) : volume_monitor_t =
 
     method get_volumes : unit -> Volume.volume_t list =
       fun () ->
-        (List.map (fun ret -> new Volume.volume ret))
+        List.map
+          (fun ret -> new Volume.volume ret)
           (Raw.Volume_monitor.get_volumes obj)
 
     method as_volume_monitor = obj

@@ -3,9 +3,9 @@
 
 (** A size.
 
-    The class built on this module is in {!Ocgraphene.Size}. *)
+    Layer 2 code can use {!Ocgraphene.Size}, with the same [t]. *)
 
-type t = [ `size ] Gobject.obj
+type t = [ `graphene_size ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_size_get_type"
 

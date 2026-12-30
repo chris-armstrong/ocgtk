@@ -3,9 +3,9 @@
 
 (** Builds the uniforms data for a [GskGLShader].
 
-    The class built on this module is in {!Ocgsk.Shader_args_builder}. *)
+    Layer 2 code can use {!Ocgsk.Shader_args_builder}, with the same [t]. *)
 
-type t = [ `shader_args_builder ] Gobject.obj
+type t = [ `gsk_shader_args_builder ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gsk_shader_args_builder_get_type"
 

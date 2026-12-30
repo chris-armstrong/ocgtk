@@ -7,9 +7,9 @@
     Only modules should access the fields directly, applications should use the
     [gdk_pixbuf_format_*] family of functions.
 
-    The class built on this module is in {!Ocgdkpixbuf.Pixbuf_format}. *)
+    Layer 2 code can use {!Ocgdkpixbuf.Pixbuf_format}, with the same [t]. *)
 
-type t = [ `pixbuf_format ] Gobject.obj
+type t = [ `gdk_pixbuf_pixbuf_format ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_pixbuf_pixbuf_format_get_type"
 

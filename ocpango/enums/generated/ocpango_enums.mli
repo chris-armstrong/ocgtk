@@ -25,129 +25,85 @@ val alignment_to_int : alignment -> int
 
 type attrtype =
   [ `INVALID  (** does not happen *)
-  | `LANGUAGE
-    (** language
-        ({{!Ocpango.Attr_language.class-type-attr_language_t}[Pango.AttrLanguage]})
-    *)
+  | `LANGUAGE  (** language ({{!Ocpango.Attr_language}[Pango.AttrLanguage]}) *)
   | `FAMILY
-    (** font family name list
-        ({{!Ocpango.Attr_string.class-type-attr_string_t}[Pango.AttrString]}) *)
-  | `STYLE
-    (** font slant style
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
-  | `WEIGHT
-    (** font weight ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]})
-    *)
+    (** font family name list ({{!Ocpango.Attr_string}[Pango.AttrString]}) *)
+  | `STYLE  (** font slant style ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
+  | `WEIGHT  (** font weight ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
   | `VARIANT
     (** font variant (normal or small caps)
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
-  | `STRETCH
-    (** font stretch
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
+        ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
+  | `STRETCH  (** font stretch ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
   | `SIZE
     (** font size in points scaled by {{!Ocpango.Constants.scale}[PANGO_SCALE]}
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
+        ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
   | `FONT_DESC
-    (** font description
-        ({{!Ocpango.Attr_font_desc.class-type-attr_font_desc_t}[Pango.AttrFontDesc]})
-    *)
+    (** font description ({{!Ocpango.Attr_font_desc}[Pango.AttrFontDesc]}) *)
   | `FOREGROUND
-    (** foreground color
-        ({{!Ocpango.Attr_color.class-type-attr_color_t}[Pango.AttrColor]}) *)
+    (** foreground color ({{!Ocpango.Attr_color}[Pango.AttrColor]}) *)
   | `BACKGROUND
-    (** background color
-        ({{!Ocpango.Attr_color.class-type-attr_color_t}[Pango.AttrColor]}) *)
+    (** background color ({{!Ocpango.Attr_color}[Pango.AttrColor]}) *)
   | `UNDERLINE
-    (** whether the text has an underline
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
+    (** whether the text has an underline ({{!Ocpango.Attr_int}[Pango.AttrInt]})
+    *)
   | `STRIKETHROUGH
     (** whether the text is struck-through
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
-  | `RISE
-    (** baseline displacement
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
-  | `SHAPE
-    (** shape ({{!Ocpango.Attr_shape.class-type-attr_shape_t}[Pango.AttrShape]})
-    *)
+        ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
+  | `RISE  (** baseline displacement ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
+  | `SHAPE  (** shape ({{!Ocpango.Attr_shape}[Pango.AttrShape]}) *)
   | `SCALE
-    (** font size scale factor
-        ({{!Ocpango.Attr_float.class-type-attr_float_t}[Pango.AttrFloat]}) *)
+    (** font size scale factor ({{!Ocpango.Attr_float}[Pango.AttrFloat]}) *)
   | `FALLBACK
-    (** whether fallback is enabled
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
+    (** whether fallback is enabled ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
   | `LETTER_SPACING  (** letter spacing ([PangoAttrInt]) *)
   | `UNDERLINE_COLOR
-    (** underline color
-        ({{!Ocpango.Attr_color.class-type-attr_color_t}[Pango.AttrColor]}) *)
+    (** underline color ({{!Ocpango.Attr_color}[Pango.AttrColor]}) *)
   | `STRIKETHROUGH_COLOR
-    (** strikethrough color
-        ({{!Ocpango.Attr_color.class-type-attr_color_t}[Pango.AttrColor]}) *)
+    (** strikethrough color ({{!Ocpango.Attr_color}[Pango.AttrColor]}) *)
   | `ABSOLUTE_SIZE
     (** font size in pixels scaled by {{!Ocpango.Constants.scale}[PANGO_SCALE]}
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
-  | `GRAVITY
-    (** base text gravity
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
-  | `GRAVITY_HINT
-    (** gravity hint
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}) *)
+        ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
+  | `GRAVITY  (** base text gravity ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
+  | `GRAVITY_HINT  (** gravity hint ({{!Ocpango.Attr_int}[Pango.AttrInt]}) *)
   | `FONT_FEATURES
     (** OpenType font features
-        ({{!Ocpango.Attr_font_features.class-type-attr_font_features_t}[Pango.AttrFontFeatures]}).
-        Since 1.38 *)
+        ({{!Ocpango.Attr_font_features}[Pango.AttrFontFeatures]}). Since 1.38 *)
   | `FOREGROUND_ALPHA
-    (** foreground alpha
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since 1.38
-    *)
+    (** foreground alpha ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since 1.38 *)
   | `BACKGROUND_ALPHA
-    (** background alpha
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since 1.38
-    *)
+    (** background alpha ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since 1.38 *)
   | `ALLOW_BREAKS
-    (** whether breaks are allowed
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since 1.44
-    *)
+    (** whether breaks are allowed ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since
+        1.44 *)
   | `SHOW
     (** how to render invisible characters
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since 1.44
-    *)
+        ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since 1.44 *)
   | `INSERT_HYPHENS
     (** whether to insert hyphens at intra-word line breaks
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since 1.44
-    *)
+        ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since 1.44 *)
   | `OVERLINE
-    (** whether the text has an overline
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since 1.46
-    *)
-  | `OVERLINE_COLOR
-    (** overline color
-        ({{!Ocpango.Attr_color.class-type-attr_color_t}[Pango.AttrColor]}).
+    (** whether the text has an overline ({{!Ocpango.Attr_int}[Pango.AttrInt]}).
         Since 1.46 *)
+  | `OVERLINE_COLOR
+    (** overline color ({{!Ocpango.Attr_color}[Pango.AttrColor]}). Since 1.46 *)
   | `LINE_HEIGHT
-    (** line height factor
-        ({{!Ocpango.Attr_float.class-type-attr_float_t}[Pango.AttrFloat]}).
-        Since: 1.50 *)
-  | `ABSOLUTE_LINE_HEIGHT
-    (** line height
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since:
+    (** line height factor ({{!Ocpango.Attr_float}[Pango.AttrFloat]}). Since:
         1.50 *)
+  | `ABSOLUTE_LINE_HEIGHT
+    (** line height ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since: 1.50 *)
   | `TEXT_TRANSFORM
   | `WORD
     (** override segmentation to classify the range of the attribute as a single
-        word ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since
-        1.50 *)
+        word ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since 1.50 *)
   | `SENTENCE
     (** override segmentation to classify the range of the attribute as a single
-        sentence ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}).
-        Since 1.50 *)
+        sentence ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since 1.50 *)
   | `BASELINE_SHIFT
-    (** baseline displacement
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since 1.50
+    (** baseline displacement ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since 1.50
     *)
   | `FONT_SCALE
-    (** font-relative size change
-        ({{!Ocpango.Attr_int.class-type-attr_int_t}[Pango.AttrInt]}). Since 1.50
-    *) ]
+    (** font-relative size change ({{!Ocpango.Attr_int}[Pango.AttrInt]}). Since
+        1.50 *) ]
 (** The [PangoAttrType] distinguishes between different types of attributes.
 
     Along with the predefined values, it is possible to allocate additional
@@ -323,8 +279,8 @@ type gravity =
 
     This is useful when rendering vertical text layouts. In those situations,
     the layout is rotated using a non-identity
-    {{!Ocpango.Matrix.class-type-matrix_t}[Pango.Matrix]}, and then glyph
-    orientation is controlled using [PangoGravity].
+    {{!Ocpango.Matrix}[Pango.Matrix]}, and then glyph orientation is controlled
+    using [PangoGravity].
 
     Not every value in this enumeration makes sense for every usage of
     [PangoGravity]; for example,

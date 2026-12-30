@@ -4,9 +4,9 @@
 (** {{!Ocgio.Raw.Settings_schema_key}[GSettingsSchemaKey]} is an opaque data
     structure and can only be accessed using the following functions.
 
-    The class built on this module is in {!Ocgio.Settings_schema_key}. *)
+    Layer 2 code can use {!Ocgio.Settings_schema_key}, with the same [t]. *)
 
-type t = [ `settings_schema_key ] Gobject.obj
+type t = [ `gio_settings_schema_key ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gio_settings_schema_key_get_type"
 

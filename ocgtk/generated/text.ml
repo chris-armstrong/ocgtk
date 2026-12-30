@@ -137,7 +137,7 @@ class type text_t = object
 
       See [Gtk.Text.set_activates_default]. *)
 
-  method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option
+  method get_attributes : unit -> Ocpango.Raw.Attr_list.t option
   (** Gets the attribute list that was set on the text widget.
 
       See [Gtk.Text.set_attributes]. *)
@@ -188,7 +188,7 @@ class type text_t = object
   method get_propagate_text_width : unit -> bool
   (** Returns whether the text widget will grow and shrink with the content. *)
 
-  method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option
+  method get_tabs : unit -> Ocpango.Raw.Tab_array.t option
   (** Gets the tab stops for the text widget.
 
       See [Gtk.Text.set_tabs]. *)
@@ -221,7 +221,7 @@ class type text_t = object
       This usually means that the dialog containing [self] will be closed, since
       the default widget is usually one of the dialog buttons. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t option -> unit
   (** Apply attributes to the contents of the text widget. *)
 
   method set_buffer : Entry_buffer.entry_buffer_t -> unit
@@ -273,7 +273,7 @@ class type text_t = object
   method set_propagate_text_width : bool -> unit
   (** Sets whether the text widget should grow and shrink with the content. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t option -> unit
   (** Sets tab stops for the text widget. *)
 
   method set_truncate_multiline : bool -> unit
@@ -377,11 +377,8 @@ class text (obj : Raw.Text.t) : text_t =
     method get_activates_default : unit -> bool =
       fun () -> Raw.Text.get_activates_default obj
 
-    method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Attr_list.attr_list ret)
-          (Raw.Text.get_attributes obj)
+    method get_attributes : unit -> Ocpango.Raw.Attr_list.t option =
+      fun () -> Raw.Text.get_attributes obj
 
     method get_buffer : unit -> Entry_buffer.entry_buffer_t =
       fun () -> new Entry_buffer.entry_buffer (Raw.Text.get_buffer obj)
@@ -415,11 +412,8 @@ class text (obj : Raw.Text.t) : text_t =
     method get_propagate_text_width : unit -> bool =
       fun () -> Raw.Text.get_propagate_text_width obj
 
-    method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Tab_array.tab_array ret)
-          (Raw.Text.get_tabs obj)
+    method get_tabs : unit -> Ocpango.Raw.Tab_array.t option =
+      fun () -> Raw.Text.get_tabs obj
 
     method get_text_length : unit -> UInt16.t =
       fun () -> Raw.Text.get_text_length obj
@@ -435,10 +429,8 @@ class text (obj : Raw.Text.t) : text_t =
     method set_activates_default : bool -> unit =
       fun activates -> Raw.Text.set_activates_default obj activates
 
-    method set_attributes : Ocpango.Attr_list.attr_list_t option -> unit =
-      fun attrs ->
-        let attrs = Option.map (fun c -> c#as_attr_list) attrs in
-        Raw.Text.set_attributes obj attrs
+    method set_attributes : Ocpango.Raw.Attr_list.t option -> unit =
+      fun attrs -> Raw.Text.set_attributes obj attrs
 
     method set_buffer : Entry_buffer.entry_buffer_t -> unit =
       fun buffer ->
@@ -476,10 +468,8 @@ class text (obj : Raw.Text.t) : text_t =
       fun propagate_text_width ->
         Raw.Text.set_propagate_text_width obj propagate_text_width
 
-    method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit =
-      fun tabs ->
-        let tabs = Option.map (fun c -> c#as_tab_array) tabs in
-        Raw.Text.set_tabs obj tabs
+    method set_tabs : Ocpango.Raw.Tab_array.t option -> unit =
+      fun tabs -> Raw.Text.set_tabs obj tabs
 
     method set_truncate_multiline : bool -> unit =
       fun truncate_multiline ->

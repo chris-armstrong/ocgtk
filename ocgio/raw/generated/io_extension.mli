@@ -4,9 +4,9 @@
 (** {{!Ocgio.Raw.Io_extension}[GIOExtension]} is an opaque data structure and
     can only be accessed using the following functions.
 
-    The class built on this module is in {!Ocgio.Io_extension}. *)
+    Layer 2 code can use {!Ocgio.Io_extension}, with the same [t]. *)
 
-type t = [ `io_extension ] Gobject.obj
+type t = [ `gio_io_extension ] Gobject.record
 
 (* Methods *)
 

@@ -3,8 +3,8 @@
 
 (** Points at a location inside a CSS stream.
 
-    The class built on this module is in {!Ocgtk.Css_location}. *)
+    Layer 2 code can use {!Ocgtk.Css_location}, with the same [t]. *)
 
-type t = [ `css_location ] Gobject.obj
+type t = [ `gtk_css_location ] Gobject.record
 
 (* Methods *)

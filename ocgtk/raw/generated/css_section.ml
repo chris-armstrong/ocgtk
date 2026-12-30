@@ -7,9 +7,9 @@
     {{!Ocgtk.Raw.Css_section.val-get_parent}[CssSection.get_parent]} to get the
     containing region.
 
-    The class built on this module is in {!Ocgtk.Css_section}. *)
+    Layer 2 code can use {!Ocgtk.Css_section}, with the same [t]. *)
 
-type t = [ `css_section ] Gobject.obj
+type t = [ `gtk_css_section ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_css_section_get_type"
 

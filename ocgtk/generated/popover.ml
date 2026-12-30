@@ -97,7 +97,7 @@ class type popover_t = object
       These values are used when preparing the [Gdk.PopupLayout] for positioning
       the popover. *)
 
-  method set_pointing_to : Ocgdk.Rectangle.rectangle_t option -> unit
+  method set_pointing_to : Ocgdk.Raw.Rectangle.t option -> unit
   (** Sets the rectangle that [popover] points to.
 
       This is in the coordinate space of the [popover] parent. *)
@@ -181,10 +181,8 @@ class popover (obj : Raw.Popover.t) : popover_t =
     method set_offset : int -> int -> unit =
       fun x_offset y_offset -> Raw.Popover.set_offset obj x_offset y_offset
 
-    method set_pointing_to : Ocgdk.Rectangle.rectangle_t option -> unit =
-      fun rect ->
-        let rect = Option.map (fun c -> c#as_rectangle) rect in
-        Raw.Popover.set_pointing_to obj rect
+    method set_pointing_to : Ocgdk.Raw.Rectangle.t option -> unit =
+      fun rect -> Raw.Popover.set_pointing_to obj rect
 
     method set_position : Enums.positiontype -> unit =
       fun position -> Raw.Popover.set_position obj position

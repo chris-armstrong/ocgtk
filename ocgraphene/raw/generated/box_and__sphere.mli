@@ -7,9 +7,9 @@
 
 (** A 3D box, described as the volume between a minimum and a maximum vertices.
 
-    The class built on this module is in {!Ocgraphene.Box}. *)
+    Layer 2 code can use {!Ocgraphene.Box}, with the same [t]. *)
 module rec Box : sig
-  type t = [ `box ] Gobject.obj
+  type t = [ `graphene_box ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_box_get_type"
 
@@ -118,9 +118,9 @@ end
 
 (** A sphere, represented by its center and radius.
 
-    The class built on this module is in {!Ocgraphene.Sphere}. *)
+    Layer 2 code can use {!Ocgraphene.Sphere}, with the same [t]. *)
 and Sphere : sig
-  type t = [ `sphere ] Gobject.obj
+  type t = [ `graphene_sphere ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_sphere_get_type"
 

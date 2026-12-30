@@ -47,6 +47,7 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `generate/c_stub_array_conv.ml` | Array conversion code generation |
 | `generate/layer1/layer1_main.ml` | OCaml interface generation (Layer 1) |
 | `generate/class_gen.ml` | High-level wrapper orchestration (Layer 2) |
+| `generate/layer2_record.ml` | Record modules (Layer 2) |
 | `generate/signal_gen.ml` / `signal_marshaller.ml` | Signal handler generation |
 | `generate/enum_code.ml` | Enum/bitfield type and converter generation |
 | `generate/constant_code.ml` | GIR `<constant>` → pure-OCaml `let` bindings (`constants.ml/.mli` in the main library) |
@@ -226,6 +227,7 @@ namespace, e.g. `ocgdkpixbuf` for GdkPixbuf):
 | `dune.inc` | `raw/generated/` | | pkg-config rule, header copies, C stubs library `oc<ns>_raw_stubs` (in batches when large) |
 | `oc<ns>_enums.ml/.mli`, `dune` | `enums/generated/` | `oc<ns>.enums` | Enumeration and bitfield types (written even when empty) |
 | `<class_name>.ml/.mli` | `generated/` | `oc<ns>` | Layer 2: OCaml wrapper classes, one module per class (no prefix); members of a cycle have a combined module plus one shim each |
+| `<record_name>.ml/.mli` | `generated/` | `oc<ns>` | Layer 2: a record's module, with the type and functions of its layer 1 module; functions that mention GObjects take and return layer 2 objects |
 | `raw.ml` | `generated/` | `oc<ns>` | `module Point = Ocgraphene_raw.Point`, one alias per class (a cycle member by its shim) and per `raw/core` module |
 | `enums.ml` | `generated/` | `oc<ns>` | `include Oc<ns>_enums` |
 | `constants.ml/.mli` | `generated/` | `oc<ns>` | Pure-OCaml `let` bindings for GIR `<constant>` elements (omitted when the namespace has none, e.g. Cairo/Gsk/PangoCairo) |
@@ -297,6 +299,8 @@ components (SCC) algorithm and combined into single modules. For example:
 - At layer 2, code outside the group refers to a member through the member's own
   module (`Window.window_t`); only the group's combined module and member modules,
   generated with `current_cycle_classes` set, use the combined name
+- The two layers have separate groups (`module_groups.l1` and `module_groups.l2`),
+  because records take no part in layer 2 cycles
 
 This approach allows OCaml's type checker to validate recursive types while the
 linker still treats it as a single compilation unit.
@@ -328,7 +332,7 @@ The tool produces a **four-layer binding system** from GIR introspection data:
 - Proper CAMLparam/CAMLreturn macros throughout
 
 ### Layer 2: Low-Level OCaml Interfaces (`<class_name>.ml/.mli`)
-- Polymorphic variant type definitions: `type t = [`widget | ...] Gobject.obj` (see `generate/layer1/layer1_main.ml`)
+- Polymorphic variant type definitions: `type t = [`widget | ...] Gobject.obj`, or `[`gdk_rgb_a] Gobject.record` for a record (see `generate/layer1/layer1_main.ml`)
 - External function declarations for constructors, methods, and properties
 - Hierarchy accessor methods (`as_widget`, `as_event_controller`, etc.) 
 - Combined modules for cyclic dependencies using Tarjan's SCC algorithm (see `dependency_analysis.ml`)
@@ -736,7 +740,7 @@ The original design plan outlined a comprehensive multi-phase implementation. Th
 - `parse/gir_parser.ml` (~1560 lines) - GIR XML parsing, extracts classes/interfaces/enums/records/signals/arrays
 - `types.ml` - AST type definitions for GIR elements, `generation_context` with:
   - `cross_references : generation_context_namespace_cross_references StringMap.t` - Cross-namespace type data
-  - `module_groups: (string, string) Hashtbl.t` - Maps class names to combined module names for cyclic groups
+  - `module_groups: (string, string) Hashtbl.t per_layer` - Maps class names to combined module names for cyclic groups, for each layer; layer 2's leaves out records
   - `current_cycle_classes: string list` - Tracks which classes are in the currently-generating cyclic module
 - `type_mappings.ml` (~784 lines) - Type mappings, cross-namespace resolution, `classify_type`, `find_type_mapping_for_gir_type`, array detection
 - `utils.ml` - String normalization, snake_case conversion, `library_wrapper_name`, `external_namespace_to_module_name`
@@ -768,6 +772,7 @@ The original design plan outlined a comprehensive multi-phase implementation. Th
 - `generate/layer1/` (5 modules, ~480 lines) - Layer 1 OCaml interfaces: helpers, constructors, methods, properties, main orchestration
 - `generate/ml_interface.ml` (~10 lines) - Thin re-export wrapper for layer1/
 - `generate/class_gen*.ml` (8 modules, ~1880 lines) - Layer 2 high-level wrappers: body, method, property, type resolution, helpers, conflict detection, converter
+- `generate/layer2_record.ml` - Layer 2 record modules
 - `generate/signal_gen.ml` (~353 lines) - Signal handler class generation
 - `generate/signal_marshaller.ml` (~320 lines) - Signal parameter marshalling to/from `Gobject.Value`
 - `generate/enum_code.ml` (~380 lines) - Enum/bitfield OCaml type definitions and C converters for all namespaces

@@ -101,8 +101,8 @@ class type cell_renderer_t = object
     Ocgdk.Event.event_t ->
     Widget.widget_t ->
     string ->
-    Ocgdk.Rectangle.rectangle_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     bool
   (** Passes an activate event to the cell renderer for possible processing.
@@ -158,8 +158,8 @@ class type cell_renderer_t = object
   method snapshot :
     Snapshot.snapshot_t ->
     Widget.widget_t ->
-    Ocgdk.Rectangle.rectangle_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     unit
   (** Invokes the virtual render function of the [GtkCellRenderer]. The three
@@ -174,8 +174,8 @@ class type cell_renderer_t = object
     Ocgdk.Event.event_t option ->
     Widget.widget_t ->
     string ->
-    Ocgdk.Rectangle.rectangle_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     Cell_editable.cell_editable_t option
   (** Starts editing the contents of this [cell], through a new
@@ -198,10 +198,10 @@ class type cell_renderer_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRenderer.cell-background.html}upstream
        docs}. *)
 
-  method cell_background_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method cell_background_rgba : Ocgdk.Raw.Rgb_a.t
   (** Cell background as a [GdkRGBA] *)
 
-  method set_cell_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_cell_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Cell background as a [GdkRGBA] *)
 
   method cell_background_set : bool

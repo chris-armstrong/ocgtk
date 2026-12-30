@@ -1177,9 +1177,8 @@ val new_ : string -> settings_t
     It is an error for the schema to not exist: schemas are an essential part of
     a program, as they provide type information. If schemas need to be
     dynamically loaded (for example, from an optional runtime dependency),
-    {{!Ocgio.Settings_schema_source.class-type-settings_schema_source_t.method-lookup}
-     [Gio.SettingsSchemaSource.lookup]} can be used to test for their existence
-    before loading them.
+    {{!Ocgio.Settings_schema_source.val-lookup}[Gio.SettingsSchemaSource.lookup]}
+    can be used to test for their existence before loading them.
 
     Signals on the newly created
     {{!Ocgio.Settings.class-type-settings_t}[Gio.Settings]} object will be

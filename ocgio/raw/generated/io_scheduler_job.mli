@@ -3,8 +3,8 @@
 
 (** Opaque class for defining and scheduling IO jobs.
 
-    The class built on this module is in {!Ocgio.Io_scheduler_job}. *)
+    Layer 2 code can use {!Ocgio.Io_scheduler_job}, with the same [t]. *)
 
-type t = [ `io_scheduler_job ] Gobject.obj
+type t = [ `gio_io_scheduler_job ] Gobject.record
 
 (* Methods *)

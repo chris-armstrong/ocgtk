@@ -19,45 +19,12 @@ include Class_gen_body
 
 (* Layer 2 docs link to layer 2 targets, whichever library [ctx] is for. *)
 
-(** Helper: Determine if a parameter is a class type and get its Layer 2 type *)
 let l2_refs ctx = Doc_resolve.env_of_ctx (Module_paths.main_library_ctx ctx)
-
-let get_param_layer2_type ~ctx ~current_layer2_module (param : gir_param) =
-  match Type_mappings.find_type_mapping_for_gir_type ~ctx param.param_type with
-  | Some { layer2_class = Some _; _ } ->
-      (* This is a class type; resolve its Layer 2 type *)
-      let gir_type =
-        {
-          param.param_type with
-          nullable = param.nullable || param.param_type.nullable;
-        }
-      in
-      Class_gen_type_resolution.resolve_ocaml_type ~ctx ~current_layer2_module
-        ~gir_type
-  | _ ->
-      (* Not a class type; return None *)
-      None
-
-(** Helper: Get the accessor name for unwrapping a Layer 2 class parameter *)
-let get_accessor_name ~ctx (param : gir_param) =
-  match Type_mappings.find_type_mapping_for_gir_type ~ctx param.param_type with
-  | Some { layer2_class = Some layer2_class; _ } ->
-      layer2_class.class_layer1_accessor
-  | _ -> "as_" ^ Utils.ocaml_class_name param.param_type.name
-
-(** Helper: Generate parameter type for constructor wrapper (Layer 2 for
-    classes, Layer 1 otherwise) *)
-let get_constructor_param_type ~ctx ~current_layer2_module (param : gir_param) =
-  match get_param_layer2_type ~ctx ~current_layer2_module param with
-  | Some layer2_type -> layer2_type
-  | None ->
-      Layer1.Layer1_helpers.map_constructor_param ~ctx ~class_name:"" param
 
 type constructor_param_info = {
   cp_name : string;
   cp_type : string;
-  cp_is_class : bool;
-  cp_param : gir_param;
+  cp_object : Class_gen_type_resolution.object_value option;
 }
 (** Collected info about a single constructor parameter *)
 
@@ -65,34 +32,35 @@ type constructor_param_info = {
 let collect_constructor_params ~ctx ~current_layer2_module
     (ctor : gir_constructor) =
   List.map ctor.ctor_parameters ~f:(fun param ->
-      let cp_name = Utils.ocaml_parameter_name param.param_name in
+      let cp_object =
+        Class_gen_type_resolution.class_object_value ~ctx ~current_layer2_module
+          ~nullable:(param.nullable || param.param_type.nullable)
+          param.param_type
+      in
       let cp_type =
-        get_constructor_param_type ~ctx ~current_layer2_module param
+        match cp_object with
+        | Some value -> Class_gen_type_resolution.object_type value
+        | None ->
+            Layer1.Layer1_helpers.map_constructor_param ~ctx ~class_name:""
+              param
       in
-      let cp_is_class =
-        get_param_layer2_type ~ctx ~current_layer2_module param
-        |> Option.is_some
-      in
-      { cp_name; cp_type; cp_is_class; cp_param = param })
+      {
+        cp_name = Utils.ocaml_parameter_name param.param_name;
+        cp_type;
+        cp_object;
+      })
 
 (** Generate parameter unwrapping let-bindings for class-typed params *)
-let generate_param_unwrapping ~ctx ~buf params =
-  List.iter params ~f:(fun pi ->
-      if pi.cp_is_class then begin
-        let accessor = get_accessor_name ~ctx pi.cp_param in
-        if pi.cp_param.nullable || pi.cp_param.param_type.nullable then
-          bprintf buf "  let %s = Option.map (fun c -> c#%s) %s in\n" pi.cp_name
-            accessor pi.cp_name
-        else bprintf buf "  let %s = %s#%s in\n" pi.cp_name pi.cp_name accessor
-      end)
+let generate_param_unwrapping ~buf params =
+  List.iter params ~f:(fun { cp_name; cp_object; _ } ->
+      Option.iter
+        (fun value ->
+          bprintf buf "  let %s = %s in\n" cp_name
+            (Class_gen_type_resolution.to_layer1 value cp_name))
+        cp_object)
 
-let calculate_return_type ~class_type_name ctor =
-  let return_type =
-    match ctor.throws with
-    | true -> Fmt.str "(%s, GError.t) result" class_type_name
-    | false -> class_type_name
-  in
-  return_type
+let calculate_return_type ~class_type_name (ctor : gir_constructor) =
+  Layer1.Layer1_helpers.result_type ~throws:ctor.throws class_type_name
 
 (** Generate a constructor wrapper implementation. The caller selects the
     constructors ({!Emitted_members.constructors}). *)
@@ -113,7 +81,7 @@ let generate_constructor_impl ~ctx ~buf ~class_snake ~class_type_name
                Fmt.str "(%s : %s)" pi.cp_name pi.cp_type))
       in
       bprintf buf "let %s %s : %s =\n" ocaml_ctor_name sig_str return_type;
-      generate_param_unwrapping ~ctx ~buf params;
+      generate_param_unwrapping ~buf params;
       let call_str =
         String.concat ~sep:" " (List.map params ~f:(fun pi -> pi.cp_name))
       in
@@ -157,8 +125,7 @@ let instantiation ~ctx ~(entity_kind : Filtering.entity_kind) class_name =
       if is_abstract then Entity_doc.Abstract_class
       else Entity_doc.Returned_only
 
-let floating_doc buf doc =
-  Option.iter (fun doc -> bprintf buf "%s\n\n" (Doc_emit.floating doc)) doc
+let floating_doc buf doc = Buffer.add_string buf (Doc_emit.floating_item doc)
 
 (* The heading the layer 2 module doc links to, floating between the class and
    the constructors; a class without any says why instead. *)
@@ -190,7 +157,7 @@ let in_cyclic_group ~ctx ~combined_module_name =
       (fun name group members ->
         if String.equal group combined_module_name then name :: members
         else members)
-      ctx.module_groups []
+      ctx.module_groups.l2 []
   in
   { (Module_paths.main_library_ctx ctx) with current_cycle_classes = members }
 

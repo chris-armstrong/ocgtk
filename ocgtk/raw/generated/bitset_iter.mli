@@ -9,9 +9,9 @@
     [Gtk.BitsetIter.init_first], [Gtk.BitsetIter.init_last] or
     [Gtk.BitsetIter.init_at].
 
-    The class built on this module is in {!Ocgtk.Bitset_iter}. *)
+    Layer 2 code can use {!Ocgtk.Bitset_iter}, with the same [t]. *)
 
-type t = [ `bitset_iter ] Gobject.obj
+type t = [ `gtk_bitset_iter ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_bitset_iter_get_type"
 

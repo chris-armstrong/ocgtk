@@ -114,7 +114,7 @@ end = struct
 end
 
 and Color_state : sig
-  type t = [ `color_state ] Gobject.obj
+  type t = [ `gdk_color_state ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gdk_color_state_get_type"
 
@@ -145,7 +145,7 @@ and Color_state : sig
       It is not guaranteed that every [GdkColorState] can be represented with
       Cicp parameters. If that is the case, this function returns [None]. *)
 end = struct
-  type t = [ `color_state ] Gobject.obj
+  type t = [ `gdk_color_state ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_gdk_color_state_get_type"
 

@@ -21,7 +21,7 @@ class type outset_shadow_node_t = object
   method get_blur_radius : unit -> float
   (** Retrieves the blur radius of the shadow. *)
 
-  method get_color : unit -> Ocgdk.Rgb_a.rgb_a_t
+  method get_color : unit -> Ocgdk.Raw.Rgb_a.t
   (** Retrieves the color of the outset shadow.
 
       The value returned by this function will not be correct if the render node
@@ -51,7 +51,7 @@ class outset_shadow_node : Raw.Outset_shadow_node.t -> outset_shadow_node_t
 
 val new_ :
   Raw.Rounded_rect.t ->
-  Ocgdk.Rgb_a.rgb_a_t ->
+  Ocgdk.Raw.Rgb_a.t ->
   float ->
   float ->
   float ->

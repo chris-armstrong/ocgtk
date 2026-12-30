@@ -100,10 +100,10 @@ class type text_tag_t = object
   method set_background_full_height_set : bool -> unit
   (** Whether the [background-full-height] property is set. *)
 
-  method background_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method background_rgba : Ocgdk.Raw.Rgb_a.t
   (** Background color as a [GdkRGBA]. *)
 
-  method set_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Background color as a [GdkRGBA]. *)
 
   method background_set : bool
@@ -172,10 +172,10 @@ class type text_tag_t = object
      Note that the initial value of this property depends on\n\
      the internals of [PangoFontDescription]."]
 
-  method font_desc : Ocpango.Font_description.font_description_t
+  method font_desc : Ocpango.Raw.Font_description.t
   (** Font description as a [PangoFontDescription]. *)
 
-  method set_font_desc : Ocpango.Font_description.font_description_t -> unit
+  method set_font_desc : Ocpango.Raw.Font_description.t -> unit
   (** Font description as a [PangoFontDescription]. *)
 
   method font_features : string
@@ -193,10 +193,10 @@ class type text_tag_t = object
   method set_foreground : string -> unit
   (** Foreground color as a string. *)
 
-  method foreground_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method foreground_rgba : Ocgdk.Raw.Rgb_a.t
   (** Foreground color as a [GdkRGBA]. *)
 
-  method set_foreground_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_foreground_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Foreground color as a [GdkRGBA]. *)
 
   method foreground_set : bool
@@ -340,12 +340,12 @@ class type text_tag_t = object
   method set_overline : Ocpango.Enums.overline -> unit
   (** Style of overline for this text. *)
 
-  method overline_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method overline_rgba : Ocgdk.Raw.Rgb_a.t
   (** This property modifies the color of overlines.
 
       If not set, overlines will use the foreground color. *)
 
-  method set_overline_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_overline_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** This property modifies the color of overlines.
 
       If not set, overlines will use the foreground color. *)
@@ -365,10 +365,10 @@ class type text_tag_t = object
   method set_paragraph_background : string -> unit
   (** The paragraph background color as a string. *)
 
-  method paragraph_background_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method paragraph_background_rgba : Ocgdk.Raw.Rgb_a.t
   (** The paragraph background color as a [GdkRGBA]. *)
 
-  method set_paragraph_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_paragraph_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** The paragraph background color as a [GdkRGBA]. *)
 
   method paragraph_background_set : bool
@@ -523,12 +523,12 @@ class type text_tag_t = object
   method set_strikethrough : bool -> unit
   (** Whether to strike through the text. *)
 
-  method strikethrough_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method strikethrough_rgba : Ocgdk.Raw.Rgb_a.t
   (** This property modifies the color of strikeouts.
 
       If not set, strikeouts will use the foreground color. *)
 
-  method set_strikethrough_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_strikethrough_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** This property modifies the color of strikeouts.
 
       If not set, strikeouts will use the foreground color. *)
@@ -557,10 +557,10 @@ class type text_tag_t = object
   method set_style_set : bool -> unit
   (** Whether the [style] property is set. *)
 
-  method tabs : Ocpango.Tab_array.tab_array_t
+  method tabs : Ocpango.Raw.Tab_array.t
   (** Custom tabs for this text. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t -> unit
   (** Custom tabs for this text. *)
 
   method tabs_set : bool
@@ -587,7 +587,7 @@ class type text_tag_t = object
   method set_underline : Ocpango.Enums.underline -> unit
   (** Style of underline for this text. *)
 
-  method underline_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method underline_rgba : Ocgdk.Raw.Rgb_a.t
   (** This property modifies the color of underlines.
 
       If not set, underlines will use the foreground color.
@@ -596,7 +596,7 @@ class type text_tag_t = object
       color may be applied instead of the foreground. Setting this property will
       always override those defaults. *)
 
-  method set_underline_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_underline_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** This property modifies the color of underlines.
 
       If not set, underlines will use the foreground color.

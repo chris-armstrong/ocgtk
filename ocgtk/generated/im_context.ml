@@ -121,7 +121,7 @@ class type im_context_t = object
       order to correctly position status windows, and may also be used for
       purposes internal to the input method. *)
 
-  method set_cursor_location : Ocgdk.Rectangle.rectangle_t -> unit
+  method set_cursor_location : Ocgdk.Raw.Rectangle.t -> unit
   (** Notify the input method that a change in cursor position has been made.
 
       The location is relative to the client widget. *)
@@ -230,10 +230,8 @@ class im_context (obj : Raw.Im_context.t) : im_context_t =
         let widget = Option.map (fun c -> c#as_widget) widget in
         Raw.Im_context.set_client_widget obj widget
 
-    method set_cursor_location : Ocgdk.Rectangle.rectangle_t -> unit =
-      fun area ->
-        let area = area#as_rectangle in
-        Raw.Im_context.set_cursor_location obj area
+    method set_cursor_location : Ocgdk.Raw.Rectangle.t -> unit =
+      fun area -> Raw.Im_context.set_cursor_location obj area
 
     method set_surrounding : string -> int -> int -> unit =
       fun text len cursor_index ->

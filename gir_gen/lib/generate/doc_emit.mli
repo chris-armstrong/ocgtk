@@ -81,3 +81,6 @@ val member_suffix : t option -> string
 val floating : t -> string
 (** A module's floating doc: the comment text, or an [ocaml.text] attribute. The
     caller adds the blank line that keeps a comment floating. *)
+
+val floating_item : t option -> string
+(** [floating] with that blank line, or [""] when the doc is absent. *)

@@ -9,4 +9,4 @@ module StringSet = Set.Make (String)
 type module_names = { layer1 : string; layer2 : string }
 (** Shared module names type *)
 
-(** Shared property filters type *)
+let generated_header = "(* GENERATED CODE - DO NOT EDIT *)\n\n"

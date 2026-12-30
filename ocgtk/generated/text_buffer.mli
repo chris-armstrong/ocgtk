@@ -1,5 +1,5 @@
 (* GENERATED CODE - DO NOT EDIT *)
-(* Shim module for TextBuffer from cyclic group Text_buffer_and__text_iter_and__text_mark *)
+(* Shim module for TextBuffer from cyclic group Text_buffer_and__text_mark *)
 
 (** Stores text and attributes for display in a [GtkTextView].
 
@@ -10,8 +10,7 @@
 
 (** {1:class Class} *)
 
-class type text_buffer_t =
-  Text_buffer_and__text_iter_and__text_mark.text_buffer_t
+class type text_buffer_t = Text_buffer_and__text_mark.text_buffer_t
 (** {b The methods, signals and properties of a [TextBuffer].}
 
     Stores text and attributes for display in a [GtkTextView].

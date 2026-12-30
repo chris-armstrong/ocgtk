@@ -21,8 +21,8 @@
     Flags relevant to this message will be returned in [flags]. For example,
     [MSG_EOR] or [MSG_TRUNC].
 
-    The class built on this module is in {!Ocgio.Input_message}. *)
+    Layer 2 code can use {!Ocgio.Input_message}, with the same [t]. *)
 
-type t = [ `input_message ] Gobject.obj
+type t = [ `gio_input_message ] Gobject.record
 
 (* Methods *)

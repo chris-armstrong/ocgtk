@@ -12,9 +12,9 @@
     The contents of the #graphene_euler_t structure are private and should never
     be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Euler}. *)
+    Layer 2 code can use {!Ocgraphene.Euler}, with the same [t]. *)
 module rec Euler : sig
-  type t = [ `euler ] Gobject.obj
+  type t = [ `graphene_euler ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_euler_get_type"
 
@@ -155,9 +155,9 @@ end
     The contents of the #graphene_matrix_t structure are private and should
     never be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Matrix}. *)
+    Layer 2 code can use {!Ocgraphene.Matrix}, with the same [t]. *)
 and Matrix : sig
-  type t = [ `matrix ] Gobject.obj
+  type t = [ `graphene_matrix ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_matrix_get_type"
 
@@ -600,9 +600,9 @@ end
     The contents of the [graphene_plane_t] are private, and should not be
     modified directly.
 
-    The class built on this module is in {!Ocgraphene.Plane}. *)
+    Layer 2 code can use {!Ocgraphene.Plane}, with the same [t]. *)
 and Plane : sig
-  type t = [ `plane ] Gobject.obj
+  type t = [ `graphene_plane ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_plane_get_type"
 
@@ -679,9 +679,9 @@ end
     The contents of the #graphene_quaternion_t structure are private and should
     never be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Quaternion}. *)
+    Layer 2 code can use {!Ocgraphene.Quaternion}, with the same [t]. *)
 and Quaternion : sig
-  type t = [ `quaternion ] Gobject.obj
+  type t = [ `graphene_quaternion ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_quaternion_get_type"
 
@@ -795,9 +795,9 @@ end
     The contents of the [graphene_ray_t] structure are private, and should not
     be modified directly.
 
-    The class built on this module is in {!Ocgraphene.Ray}. *)
+    Layer 2 code can use {!Ocgraphene.Ray}, with the same [t]. *)
 and Ray : sig
-  type t = [ `ray ] Gobject.obj
+  type t = [ `graphene_ray ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_ray_get_type"
 
@@ -908,9 +908,9 @@ end
 
 (** A triangle.
 
-    The class built on this module is in {!Ocgraphene.Triangle}. *)
+    Layer 2 code can use {!Ocgraphene.Triangle}, with the same [t]. *)
 and Triangle : sig
-  type t = [ `triangle ] Gobject.obj
+  type t = [ `graphene_triangle ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_triangle_get_type"
 

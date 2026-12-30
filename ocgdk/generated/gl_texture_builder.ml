@@ -24,7 +24,7 @@ class type gl_texture_builder_t = object
   (** Gets the texture id previously set via [gdk_gl_texture_builder_set_id ()]
       or 0 if the id wasn't set. *)
 
-  method get_update_region : unit -> Occairo.Region.region_t option
+  method get_update_region : unit -> Occairo.Raw.Region.t option
   (** Gets the region previously set via
       [gdk_gl_texture_builder_set_update_region ()] or [None] if none was set.
   *)
@@ -90,7 +90,7 @@ class type gl_texture_builder_t = object
 
       The id must be set before calling [Gdk.GLTextureBuilder.build]. *)
 
-  method set_update_region : Occairo.Region.region_t option -> unit
+  method set_update_region : Occairo.Raw.Region.t option -> unit
   (** Sets the region to be updated by this texture. Together with
       [Gdk.GLTextureBuilder:update-texture] this describes an update of a
       previous texture.
@@ -141,11 +141,8 @@ class gl_texture_builder (obj : Raw.Gl_texture_builder.t) : gl_texture_builder_t
 
     method get_id : unit -> int = fun () -> Raw.Gl_texture_builder.get_id obj
 
-    method get_update_region : unit -> Occairo.Region.region_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Occairo.Region.region ret)
-          (Raw.Gl_texture_builder.get_update_region obj)
+    method get_update_region : unit -> Occairo.Raw.Region.t option =
+      fun () -> Raw.Gl_texture_builder.get_update_region obj
 
     method get_update_texture : unit -> Texture.texture_t option =
       fun () ->
@@ -175,10 +172,8 @@ class gl_texture_builder (obj : Raw.Gl_texture_builder.t) : gl_texture_builder_t
 
     method set_id : int -> unit = fun id -> Raw.Gl_texture_builder.set_id obj id
 
-    method set_update_region : Occairo.Region.region_t option -> unit =
-      fun region ->
-        let region = Option.map (fun c -> c#as_region) region in
-        Raw.Gl_texture_builder.set_update_region obj region
+    method set_update_region : Occairo.Raw.Region.t option -> unit =
+      fun region -> Raw.Gl_texture_builder.set_update_region obj region
 
     method set_update_texture : Texture.texture_t option -> unit =
       fun texture ->

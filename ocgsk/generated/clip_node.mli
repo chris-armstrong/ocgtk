@@ -20,7 +20,7 @@ class type clip_node_t = object
   method get_child : unit -> Render_node.render_node_t
   (** Gets the child node that is getting clipped by the given [node]. *)
 
-  method get_clip : unit -> Ocgraphene.Rect.rect_t
+  method get_clip : unit -> Ocgraphene.Raw.Rect.t
   (** Retrieves the clip rectangle for [node]. *)
 
   (** {2:conversions Conversions} *)
@@ -33,6 +33,6 @@ class clip_node : Raw.Clip_node.t -> clip_node_t
 
 (** {1:constructors Constructors} *)
 
-val new_ : Render_node.render_node_t -> Ocgraphene.Rect.rect_t -> clip_node_t
+val new_ : Render_node.render_node_t -> Ocgraphene.Raw.Rect.t -> clip_node_t
 (** Creates a [GskRenderNode] that will clip the [child] to the area given by
     [clip]. *)

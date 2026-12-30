@@ -6,9 +6,9 @@
     [PangoLanguage] pointers can be efficiently copied and compared with each
     other.
 
-    The class built on this module is in {!Ocpango.Language}. *)
+    Layer 2 code can use {!Ocpango.Language}, with the same [t]. *)
 
-type t = [ `language ] Gobject.obj
+type t = [ `pango_language ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_language_get_type"
 

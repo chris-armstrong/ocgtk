@@ -11,9 +11,9 @@
     By default, an attribute will have an all-inclusive range of
     \[0,[G_MAXUINT]\].
 
-    The class built on this module is in {!Ocpango.Attribute}. *)
+    Layer 2 code can use {!Ocpango.Attribute}, with the same [t]. *)
 
-type t = [ `attribute ] Gobject.obj
+type t = [ `pango_attribute ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_attribute_get_type"
 

@@ -5,8 +5,8 @@
     array of [GOutputVectors] and the operation will use all the buffers as if
     they were one buffer.
 
-    The class built on this module is in {!Ocgio.Output_vector}. *)
+    Layer 2 code can use {!Ocgio.Output_vector}, with the same [t]. *)
 
-type t = [ `output_vector ] Gobject.obj
+type t = [ `gio_output_vector ] Gobject.record
 
 (* Methods *)

@@ -10,7 +10,7 @@
 
     [GdkColorState] objects are immutable and therefore threadsafe.
 
-    The class built on this module is in {!Ocgdk.Color_state}. *)
+    Layer 2 code can use {!Ocgdk.Color_state}, with the same [t]. *)
 
 include module type of struct
   include Cicp_params_and__color_state.Color_state

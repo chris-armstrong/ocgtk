@@ -1,102 +1,97 @@
+(* GENERATED CODE - DO NOT EDIT *)
+
 (** Contains the metadata associated with an item in the recently used files
     list.
 
-    Its methods, signals and properties are on {!class-type-recent_info_t}. Its
-    constructors are under {!section-constructors}. The functions it is built on
-    are in {!Ocgtk.Raw.Recent_info}. *)
+    The same type and functions as {!Ocgtk.Raw.Recent_info}, except that objects
+    are passed and returned as layer 2 objects. *)
 
-(** {1:class Class} *)
+type t = Raw.Recent_info.t
 
-(** {b The methods, signals and properties of a [RecentInfo].}
+external gtype : unit -> Gobject.Type.t = "ml_gtk_recent_info_get_type"
 
-    Contains the metadata associated with an item in the recently used files
-    list. *)
-class type recent_info_t = object
-  (** {2:methods Methods} *)
+external ref : t -> t = "ml_gtk_recent_info_ref"
+(** Increases the reference count of [recent_info] by one. *)
 
-  method create_app_info :
-    string option -> (Ocgio.App_info.app_info_t option, GError.t) result
-  (** Creates a [GAppInfo] for the specified [GtkRecentInfo]
+external match_ : t -> t -> bool = "ml_gtk_recent_info_match"
+(** Checks whether two [GtkRecentInfo] point to the same resource. *)
 
-      In case of error, [error] will be set either with a
-      [GTK_RECENT_MANAGER_ERROR] or a [G_IO_ERROR] *)
+external last_application : t -> string = "ml_gtk_recent_info_last_application"
+(** Gets the name of the last application that have registered the recently used
+    resource represented by [info]. *)
 
-  method exists : unit -> bool
-  (** Checks whether the resource pointed by [info] still exists. At the moment
-      this check is done only on resources pointing to local files. *)
+external is_local : t -> bool = "ml_gtk_recent_info_is_local"
+(** Checks whether the resource is local or not by looking at the scheme of its
+    URI. *)
 
-  method get_age : unit -> int
-  (** Gets the number of days elapsed since the last update of the resource
-      pointed by [info]. *)
+external has_group : t -> string -> bool = "ml_gtk_recent_info_has_group"
+(** Checks whether [group_name] appears inside the groups registered for the
+    recently used item [info]. *)
 
-  method get_description : unit -> string
-  (** Gets the (short) description of the resource. *)
+external has_application : t -> string -> bool
+  = "ml_gtk_recent_info_has_application"
+(** Checks whether an application registered this resource using [app_name]. *)
 
-  method get_display_name : unit -> string
-  (** Gets the name of the resource.
+external get_uri_display : t -> string option
+  = "ml_gtk_recent_info_get_uri_display"
+(** Gets a displayable version of the resource’s URI.
 
-      If none has been defined, the basename of the resource is obtained. *)
+    If the resource is local, it returns a local path; if the resource is not
+    local, it returns the UTF-8 encoded content of
+    {{!Ocgtk.Recent_info.val-get_uri}[Gtk.RecentInfo.get_uri]}. *)
 
-  method get_gicon : unit -> Ocgio.Icon.icon_t option
-  (** Retrieves the icon associated to the resource MIME type. *)
+external get_uri : t -> string = "ml_gtk_recent_info_get_uri"
+(** Gets the URI of the resource. *)
 
-  method get_mime_type : unit -> string
-  (** Gets the MIME type of the resource. *)
+external get_short_name : t -> string = "ml_gtk_recent_info_get_short_name"
+(** Computes a valid UTF-8 string that can be used as the name of the item in a
+    menu or list.
 
-  method get_private_hint : unit -> bool
-  (** Gets the value of the “private” flag.
+    For example, calling this function on an item that refers to
+    “file:///foo/bar.txt” will yield “bar.txt”. *)
 
-      Resources in the recently used list that have this flag set to [true]
-      should only be displayed by the applications that have registered them. *)
+external get_private_hint : t -> bool = "ml_gtk_recent_info_get_private_hint"
+(** Gets the value of the “private” flag.
 
-  method get_short_name : unit -> string
-  (** Computes a valid UTF-8 string that can be used as the name of the item in
-      a menu or list.
+    Resources in the recently used list that have this flag set to [true] should
+    only be displayed by the applications that have registered them. *)
 
-      For example, calling this function on an item that refers to
-      “file:///foo/bar.txt” will yield “bar.txt”. *)
+external get_mime_type : t -> string = "ml_gtk_recent_info_get_mime_type"
+(** Gets the MIME type of the resource. *)
 
-  method get_uri : unit -> string
-  (** Gets the URI of the resource. *)
+external get_groups : t -> string array * Gsize.t
+  = "ml_gtk_recent_info_get_groups"
+(** Returns all groups registered for the recently used item [info].
 
-  method get_uri_display : unit -> string option
-  (** Gets a displayable version of the resource’s URI.
+    The array of returned group names will be null terminated, so length might
+    optionally be [None]. *)
 
-      If the resource is local, it returns a local path; if the resource is not
-      local, it returns the UTF-8 encoded content of [Gtk.RecentInfo.get_uri].
-  *)
+val get_gicon : t -> Ocgio.Icon.icon_t option
+(** Retrieves the icon associated to the resource MIME type. *)
 
-  method has_application : string -> bool
-  (** Checks whether an application registered this resource using [app_name].
-  *)
+external get_display_name : t -> string = "ml_gtk_recent_info_get_display_name"
+(** Gets the name of the resource.
 
-  method has_group : string -> bool
-  (** Checks whether [group_name] appears inside the groups registered for the
-      recently used item [info]. *)
+    If none has been defined, the basename of the resource is obtained. *)
 
-  method is_local : unit -> bool
-  (** Checks whether the resource is local or not by looking at the scheme of
-      its URI. *)
+external get_description : t -> string = "ml_gtk_recent_info_get_description"
+(** Gets the (short) description of the resource. *)
 
-  method last_application : unit -> string
-  (** Gets the name of the last application that have registered the recently
-      used resource represented by [info]. *)
+external get_applications : t -> string array * Gsize.t
+  = "ml_gtk_recent_info_get_applications"
+(** Retrieves the list of applications that have registered this resource. *)
 
-  method match_ : Raw.Recent_info.t -> bool
-  (** Checks whether two [GtkRecentInfo] point to the same resource. *)
+external get_age : t -> int = "ml_gtk_recent_info_get_age"
+(** Gets the number of days elapsed since the last update of the resource
+    pointed by [info]. *)
 
-  method ref : unit -> Raw.Recent_info.t
-  (** Increases the reference count of [recent_info] by one. *)
+external exists : t -> bool = "ml_gtk_recent_info_exists"
+(** Checks whether the resource pointed by [info] still exists. At the moment
+    this check is done only on resources pointing to local files. *)
 
-  (** {2:conversions Conversions} *)
+val create_app_info :
+  t -> string option -> (Ocgio.App_info.app_info_t option, GError.t) result
+(** Creates a [GAppInfo] for the specified [GtkRecentInfo]
 
-  method as_recent_info : Raw.Recent_info.t
-end
-
-class recent_info : Raw.Recent_info.t -> recent_info_t
-(** Wraps a raw handle of {!Ocgtk.Raw.Recent_info.t}. *)
-
-(** {1:constructors Constructors} *)
-
-(** This class is not instantiated directly - it is used as a return value by
-    methods on other classes. *)
+    In case of error, [error] will be set either with a
+    [GTK_RECENT_MANAGER_ERROR] or a [G_IO_ERROR] *)

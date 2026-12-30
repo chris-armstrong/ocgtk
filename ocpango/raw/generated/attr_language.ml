@@ -4,8 +4,8 @@
 (** The [PangoAttrLanguage] structure is used to represent attributes that are
     languages.
 
-    The class built on this module is in {!Ocpango.Attr_language}. *)
+    Layer 2 code can use {!Ocpango.Attr_language}, with the same [t]. *)
 
-type t = [ `attr_language ] Gobject.obj
+type t = [ `pango_attr_language ] Gobject.record
 
 (* Methods *)

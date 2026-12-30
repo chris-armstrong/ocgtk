@@ -144,9 +144,9 @@
  before the [=].  The path after the slash should ideally be absolute, but\n\
  this is not strictly required.  It is possible to overlay the location of a\n\
  single resource with an individual file.\n\n\
- The class built on this module is in {!Ocgio.Resource}."]
+ Layer 2 code can use {!Ocgio.Resource}, with the same [t]."]
 
-type t = [ `resource ] Gobject.obj
+type t = [ `gio_resource ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gio_resource_get_type"
 

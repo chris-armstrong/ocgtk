@@ -17,7 +17,7 @@
 
     A Path
 
-    The class built on this module is in {!Ocgsk.Path}. *)
+    Layer 2 code can use {!Ocgsk.Path}, with the same [t]. *)
 
 include module type of struct
   include Path_and__path_measure_and__path_point.Path

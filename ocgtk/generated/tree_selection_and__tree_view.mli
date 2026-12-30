@@ -180,13 +180,13 @@ and tree_view_t = object
       image is used for a drag icon. *)
 
   method enable_model_drag_dest :
-    Ocgdk.Content_formats.content_formats_t -> Ocgdk.Enums.dragaction -> unit
+    Ocgdk.Raw.Content_formats.t -> Ocgdk.Enums.dragaction -> unit
   (** Turns [tree_view] into a drop destination for automatic DND. Calling this
       method sets [GtkTreeView]:reorderable to [false]. *)
 
   method enable_model_drag_source :
     Ocgdk.Enums.modifiertype ->
-    Ocgdk.Content_formats.content_formats_t ->
+    Ocgdk.Raw.Content_formats.t ->
     Ocgdk.Enums.dragaction ->
     unit
   (** Turns [tree_view] into a drag source for automatic DND. Calling this

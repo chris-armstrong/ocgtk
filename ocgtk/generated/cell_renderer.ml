@@ -51,8 +51,8 @@ class type cell_renderer_t = object
     Ocgdk.Event.event_t ->
     Widget.widget_t ->
     string ->
-    Ocgdk.Rectangle.rectangle_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     bool
   (** Passes an activate event to the cell renderer for possible processing.
@@ -108,8 +108,8 @@ class type cell_renderer_t = object
   method snapshot :
     Snapshot.snapshot_t ->
     Widget.widget_t ->
-    Ocgdk.Rectangle.rectangle_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     unit
   (** Invokes the virtual render function of the [GtkCellRenderer]. The three
@@ -124,8 +124,8 @@ class type cell_renderer_t = object
     Ocgdk.Event.event_t option ->
     Widget.widget_t ->
     string ->
-    Ocgdk.Rectangle.rectangle_t ->
-    Ocgdk.Rectangle.rectangle_t ->
+    Ocgdk.Raw.Rectangle.t ->
+    Ocgdk.Raw.Rectangle.t ->
     Enums.cellrendererstate ->
     Cell_editable.cell_editable_t option
   (** Starts editing the contents of this [cell], through a new
@@ -148,10 +148,10 @@ class type cell_renderer_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRenderer.cell-background.html}upstream
        docs}. *)
 
-  method cell_background_rgba : Ocgdk.Rgb_a.rgb_a_t
+  method cell_background_rgba : Ocgdk.Raw.Rgb_a.t
   (** Cell background as a [GdkRGBA] *)
 
-  method set_cell_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_cell_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Cell background as a [GdkRGBA] *)
 
   method cell_background_set : bool
@@ -262,15 +262,13 @@ class cell_renderer (obj : Raw.Cell_renderer.t) : cell_renderer_t =
         Ocgdk.Event.event_t ->
         Widget.widget_t ->
         string ->
-        Ocgdk.Rectangle.rectangle_t ->
-        Ocgdk.Rectangle.rectangle_t ->
+        Ocgdk.Raw.Rectangle.t ->
+        Ocgdk.Raw.Rectangle.t ->
         Enums.cellrendererstate ->
         bool =
       fun event widget path background_area cell_area flags ->
         let event = event#as_event in
         let widget = widget#as_widget in
-        let background_area = background_area#as_rectangle in
-        let cell_area = cell_area#as_rectangle in
         Raw.Cell_renderer.activate obj event widget path background_area
           cell_area flags
 
@@ -322,15 +320,13 @@ class cell_renderer (obj : Raw.Cell_renderer.t) : cell_renderer_t =
     method snapshot :
         Snapshot.snapshot_t ->
         Widget.widget_t ->
-        Ocgdk.Rectangle.rectangle_t ->
-        Ocgdk.Rectangle.rectangle_t ->
+        Ocgdk.Raw.Rectangle.t ->
+        Ocgdk.Raw.Rectangle.t ->
         Enums.cellrendererstate ->
         unit =
       fun snapshot widget background_area cell_area flags ->
         let snapshot = snapshot#as_snapshot in
         let widget = widget#as_widget in
-        let background_area = background_area#as_rectangle in
-        let cell_area = cell_area#as_rectangle in
         Raw.Cell_renderer.snapshot obj snapshot widget background_area cell_area
           flags
 
@@ -338,15 +334,13 @@ class cell_renderer (obj : Raw.Cell_renderer.t) : cell_renderer_t =
         Ocgdk.Event.event_t option ->
         Widget.widget_t ->
         string ->
-        Ocgdk.Rectangle.rectangle_t ->
-        Ocgdk.Rectangle.rectangle_t ->
+        Ocgdk.Raw.Rectangle.t ->
+        Ocgdk.Raw.Rectangle.t ->
         Enums.cellrendererstate ->
         Cell_editable.cell_editable_t option =
       fun event widget path background_area cell_area flags ->
         let event = Option.map (fun c -> c#as_event) event in
         let widget = widget#as_widget in
-        let background_area = background_area#as_rectangle in
-        let cell_area = cell_area#as_rectangle in
         Option.map
           (fun ret -> new Cell_editable.cell_editable ret)
           (Raw.Cell_renderer.start_editing obj event widget path background_area
@@ -356,12 +350,10 @@ class cell_renderer (obj : Raw.Cell_renderer.t) : cell_renderer_t =
       fun canceled -> Raw.Cell_renderer.stop_editing obj canceled
 
     method set_cell_background v = Raw.Cell_renderer.set_cell_background obj v
+    method cell_background_rgba = Raw.Cell_renderer.get_cell_background_rgba obj
 
-    method cell_background_rgba =
-      new Ocgdk.Rgb_a.rgb_a (Raw.Cell_renderer.get_cell_background_rgba obj)
-
-    method set_cell_background_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit =
-      fun v -> Raw.Cell_renderer.set_cell_background_rgba obj v#as_rgb_a
+    method set_cell_background_rgba v =
+      Raw.Cell_renderer.set_cell_background_rgba obj v
 
     method cell_background_set = Raw.Cell_renderer.get_cell_background_set obj
 

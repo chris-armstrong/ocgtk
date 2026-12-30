@@ -74,9 +74,9 @@
  files (ie: [.gschema.xml] files) instead of a [gschemas.compiled] file.\n\
  In that case, the plugin loading system must compile the schemas for\n\
  itself before attempting to create the settings source.\n\n\
- The class built on this module is in {!Ocgio.Settings_schema}."]
+ Layer 2 code can use {!Ocgio.Settings_schema}, with the same [t]."]
 
-type t = [ `settings_schema ] Gobject.obj
+type t = [ `gio_settings_schema ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gio_settings_schema_get_type"
 

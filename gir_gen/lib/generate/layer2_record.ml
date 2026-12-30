@@ -1,0 +1,213 @@
+(* Layer2_record — see layer2_record.mli for the contract. *)
+
+open StdLabels
+open Gen_buffer
+open Types
+module Resolution = Class_gen_type_resolution
+module Layer1_helpers = Layer1.Layer1_helpers
+
+(* ========== Functions ========== *)
+
+type value = { ocaml_type : string; objects : Resolution.object_value option }
+
+type wrapped_function = {
+  name : string;
+  has_self : bool;  (** A method, whose first argument is the record. *)
+  params : (string * value) list;
+  results : value list;
+      (** The return value, unless it is [unit], then the out parameters. *)
+  throws : bool;
+}
+
+let has_objects { objects; _ } = Option.is_some objects
+
+(* Every type is read from the layer 1 mapping, except the ones that hold
+   objects. *)
+let value ~ctx ~class_name ~nullable gir_type =
+  let objects =
+    Resolution.object_value ~ctx ~nullable
+      ~current_layer2_module:(Module_paths.layer2_module_name class_name)
+      gir_type
+  in
+  let ocaml_type =
+    match objects with
+    | Some value -> Resolution.object_type value
+    | None ->
+        Layer1_helpers.map_gir_type_to_ocaml ~ctx ~class_name ~gir_type
+          ~is_nullable:nullable
+  in
+  { ocaml_type; objects }
+
+let param_value ~ctx ~class_name (param : gir_param) =
+  value ~ctx ~class_name ~nullable:param.nullable param.param_type
+
+let named_param ~ctx ~class_name (param : gir_param) =
+  ( Utils.ocaml_parameter_name param.param_name,
+    param_value ~ctx ~class_name param )
+
+let of_method ~ctx ~class_name ~c_type (meth : gir_method) =
+  let params, out_params =
+    List.partition meth.parameters ~f:(fun (param : gir_param) ->
+        Gir_type_pred.Gir_direction.is_in param.direction)
+  in
+  let return_value =
+    if Utils.is_void_return_type meth.return_type then []
+    else
+      [
+        value ~ctx ~class_name ~nullable:meth.return_type.nullable
+          meth.return_type;
+      ]
+  in
+  {
+    name = Utils.ocaml_function_name ~class_name ~c_type meth.method_name;
+    has_self = true;
+    params = List.map params ~f:(named_param ~ctx ~class_name);
+    results =
+      return_value @ List.map out_params ~f:(param_value ~ctx ~class_name);
+    throws = meth.throws;
+  }
+
+let of_constructor ~ctx ~class_name (ctor : gir_constructor) =
+  {
+    name = Utils.ocaml_constructor_name ~class_name ctor;
+    has_self = false;
+    params = List.map ctor.ctor_parameters ~f:(named_param ~ctx ~class_name);
+    results = [ { ocaml_type = "t"; objects = None } ];
+    throws = ctor.throws;
+  }
+
+let is_wrapped { params; results; _ } =
+  List.exists params ~f:(fun (_, value) -> has_objects value)
+  || List.exists results ~f:has_objects
+
+let signature { name; has_self; params; results; throws } =
+  let result =
+    List.map results ~f:(fun v -> v.ocaml_type)
+    |> Layer1_helpers.combine_return_and_out_types "unit"
+    |> Layer1_helpers.result_type ~throws
+  in
+  Fmt.str "val %s : %s\n" name
+    (String.concat ~sep:" -> "
+       ((if has_self then [ "t" ] else [])
+       @ List.map params ~f:(fun (_, v) -> v.ocaml_type)
+       @ [ result ]))
+
+(* The layer 1 call [call], with the objects in its results converted *)
+let results_to_layer2 ~throws results call =
+  match results with
+  | [ { objects = Some value; _ } ] -> Resolution.to_layer2 ~throws value call
+  | _ when not (List.exists results ~f:has_objects) -> call
+  | _ ->
+      let names = List.mapi results ~f:(fun i _ -> Fmt.str "r%d" i) in
+      let convert name { objects; _ } =
+        Option.fold objects ~none:name ~some:(fun value ->
+            Resolution.to_layer2 ~throws:false value name)
+      in
+      Fmt.str "%s(fun (%s) -> (%s)) (%s)"
+        (if throws then "Result.map " else "")
+        (String.concat ~sep:", " names)
+        (String.concat ~sep:", " (List.map2 names results ~f:convert))
+        call
+
+let definition ~layer1_module { name; has_self; params; results; throws } =
+  let self = if has_self then [ "self" ] else [] in
+  let parameter (name, { ocaml_type; objects }) =
+    if Option.is_some objects then Fmt.str "(%s : %s)" name ocaml_type else name
+  in
+  let argument (name, { objects; _ }) =
+    Option.fold objects ~none:name ~some:(fun value ->
+        Fmt.str "(%s)" (Resolution.to_layer1 value name))
+  in
+  let call =
+    String.concat ~sep:" "
+      (((layer1_module ^ "." ^ name) :: self) @ List.map params ~f:argument)
+  in
+  Fmt.str "let %s =\n  %s\n\n"
+    (String.concat ~sep:" " ((name :: self) @ List.map params ~f:parameter))
+    (results_to_layer2 ~throws results call)
+
+(* ========== Modules ========== *)
+
+let layer1_module ~ctx (entity : entity) =
+  Module_paths.same_ns_layer1_module ~ctx entity.name
+
+(* Each constructor and method the record emits, in layer 1's order. *)
+let constructors ~ctx (entity : entity) =
+  Emitted_members.constructors ~ctx entity.constructors
+  |> List.map ~f:(fun ctor ->
+      (ctor, of_constructor ~ctx ~class_name:entity.name ctor))
+
+let methods ~ctx (entity : entity) =
+  Emitted_members.l1_methods ~ctx
+    ~entity_kind:(Filtering.entity_kind_of_entity entity)
+    entity.methods
+  |> List.rev_map ~f:(fun meth ->
+      (meth, of_method ~ctx ~class_name:entity.name ~c_type:entity.c_type meth))
+
+let wrapped_functions ~ctx entity =
+  List.map (constructors ~ctx entity) ~f:snd
+  @ List.map (methods ~ctx entity) ~f:snd
+  |> List.filter ~f:is_wrapped
+
+let wraps_objects ~ctx entity =
+  let ctx = Module_paths.main_library_ctx ctx in
+  not (List.is_empty (wrapped_functions ~ctx entity))
+
+let generate_implementation ~ctx entity =
+  let ctx = Module_paths.main_library_ctx ctx in
+  let layer1_module = layer1_module ~ctx entity in
+  Fmt.str "%sinclude %s\n\n%s" Common.generated_header layer1_module
+    (wrapped_functions ~ctx entity
+    |> List.map ~f:(definition ~layer1_module)
+    |> String.concat ~sep:"")
+
+(* A function that is not wrapped keeps its layer 1 [external] declaration, so
+   calling it through this module costs nothing extra. *)
+let constructor_declaration ~ctx ~class_name buf (ctor, func) =
+  if is_wrapped func then
+    bprintf buf "%s\n"
+      (Doc_emit.around
+         (Entity_doc.constructor
+            ~refs:(Doc_resolve.env_of_ctx ctx)
+            ~class_name ctor)
+         (signature func))
+  else
+    Layer1.Layer1_constructor.generate_constructor_decl ~ctx ~class_name ~buf
+      ctor
+
+let method_declaration ~ctx ~class_name ~c_type buf ((meth : gir_method), func)
+    =
+  if is_wrapped func then
+    bprintf buf "%s\n"
+      (Doc_emit.around
+         (Entity_doc.method_ ~refs:(Doc_resolve.env_of_ctx ctx) meth)
+         (signature func))
+  else
+    Layer1.Layer1_method.generate_method_decl ~ctx ~class_name ~c_type
+      ~c_symbol_prefix:None ~buf meth
+
+let explicit_interface ~ctx buf (entity : entity) =
+  let class_name = entity.name in
+  bprintf buf "type t = %s.t\n\n" (layer1_module ~ctx entity);
+  Option.iter
+    (fun _ -> Layer1.Layer1_main.generate_gtype_external ~ctx ~class_name buf)
+    (entity_glib_get_type entity);
+  List.iter (constructors ~ctx entity)
+    ~f:(constructor_declaration ~ctx ~class_name buf);
+  List.iter (methods ~ctx entity)
+    ~f:(method_declaration ~ctx ~class_name ~c_type:entity.c_type buf)
+
+let generate_interface ~ctx (entity : entity) =
+  let ctx = Module_paths.main_library_ctx ctx in
+  let wraps_objects = wraps_objects ~ctx entity in
+  let buf = Buffer.create 4096 in
+  Buffer.add_string buf Common.generated_header;
+  Entity_doc.l2_record
+    ~refs:(Doc_resolve.env_of_ctx ctx)
+    ~wraps_objects ~class_name:entity.name ~class_doc:entity.doc
+  |> Doc_emit.floating_item |> Buffer.add_string buf;
+  if wraps_objects then explicit_interface ~ctx buf entity
+  else
+    bprintf buf "include module type of struct\n  include %s\nend\n"
+      (layer1_module ~ctx entity);
+  Buffer.contents buf

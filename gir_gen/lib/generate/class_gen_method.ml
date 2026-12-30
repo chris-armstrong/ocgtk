@@ -11,18 +11,6 @@ open Types
    because opens don't propagate through include *)
 include Class_gen_helpers
 
-(* Helper: Build type for hierarchy class parameter *)
-let build_hierarchy_type ~ctx ~current_layer2_module ~gir_type ~is_nullable =
-  let class_name_opt =
-    Class_gen_type_resolution.resolve_ocaml_type ~ctx ~current_layer2_module
-      ~gir_type
-  in
-  let class_name =
-    require_type ~location:"map_param_sig.hierarchy"
-      ~gir_type_name:gir_type.name class_name_opt
-  in
-  if is_nullable then class_name ^ " option" else class_name
-
 (* Helper: Build base type with optional handling *)
 let build_base_type ~is_nullable class_type =
   if is_nullable then Some (class_type ^ " option") else Some class_type
@@ -90,22 +78,6 @@ let convert_param_type_in_string ~ctx ~current_layer2_module
         idx acc p
   | _ -> (idx, acc)
 
-(* Helper: Find accessor name for a hierarchy parameter *)
-let find_accessor_name ~ctx p =
-  match Type_mappings.find_type_mapping_for_gir_type ~ctx p.param_type with
-  | Some { layer2_class = Some layer2_class; _ } ->
-      layer2_class.class_layer1_accessor
-  | _ ->
-      (* Fallback to class-specific accessor based on class name *)
-      "as_" ^ Utils.ocaml_class_name p.param_type.name
-
-(* Helper: Generate let binding for hierarchy parameter *)
-let generate_hierarchy_param_binding buf name p accessor =
-  if p.nullable || p.param_type.nullable then
-    bprintf buf "      let %s = Option.map (fun (c) -> c#%s) %s in\n" name
-      accessor name
-  else bprintf buf "      let %s = %s#%s in\n" name name accessor
-
 (* A method of the class, selected by [Emitted_members.l2]. *)
 let generate_method_wrappers ~ctx ~module_name ~class_name ~c_type
     ~current_layer2_module ~same_cluster_classes
@@ -137,54 +109,9 @@ let generate_method_wrappers ~ctx ~module_name ~class_name ~c_type
         Class_gen_type_resolution.resolve_ocaml_type ~ctx ~current_layer2_module
           ~gir_type:meth.return_type
     in
-    let ret_wrapper =
-      (* Check first for GList/GSList with a Layer 2 element type.
-           These need List.map wrapping, combined with Result.map/Option.map
-           for throws/nullable. *)
-      let list_l2_wrapper =
-        if Gir_type_pred.is_list meth.return_type then
-          match meth.return_type.array with
-          | Some arr -> (
-              match
-                Class_gen_type_resolution.resolve_layer2_class_name ~ctx
-                  ~current_layer2_module ~gir_type:arr.element_type
-              with
-              | Some class_name ->
-                  let mapper =
-                    Fmt.str "(List.map (fun ret -> new %s ret))" class_name
-                  in
-                  if meth.throws && meth.return_type.nullable then
-                    Fmt.kstr
-                      (fun s -> Some s)
-                      "Result.map (fun r -> Option.map %s r)" mapper
-                  else if meth.throws then
-                    Fmt.kstr (fun s -> Some s) "Result.map %s" mapper
-                  else if meth.return_type.nullable then
-                    Fmt.kstr (fun s -> Some s) "Option.map %s" mapper
-                  else Fmt.kstr (fun s -> Some s) "%s" mapper
-              | None -> None)
-          | None -> None
-        else None
-      in
-      match list_l2_wrapper with
-      | Some wrapper -> wrapper
-      | None -> (
-          match
-            Class_gen_type_resolution.resolve_layer2_class_name ~ctx
-              ~current_layer2_module ~gir_type:meth.return_type
-          with
-          | Some class_name ->
-              if meth.throws && meth.return_type.nullable then
-                Fmt.str
-                  "Result.map (fun ret -> Option.map (fun ret -> new %s ret) \
-                   ret)"
-                  class_name
-              else if meth.throws then
-                Fmt.str "Result.map (fun ret -> new %s ret)" class_name
-              else if meth.return_type.nullable then
-                Fmt.str "Option.map (fun ret -> new %s ret) " class_name
-              else Fmt.str "new  %s" class_name
-          | _ -> "")
+    let return_object =
+      Class_gen_type_resolution.class_object_value ~ctx ~current_layer2_module
+        ~nullable:meth.return_type.nullable meth.return_type
     in
 
     (* Convert #Module.class_type to partial object type for .ml files *)
@@ -211,7 +138,7 @@ let generate_method_wrappers ~ctx ~module_name ~class_name ~c_type
               meth.method_name
       in
       let final_ret =
-        if meth.throws then Fmt.str "(%s, GError.t) result" ret else ret
+        Layer1.Layer1_helpers.result_type ~throws:meth.throws ret
       in
       let param_types_clean =
         if param_types_clean = [] then [ "unit" ] else param_types_clean
@@ -260,45 +187,20 @@ let generate_method_wrappers ~ctx ~module_name ~class_name ~c_type
 
     generate_method_header param_list;
 
-    (* For hierarchy params with type annotations, we need let bindings *)
-    (* Generate let bindings for all hierarchy parameters *)
     List.iter param_info ~f:(fun (name, p) ->
-        match
-          Type_mappings.find_type_mapping_for_gir_type ~ctx p.param_type
-        with
-        | Some { layer2_class = Some layer2_class; _ } ->
-            (* Direct L2 class param: unwrap via accessor *)
-            let accessor = layer2_class.class_layer1_accessor in
-            if p.nullable || p.param_type.nullable then
-              bprintf buf "      let %s = Option.map (fun (c) -> c#%s) %s in\n"
-                name accessor name
-            else bprintf buf "      let %s = %s#%s in\n" name name accessor
-        | Some { layer2_class = None; _ }
-          when Gir_type_pred.is_list p.param_type -> (
-            (* GList/GSList param: check if element type has an L2 class *)
-            match p.param_type.array with
-            | Some arr -> (
-                match
-                  Type_mappings.find_type_mapping_for_gir_type ~ctx
-                    arr.element_type
-                with
-                | Some { layer2_class = Some layer2_class; _ } ->
-                    let accessor = layer2_class.class_layer1_accessor in
-                    let mapper =
-                      Fmt.str "(List.map (fun c -> c#%s))" accessor
-                    in
-                    if p.nullable || p.param_type.nullable then
-                      bprintf buf "      let %s = Option.map %s %s in\n" name
-                        mapper name
-                    else
-                      bprintf buf "      let %s = %s %s in\n" name mapper name
-                | _ -> ())
-            | None -> ())
-        | _ -> ());
-    bprintf buf "      %s(%s.%s obj" ret_wrapper module_name ocaml_function_name;
-
-    List.iter param_info ~f:(fun (name, _) -> bprintf buf " %s" name);
-    bprintf buf ")\n";
+        Class_gen_type_resolution.class_object_value ~ctx ~current_layer2_module
+          ~nullable:(p.nullable || p.param_type.nullable)
+          p.param_type
+        |> Option.iter (fun value ->
+            bprintf buf "      let %s = %s in\n" name
+              (Class_gen_type_resolution.to_layer1 value name)));
+    let call =
+      String.concat ~sep:" "
+        ((module_name ^ "." ^ ocaml_function_name) :: "obj" :: param_names)
+    in
+    bprintf buf "      %s\n"
+      (Option.fold return_object ~none:call ~some:(fun value ->
+           Class_gen_type_resolution.to_layer2 ~throws:meth.throws value call));
     Buffer.contents buf
 
 (* Generate method signature content from parameters and return type *)
@@ -324,8 +226,7 @@ let generate_signature_content ~ctx ~same_cluster_classes ~current_layer2_module
           meth.method_name
   in
   let final_return_type =
-    if meth.throws then Fmt.str "(%s, GError.t) result" return_type
-    else return_type
+    Layer1.Layer1_helpers.result_type ~throws:meth.throws return_type
   in
   let param_types = if param_types = [] then [ "unit" ] else param_types in
   let has_type_var =
@@ -350,10 +251,9 @@ let generate_method_signatures ~ctx ~current_layer2_module ~same_cluster_classes
         ~current_layer2_module meth
     in
     let doc =
-      Doc_emit.item_doc ~indent:"    "
-        ~ret_shape:(Doc_translate.ret_shape_of_throws meth.throws)
+      Entity_doc.method_
         ~refs:(Doc_resolve.class_member (Doc_resolve.env_of_ctx ctx))
-        ~context:Doc_translate.Member meth.doc
+        meth
     in
     let quantifier = if has_type_var then "'a. " else "" in
     Doc_emit.around doc

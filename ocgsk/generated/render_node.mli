@@ -27,7 +27,7 @@
 class type render_node_t = object
   (** {2:methods Methods} *)
 
-  method draw : Occairo.Context.context_t -> unit
+  method draw : Occairo.Raw.Context.t -> unit
   (** Draws the contents of a render node on a cairo context.
 
       Typically, you'll use this function to implement fallback rendering of

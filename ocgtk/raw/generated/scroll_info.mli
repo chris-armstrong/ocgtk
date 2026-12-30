@@ -6,9 +6,9 @@
     Scrolling functions usually allow passing a [None] scroll info which will
     cause the default values to be used and just scroll the element into view.
 
-    The class built on this module is in {!Ocgtk.Scroll_info}. *)
+    Layer 2 code can use {!Ocgtk.Scroll_info}, with the same [t]. *)
 
-type t = [ `scroll_info ] Gobject.obj
+type t = [ `gtk_scroll_info ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_scroll_info_get_type"
 

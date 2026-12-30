@@ -3,9 +3,9 @@
 
 (** A point with three components: X, Y, and Z.
 
-    The class built on this module is in {!Ocgraphene.Point3_d}. *)
+    Layer 2 code can use {!Ocgraphene.Point3_d}, with the same [t]. *)
 
-type t = [ `point3_d ] Gobject.obj
+type t = [ `graphene_point3_d ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_point3_d_get_type"
 

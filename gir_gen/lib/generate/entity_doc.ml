@@ -78,12 +78,17 @@ let description_text ~refs ~class_name ~class_doc =
       if String.equal text (synopsis ~refs ~class_name ~class_doc) then None
       else Some text)
 
-let l1_module ~(refs : Doc_resolve.env) ~class_name ~class_doc =
+let l1_module ~(refs : Doc_resolve.env) ~(entity_kind : Filtering.entity_kind)
+    ~class_name ~class_doc =
+  let layer2 = layer2_path ~namespace:refs.namespace ~class_name in
   Doc_emit.item_doc ~indent:""
     ~fallback:(synopsis_fallback ~class_name)
     ~suffix:
-      (Fmt.str "The class built on this module is in {!%s}."
-         (layer2_path ~namespace:refs.namespace ~class_name))
+      (match entity_kind with
+      | Class | Interface ->
+          Fmt.str "The class built on this module is in {!%s}." layer2
+      | Record ->
+          Fmt.str "Layer 2 code can use {!%s}, with the same [t]." layer2)
     ~refs ~context:Doc_translate.Member class_doc
 
 let l2_module ~(refs : Doc_resolve.env) ~class_name ~class_doc =
@@ -103,6 +108,19 @@ let l2_module ~(refs : Doc_resolve.env) ~class_name ~class_doc =
          description
          (layer1_path ~namespace:refs.namespace ~class_name))
     ~refs ~context:Doc_translate.Member None
+
+let l2_record ~(refs : Doc_resolve.env) ~wraps_objects ~class_name ~class_doc =
+  let raw = layer1_path ~namespace:refs.namespace ~class_name in
+  Doc_emit.item_doc ~indent:""
+    ~fallback:(synopsis_fallback ~class_name)
+    ~suffix:
+      (if wraps_objects then
+         Fmt.str
+           "The same type and functions as {!%s}, except that objects are \
+            passed and returned as layer 2 objects."
+           raw
+       else Fmt.str "The same type and functions as {!%s}." raw)
+    ~refs ~context:Doc_translate.Member class_doc
 
 let class_heading = "(** {1:class Class} *)"
 
@@ -222,6 +240,11 @@ let constructor ~(refs : Doc_resolve.env) ~class_name
     ~ret_shape:(Doc_translate.ret_shape_of_throws ctor.throws)
     ~fallback:(Fmt.str "Create a new [%s]. Wraps %s." class_name wrapped)
     ~refs ~context:Doc_translate.Member ctor.ctor_doc
+
+let method_ ~refs (meth : Types.gir_method) =
+  Doc_emit.item_doc ~indent:""
+    ~ret_shape:(Doc_translate.ret_shape_of_throws meth.throws)
+    ~refs ~context:Doc_translate.Member meth.doc
 
 type accessor = Getter | Setter
 

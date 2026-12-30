@@ -1,46 +1,18 @@
+(* GENERATED CODE - DO NOT EDIT *)
+
 (** A GtkTreeRowReference tracks model changes so that it always refers to the
     same row (a [GtkTreePath] refers to a position, not a fixed row). Create a
     new GtkTreeRowReference with
     {{!Ocgtk.Tree_row_reference.val-new_}[gtk_tree_row_reference_new ()]}.
 
-    Its methods, signals and properties are on
-    {!class-type-tree_row_reference_t}. Its constructors are under
-    {!section-constructors}. The functions it is built on are in
-    {!Ocgtk.Raw.Tree_row_reference}. *)
+    The same type and functions as {!Ocgtk.Raw.Tree_row_reference}, except that
+    objects are passed and returned as layer 2 objects. *)
 
-(** {1:class Class} *)
+type t = Raw.Tree_row_reference.t
 
-(** {b The methods, signals and properties of a [TreeRowReference].}
+external gtype : unit -> Gobject.Type.t = "ml_gtk_tree_row_reference_get_type"
 
-    A GtkTreeRowReference tracks model changes so that it always refers to the
-    same row (a [GtkTreePath] refers to a position, not a fixed row). Create a
-    new GtkTreeRowReference with
-    {{!Ocgtk.Tree_row_reference.val-new_}[gtk_tree_row_reference_new ()]}. *)
-class type tree_row_reference_t = object
-  (** {2:methods Methods} *)
-
-  method get_model : unit -> Tree_model.tree_model_t
-  (** Returns the model that the row reference is monitoring. *)
-
-  method get_path : unit -> Raw.Tree_path.t option
-  (** Returns a path that the row reference currently points to, or [None] if
-      the path pointed to is no longer valid. *)
-
-  method valid : unit -> bool
-  (** Returns [true] if the [reference] is non-[None] and refers to a current
-      valid path. *)
-
-  (** {2:conversions Conversions} *)
-
-  method as_tree_row_reference : Raw.Tree_row_reference.t
-end
-
-class tree_row_reference : Raw.Tree_row_reference.t -> tree_row_reference_t
-(** Wraps a raw handle of {!Ocgtk.Raw.Tree_row_reference.t}. *)
-
-(** {1:constructors Constructors} *)
-
-val new_ : Tree_model.tree_model_t -> Raw.Tree_path.t -> tree_row_reference_t
+val new_ : Tree_model.tree_model_t -> Raw.Tree_path.t -> t
 (** Creates a row reference based on [path].
 
     This reference will keep pointing to the node pointed to by [path], so long
@@ -49,10 +21,7 @@ val new_ : Tree_model.tree_model_t -> Raw.Tree_path.t -> tree_row_reference_t
     [None] is returned. *)
 
 val new_proxy :
-  [ `object_ ] Gobject.obj ->
-  Tree_model.tree_model_t ->
-  Raw.Tree_path.t ->
-  tree_row_reference_t
+  [ `object_ ] Gobject.obj -> Tree_model.tree_model_t -> Raw.Tree_path.t -> t
 (** You do not need to use this function.
 
     Creates a row reference based on [path].
@@ -75,3 +44,15 @@ val new_proxy :
     This type of row reference is primarily meant by structures that need to
     carefully monitor exactly when a row reference updates itself, and is not
     generally needed by most applications. *)
+
+external valid : t -> bool = "ml_gtk_tree_row_reference_valid"
+(** Returns [true] if the [reference] is non-[None] and refers to a current
+    valid path. *)
+
+external get_path : t -> Raw.Tree_path.t option
+  = "ml_gtk_tree_row_reference_get_path"
+(** Returns a path that the row reference currently points to, or [None] if the
+    path pointed to is no longer valid. *)
+
+val get_model : t -> Tree_model.tree_model_t
+(** Returns the model that the row reference is monitoring. *)

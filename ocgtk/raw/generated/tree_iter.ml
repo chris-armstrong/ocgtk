@@ -5,9 +5,9 @@
     Models are expected to put a unique integer in the [stamp] member, and put
     model-specific data in the three [user_data] members.
 
-    The class built on this module is in {!Ocgtk.Tree_iter}. *)
+    Layer 2 code can use {!Ocgtk.Tree_iter}, with the same [t]. *)
 
-type t = [ `tree_iter ] Gobject.obj
+type t = [ `gtk_tree_iter ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_tree_iter_get_type"
 

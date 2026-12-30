@@ -775,7 +775,7 @@ class application (obj : Raw.Application.t) : application_t =
 
     method get_windows : unit -> window_t list =
       fun () ->
-        (List.map (fun ret -> new window ret)) (Raw.Application.get_windows obj)
+        List.map (fun ret -> new window ret) (Raw.Application.get_windows obj)
 
     method inhibit :
         window_t option -> Enums.applicationinhibitflags -> string option -> int
@@ -1008,8 +1008,7 @@ and window_group (obj : Raw.Window_group.t) : window_group_t =
 
     method list_windows : unit -> window_t list =
       fun () ->
-        (List.map (fun ret -> new window ret))
-          (Raw.Window_group.list_windows obj)
+        List.map (fun ret -> new window ret) (Raw.Window_group.list_windows obj)
 
     method remove_window : window_t -> unit =
       fun window ->

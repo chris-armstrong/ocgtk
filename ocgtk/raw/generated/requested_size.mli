@@ -6,8 +6,8 @@
     These are primarily used in container implementations when allocating a
     natural size for children. See [distribute_natural_allocation].
 
-    The class built on this module is in {!Ocgtk.Requested_size}. *)
+    Layer 2 code can use {!Ocgtk.Requested_size}, with the same [t]. *)
 
-type t = [ `requested_size ] Gobject.obj
+type t = [ `gtk_requested_size ] Gobject.record
 
 (* Methods *)

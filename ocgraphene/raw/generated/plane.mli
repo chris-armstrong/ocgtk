@@ -6,7 +6,7 @@
     The contents of the [graphene_plane_t] are private, and should not be
     modified directly.
 
-    The class built on this module is in {!Ocgraphene.Plane}. *)
+    Layer 2 code can use {!Ocgraphene.Plane}, with the same [t]. *)
 
 include module type of struct
   include

@@ -15,8 +15,7 @@ class type font_dialog_button_t = object
   method get_dialog : unit -> Font_dialog.font_dialog_t option
   (** Returns the [GtkFontDialog] of [self]. *)
 
-  method get_font_desc :
-    unit -> Ocpango.Font_description.font_description_t option
+  method get_font_desc : unit -> Ocpango.Raw.Font_description.t option
   [@@ocaml.doc
     "Returns the font of the button.\n\n\
      This function is what should be used to obtain\n\
@@ -33,7 +32,7 @@ class type font_dialog_button_t = object
      if [Gtk.FontDialogButton:level] is set to\n\
      [GTK_FONT_LEVEL_FEATURES]."]
 
-  method get_language : unit -> Ocpango.Language.language_t option
+  method get_language : unit -> Ocpango.Raw.Language.t option
   (** Returns the language that is used for font features. *)
 
   method get_level : unit -> Enums.fontlevel
@@ -50,13 +49,13 @@ class type font_dialog_button_t = object
   (** Sets a [GtkFontDialog] object to use for creating the font chooser dialog
       that is presented when the user clicks the button. *)
 
-  method set_font_desc : Ocpango.Font_description.font_description_t -> unit
+  method set_font_desc : Ocpango.Raw.Font_description.t -> unit
   (** Sets the font of the button. *)
 
   method set_font_features : string option -> unit
   (** Sets the font features of the button. *)
 
-  method set_language : Ocpango.Language.language_t option -> unit
+  method set_language : Ocpango.Raw.Language.t option -> unit
   (** Sets the language to use for font features. *)
 
   method set_level : Enums.fontlevel -> unit
@@ -92,21 +91,14 @@ class font_dialog_button (obj : Raw.Font_dialog_button.t) : font_dialog_button_t
           (fun ret -> new Font_dialog.font_dialog ret)
           (Raw.Font_dialog_button.get_dialog obj)
 
-    method get_font_desc :
-        unit -> Ocpango.Font_description.font_description_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Font_description.font_description ret)
-          (Raw.Font_dialog_button.get_font_desc obj)
+    method get_font_desc : unit -> Ocpango.Raw.Font_description.t option =
+      fun () -> Raw.Font_dialog_button.get_font_desc obj
 
     method get_font_features : unit -> string option =
       fun () -> Raw.Font_dialog_button.get_font_features obj
 
-    method get_language : unit -> Ocpango.Language.language_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Language.language ret)
-          (Raw.Font_dialog_button.get_language obj)
+    method get_language : unit -> Ocpango.Raw.Language.t option =
+      fun () -> Raw.Font_dialog_button.get_language obj
 
     method get_level : unit -> Enums.fontlevel =
       fun () -> Raw.Font_dialog_button.get_level obj
@@ -122,19 +114,15 @@ class font_dialog_button (obj : Raw.Font_dialog_button.t) : font_dialog_button_t
         let dialog = dialog#as_font_dialog in
         Raw.Font_dialog_button.set_dialog obj dialog
 
-    method set_font_desc : Ocpango.Font_description.font_description_t -> unit =
-      fun font_desc ->
-        let font_desc = font_desc#as_font_description in
-        Raw.Font_dialog_button.set_font_desc obj font_desc
+    method set_font_desc : Ocpango.Raw.Font_description.t -> unit =
+      fun font_desc -> Raw.Font_dialog_button.set_font_desc obj font_desc
 
     method set_font_features : string option -> unit =
       fun font_features ->
         Raw.Font_dialog_button.set_font_features obj font_features
 
-    method set_language : Ocpango.Language.language_t option -> unit =
-      fun language ->
-        let language = Option.map (fun c -> c#as_language) language in
-        Raw.Font_dialog_button.set_language obj language
+    method set_language : Ocpango.Raw.Language.t option -> unit =
+      fun language -> Raw.Font_dialog_button.set_language obj language
 
     method set_level : Enums.fontlevel -> unit =
       fun level -> Raw.Font_dialog_button.set_level obj level

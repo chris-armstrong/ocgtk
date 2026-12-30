@@ -117,11 +117,11 @@ end
      evaluation is\n\
      just a snapshot of the current state at a given time. To get informed about\n\
      changes, an expression needs to be \"watched\" via a \
-     {{!Ocgtk.Expression_watch.class-type-expression_watch_t}[Gtk.ExpressionWatch]},\n\
+     {{!Ocgtk.Expression_watch}[Gtk.ExpressionWatch]},\n\
      which will cause a callback to be called whenever the value of the \
      expression may\n\
      have changed; [Gtk.Expression.watch] starts watching an expression, and\n\
-     {{!Ocgtk.Expression_watch.class-type-expression_watch_t.method-unwatch}[Gtk.ExpressionWatch.unwatch]} \
+     {{!Ocgtk.Expression_watch.val-unwatch}[Gtk.ExpressionWatch.unwatch]} \
      stops.\n\n\
      Watches can be created for automatically updating the property of an \
      object,\n\
@@ -291,12 +291,11 @@ class expression : Raw.Expression.t -> expression_t
  By default, expressions are not paying attention to changes and evaluation is\n\
  just a snapshot of the current state at a given time. To get informed about\n\
  changes, an expression needs to be \"watched\" via a \
- {{!Ocgtk.Expression_watch.class-type-expression_watch_t}[Gtk.ExpressionWatch]},\n\
+ {{!Ocgtk.Expression_watch}[Gtk.ExpressionWatch]},\n\
  which will cause a callback to be called whenever the value of the expression \
  may\n\
  have changed; [Gtk.Expression.watch] starts watching an expression, and\n\
- {{!Ocgtk.Expression_watch.class-type-expression_watch_t.method-unwatch}[Gtk.ExpressionWatch.unwatch]} \
- stops.\n\n\
+ {{!Ocgtk.Expression_watch.val-unwatch}[Gtk.ExpressionWatch.unwatch]} stops.\n\n\
  Watches can be created for automatically updating the property of an object,\n\
  similar to GObject's [GBinding] mechanism, by using \
  {{!Ocgtk.Expression.class-type-expression_t.method-bind}[Gtk.Expression.bind]}.\n\n\

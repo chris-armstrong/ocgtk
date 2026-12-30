@@ -26,8 +26,7 @@ class type font_chooser_t = object
       Use [Pango.FontDescription.equal] if you want to compare two font
       descriptions. *)
 
-  method get_font_desc :
-    unit -> Ocpango.Font_description.font_description_t option
+  method get_font_desc : unit -> Ocpango.Raw.Font_description.t option
   (** Gets the currently-selected font.
 
       Note that this can be a different string than what you set with
@@ -82,7 +81,7 @@ class type font_chooser_t = object
   method set_font : string -> unit
   (** Sets the currently-selected font. *)
 
-  method set_font_desc : Ocpango.Font_description.font_description_t -> unit
+  method set_font_desc : Ocpango.Raw.Font_description.t -> unit
   (** Sets the currently-selected font from [font_desc]. *)
 
   method set_font_map : Ocpango.Font_map.font_map_t option -> unit
@@ -140,12 +139,8 @@ class font_chooser (obj : Raw.Font_chooser.t) : font_chooser_t =
     method get_font : unit -> string option =
       fun () -> Raw.Font_chooser.get_font obj
 
-    method get_font_desc :
-        unit -> Ocpango.Font_description.font_description_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Font_description.font_description ret)
-          (Raw.Font_chooser.get_font_desc obj)
+    method get_font_desc : unit -> Ocpango.Raw.Font_description.t option =
+      fun () -> Raw.Font_chooser.get_font_desc obj
 
     method get_font_face : unit -> Ocpango.Font_face.font_face_t option =
       fun () ->
@@ -186,10 +181,8 @@ class font_chooser (obj : Raw.Font_chooser.t) : font_chooser_t =
     method set_font : string -> unit =
       fun fontname -> Raw.Font_chooser.set_font obj fontname
 
-    method set_font_desc : Ocpango.Font_description.font_description_t -> unit =
-      fun font_desc ->
-        let font_desc = font_desc#as_font_description in
-        Raw.Font_chooser.set_font_desc obj font_desc
+    method set_font_desc : Ocpango.Raw.Font_description.t -> unit =
+      fun font_desc -> Raw.Font_chooser.set_font_desc obj font_desc
 
     method set_font_map : Ocpango.Font_map.font_map_t option -> unit =
       fun fontmap ->

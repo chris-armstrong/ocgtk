@@ -89,7 +89,7 @@ end
 and cairo_context_t = object
   (** {2:methods Methods} *)
 
-  method cairo_create : unit -> Occairo.Context.context_t option
+  method cairo_create : unit -> Occairo.Raw.Context.t option
   (** Retrieves a Cairo context to be used to draw on the [GdkSurface] of
       [context].
 
@@ -611,7 +611,7 @@ end
 and draw_context_t = object
   (** {2:methods Methods} *)
 
-  method begin_frame : Occairo.Region.region_t -> unit
+  method begin_frame : Occairo.Raw.Region.t -> unit
   (** Indicates that you are beginning the process of redrawing [region] on the
       [context]'s surface.
 
@@ -649,7 +649,7 @@ and draw_context_t = object
   method get_display : unit -> display_t option
   (** Retrieves the [GdkDisplay] the [context] is created for *)
 
-  method get_frame_region : unit -> Occairo.Region.region_t option
+  method get_frame_region : unit -> Occairo.Raw.Region.t option
   (** Retrieves the region that is currently being repainted.
 
       After a call to [Gdk.DrawContext.begin_frame] this function will return a
@@ -1161,7 +1161,7 @@ and surface_t = object
       [Gdk.GLContext.make_current] or [Gdk.GLContext.realize]. *)
 
   method create_similar_surface :
-    Occairo.Enums.content -> int -> int -> Occairo.Surface.surface_t
+    Occairo.Enums.content -> int -> int -> Occairo.Raw.Surface.t
   (** Create a new Cairo surface that is as compatible as possible with the
       given [surface].
 
@@ -1304,7 +1304,7 @@ and surface_t = object
       Use [Gdk.Cursor.new_from_name] or [Gdk.Cursor.new_from_texture] to create
       the cursor. To make the cursor invisible, use [GDK_BLANK_CURSOR]. *)
 
-  method set_input_region : Occairo.Region.region_t option -> unit
+  method set_input_region : Occairo.Raw.Region.t option -> unit
   (** Apply the region to the surface for the purpose of event handling.
 
       Mouse events which happen while the pointer position corresponds to an
@@ -1318,7 +1318,7 @@ and surface_t = object
       Use [Gdk.Display.supports_input_shapes] to find out if a particular
       backend supports input regions. *)
 
-  method set_opaque_region : Occairo.Region.region_t option -> unit
+  method set_opaque_region : Occairo.Raw.Region.t option -> unit
   (** Marks a region of the [GdkSurface] as opaque.
 
       For optimisation purposes, compositing window managers may like to not

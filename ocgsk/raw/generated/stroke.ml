@@ -3,9 +3,9 @@
 
 (** Collects the parameters that are needed when stroking a path.
 
-    The class built on this module is in {!Ocgsk.Stroke}. *)
+    Layer 2 code can use {!Ocgsk.Stroke}, with the same [t]. *)
 
-type t = [ `stroke ] Gobject.obj
+type t = [ `gsk_stroke ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gsk_stroke_get_type"
 

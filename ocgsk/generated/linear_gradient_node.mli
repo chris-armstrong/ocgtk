@@ -18,13 +18,13 @@ class type linear_gradient_node_t = object
 
   (** {2:methods Methods} *)
 
-  method get_end : unit -> Ocgraphene.Point.point_t
+  method get_end : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the final point of the linear gradient. *)
 
   method get_n_color_stops : unit -> Gsize.t
   (** Retrieves the number of color stops in the gradient. *)
 
-  method get_start : unit -> Ocgraphene.Point.point_t
+  method get_start : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the initial point of the linear gradient. *)
 
   (** {2:conversions Conversions} *)
@@ -40,9 +40,9 @@ class linear_gradient_node :
 (** {1:constructors Constructors} *)
 
 val new_ :
-  Ocgraphene.Rect.rect_t ->
-  Ocgraphene.Point.point_t ->
-  Ocgraphene.Point.point_t ->
+  Ocgraphene.Raw.Rect.t ->
+  Ocgraphene.Raw.Point.t ->
+  Ocgraphene.Raw.Point.t ->
   Raw.Color_stop.t array ->
   Gsize.t ->
   linear_gradient_node_t

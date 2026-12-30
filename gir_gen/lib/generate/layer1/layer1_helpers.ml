@@ -37,6 +37,20 @@ let detect_class_hierarchy_names ~ctx:_ ~class_name ~parent_chain () =
   let variants = String.concat ~sep:" | " all_variants in
   (class_name, Fmt.str "[%s] Gobject.obj" variants)
 
+(* The tag carries the namespace because records of the same name (a cairo, a
+   Graphene and a Pango [Matrix]) are unrelated C structs. *)
+let record_base_type ~ctx class_name =
+  Fmt.str "[ `%s_%s ] Gobject.record"
+    (Utils.to_snake_case ctx.namespace.namespace_name)
+    (Utils.to_snake_case class_name)
+
+let base_type ~ctx ~(entity_kind : Filtering.entity_kind) ~class_name
+    ~parent_chain =
+  match entity_kind with
+  | Record -> record_base_type ~ctx class_name
+  | Class | Interface ->
+      detect_class_hierarchy_names ~ctx ~class_name ~parent_chain () |> snd
+
 (** Indent content with 2 spaces, preserving empty lines *)
 let print_indent contents buf =
   let lines = String.split_on_char ~sep:'\n' contents in
@@ -55,6 +69,9 @@ let combine_return_and_out_types ret_type out_types =
   | "unit", lst -> String.concat ~sep:" * " lst
   | ret, [] -> ret
   | ret, lst -> String.concat ~sep:" * " (ret :: lst)
+
+let result_type ~throws ocaml_type =
+  if throws then Fmt.str "(%s, GError.t) result" ocaml_type else ocaml_type
 
 (** Check if any method handles the given property *)
 let method_handles_property prop_name methods =

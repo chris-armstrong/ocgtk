@@ -334,8 +334,7 @@ type transformcategory =
         column) has the values (0, 0, 0, 1). *)
   | `V2D
     (** The matrix is a 2D matrix. This is equivalent to
-        {{!Ocgraphene.Matrix.class-type-matrix_t.method-is_2d}[graphene_matrix_is_2d
-                                                               ()]} returning
+        {{!Ocgraphene.Matrix.val-is_2d}[graphene_matrix_is_2d ()]} returning
         [true]. In particular, this means that Cairo can deal with the matrix.
     *)
   | `V2D_AFFINE

@@ -47,9 +47,9 @@
 
     None of the members of a [PangoGlyphItemIter] should be modified manually.
 
-    The class built on this module is in {!Ocpango.Glyph_item_iter}. *)
+    Layer 2 code can use {!Ocpango.Glyph_item_iter}, with the same [t]. *)
 
-type t = [ `glyph_item_iter ] Gobject.obj
+type t = [ `pango_glyph_item_iter ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_glyph_item_iter_get_type"
 

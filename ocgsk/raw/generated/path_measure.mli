@@ -10,7 +10,7 @@
     A [GskPathMeasure] struct is a reference counted struct and should be
     treated as opaque.
 
-    The class built on this module is in {!Ocgsk.Path_measure}. *)
+    Layer 2 code can use {!Ocgsk.Path_measure}, with the same [t]. *)
 
 include module type of struct
   include Path_and__path_measure_and__path_point.Path_measure

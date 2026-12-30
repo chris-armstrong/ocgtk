@@ -37,7 +37,7 @@ class texture_scale_node : Raw.Texture_scale_node.t -> texture_scale_node_t
 
 val new_ :
   Ocgdk.Texture.texture_t ->
-  Ocgraphene.Rect.rect_t ->
+  Ocgraphene.Raw.Rect.t ->
   Enums.scalingfilter ->
   texture_scale_node_t
 (** Creates a node that scales the texture to the size given by the bounds using

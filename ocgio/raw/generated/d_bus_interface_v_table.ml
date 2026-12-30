@@ -44,8 +44,8 @@
  you must ensure that you either provide a non-[None] [set_property]()\n\
  function or provide an implementation of the [Set] call. If implementing\n\
  the call, you must return the value of type [G_VARIANT_TYPE_UNIT].\n\n\
- The class built on this module is in {!Ocgio.D_bus_interface_v_table}."]
+ Layer 2 code can use {!Ocgio.D_bus_interface_v_table}, with the same [t]."]
 
-type t = [ `d_bus_interface_v_table ] Gobject.obj
+type t = [ `gio_d_bus_interface_v_table ] Gobject.record
 
 (* Methods *)

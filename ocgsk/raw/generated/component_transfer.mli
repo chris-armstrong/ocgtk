@@ -10,9 +10,9 @@
     Note that the transfer function is applied to un-premultiplied values, and
     all results are clamped to the \[0, 1\] range.
 
-    The class built on this module is in {!Ocgsk.Component_transfer}. *)
+    Layer 2 code can use {!Ocgsk.Component_transfer}, with the same [t]. *)
 
-type t = [ `component_transfer ] Gobject.obj
+type t = [ `gsk_component_transfer ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gsk_component_transfer_get_type"
 

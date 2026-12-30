@@ -10,7 +10,7 @@ let or_else f opt = match opt with Some _ -> opt | None -> f ()
    modules, where the member module would be a dependency cycle). Elsewhere it
    is the member module, the public path. *)
 let layer2_class_module ~ctx name =
-  match Hashtbl.find_opt ctx.module_groups name with
+  match Hashtbl.find_opt ctx.module_groups.l2 name with
   | Some combined_module_name when List.mem name ~set:ctx.current_cycle_classes
     ->
       combined_module_name
@@ -80,16 +80,7 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
               class_ml_name = c_name;
               class_layer1_accessor = "as_" ^ c_name;
             }
-      | Crt_Record _ ->
-          let c_name = Utils.ocaml_record_name cr.cr_name in
-          Some
-            {
-              class_module = layer2_module;
-              class_type = c_name ^ "_t";
-              class_ml_name = c_name;
-              class_layer1_accessor = "as_" ^ c_name;
-            }
-      | Crt_Enum | Crt_Bitfield | Crt_Constant -> None);
+      | Crt_Record _ | Crt_Enum | Crt_Bitfield | Crt_Constant -> None);
     is_value_type_record =
       (match cr.cr_type with
       | Crt_Record { opaque = false; _ } -> true
@@ -851,13 +842,20 @@ and handle_array_type ~ctx (gir_type : Types.gir_type) =
 let simplify_self_reference ~class_name ~ocaml_type =
   let current_module = Utils.module_name_of_class class_name in
   let self_type = current_module ^ ".t" in
-  if String.equal ocaml_type self_type then "t"
+  let raw_self_type = Module_paths.raw_alias_module ^ "." ^ self_type in
+  if String.equal ocaml_type self_type || String.equal ocaml_type raw_self_type
+  then "t"
   else
     (* Handle patterns like "Module.t array", "Module.t option", "Module.t array option", etc.
        Use a negative lookbehind for '.' to avoid replacing "Surface.t" inside
        qualified paths like "Ocgtk_cairo.Wrappers.Surface.t" *)
     let pat =
       Re.(
-        compile (seq [ group (alt [ bos; char ' '; char '(' ]); str self_type ]))
+        compile
+          (seq
+             [
+               group (alt [ bos; char ' '; char '(' ]);
+               alt [ str self_type; str raw_self_type ];
+             ]))
     in
     Re.replace pat ~all:true ~f:(fun g -> Re.Group.get g 1 ^ "t") ocaml_type

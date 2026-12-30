@@ -3,7 +3,7 @@
 
 (** A sphere, represented by its center and radius.
 
-    The class built on this module is in {!Ocgraphene.Sphere}. *)
+    Layer 2 code can use {!Ocgraphene.Sphere}, with the same [t]. *)
 
 include module type of struct
   include Box_and__sphere.Sphere

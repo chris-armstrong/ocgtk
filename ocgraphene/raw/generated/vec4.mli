@@ -7,7 +7,7 @@
     The contents of the #graphene_vec4_t structure are private and should never
     be accessed directly.
 
-    The class built on this module is in {!Ocgraphene.Vec4}. *)
+    Layer 2 code can use {!Ocgraphene.Vec4}, with the same [t]. *)
 
 include module type of struct
   include Vec3_and__vec4.Vec4

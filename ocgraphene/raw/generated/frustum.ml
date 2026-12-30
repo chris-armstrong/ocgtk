@@ -6,9 +6,9 @@
     The contents of the [graphene_frustum_t] are private, and should not be
     modified directly.
 
-    The class built on this module is in {!Ocgraphene.Frustum}. *)
+    Layer 2 code can use {!Ocgraphene.Frustum}, with the same [t]. *)
 
-type t = [ `frustum ] Gobject.obj
+type t = [ `graphene_frustum ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_frustum_get_type"
 

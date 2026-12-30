@@ -45,7 +45,7 @@ class type color_chooser_t = object
   method get_use_alpha : unit -> bool
   (** Returns whether the color chooser shows the alpha channel. *)
 
-  method set_rgba : Ocgdk.Rgb_a.rgb_a_t -> unit
+  method set_rgba : Ocgdk.Raw.Rgb_a.t -> unit
   (** Sets the color. *)
 
   method set_use_alpha : bool -> unit

@@ -1,7 +1,7 @@
 class type render_node_t = object
   (** {2:methods Methods} *)
 
-  method draw : Occairo.Context.context_t -> unit
+  method draw : Occairo.Raw.Context.t -> unit
   (** Draws the contents of a render node on a cairo context.
 
       Typically, you'll use this function to implement fallback rendering of
@@ -51,10 +51,8 @@ end
 (* High-level class for RenderNode *)
 class render_node (obj : Raw.Render_node.t) : render_node_t =
   object (self)
-    method draw : Occairo.Context.context_t -> unit =
-      fun cr ->
-        let cr = cr#as_context in
-        Raw.Render_node.draw obj cr
+    method draw : Occairo.Raw.Context.t -> unit =
+      fun cr -> Raw.Render_node.draw obj cr
 
     method get_node_type : unit -> Enums.rendernodetype =
       fun () -> Raw.Render_node.get_node_type obj

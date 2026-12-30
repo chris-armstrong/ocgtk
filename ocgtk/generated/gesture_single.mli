@@ -43,8 +43,7 @@ class type gesture_single_t = object
   (** Returns the button number currently interacting with [gesture], or 0 if
       there is none. *)
 
-  method get_current_sequence :
-    unit -> Ocgdk.Event_sequence.event_sequence_t option
+  method get_current_sequence : unit -> Ocgdk.Raw.Event_sequence.t option
   (** Returns the event sequence currently interacting with [gesture].
 
       This is only meaningful if [Gtk.Gesture.is_active] returns [true]. *)

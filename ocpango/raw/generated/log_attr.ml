@@ -4,8 +4,8 @@
 (** The [PangoLogAttr] structure stores information about the attributes of a
     single character.
 
-    The class built on this module is in {!Ocpango.Log_attr}. *)
+    Layer 2 code can use {!Ocpango.Log_attr}, with the same [t]. *)
 
-type t = [ `log_attr ] Gobject.obj
+type t = [ `pango_log_attr ] Gobject.record
 
 (* Methods *)

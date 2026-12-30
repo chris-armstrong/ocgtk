@@ -6,9 +6,9 @@
     The contents of [GtkExpressionWatch] should only be accessed through the
     provided API.
 
-    The class built on this module is in {!Ocgtk.Expression_watch}. *)
+    Layer 2 code can use {!Ocgtk.Expression_watch}, with the same [t]. *)
 
-type t = [ `expression_watch ] Gobject.obj
+type t = [ `gtk_expression_watch ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_expression_watch_get_type"
 

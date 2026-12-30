@@ -12,8 +12,7 @@ class type gesture_single_t = object
   (** Returns the button number currently interacting with [gesture], or 0 if
       there is none. *)
 
-  method get_current_sequence :
-    unit -> Ocgdk.Event_sequence.event_sequence_t option
+  method get_current_sequence : unit -> Ocgdk.Raw.Event_sequence.t option
   (** Returns the event sequence currently interacting with [gesture].
 
       This is only meaningful if [Gtk.Gesture.is_active] returns [true]. *)
@@ -62,12 +61,8 @@ class gesture_single (obj : Raw.Gesture_single.t) : gesture_single_t =
     method get_current_button : unit -> int =
       fun () -> Raw.Gesture_single.get_current_button obj
 
-    method get_current_sequence :
-        unit -> Ocgdk.Event_sequence.event_sequence_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocgdk.Event_sequence.event_sequence ret)
-          (Raw.Gesture_single.get_current_sequence obj)
+    method get_current_sequence : unit -> Ocgdk.Raw.Event_sequence.t option =
+      fun () -> Raw.Gesture_single.get_current_sequence obj
 
     method get_exclusive : unit -> bool =
       fun () -> Raw.Gesture_single.get_exclusive obj

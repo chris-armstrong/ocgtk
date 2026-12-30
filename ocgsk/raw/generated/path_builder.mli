@@ -41,9 +41,9 @@
     Note that [GskPathBuilder] will reduce the degree of added Bézier curves as
     much as possible, to simplify rendering.
 
-    The class built on this module is in {!Ocgsk.Path_builder}. *)
+    Layer 2 code can use {!Ocgsk.Path_builder}, with the same [t]. *)
 
-type t = [ `path_builder ] Gobject.obj
+type t = [ `gsk_path_builder ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gsk_path_builder_get_type"
 

@@ -2,7 +2,7 @@ class type color_dialog_t = object
   (** {2:methods Methods} *)
 
   method choose_rgba_finish :
-    Ocgio.Async_result.async_result_t -> (Ocgdk.Rgb_a.rgb_a_t, GError.t) result
+    Ocgio.Async_result.async_result_t -> (Ocgdk.Raw.Rgb_a.t, GError.t) result
   (** Finishes the [Gtk.ColorDialog.choose_rgba] call
 
       Note that this function returns a [Gtk.DialogError.DISMISSED] error if the
@@ -38,12 +38,10 @@ class color_dialog (obj : Raw.Color_dialog.t) : color_dialog_t =
   object (self)
     method choose_rgba_finish :
         Ocgio.Async_result.async_result_t ->
-        (Ocgdk.Rgb_a.rgb_a_t, GError.t) result =
+        (Ocgdk.Raw.Rgb_a.t, GError.t) result =
       fun result ->
         let result = result#as_async_result in
-        Result.map
-          (fun ret -> new Ocgdk.Rgb_a.rgb_a ret)
-          (Raw.Color_dialog.choose_rgba_finish obj result)
+        Raw.Color_dialog.choose_rgba_finish obj result
 
     method get_modal : unit -> bool = fun () -> Raw.Color_dialog.get_modal obj
     method get_title : unit -> string = fun () -> Raw.Color_dialog.get_title obj

@@ -709,7 +709,7 @@ type resourceerror =
   [ `NOT_FOUND  (** no file was found at the requested path *)
   | `INTERNAL  (** unknown error *) ]
 (** An error code used with [G_RESOURCE_ERROR] in a [GError] returned from a
-    {{!Ocgio.Resource.class-type-resource_t}[GResource]} routine.
+    {{!Ocgio.Resource}[GResource]} routine.
     @since 2.32 *)
 
 val resourceerror_of_int : int -> resourceerror

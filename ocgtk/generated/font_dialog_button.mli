@@ -49,8 +49,7 @@ class type font_dialog_button_t = object
   method get_dialog : unit -> Font_dialog.font_dialog_t option
   (** Returns the [GtkFontDialog] of [self]. *)
 
-  method get_font_desc :
-    unit -> Ocpango.Font_description.font_description_t option
+  method get_font_desc : unit -> Ocpango.Raw.Font_description.t option
   [@@ocaml.doc
     "Returns the font of the button.\n\n\
      This function is what should be used to obtain\n\
@@ -67,7 +66,7 @@ class type font_dialog_button_t = object
      if [Gtk.FontDialogButton:level] is set to\n\
      [GTK_FONT_LEVEL_FEATURES]."]
 
-  method get_language : unit -> Ocpango.Language.language_t option
+  method get_language : unit -> Ocpango.Raw.Language.t option
   (** Returns the language that is used for font features. *)
 
   method get_level : unit -> Enums.fontlevel
@@ -84,13 +83,13 @@ class type font_dialog_button_t = object
   (** Sets a [GtkFontDialog] object to use for creating the font chooser dialog
       that is presented when the user clicks the button. *)
 
-  method set_font_desc : Ocpango.Font_description.font_description_t -> unit
+  method set_font_desc : Ocpango.Raw.Font_description.t -> unit
   (** Sets the font of the button. *)
 
   method set_font_features : string option -> unit
   (** Sets the font features of the button. *)
 
-  method set_language : Ocpango.Language.language_t option -> unit
+  method set_language : Ocpango.Raw.Language.t option -> unit
   (** Sets the language to use for font features. *)
 
   method set_level : Enums.fontlevel -> unit

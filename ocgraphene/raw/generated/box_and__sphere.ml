@@ -2,7 +2,7 @@
 (* Combined modules for cyclic dependencies *)
 
 module rec Box : sig
-  type t = [ `box ] Gobject.obj
+  type t = [ `graphene_box ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_box_get_type"
 
@@ -108,7 +108,7 @@ module rec Box : sig
   (** Checks whether the #graphene_box_t [a] contains the given #graphene_box_t
       [b]. *)
 end = struct
-  type t = [ `box ] Gobject.obj
+  type t = [ `graphene_box ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_box_get_type"
 
@@ -216,7 +216,7 @@ end = struct
 end
 
 and Sphere : sig
-  type t = [ `sphere ] Gobject.obj
+  type t = [ `graphene_sphere ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_sphere_get_type"
 
@@ -279,7 +279,7 @@ and Sphere : sig
   (** Checks whether the given [point] is contained in the volume of a
       #graphene_sphere_t. *)
 end = struct
-  type t = [ `sphere ] Gobject.obj
+  type t = [ `graphene_sphere ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_sphere_get_type"
 

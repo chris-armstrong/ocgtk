@@ -2,7 +2,7 @@
 (* Combined modules for cyclic dependencies *)
 
 module rec Euler : sig
-  type t = [ `euler ] Gobject.obj
+  type t = [ `graphene_euler ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_euler_get_type"
 
@@ -137,7 +137,7 @@ module rec Euler : sig
   external equal : t -> t -> bool = "ml_graphene_euler_equal"
   (** Checks if two #graphene_euler_t are equal. *)
 end = struct
-  type t = [ `euler ] Gobject.obj
+  type t = [ `graphene_euler ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_euler_get_type"
 
@@ -274,7 +274,7 @@ end = struct
 end
 
 and Matrix : sig
-  type t = [ `matrix ] Gobject.obj
+  type t = [ `graphene_matrix ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_matrix_get_type"
 
@@ -711,7 +711,7 @@ and Matrix : sig
     \  published in \"Graphics Gems II\", edited by Jim Arvo, and\n\
     \  available online."]
 end = struct
-  type t = [ `matrix ] Gobject.obj
+  type t = [ `graphene_matrix ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_matrix_get_type"
 
@@ -1150,7 +1150,7 @@ end = struct
 end
 
 and Plane : sig
-  type t = [ `plane ] Gobject.obj
+  type t = [ `graphene_plane ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_plane_get_type"
 
@@ -1221,7 +1221,7 @@ and Plane : sig
   external distance : t -> Point3_d.t -> float = "ml_graphene_plane_distance"
   (** Computes the distance of [point] from a #graphene_plane_t. *)
 end = struct
-  type t = [ `plane ] Gobject.obj
+  type t = [ `graphene_plane ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_plane_get_type"
 
@@ -1294,7 +1294,7 @@ end = struct
 end
 
 and Quaternion : sig
-  type t = [ `quaternion ] Gobject.obj
+  type t = [ `graphene_quaternion ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_quaternion_get_type"
 
@@ -1402,7 +1402,7 @@ and Quaternion : sig
   external add : t -> t -> t = "ml_graphene_quaternion_add"
   (** Adds two #graphene_quaternion_t [a] and [b]. *)
 end = struct
-  type t = [ `quaternion ] Gobject.obj
+  type t = [ `graphene_quaternion ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_quaternion_get_type"
 
@@ -1512,7 +1512,7 @@ end = struct
 end
 
 and Ray : sig
-  type t = [ `ray ] Gobject.obj
+  type t = [ `graphene_ray ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_ray_get_type"
 
@@ -1620,7 +1620,7 @@ and Ray : sig
   external equal : t -> t -> bool = "ml_graphene_ray_equal"
   (** Checks whether the two given #graphene_ray_t are equal. *)
 end = struct
-  type t = [ `ray ] Gobject.obj
+  type t = [ `graphene_ray ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_ray_get_type"
 
@@ -1730,7 +1730,7 @@ end = struct
 end
 
 and Triangle : sig
-  type t = [ `triangle ] Gobject.obj
+  type t = [ `graphene_triangle ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_triangle_get_type"
 
@@ -1834,7 +1834,7 @@ and Triangle : sig
     = "ml_graphene_triangle_contains_point"
   (** Checks whether the given triangle [t] contains the point [p]. *)
 end = struct
-  type t = [ `triangle ] Gobject.obj
+  type t = [ `graphene_triangle ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_triangle_get_type"
 

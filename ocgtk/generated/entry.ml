@@ -31,7 +31,7 @@ class type entry_t = object
   method get_activates_default : unit -> bool
   (** Retrieves the value set by [gtk_entry_set_activates_default ()]. *)
 
-  method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option
+  method get_attributes : unit -> Ocpango.Raw.Attr_list.t option
   (** Gets the attribute list of the [GtkEntry].
 
       See [Gtk.Entry.set_attributes]. *)
@@ -137,7 +137,7 @@ class type entry_t = object
   (** Retrieves the pulse step set with [gtk_entry_set_progress_pulse_step ()].
   *)
 
-  method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option
+  method get_tabs : unit -> Ocpango.Raw.Tab_array.t option
   (** Gets the tabstops of the [GtkEntry].
 
       See [Gtk.Entry.set_tabs]. *)
@@ -182,7 +182,7 @@ class type entry_t = object
       This usually means that the dialog containing the entry will be closed,
       since the default widget is usually one of the dialog buttons. *)
 
-  method set_attributes : Ocpango.Attr_list.attr_list_t -> unit
+  method set_attributes : Ocpango.Raw.Attr_list.t -> unit
   (** Sets a [PangoAttrList].
 
       The attributes in the list are applied to the entry text.
@@ -335,7 +335,7 @@ class type entry_t = object
 
       Use [Gtk.Entry.progress_pulse] to pulse the progress. *)
 
-  method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit
+  method set_tabs : Ocpango.Raw.Tab_array.t option -> unit
   (** Sets a [PangoTabArray].
 
       The tabstops in the array are applied to the entry text. *)
@@ -652,11 +652,8 @@ class entry (obj : Raw.Entry.t) : entry_t =
     method get_activates_default : unit -> bool =
       fun () -> Raw.Entry.get_activates_default obj
 
-    method get_attributes : unit -> Ocpango.Attr_list.attr_list_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Attr_list.attr_list ret)
-          (Raw.Entry.get_attributes obj)
+    method get_attributes : unit -> Ocpango.Raw.Attr_list.t option =
+      fun () -> Raw.Entry.get_attributes obj
 
     method get_buffer : unit -> Entry_buffer.entry_buffer_t =
       fun () -> new Entry_buffer.entry_buffer (Raw.Entry.get_buffer obj)
@@ -739,11 +736,8 @@ class entry (obj : Raw.Entry.t) : entry_t =
     method get_progress_pulse_step : unit -> float =
       fun () -> Raw.Entry.get_progress_pulse_step obj
 
-    method get_tabs : unit -> Ocpango.Tab_array.tab_array_t option =
-      fun () ->
-        Option.map
-          (fun ret -> new Ocpango.Tab_array.tab_array ret)
-          (Raw.Entry.get_tabs obj)
+    method get_tabs : unit -> Ocpango.Raw.Tab_array.t option =
+      fun () -> Raw.Entry.get_tabs obj
 
     method get_text_length : unit -> UInt16.t =
       fun () -> Raw.Entry.get_text_length obj
@@ -763,10 +757,8 @@ class entry (obj : Raw.Entry.t) : entry_t =
     method set_activates_default : bool -> unit =
       fun setting -> Raw.Entry.set_activates_default obj setting
 
-    method set_attributes : Ocpango.Attr_list.attr_list_t -> unit =
-      fun attrs ->
-        let attrs = attrs#as_attr_list in
-        Raw.Entry.set_attributes obj attrs
+    method set_attributes : Ocpango.Raw.Attr_list.t -> unit =
+      fun attrs -> Raw.Entry.set_attributes obj attrs
 
     method set_buffer : Entry_buffer.entry_buffer_t -> unit =
       fun buffer ->
@@ -860,10 +852,8 @@ class entry (obj : Raw.Entry.t) : entry_t =
     method set_progress_pulse_step : float -> unit =
       fun fraction -> Raw.Entry.set_progress_pulse_step obj fraction
 
-    method set_tabs : Ocpango.Tab_array.tab_array_t option -> unit =
-      fun tabs ->
-        let tabs = Option.map (fun c -> c#as_tab_array) tabs in
-        Raw.Entry.set_tabs obj tabs
+    method set_tabs : Ocpango.Raw.Tab_array.t option -> unit =
+      fun tabs -> Raw.Entry.set_tabs obj tabs
 
     method set_visibility : bool -> unit =
       fun visible -> Raw.Entry.set_visibility obj visible

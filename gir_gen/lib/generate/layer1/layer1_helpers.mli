@@ -7,8 +7,24 @@ val detect_class_hierarchy_names :
   unit ->
   string * string
 
+val base_type :
+  ctx:Types.generation_context ->
+  entity_kind:Filtering.entity_kind ->
+  class_name:string ->
+  parent_chain:string list ->
+  string
+(** The definition of the module's [t]:
+    ["[`button | `widget | ...] Gobject.obj"] for a class or interface, tagged
+    with its ancestors, and ["[ `gdk_rgb_a ] Gobject.record"] for a record. *)
+
 val print_indent : string -> Buffer.t -> unit
+
 val combine_return_and_out_types : string -> string list -> string
+(** The type of a function that returns the first type and has out parameters of
+    the others; a ["unit"] return is left out when there are any. *)
+
+val result_type : throws:bool -> string -> string
+(** The type of what a function returns, in a [result] when it throws. *)
 
 val method_handles_property :
   StdLabels.String.t -> Types.gir_method list -> bool

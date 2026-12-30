@@ -30,7 +30,7 @@ class texture_node : Raw.Texture_node.t -> texture_node_t
 
 (** {1:constructors Constructors} *)
 
-val new_ : Ocgdk.Texture.texture_t -> Ocgraphene.Rect.rect_t -> texture_node_t
+val new_ : Ocgdk.Texture.texture_t -> Ocgraphene.Raw.Rect.t -> texture_node_t
 (** Creates a [GskRenderNode] that will render the given [texture] into the area
     given by [bounds].
 

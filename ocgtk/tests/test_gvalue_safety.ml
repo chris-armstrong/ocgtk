@@ -33,12 +33,13 @@ external classify_int : 'a -> int = "caml_ocgtk_classify"
 
 let require_gtk = Gtk_test_helpers.require_gtk
 
-external plain_record_new : unit -> 'a Gobject.obj = "ml_test_plain_record_new"
+external plain_record_new : unit -> 'a Gobject.record
+  = "ml_test_plain_record_new"
 
 external gdk_rectangle_get_type : unit -> Gobject.g_type
   = "ml_gdk_rectangle_get_type"
 
-external gdk_rectangle_create : int -> int -> int -> int -> 'a Gobject.obj
+external gdk_rectangle_create : int -> int -> int -> int -> 'a Gobject.record
   = "ml_test_gdk_rectangle_create"
 
 module Rectangle = Ocgdk.Raw.Rectangle

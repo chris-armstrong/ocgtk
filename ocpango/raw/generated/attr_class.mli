@@ -7,8 +7,8 @@
     The functions in this structure should not be called directly. Instead, one
     should use the wrapper functions provided for [PangoAttribute].
 
-    The class built on this module is in {!Ocpango.Attr_class}. *)
+    Layer 2 code can use {!Ocpango.Attr_class}, with the same [t]. *)
 
-type t = [ `attr_class ] Gobject.obj
+type t = [ `pango_attr_class ] Gobject.record
 
 (* Methods *)

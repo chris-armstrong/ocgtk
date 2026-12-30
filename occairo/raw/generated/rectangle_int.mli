@@ -3,9 +3,9 @@
 
 (** Bindings for [RectangleInt].
 
-    The class built on this module is in {!Occairo.Rectangle_int}. *)
+    Layer 2 code can use {!Occairo.Rectangle_int}, with the same [t]. *)
 
-type t = [ `rectangle_int ] Gobject.obj
+type t = [ `cairo_rectangle_int ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_cairo_rectangle_int_get_type"
 

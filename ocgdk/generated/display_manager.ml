@@ -43,7 +43,8 @@ class display_manager (obj : Raw.Display_manager.t) : display_manager_t =
 
     method list_displays : unit -> Display.display_t list =
       fun () ->
-        (List.map (fun ret -> new Display.display ret))
+        List.map
+          (fun ret -> new Display.display ret)
           (Raw.Display_manager.list_displays obj)
 
     method open_display : string option -> Display.display_t option =

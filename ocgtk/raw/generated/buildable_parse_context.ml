@@ -5,9 +5,9 @@
 
     [GtkBuildableParseContext] is an opaque struct.
 
-    The class built on this module is in {!Ocgtk.Buildable_parse_context}. *)
+    Layer 2 code can use {!Ocgtk.Buildable_parse_context}, with the same [t]. *)
 
-type t = [ `buildable_parse_context ] Gobject.obj
+type t = [ `gtk_buildable_parse_context ] Gobject.record
 
 (* Methods *)
 external get_position : t -> int * int

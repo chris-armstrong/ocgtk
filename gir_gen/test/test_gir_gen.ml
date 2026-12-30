@@ -44,6 +44,7 @@ let () =
       ("Module Paths", Module_paths_tests.tests);
       (* Layer 2 — Class Generation (pure unit/pipeline) *)
       ("Layer2 Method Wrappers", Method_wrapper_tests.tests);
+      ("Layer2 Records", Layer2_record_tests.tests);
       ("Constructor Wrappers", Constructor_wrapper_tests.tests);
       ("Signal Wrappers", Signal_wrapper_tests.tests);
       ("Signal Marshaller", Signal_marshaller_tests.tests);

@@ -308,7 +308,7 @@ and tooltip_t = object
       If [text] is [None], the label will be hidden. See also
       [Gtk.Tooltip.set_markup]. *)
 
-  method set_tip_area : Ocgdk.Rectangle.rectangle_t -> unit
+  method set_tip_area : Ocgdk.Raw.Rectangle.t -> unit
   (** Sets the area of the widget, where the contents of this tooltip apply, to
       be [rect] (in widget coordinates). This is especially useful for properly
       setting tooltips on [GtkTreeView] rows and cells, [GtkIconViews], etc.
@@ -513,8 +513,7 @@ and widget_t = object
       widget is destroyed, so the caller must make sure to update its internal
       state at this point as well. *)
 
-  method allocate :
-    int -> int -> int -> Ocgsk.Transform.transform_t option -> unit
+  method allocate : int -> int -> int -> Ocgsk.Raw.Transform.t option -> unit
   (** Assigns size, position, (optionally) a baseline and transform to a child
       widget.
 
@@ -740,7 +739,7 @@ and widget_t = object
 
       See [Gtk.Widget.set_font_map]. *)
 
-  method get_font_options : unit -> Occairo.Font_options.font_options_t option
+  method get_font_options : unit -> Occairo.Raw.Font_options.t option
   (** Returns the [cairo_font_options_t] of the widget.
 
       Seee [Gtk.Widget.set_font_options]. *)
@@ -1458,7 +1457,7 @@ and widget_t = object
 
       When not set, the widget will inherit the font map from its parent. *)
 
-  method set_font_options : Occairo.Font_options.font_options_t option -> unit
+  method set_font_options : Occairo.Raw.Font_options.t option -> unit
   (** Sets the [cairo_font_options_t] used for text rendering in the widget.
 
       When not set, the default font options for the [GdkDisplay] will be used.

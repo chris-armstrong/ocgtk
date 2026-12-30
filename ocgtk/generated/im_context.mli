@@ -130,7 +130,7 @@ class type im_context_t = object
       order to correctly position status windows, and may also be used for
       purposes internal to the input method. *)
 
-  method set_cursor_location : Ocgdk.Rectangle.rectangle_t -> unit
+  method set_cursor_location : Ocgdk.Raw.Rectangle.t -> unit
   (** Notify the input method that a change in cursor position has been made.
 
       The location is relative to the client widget. *)

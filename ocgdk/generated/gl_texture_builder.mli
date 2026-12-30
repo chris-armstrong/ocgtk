@@ -53,7 +53,7 @@ class type gl_texture_builder_t = object
   (** Gets the texture id previously set via [gdk_gl_texture_builder_set_id ()]
       or 0 if the id wasn't set. *)
 
-  method get_update_region : unit -> Occairo.Region.region_t option
+  method get_update_region : unit -> Occairo.Raw.Region.t option
   (** Gets the region previously set via
       [gdk_gl_texture_builder_set_update_region ()] or [None] if none was set.
   *)
@@ -119,7 +119,7 @@ class type gl_texture_builder_t = object
 
       The id must be set before calling [Gdk.GLTextureBuilder.build]. *)
 
-  method set_update_region : Occairo.Region.region_t option -> unit
+  method set_update_region : Occairo.Raw.Region.t option -> unit
   (** Sets the region to be updated by this texture. Together with
       [Gdk.GLTextureBuilder:update-texture] this describes an update of a
       previous texture.

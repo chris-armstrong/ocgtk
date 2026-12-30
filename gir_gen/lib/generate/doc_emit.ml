@@ -123,3 +123,6 @@ let member_suffix = function
 let floating = function
   | Comment c -> c
   | Attribute a -> "[@@@ocaml.text \"" ^ string_literal_body a ^ "\"]"
+
+let floating_item doc =
+  Option.fold doc ~none:"" ~some:(fun doc -> floating doc ^ "\n\n")
