@@ -61,17 +61,26 @@ type type_name_tag
 type c_identifier_tag
 type module_name_tag
 
-(* Wrap strings with phantom types *)
-type 'a tagged_string = private string
+(* Wrap strings with phantom types. The type is only private outside this
+   module, so the conversions need no cast. *)
+module Tagged_string : sig
+  type 'a t = private string
+  val of_string : string -> 'a t
+  val to_string : 'a t -> string
+end = struct
+  type 'a t = string
+  let of_string s = s
+  let to_string t = t
+end
 
 module Namespace : sig
-  type t = namespace_tag tagged_string
+  type t = namespace_tag Tagged_string.t
   val of_string : string -> t
   val to_string : t -> string
 end = struct
-  type t = namespace_tag tagged_string
-  let of_string s = Obj.magic s
-  let to_string t = Obj.magic t
+  type t = namespace_tag Tagged_string.t
+  let of_string = Tagged_string.of_string
+  let to_string = Tagged_string.to_string
 end
 
 (* Similar for TypeName, CIdentifier, ModuleName *)
