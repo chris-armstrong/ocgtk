@@ -1,8 +1,8 @@
-(** Functions that take or return an array and its length.
+(** Functions that take or return an array, or take a string, and its length.
 
-    OCaml sees only the array. The stub gives C its length, or uses the length
-    it gets from C. An array that C expects to have a fixed size must have that
-    size. *)
+    OCaml sees only the array or string. The stub gives C its length, or uses
+    the length it gets from C. An array that C expects to have a fixed size must
+    have that size. *)
 
 open Alcotest
 open Ocglib
@@ -26,6 +26,34 @@ let test_layer2_result () =
   let settings = Print_settings.new_ () in
   settings#set_page_ranges [| Raw.Page_range.make ~start:1 ~end_:3 |];
   check int "ranges" 1 (Array.length (settings#get_page_ranges ()))
+
+let accented = "h\u{e9}h\u{e9}"
+
+let test_string_length_in_bytes () =
+  let buffer = Raw.Text_buffer.new_ None in
+  Raw.Text_buffer.set_text buffer accented;
+  Raw.Text_buffer.insert_at_cursor buffer "!";
+  check int "characters" 5 (Raw.Text_buffer.get_char_count buffer)
+
+let test_string_length_in_characters () =
+  let buffer = Raw.Entry_buffer.new_ (Some accented) in
+  check string "all of it" accented (Raw.Entry_buffer.get_text buffer);
+  check int "inserted" 4 (Raw.Entry_buffer.insert_text buffer 4 accented);
+  check string "twice" (accented ^ accented) (Raw.Entry_buffer.get_text buffer);
+  check string "no text" ""
+    (Raw.Entry_buffer.get_text (Raw.Entry_buffer.new_ None))
+
+let test_two_elements_per_length () =
+  let label = Raw.Label.new_ None in
+  let layout =
+    Raw.Widget.create_pango_layout (label :> Raw.Widget.t) (Some "one two")
+  in
+  match Ocpango.Raw.Layout.get_line layout 0 with
+  | None -> fail "expected a line"
+  | Some line -> (
+      match Ocpango.Raw.Layout_line.get_x_ranges line 0 3 with
+      | [| start; end_ |] -> check bool "start < end" true (start < end_)
+      | ranges -> failf "expected 2 numbers, got %d" (Array.length ranges))
 
 let int_value n =
   let value = Value.create Gobject.Type.int_ in
@@ -83,6 +111,9 @@ let () =
         [
           case "after its array, and as a result" test_round_trip;
           case "layer 2 result" test_layer2_result;
+          case "string, in bytes" test_string_length_in_bytes;
+          case "string, in characters" test_string_length_in_characters;
+          case "two elements for each" test_two_elements_per_length;
           case "before its array" test_length_before_array;
           case "shared by two arrays" test_arrays_that_share_a_length;
         ] );

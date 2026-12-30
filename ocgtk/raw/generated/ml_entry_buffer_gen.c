@@ -17,20 +17,20 @@
 #include "gtk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gtk_entry_buffer_new(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_entry_buffer_new(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 
-GtkEntryBuffer *obj = gtk_entry_buffer_new(String_option_val(arg1), Int_val(arg2));
+GtkEntryBuffer *obj = gtk_entry_buffer_new(String_option_val(arg1), (Is_some(arg1) ? g_utf8_strlen(String_val(Some_val(arg1)), caml_string_length(Some_val(arg1))) : 0));
 if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkEntryBuffer(obj));
 }
-CAMLexport CAMLprim value ml_gtk_entry_buffer_set_text(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_entry_buffer_set_text(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 
-gtk_entry_buffer_set_text(GtkEntryBuffer_val(self), String_val(arg1), Int_val(arg2));
+gtk_entry_buffer_set_text(GtkEntryBuffer_val(self), String_val(arg1), g_utf8_strlen(String_val(arg1), caml_string_length(arg1)));
 CAMLreturn(Val_unit);
 }
 
@@ -42,11 +42,11 @@ gtk_entry_buffer_set_max_length(GtkEntryBuffer_val(self), Int_val(arg1));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_entry_buffer_insert_text(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gtk_entry_buffer_insert_text(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 
-guint result = gtk_entry_buffer_insert_text(GtkEntryBuffer_val(self), Int_val(arg1), String_val(arg2), Int_val(arg3));
+guint result = gtk_entry_buffer_insert_text(GtkEntryBuffer_val(self), Int_val(arg1), String_val(arg2), g_utf8_strlen(String_val(arg2), caml_string_length(arg2)));
 CAMLreturn(Val_int(result));
 }
 
@@ -82,11 +82,11 @@ gsize result = gtk_entry_buffer_get_bytes(GtkEntryBuffer_val(self));
 CAMLreturn(Val_gsize(result));
 }
 
-CAMLexport CAMLprim value ml_gtk_entry_buffer_emit_inserted_text(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gtk_entry_buffer_emit_inserted_text(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 
-gtk_entry_buffer_emit_inserted_text(GtkEntryBuffer_val(self), Int_val(arg1), String_val(arg2), Int_val(arg3));
+gtk_entry_buffer_emit_inserted_text(GtkEntryBuffer_val(self), Int_val(arg1), String_val(arg2), g_utf8_strlen(String_val(arg2), caml_string_length(arg2)));
 CAMLreturn(Val_unit);
 }
 

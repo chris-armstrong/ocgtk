@@ -10,7 +10,7 @@ let text = "hello world"
 
 let buffer_with_text () =
   let buffer = Text_buffer.new_ None in
-  buffer#set_text text (String.length text);
+  buffer#set_text text;
   buffer
 
 let iter_at buffer offset : Text_iter.t =

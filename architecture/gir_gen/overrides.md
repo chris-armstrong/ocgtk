@@ -108,6 +108,12 @@ Key parser decisions:
   say which pointers can be `NULL`. With `(non_null)` it isn't, `make` requires
   it, and a `NULL` from C raises `Failure`. Check the C source first:
   `(field mime_type (non_null))`.
+- **Methods and constructors accept `(parameter p CHANGE)`** for what the GIR
+  doesn't say about lengths. `(length_of s)` and `(characters_of s)` mark `p` as
+  the length of the string parameter `s`, in bytes or characters, so it is left
+  out of the OCaml signature. `(elements_per_length n)` says that the array `p`,
+  which C fills in, has `n` elements for each one its length counts. A change that
+  doesn't fit the parameter gives a warning.
 - **`(ignore)` on a record field** also decides whether the record is an OCaml
   record, because it needs a type for every field that is left. An ignored field
   is zero in the struct that C gets.

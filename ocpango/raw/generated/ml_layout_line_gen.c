@@ -104,7 +104,7 @@ int* out3 = NULL;
 int out4;
 
 pango_layout_line_get_x_ranges(PangoLayoutLine_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
-    int out3_length = out4;
+    int out3_length = 2 * out4;
     CAMLlocal1(ml_out3);
     ml_out3 = caml_alloc(out3_length, 0);
     for (int i = 0; i < out3_length; i++) {

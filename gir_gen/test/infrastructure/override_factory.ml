@@ -11,8 +11,8 @@ let make_version_spec ?(namespace = None) ~version () =
   { vs_version = version; vs_namespace = namespace }
 
 let make_component ?(action = None) ?(os = None) ?default ?(non_null = false)
-    ~name () =
-  { component_name = name; action; os; default; non_null }
+    ?(parameters = []) ~name () =
+  { component_name = name; action; os; default; non_null; parameters }
 
 (** [ignore_component ~name] is the single most common [component_override] in
     the test suite — a component marked [Some Ignore]. *)

@@ -669,6 +669,69 @@ let test_unknown_component_warning () =
   Alcotest.(check int) "class kept" 1 (List.length result.classes);
   Alcotest.(check bool) "has warning" true (List.length result.warnings > 0)
 
+let apply_length_of ~string ~parameter_name =
+  let param param_name param_type =
+    Type_factory.make_gir_param ~param_name ~param_type ()
+  in
+  let meth =
+    {
+      (make_method ~name:"set_text" ~version:None) with
+      parameters =
+        [
+          param "text" Type_factory.utf8_type;
+          param "len" Type_factory.gint_type;
+        ];
+    }
+  in
+  let cls =
+    make_class ~name:"TextBuffer" ~version:None ~methods:[ meth ]
+      ~constructors:[] ~properties:[] ~signals:[]
+  in
+  let change = Length_of { string; length_unit = Gir_gen_lib.Types.Bytes } in
+  let overrides =
+    make_library_overrides ~name:"Gtk"
+      ~classes:
+        [
+          make_class_override ~name:"TextBuffer"
+            ~methods:
+              [
+                make_component ~name:"set_text"
+                  ~parameters:[ { parameter_name; change } ]
+                  ();
+              ]
+            ();
+        ]
+      ()
+  in
+  let result =
+    Gir_gen_lib.Override_apply.apply_overrides ~overrides ~classes:[ cls ]
+      ~interfaces:[] ~enums:[] ~bitfields:[] ~records:[] ~functions:[]
+  in
+  let cls = hd_exn "Expected one class" result.classes in
+  let meth = hd_exn "Expected one method" cls.methods in
+  ( List.map
+      (fun (p : Gir_gen_lib.Types.gir_param) -> p.param_name)
+      (Gir_gen_lib.Length_parameter.method_parameters meth),
+    List.length result.warnings )
+
+let test_parameter_length_of () =
+  let check name expected ~string ~parameter_name =
+    Alcotest.(check (pair (list string) int))
+      name expected
+      (apply_length_of ~string ~parameter_name)
+  in
+  check "length of a string" ([ "text" ], 0) ~string:"text"
+    ~parameter_name:"len";
+  check "unknown string"
+    ([ "text"; "len" ], 1)
+    ~string:"nothing" ~parameter_name:"len";
+  check "not a string"
+    ([ "text"; "len" ], 1)
+    ~string:"len" ~parameter_name:"len";
+  check "unknown parameter"
+    ([ "text"; "len" ], 1)
+    ~string:"text" ~parameter_name:"nothing"
+
 let test_class_ignore_no_component_warnings () =
   (* When a class is ignored, component overrides under it should be silently
      skipped — no warnings for unknown components on an ignored class. *)
@@ -765,6 +828,7 @@ let test_suite =
     ("empty overrides no changes", `Quick, test_empty_overrides_no_changes);
     ("unknown class warning", `Quick, test_unknown_class_warning);
     ("unknown component warning", `Quick, test_unknown_component_warning);
+    ("parameter length of a string", `Quick, test_parameter_length_of);
     ( "class ignore no component warnings",
       `Quick,
       test_class_ignore_no_component_warnings );

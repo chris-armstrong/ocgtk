@@ -97,7 +97,7 @@ let layout_of ~markup =
   let layout =
     Raw.Widget.create_pango_layout (label :> Raw.Widget.t) (Some "")
   in
-  Layout.set_markup layout markup (-1);
+  Layout.set_markup layout markup;
   layout
 
 let test_inserted_attribute_stays_usable () =
@@ -155,7 +155,7 @@ let test_borrowed_object_elements () =
 let test_borrowed_object_result () =
   let builder =
     Raw.Builder.new_from_string
-      {|<interface><object class="GtkLabel" id="label"/></interface>|} (-1)
+      {|<interface><object class="GtkLabel" id="label"/></interface>|}
   in
   stress (fun () -> Raw.Builder.get_object builder "label");
   stress (fun () -> Raw.Builder.get_objects builder);

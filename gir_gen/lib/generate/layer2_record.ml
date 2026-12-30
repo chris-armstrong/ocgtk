@@ -50,7 +50,7 @@ let self_value = { ocaml_type = "t"; objects = None }
 
 let of_method ~ctx ~class_name ~c_type (meth : gir_method) =
   let params, out_params =
-    List.partition (Array_length.method_parameters meth)
+    List.partition (Length_parameter.method_parameters meth)
       ~f:(fun (param : gir_param) ->
         Gir_type_pred.Gir_direction.is_in param.direction)
   in
@@ -85,7 +85,7 @@ let of_constructor ~ctx ~class_name (ctor : gir_constructor) =
     has_self = false;
     params =
       List.map
-        (Array_length.constructor_parameters ctor)
+        (Length_parameter.constructor_parameters ctor)
         ~f:(named_param ~ctx ~class_name);
     results = [ self_value ];
     throws = ctor.throws;

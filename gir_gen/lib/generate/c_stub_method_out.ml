@@ -73,7 +73,10 @@ let convert_out_array ~ctx ~out_array_length_map ~out_array_conversions_buf
   let length_expr =
     let* length_idx = List.assoc_opt idx out_array_length_map in
     let* param = safe_nth_opt parameters length_idx in
-    Some (var_name_for_direction param.direction length_idx)
+    let length = var_name_for_direction param.direction length_idx in
+    match array_info.elements_per_length with
+    | 1 -> Some length
+    | count -> Some (Fmt.str "%d * %s" count length)
   in
   let* _mapping =
     Type_mappings.find_type_mapping_for_gir_type ~ctx p.param_type

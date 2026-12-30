@@ -45,7 +45,7 @@ usable OCaml GTK 4 binding library.
 - **`of_value` and `to_value`** in each of these modules replace
   `Gobject.Value.get_boxed` and `set_boxed`.
 
-### Breaking: array lengths are not parameters or results
+### Breaking: array and string lengths are not parameters or results
 
 - **Functions that take an array no longer take its length.** Replace
   `app#run 0 None` with `app#run None`, and
@@ -55,7 +55,11 @@ usable OCaml GTK 4 binding library.
 - **Functions that return an array no longer return its length.**
   `Gtk.PrintSettings.get_page_ranges` returns an array instead of a pair, and
   `Gdk.Display.map_keycode` returns three values instead of four.
-- Functions that take a string and its length still take both.
+- **Functions that take a string no longer take its length.** Replace
+  `buffer#set_text text (-1)` with `buffer#set_text text`. This affects 27
+  functions of `Gtk.TextBuffer`, `EntryBuffer`, `Editable`, `Builder` and
+  `CssProvider`, `Pango.Layout` and others. Pass `String.sub` to give only some
+  of the text.
 
 ### Breaking: structs with strings and references are OCaml records
 
@@ -104,6 +108,8 @@ usable OCaml GTK 4 binding library.
   functions such as `Gtk.Snapshot.append_border` and
   `Graphene.Matrix.init_from_float`. A longer one is also refused: pass
   `Array.sub`.
+- `Pango.LayoutLine.get_x_ranges` returns both ends of every range. It left out
+  the second half of the array.
 - `Gtk.ColorChooser.add_palette` uses its `colors_per_line` argument, instead of
   the number of colours.
 

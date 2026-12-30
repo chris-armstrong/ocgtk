@@ -55,7 +55,7 @@ class type entry_buffer_t = object
   method emit_deleted_text : int -> int -> unit
   (** Used when subclassing [GtkEntryBuffer]. *)
 
-  method emit_inserted_text : int -> string -> int -> unit
+  method emit_inserted_text : int -> string -> unit
   (** Used when subclassing [GtkEntryBuffer]. *)
 
   method get_bytes : unit -> Gsize.t
@@ -75,7 +75,7 @@ class type entry_buffer_t = object
       The memory pointer returned by this call will not change unless this
       object emits a signal, or is finalized. *)
 
-  method insert_text : int -> string -> int -> int
+  method insert_text : int -> string -> int
   (** Inserts [n_chars] characters of [chars] into the contents of the buffer,
       at position [position].
 
@@ -92,7 +92,7 @@ class type entry_buffer_t = object
       If the current contents are longer than the given length, then they will
       be truncated to fit. *)
 
-  method set_text : string -> int -> unit
+  method set_text : string -> unit
   (** Sets the text in the buffer.
 
       This is roughly equivalent to calling [Gtk.EntryBuffer.delete_text] and
@@ -123,7 +123,7 @@ class entry_buffer : Raw.Entry_buffer.t -> entry_buffer_t
 
 (** {1:constructors Constructors} *)
 
-val new_ : string option -> int -> entry_buffer_t
+val new_ : string option -> entry_buffer_t
 (** Create a new [GtkEntryBuffer] object.
 
     Optionally, specify initial text to set in the buffer. *)

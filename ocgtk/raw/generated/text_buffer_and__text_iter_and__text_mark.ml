@@ -14,7 +14,7 @@ module rec Text_buffer : sig
   external undo : t -> unit = "ml_gtk_text_buffer_undo"
   (** Undoes the last undoable action on the buffer, if there is one. *)
 
-  external set_text : t -> string -> int -> unit = "ml_gtk_text_buffer_set_text"
+  external set_text : t -> string -> unit = "ml_gtk_text_buffer_set_text"
   (** Deletes current contents of [buffer], and inserts [text] instead. This is
       automatically marked as an irreversible action in the undo stack. If you
       wish to mark this action as part of a larger undo operation, call
@@ -193,7 +193,7 @@ module rec Text_buffer : sig
       {{!Ocgtk.Raw.Text_buffer.val-get_slice}[Gtk.TextBuffer.get_slice]} and
       {{!Ocgtk.Raw.Text_buffer.val-get_text}[Gtk.TextBuffer.get_text]}. *)
 
-  external insert_markup : t -> Text_iter.t -> string -> int -> unit
+  external insert_markup : t -> Text_iter.t -> string -> unit
     = "ml_gtk_text_buffer_insert_markup"
   (** Inserts the text in [markup] at position [iter].
 
@@ -202,7 +202,7 @@ module rec Text_buffer : sig
       multiple times; insertion actually occurs in the default handler for the
       signal. [iter] will point to the end of the inserted text on return. *)
 
-  external insert_interactive_at_cursor : t -> string -> int -> bool -> bool
+  external insert_interactive_at_cursor : t -> string -> bool -> bool
     = "ml_gtk_text_buffer_insert_interactive_at_cursor"
   (** Inserts [text] in [buffer].
 
@@ -215,8 +215,7 @@ module rec Text_buffer : sig
       {{!Ocgtk.Raw.Text_view.val-get_editable}[Gtk.TextView.get_editable]} is
       appropriate here. *)
 
-  external insert_interactive :
-    t -> Text_iter.t -> string -> int -> bool -> bool
+  external insert_interactive : t -> Text_iter.t -> string -> bool -> bool
     = "ml_gtk_text_buffer_insert_interactive"
   (** Inserts [text] in [buffer].
 
@@ -247,14 +246,14 @@ module rec Text_buffer : sig
       as a more convenient alternative to this function. The buffer will add a
       reference to the anchor, so you can unref it after insertion. *)
 
-  external insert_at_cursor : t -> string -> int -> unit
+  external insert_at_cursor : t -> string -> unit
     = "ml_gtk_text_buffer_insert_at_cursor"
   (** Inserts [text] in [buffer].
 
       Simply calls {{!Ocgtk.Raw.Text_buffer.val-insert}[Gtk.TextBuffer.insert]},
       using the current cursor position as the insertion point. *)
 
-  external insert : t -> Text_iter.t -> string -> int -> unit
+  external insert : t -> Text_iter.t -> string -> unit
     = "ml_gtk_text_buffer_insert"
   (** Inserts [len] bytes of [text] at position [iter].
 
@@ -766,7 +765,7 @@ end = struct
   external undo : t -> unit = "ml_gtk_text_buffer_undo"
   (** Undoes the last undoable action on the buffer, if there is one. *)
 
-  external set_text : t -> string -> int -> unit = "ml_gtk_text_buffer_set_text"
+  external set_text : t -> string -> unit = "ml_gtk_text_buffer_set_text"
   (** Deletes current contents of [buffer], and inserts [text] instead. This is
       automatically marked as an irreversible action in the undo stack. If you
       wish to mark this action as part of a larger undo operation, call
@@ -945,7 +944,7 @@ end = struct
       {{!Ocgtk.Raw.Text_buffer.val-get_slice}[Gtk.TextBuffer.get_slice]} and
       {{!Ocgtk.Raw.Text_buffer.val-get_text}[Gtk.TextBuffer.get_text]}. *)
 
-  external insert_markup : t -> Text_iter.t -> string -> int -> unit
+  external insert_markup : t -> Text_iter.t -> string -> unit
     = "ml_gtk_text_buffer_insert_markup"
   (** Inserts the text in [markup] at position [iter].
 
@@ -954,7 +953,7 @@ end = struct
       multiple times; insertion actually occurs in the default handler for the
       signal. [iter] will point to the end of the inserted text on return. *)
 
-  external insert_interactive_at_cursor : t -> string -> int -> bool -> bool
+  external insert_interactive_at_cursor : t -> string -> bool -> bool
     = "ml_gtk_text_buffer_insert_interactive_at_cursor"
   (** Inserts [text] in [buffer].
 
@@ -967,8 +966,7 @@ end = struct
       {{!Ocgtk.Raw.Text_view.val-get_editable}[Gtk.TextView.get_editable]} is
       appropriate here. *)
 
-  external insert_interactive :
-    t -> Text_iter.t -> string -> int -> bool -> bool
+  external insert_interactive : t -> Text_iter.t -> string -> bool -> bool
     = "ml_gtk_text_buffer_insert_interactive"
   (** Inserts [text] in [buffer].
 
@@ -999,14 +997,14 @@ end = struct
       as a more convenient alternative to this function. The buffer will add a
       reference to the anchor, so you can unref it after insertion. *)
 
-  external insert_at_cursor : t -> string -> int -> unit
+  external insert_at_cursor : t -> string -> unit
     = "ml_gtk_text_buffer_insert_at_cursor"
   (** Inserts [text] in [buffer].
 
       Simply calls {{!Ocgtk.Raw.Text_buffer.val-insert}[Gtk.TextBuffer.insert]},
       using the current cursor position as the insertion point. *)
 
-  external insert : t -> Text_iter.t -> string -> int -> unit
+  external insert : t -> Text_iter.t -> string -> unit
     = "ml_gtk_text_buffer_insert"
   (** Inserts [len] bytes of [text] at position [iter].
 

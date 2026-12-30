@@ -528,7 +528,7 @@ let build_return_conversion ~ctx ~(meth : gir_method) ~c_name ~args ~ret_type
    arguments, and cleanup code. Handles in/out/inout directions, array conversions,
    and nullable type conversions. Returns a tuple of (out_decls, c_args, param_cleanups). *)
 let build_method_params ~ctx ~(meth : gir_method) =
-  let array_lengths = C_stub_array_length.of_parameters meth.parameters in
+  let lengths = C_stub_lengths.of_parameters meth.parameters in
 
   let init_acc =
     {
@@ -538,7 +538,7 @@ let build_method_params ~ctx ~(meth : gir_method) =
       cleanups = [];
     }
   in
-  C_stub_array_length.checks ~c_identifier:meth.c_identifier array_lengths
+  C_stub_lengths.checks ~c_identifier:meth.c_identifier lengths
   |> List.iter ~f:(bprintf init_acc.decls "    %s\n");
   let process_method_param ~ctx param_index acc p =
     let tm = Type_mappings.find_type_mapping_for_gir_type ~ctx p.param_type in
@@ -552,8 +552,8 @@ let build_method_params ~ctx ~(meth : gir_method) =
       | Out -> handle_out_param ~param_index ~base_type ~acc ~tm p
       | InOut -> handle_inout_param ~ctx ~param_index ~base_type ~acc ~tm p
       | In -> (
-          match C_stub_array_length.variable array_lengths ~param_index with
-          | Some length_var -> { acc with args = acc.args @ [ length_var ] }
+          match C_stub_lengths.expression lengths ~param_index with
+          | Some length -> { acc with args = acc.args @ [ length ] }
           | None -> handle_in_param ~ctx ~acc ~base_type ~tm p)
     in
     (new_acc, ())
@@ -594,8 +594,8 @@ let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args
             ~out_array_conversions_buf ~parameters:meth.parameters (p, idx)
         in
         let is_length =
-          Array_length.is_length ~return_type:meth.return_type meth.parameters
-            ~param_index:idx
+          Length_parameter.is_length ~return_type:meth.return_type
+            meth.parameters ~param_index:idx
         in
         match Option.filter (fun _ -> not is_length) result with
         | Some r -> (r :: results_rev, List.rev_append new_cleanups cleanups_rev)

@@ -21,11 +21,18 @@ let make_gir_type ~name ?c_type ?nullable ?transfer_ownership ?array () =
   }
 
 let make_gir_array ?length ?(zero_terminated = false) ?fixed_size ?array_name
-    ~element_type () =
-  { length; zero_terminated; fixed_size; array_name; element_type }
+    ?(elements_per_length = 1) ~element_type () =
+  {
+    length;
+    zero_terminated;
+    fixed_size;
+    array_name;
+    element_type;
+    elements_per_length;
+  }
 
 let make_gir_param ~param_name ~param_type ?direction ?nullable ?varargs
-    ?caller_allocates () =
+    ?caller_allocates ?length_of () =
   {
     param_name;
     param_type;
@@ -33,6 +40,7 @@ let make_gir_param ~param_name ~param_type ?direction ?nullable ?varargs
     nullable = Option.value nullable ~default:false;
     varargs = Option.value varargs ~default:false;
     caller_allocates = Option.value caller_allocates ~default:false;
+    length_of;
     param_doc = None;
   }
 

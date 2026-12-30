@@ -16,7 +16,7 @@ external gtype : unit -> Gobject.Type.t = "ml_pango_glyph_string_get_type"
 external new_ : unit -> t = "ml_pango_glyph_string_new"
 (** Create a new [PangoGlyphString]. *)
 
-external x_to_index : t -> string -> int -> Raw.Analysis.t -> int -> int * int
+external x_to_index : t -> string -> Raw.Analysis.t -> int -> int * int
   = "ml_pango_glyph_string_x_to_index"
 (** Convert from x offset to character position.
 
@@ -30,14 +30,7 @@ external set_size : t -> int -> unit = "ml_pango_glyph_string_set_size"
 (** Resize a glyph string to the given length. *)
 
 external index_to_x_full :
-  t ->
-  string ->
-  int ->
-  Raw.Analysis.t ->
-  Raw.Log_attr.t option ->
-  int ->
-  bool ->
-  int
+  t -> string -> Raw.Analysis.t -> Raw.Log_attr.t option -> int -> bool -> int
   = "ml_pango_glyph_string_index_to_x_full_bytecode"
     "ml_pango_glyph_string_index_to_x_full_native"
 (** Converts from character position to x position.
@@ -48,9 +41,8 @@ external index_to_x_full :
     information in it can be used to disambiguate positioning inside some
     complex clusters. *)
 
-external index_to_x : t -> string -> int -> Raw.Analysis.t -> int -> bool -> int
-  = "ml_pango_glyph_string_index_to_x_bytecode"
-    "ml_pango_glyph_string_index_to_x_native"
+external index_to_x : t -> string -> Raw.Analysis.t -> int -> bool -> int
+  = "ml_pango_glyph_string_index_to_x"
 (** Converts from character position to x position.
 
     The X position is measured from the left edge of the run. Character

@@ -16,6 +16,9 @@ type gir_array = {
   element_type : gir_type; (* Type of array elements *)
   array_name : string option;
       (* Array type name (e.g., "GLib.PtrArray" for GPtrArray) *)
+  elements_per_length : int;
+      (** How many elements the length parameter counts as one. 1, unless the
+          override file says otherwise. *)
 }
 
 and gir_type = {
@@ -34,6 +37,11 @@ type gir_deprecation = {
   deprecated_doc : string option; (* <doc-deprecated> prose *)
 }
 
+type string_length_unit = Bytes | Characters [@@deriving sexp, eq]
+
+type string_length = { string_index : int; length_unit : string_length_unit }
+(** The string parameter at [string_index], and what its length counts. *)
+
 type gir_param = {
   param_name : string;
   param_type : gir_type;
@@ -42,6 +50,8 @@ type gir_param = {
   varargs : bool;
   caller_allocates : bool;
       (* True if caller allocates the buffer for out params *)
+  length_of : string_length option;
+      (** From the override file: the parameter is the length of a string. *)
   param_doc : string option; (* <doc> child of the <parameter> element *)
 }
 

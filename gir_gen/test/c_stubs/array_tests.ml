@@ -200,7 +200,7 @@ let test_constructor_length_is_array_length () =
 let parameter_names = List.map (fun (p : gir_param) -> p.param_name)
 
 let test_lengths_are_not_ocaml_parameters () =
-  let visible = Gir_gen_lib.Array_length.method_parameters in
+  let visible = Gir_gen_lib.Length_parameter.method_parameters in
   Alcotest.(check (list string))
     "in-array keeps the other parameters" [ "per_line"; "items" ]
     (make_set_items
@@ -237,6 +237,62 @@ let test_lengths_are_not_ocaml_parameters () =
          ]
        ()
     |> visible |> parameter_names)
+
+let set_text ?nullable length_unit =
+  make_set_items
+    [
+      make_gir_param ~param_name:"text" ~param_type:utf8_element ?nullable
+        ~direction:In ();
+      make_gir_param ~param_name:"len" ~param_type:gint_type ~direction:In
+        ~length_of:{ string_index = 0; length_unit }
+        ();
+      gint_param "position";
+    ]
+
+let test_string_lengths () =
+  let check_code name ?nullable length_unit expected =
+    let meth = set_text ?nullable length_unit in
+    Alcotest.(check (list string))
+      "parameters" [ "text"; "position" ]
+      (parameter_names (Gir_gen_lib.Length_parameter.method_parameters meth));
+    let c_code =
+      generate_c_method ~ctx:(create_test_context ()) ~c_type:"GtkList" meth
+        "List"
+    in
+    Alcotest.(check bool)
+      name true
+      (Helpers.string_contains c_code (expected ^ ", Int_val(arg2)"))
+  in
+  check_code "bytes" Bytes "caml_string_length(arg1)";
+  check_code "characters" Characters
+    "g_utf8_strlen(String_val(arg1), caml_string_length(arg1))";
+  check_code "nullable" ~nullable:true Bytes
+    "(Is_some(arg1) ? caml_string_length(Some_val(arg1)) : 0)"
+
+let test_elements_per_length () =
+  let func =
+    generate_set_items
+      [
+        make_gir_param ~param_name:"ranges"
+          ~param_type:
+            (make_gir_type ~name:"gint" ~c_type:"gint*"
+               ~transfer_ownership:TransferFull
+               ~array:
+                 (make_gir_array ~length:1 ~elements_per_length:2
+                    ~element_type:gint_element ())
+               ())
+          ~direction:Out ();
+        make_gir_param ~param_name:"n_ranges" ~param_type:gint_type
+          ~direction:Out ();
+      ]
+  in
+  Alcotest.(check bool)
+    "the length is not the parameter itself" false
+    (List.exists
+       (function
+         | C_ast.VarDecl (_, "out1_length", Some (C_ast.Var "out2")) -> true
+         | _ -> false)
+       func.C_ast.body)
 
 let test_arrays_sharing_a_length_are_checked () =
   let checks_length parameters =
@@ -307,7 +363,7 @@ let test_constructor_fixed_size_array_is_checked () =
 
 let test_nullable_fixed_size_array_check () =
   let checks =
-    Gir_gen_lib.Generate.C_stub_array_length.(
+    Gir_gen_lib.Generate.C_stub_lengths.(
       of_parameters
         [ gint_fixed_array_param ~nullable:true ~fixed_size:4 "widths" ]
       |> checks ~c_identifier:"gtk_list_set_items")
@@ -743,6 +799,10 @@ let tests =
       test_constructor_length_is_array_length;
     Alcotest.test_case "Array lengths are not OCaml parameters" `Quick
       test_lengths_are_not_ocaml_parameters;
+    Alcotest.test_case "String lengths come from the string" `Quick
+      test_string_lengths;
+    Alcotest.test_case "Elements per length multiplies the length" `Quick
+      test_elements_per_length;
     Alcotest.test_case "Arrays that share a length are checked" `Quick
       test_arrays_sharing_a_length_are_checked;
     Alcotest.test_case "Nullable arrays that share a length raise" `Quick

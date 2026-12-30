@@ -14,6 +14,7 @@ let is_length_of ~param_index direction (param : gir_param) =
 let is_length ?return_type parameters ~param_index =
   match List.nth_opt parameters param_index with
   | None -> false
+  | Some { length_of = Some _; _ } -> true
   | Some ({ direction; _ } : gir_param) -> (
       List.exists parameters ~f:(is_length_of ~param_index direction)
       ||

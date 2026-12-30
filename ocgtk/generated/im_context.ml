@@ -126,14 +126,14 @@ class type im_context_t = object
 
       The location is relative to the client widget. *)
 
-  method set_surrounding : string -> int -> int -> unit
+  method set_surrounding : string -> int -> unit
   (** Sets surrounding context around the insertion point and preedit string.
 
       This function is expected to be called in response to the
       [Gtk.IMContext::retrieve-surrounding] signal, and will likely have no
       effect if called at other times. *)
 
-  method set_surrounding_with_selection : string -> int -> int -> int -> unit
+  method set_surrounding_with_selection : string -> int -> int -> unit
   (** Sets surrounding context around the insertion point and preedit string.
       This function is expected to be called in response to the
       [Gtk.IMContext::retrieve_surrounding] signal, and will likely have no
@@ -233,14 +233,13 @@ class im_context (obj : Raw.Im_context.t) : im_context_t =
     method set_cursor_location : Ocgdk.Raw.Rectangle.t -> unit =
       fun area -> Raw.Im_context.set_cursor_location obj area
 
-    method set_surrounding : string -> int -> int -> unit =
-      fun text len cursor_index ->
-        Raw.Im_context.set_surrounding obj text len cursor_index
+    method set_surrounding : string -> int -> unit =
+      fun text cursor_index ->
+        Raw.Im_context.set_surrounding obj text cursor_index
 
-    method set_surrounding_with_selection : string -> int -> int -> int -> unit
-        =
-      fun text len cursor_index anchor_index ->
-        Raw.Im_context.set_surrounding_with_selection obj text len cursor_index
+    method set_surrounding_with_selection : string -> int -> int -> unit =
+      fun text cursor_index anchor_index ->
+        Raw.Im_context.set_surrounding_with_selection obj text cursor_index
           anchor_index
 
     method set_use_preedit : bool -> unit =

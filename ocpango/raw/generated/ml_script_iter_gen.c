@@ -33,21 +33,20 @@ PangoScriptIter *PangoScriptIter_copy_from_ml(value val) {
 
 #if PANGO_VERSION_CHECK(1,4,0)
 
-CAMLexport CAMLprim value ml_pango_script_iter_new(value arg1, value arg2)
+CAMLexport CAMLprim value ml_pango_script_iter_new(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 
-PangoScriptIter *obj = pango_script_iter_new(String_val(arg1), Int_val(arg2));
+PangoScriptIter *obj = pango_script_iter_new(String_val(arg1), caml_string_length(arg1));
 
 CAMLreturn(PangoScriptIter_adopt_to_ml(obj));
 }
 #else
 
-CAMLexport CAMLprim value ml_pango_script_iter_new(value arg1, value arg2)
+CAMLexport CAMLprim value ml_pango_script_iter_new(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("ScriptIter requires Pango >= 1.4");
 return Val_unit;
 }

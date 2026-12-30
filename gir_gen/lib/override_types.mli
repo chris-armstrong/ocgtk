@@ -15,6 +15,18 @@ type version_spec = { vs_version : string; vs_namespace : string option }
 type override_action = Ignore | Set_version of version_spec
 [@@deriving sexp, eq]
 
+type parameter_change =
+  | Length_of of { string : string; length_unit : Types.string_length_unit }
+      (** [(length_of s)] or [(characters_of s)]: the parameter is the length of
+          the string parameter [s], in bytes or characters. *)
+  | Elements_per_length of int
+      (** [(elements_per_length n)]: the parameter is an array that C fills in,
+          with [n] elements for each one its length parameter counts. *)
+[@@deriving sexp, eq]
+
+type parameter_override = { parameter_name : string; change : parameter_change }
+[@@deriving sexp, eq]
+
 type component_override = {
   component_name : string;
   action : override_action option;
@@ -26,6 +38,8 @@ type component_override = {
   non_null : bool;
       (** [(non_null)], on record fields only: a pointer that C never sets to
           [NULL]. *)
+  parameters : parameter_override list;
+      (** [(parameter p ...)], on methods and constructors only. *)
 }
 [@@deriving sexp, eq]
 (** Override for a sub-component of an entity (method, property, etc.).

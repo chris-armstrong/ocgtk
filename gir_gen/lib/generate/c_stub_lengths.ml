@@ -1,4 +1,4 @@
-(* C Stub Code Generation - Array Lengths *)
+(* C Stub Code Generation - Array and String Lengths *)
 
 open Containers
 open StdLabels
@@ -13,14 +13,20 @@ type sized_array = {
   nullable : bool;
 }
 
-type t = sized_array list
+type argument = { param_index : int; stub_name : string; param : gir_param }
+
+type t = {
+  arguments : argument list;
+  string_lengths : string_length option list;
+  arrays : sized_array list;
+}
 
 let length : gir_array -> length option = function
   | { length = Some param_index; _ } -> Some (Parameter param_index)
   | { length = None; fixed_size = Some size; _ } -> Some (Fixed size)
   | { length = None; fixed_size = None; _ } -> None
 
-let sized_array ~arg_index (p : gir_param) =
+let sized_array { stub_name; param = p; _ } =
   match p.direction with
   | Out | InOut -> None
   | In ->
@@ -28,31 +34,63 @@ let sized_array ~arg_index (p : gir_param) =
       |> Option.map (fun length ->
           {
             length;
-            arg_name = Fmt.str "arg%d" arg_index;
+            arg_name = stub_name;
             param_name = p.param_name;
             nullable = p.nullable || p.param_type.nullable;
           })
 
+(* The parameters that OCaml passes, with their names in the stub *)
+let arguments parameters =
+  List.mapi parameters ~f:(fun param_index param -> (param_index, param))
+  |> List.filter ~f:(fun (param_index, (p : gir_param)) ->
+      Gir_type_pred.Gir_direction.is_in p.direction
+      && not (Length_parameter.is_length parameters ~param_index))
+  |> List.mapi ~f:(fun i (param_index, param) ->
+      { param_index; stub_name = Fmt.str "arg%d" (i + 1); param })
+
 let of_parameters parameters =
-  List.mapi parameters ~f:(fun param_index p -> (param_index, p))
-  |> List.fold_left ~init:(1, [])
-       ~f:(fun (arg_index, arrays) (param_index, (p : gir_param)) ->
-         match p.direction with
-         | In when Array_length.is_length parameters ~param_index ->
-             (arg_index, arrays)
-         | Out -> (arg_index, arrays)
-         | In | InOut ->
-             (arg_index + 1, Option.to_list (sized_array ~arg_index p) @ arrays))
-  |> snd |> List.rev
+  let arguments = arguments parameters in
+  {
+    arguments;
+    string_lengths = List.map parameters ~f:(fun (p : gir_param) -> p.length_of);
+    arrays = List.filter_map arguments ~f:sized_array;
+  }
 
 let has_length_parameter ~param_index array =
   match array.length with
   | Parameter index -> index = param_index
   | Fixed _ -> false
 
-let variable arrays ~param_index =
+let array_length { arrays; _ } ~param_index =
   List.find_opt arrays ~f:(has_length_parameter ~param_index)
   |> Option.map (fun array -> array.arg_name ^ "_length")
+
+let string_length_expr length_unit ~value =
+  let bytes = Fmt.str "caml_string_length(%s)" value in
+  match length_unit with
+  | Bytes -> bytes
+  | Characters -> Fmt.str "g_utf8_strlen(String_val(%s), %s)" value bytes
+
+let string_length { arguments; string_lengths; _ } ~param_index =
+  let ( let* ) = Option.bind in
+  let* { string_index; length_unit } =
+    List.nth_opt string_lengths param_index |> Option.flatten
+  in
+  let* { stub_name = arg_name; param; _ } =
+    List.find_opt arguments ~f:(fun argument ->
+        argument.param_index = string_index)
+  in
+  if param.nullable || param.param_type.nullable then
+    let value = Fmt.str "Some_val(%s)" arg_name in
+    Some
+      (Fmt.str "(Is_some(%s) ? %s : 0)" arg_name
+         (string_length_expr length_unit ~value))
+  else Some (string_length_expr length_unit ~value:arg_name)
+
+let expression lengths ~param_index =
+  match array_length lengths ~param_index with
+  | Some _ as length -> length
+  | None -> string_length lengths ~param_index
 
 let check ~c_identifier ~value ~expected array =
   Fmt.str "ml_check_array_length(%s, %s, \"%s.%s\");" value expected
@@ -72,7 +110,7 @@ let check_shared ~c_identifier first array =
     ~expected:(Fmt.str "caml_array_length(%s)" first.arg_name)
     array
 
-let checks ~c_identifier arrays =
+let checks ~c_identifier { arrays; _ } =
   List.filter_map arrays ~f:(fun array ->
       match array.length with
       | Fixed size -> Some (check_fixed ~c_identifier ~size array)

@@ -61,14 +61,26 @@ GType* c_types = ...;
 gtk_drop_target_set_gtypes(self, c_types, n_types);
 ```
 
-`c_stub_array_length.ml` finds the length parameters of methods and constructors.
+`c_stub_lengths.ml` finds the length parameters of methods and constructors.
 When several arrays share one, the stub raises `Invalid_argument` if their lengths
 differ. A length that C gives back, for a returned array or one in an out
 parameter, is only used to build the OCaml array and is not part of the result.
 
-`array_length.ml` decides which parameters are lengths, from the `length` attribute
-alone. GIR has no such attribute for the length of a string, so functions such as
-`gtk_text_buffer_set_text` still take it.
+`length_parameter.ml` decides which parameters are lengths, from the `length`
+attribute of the array.
+
+GIR has no such attribute for the length of a string, and can't say that the length
+counts something other than elements. The override file does, on a method or a
+constructor:
+
+```scheme
+(class TextBuffer
+  (method set_text (parameter len (length_of text))))        ; bytes
+(class EntryBuffer
+  (method set_text (parameter n_chars (characters_of chars)))) ; characters
+(record LayoutLine
+  (method get_x_ranges (parameter ranges (elements_per_length 2))))
+```
 
 ### Fixed-size arrays
 

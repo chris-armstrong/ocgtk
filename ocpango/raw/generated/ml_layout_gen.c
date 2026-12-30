@@ -80,11 +80,11 @@ pango_layout_set_width(PangoLayout_val(self), Int_val(arg1));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_pango_layout_set_text(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_pango_layout_set_text(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 
-pango_layout_set_text(PangoLayout_val(self), String_val(arg1), Int_val(arg2));
+pango_layout_set_text(PangoLayout_val(self), String_val(arg1), caml_string_length(arg1));
 CAMLreturn(Val_unit);
 }
 
@@ -112,20 +112,20 @@ pango_layout_set_single_paragraph_mode(PangoLayout_val(self), Bool_val(arg1));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_pango_layout_set_markup_with_accel(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_pango_layout_set_markup_with_accel(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 gunichar out4;
 
-pango_layout_set_markup_with_accel(PangoLayout_val(self), String_val(arg1), Int_val(arg2), Long_val(arg3), &out4);
+pango_layout_set_markup_with_accel(PangoLayout_val(self), String_val(arg1), caml_string_length(arg1), Long_val(arg2), &out4);
 CAMLreturn(Val_long(out4));
 }
 
-CAMLexport CAMLprim value ml_pango_layout_set_markup(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_pango_layout_set_markup(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 
-pango_layout_set_markup(PangoLayout_val(self), String_val(arg1), Int_val(arg2));
+pango_layout_set_markup(PangoLayout_val(self), String_val(arg1), caml_string_length(arg1));
 CAMLreturn(Val_unit);
 }
 

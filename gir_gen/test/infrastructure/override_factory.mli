@@ -9,6 +9,7 @@ val make_component :
   ?os:Gir_gen_lib.Os_filter.t option ->
   ?default:string ->
   ?non_null:bool ->
+  ?parameters:Gir_gen_lib.Override_types.parameter_override list ->
   name:string ->
   unit ->
   Gir_gen_lib.Override_types.component_override

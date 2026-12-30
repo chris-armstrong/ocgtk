@@ -89,7 +89,7 @@ module rec Layout : sig
 
       The default value is -1: no width set. *)
 
-  external set_text : t -> string -> int -> unit = "ml_pango_layout_set_text"
+  external set_text : t -> string -> unit = "ml_pango_layout_set_text"
   (** Sets the text of the layout.
 
       This function validates [text] and renders invalid UTF-8 with a
@@ -148,7 +148,7 @@ module rec Layout : sig
 
       The default value is [false]. *)
 
-  external set_markup_with_accel : t -> string -> int -> int -> int
+  external set_markup_with_accel : t -> string -> int -> int
     = "ml_pango_layout_set_markup_with_accel"
   (** Sets the layout text and attribute list from marked-up text.
 
@@ -165,8 +165,7 @@ module rec Layout : sig
       [accel_char]. Two [accel_marker] characters following each other produce a
       single literal [accel_marker] character. *)
 
-  external set_markup : t -> string -> int -> unit
-    = "ml_pango_layout_set_markup"
+  external set_markup : t -> string -> unit = "ml_pango_layout_set_markup"
   (** Sets the layout text and attribute list from marked-up text.
 
       See Pango Markup).

@@ -23,6 +23,7 @@ val make_gir_array :
   ?zero_terminated:bool ->
   ?fixed_size:int ->
   ?array_name:string ->
+  ?elements_per_length:int ->
   element_type:Gir_gen_lib.Types.gir_type ->
   unit ->
   Gir_gen_lib.Types.gir_array
@@ -34,6 +35,7 @@ val make_gir_param :
   ?nullable:bool ->
   ?varargs:bool ->
   ?caller_allocates:bool ->
+  ?length_of:Gir_gen_lib.Types.string_length ->
   unit ->
   Gir_gen_lib.Types.gir_param
 

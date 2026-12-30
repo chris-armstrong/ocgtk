@@ -32,8 +32,8 @@ let generate_constructor_return_stmt ~throws ~val_macro ~var_name =
 let generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters =
   let decls = Buffer.create 1024 in
   let cleanups = ref [] in
-  let array_lengths = C_stub_array_length.of_parameters ctor_parameters in
-  C_stub_array_length.checks ~c_identifier array_lengths
+  let lengths = C_stub_lengths.of_parameters ctor_parameters in
+  C_stub_lengths.checks ~c_identifier lengths
   |> List.iter ~f:(fun check ->
       Buffer.add_string decls (Fmt.str "    %s\n" check));
   let arg_exprs, _ =
@@ -67,9 +67,9 @@ let generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters =
              else
              match
                ( p.param_type.array,
-                 C_stub_array_length.variable array_lengths ~param_index )
+                 C_stub_lengths.expression lengths ~param_index )
              with
-             | None, Some length_var -> (args @ [ length_var ], idx)
+             | None, Some length -> (args @ [ length ], idx)
              | Some array_info, _ -> (
                  (* Handle array parameter with inline conversion *)
                  match
@@ -228,7 +228,7 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
 
   (* Build C parameter declarations and names *)
   let param_count, params, param_names =
-    build_constructor_params (Array_length.constructor_parameters ctor)
+    build_constructor_params (Length_parameter.constructor_parameters ctor)
   in
 
   (* Build C call arguments - handle nullable parameters and arrays *)

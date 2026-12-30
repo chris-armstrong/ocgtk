@@ -53,7 +53,7 @@ class type css_provider_t = object
 
       This clears any previously loaded information. *)
 
-  method load_from_data : string -> int -> unit
+  method load_from_data : string -> unit
   (** Loads [data] into [css_provider].
 
       This clears any previously loaded information. *)

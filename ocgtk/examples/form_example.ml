@@ -42,7 +42,7 @@ let reset_form ~fields ~status_label ~dirty =
   fields.name_entry#set_text "";
   fields.email_entry#set_text "";
   fields.age_spin#set_value 25.0;
-  (fields.reason_view#get_buffer ())#set_text "" 0;
+  (fields.reason_view#get_buffer ())#set_text "";
   fields.terms_check#set_active false;
   status_label#set_label "";
   dirty := false

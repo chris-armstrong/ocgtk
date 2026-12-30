@@ -481,7 +481,7 @@ let emit_fallback_constructor_stub ~ctx ~c_type:_ ~class_name ~ml_name
     ~c_identifier:_ ~version (ctor : gir_constructor) =
   let _params, param_names =
     make_constructor_params
-      (List.length (Array_length.constructor_parameters ctor))
+      (List.length (Length_parameter.constructor_parameters ctor))
   in
   emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name ~param_names
 
@@ -577,7 +577,7 @@ let emit_os_fallback_constructor_stub ~ctx:_ ~c_type:_ ~class_name ~ml_name
     ~c_identifier:_ ~os (ctor : gir_constructor) =
   let _params, param_names =
     make_constructor_params
-      (List.length (Array_length.constructor_parameters ctor))
+      (List.length (Length_parameter.constructor_parameters ctor))
   in
   emit_os_fallback_stub ~class_name ~os ~ml_name ~param_names
 

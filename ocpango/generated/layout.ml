@@ -328,7 +328,7 @@ class type layout_t = object
       Note: for semantics that are closer to the CSS line-height property, see
       [Pango.attr_line_height_new]. *)
 
-  method set_markup : string -> int -> unit
+  method set_markup : string -> unit
   (** Sets the layout text and attribute list from marked-up text.
 
       See Pango Markup).
@@ -379,7 +379,7 @@ class type layout_t = object
       will move content away from its tab-aligned positions. The same is true
       for alignments other than [PANGO_ALIGN_LEFT]. *)
 
-  method set_text : string -> int -> unit
+  method set_text : string -> unit
   (** Sets the text of the layout.
 
       This function validates [text] and renders invalid UTF-8 with a
@@ -538,8 +538,8 @@ class layout (obj : Raw.Layout.t) : layout_t =
     method set_line_spacing : float -> unit =
       fun factor -> Raw.Layout.set_line_spacing obj factor
 
-    method set_markup : string -> int -> unit =
-      fun markup length -> Raw.Layout.set_markup obj markup length
+    method set_markup : string -> unit =
+      fun markup -> Raw.Layout.set_markup obj markup
 
     method set_single_paragraph_mode : bool -> unit =
       fun setting -> Raw.Layout.set_single_paragraph_mode obj setting
@@ -550,9 +550,7 @@ class layout (obj : Raw.Layout.t) : layout_t =
     method set_tabs : Raw.Tab_array.t option -> unit =
       fun tabs -> Raw.Layout.set_tabs obj tabs
 
-    method set_text : string -> int -> unit =
-      fun text length -> Raw.Layout.set_text obj text length
-
+    method set_text : string -> unit = fun text -> Raw.Layout.set_text obj text
     method set_width : int -> unit = fun width -> Raw.Layout.set_width obj width
 
     method set_wrap : Enums.wrapmode -> unit =

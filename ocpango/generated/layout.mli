@@ -365,7 +365,7 @@ class type layout_t = object
       Note: for semantics that are closer to the CSS line-height property, see
       [Pango.attr_line_height_new]. *)
 
-  method set_markup : string -> int -> unit
+  method set_markup : string -> unit
   (** Sets the layout text and attribute list from marked-up text.
 
       See Pango Markup).
@@ -416,7 +416,7 @@ class type layout_t = object
       will move content away from its tab-aligned positions. The same is true
       for alignments other than [PANGO_ALIGN_LEFT]. *)
 
-  method set_text : string -> int -> unit
+  method set_text : string -> unit
   (** Sets the text of the layout.
 
       This function validates [text] and renders invalid UTF-8 with a

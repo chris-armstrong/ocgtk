@@ -170,7 +170,7 @@ val new_from_files : string -> string -> (tls_certificate_t, GError.t) result
     {{!Ocgio.Tls_certificate.val-new_from_pem}[g_tls_certificate_new_from_pem
                                                ()]}. *)
 
-val new_from_pem : string -> int -> (tls_certificate_t, GError.t) result
+val new_from_pem : string -> (tls_certificate_t, GError.t) result
 (** Creates a
     {{!Ocgio.Tls_certificate.class-type-tls_certificate_t}[GTlsCertificate]}
     from the PEM-encoded data in [data]. If [data] includes both a certificate
