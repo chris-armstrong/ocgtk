@@ -86,6 +86,11 @@ usable OCaml GTK 4 binding library.
   longer select the first few elements: pass `Array.sub` for that.
 - `Gtk.ListStore` and `Gtk.TreeStore` functions that take an array of columns and
   one of values raise `Invalid_argument` when the lengths differ.
+- **An array that C expects to have a fixed size must have that size**, or the
+  call raises `Invalid_argument`. C read past the end of a shorter one, in
+  functions such as `Gtk.Snapshot.append_border` and
+  `Graphene.Matrix.init_from_float`. A longer one is also refused: pass
+  `Array.sub`.
 - `Gtk.ColorChooser.add_palette` uses its `colors_per_line` argument, instead of
   the number of colours.
 

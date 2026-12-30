@@ -19,6 +19,8 @@
 CAMLexport CAMLprim value ml_gsk_border_node_new(value arg1, value arg2, value arg3)
 {
 CAMLparam3(arg1, arg2, arg3);
+    ml_check_array_length(arg2, 4, "gsk_border_node_new.border_width");
+    ml_check_array_length(arg3, 4, "gsk_border_node_new.border_color");
     int arg2_length = Wosize_val(arg2);
     float* c_arg2 = (float*)g_malloc(sizeof(float) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {

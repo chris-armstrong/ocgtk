@@ -59,6 +59,9 @@ CAMLexport CAMLprim value ml_graphene_triangle_init_from_float(value arg1, value
 {
 CAMLparam3(arg1, arg2, arg3);
 graphene_triangle_t *instance = &(graphene_triangle_t){0};
+    ml_check_array_length(arg1, 3, "graphene_triangle_init_from_float.a");
+    ml_check_array_length(arg2, 3, "graphene_triangle_init_from_float.b");
+    ml_check_array_length(arg3, 3, "graphene_triangle_init_from_float.c");
     int arg1_length = Wosize_val(arg1);
     float* c_arg1 = (float*)g_malloc(sizeof(float) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
