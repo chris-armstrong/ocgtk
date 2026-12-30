@@ -624,7 +624,7 @@ CAMLparam4(self, arg1, arg2, arg3);
     int arg2_length = Wosize_val(arg2);
     float* c_arg2 = (float*)g_malloc(sizeof(float) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = Double_val(Field(arg2, i));
+      c_arg2[i] = Double_array_field(arg2, i);
     }
     int arg3_length = Wosize_val(arg3);
     GdkRGBA* c_arg3 = (GdkRGBA*)g_malloc(sizeof(GdkRGBA) * arg3_length);

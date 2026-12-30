@@ -738,8 +738,9 @@ disconnect itself. A handler may disconnect itself while it is running.)
 
 {2:memory_records Records}
 
-Each record value in OCaml owns its C memory, which is freed by the
-garbage collector, so there is nothing to free by hand. See
+Plain data types, such as [Gdk.Rectangle], are ordinary OCaml records. Any
+other record value owns its C memory, which is freed by the garbage collector.
+Either way there is nothing to free by hand. See
 {{!section-records}Record Types}.
 
 {1:reference Reference: how GObject maps to OCaml}
@@ -957,7 +958,7 @@ In both cases, elements are converted as well. For primitive types like integers
 
 {2:records Record types}
 
-A record is a C struct rather than a GObject: it has no parent class, signals or properties. Each one is a module with an abstract type [t] and one function per C function, taking the record as its first argument:
+A record is a C struct rather than a GObject: it has no parent class, signals or properties. Each one is a module with a type [t] and one function per C function, taking the record as its first argument:
 
 {@ocaml[
 let path = Tree_path.new_from_string "3:1" in
@@ -974,9 +975,26 @@ let buffer = Text_iter.get_buffer iter in
 buffer#set_modified (tagged && line = 0)
 ]}
 
-In Layer 1, [t] is a {!Ocglib.Gobject.record}, a different type from the {!Ocglib.Gobject.obj} of a GObject, so a record can't be passed to a function such as {!Ocglib.Gobject.same} that needs an object.
+{3:plain_data Plain data types}
 
-Most records have fields that can only be read or set from C at the moment.
+A struct that only holds data, such as [Gdk.RGBA], [Gdk.Rectangle] or [Graphene.Point], is an immutable OCaml record. Read its fields, build one with [make] or a record literal, and copy one with [with]:
+
+{@ocaml[
+let red = Rgb_a.make ~red:1.0 ~green:0.0 ~blue:0.0 ~alpha:1.0 in
+let faded = { red with alpha = red.alpha /. 2.0 } in
+print_string (Rgb_a.to_string faded)
+]}
+
+- The record is converted to a C struct at each call. [Invalid_argument] is raised for a number that doesn't fit the C field, or for an array of the wrong length.
+- A C function that changes its record returns the new one: [Matrix.scale matrix 2.0 2.0] returns the scaled matrix, and [Rgb_a.parse "red"] returns a [t option].
+- A property that holds one is an [option], because it can be unset in C.
+- A signal handler that has to fill one in returns it instead. For example, a handler for [Gtk.Overlay::get-child-position] returns [Some rectangle], or [None] to let GTK choose.
+- [of_value] and [to_value] convert to and from a {!Ocglib.Gobject.Value.t}.
+- When a field needs a newer version of the library than you have, it reads as a default. The field's documentation gives the version and the default.
+
+{3:other_records Other records}
+
+The fields of other records can't be read or set from OCaml at the moment. In Layer 1 their [t] is a {!Ocglib.Gobject.record}, a different type from the {!Ocglib.Gobject.obj} of a GObject, so a record can't be passed to a function such as {!Ocglib.Gobject.same} that needs an object.
 
 A record you get from a function or a property is yours: if GTK keeps the original, you get a copy, so changing one doesn't affect the other. The exception is a reference-counted record (such as [Pango.AttrList] or [Gdk.ContentFormats]), where the copy is another reference to the same one. A record you pass to a function stays valid afterwards, even if GTK takes ownership of it, as GTK is given a copy.
 

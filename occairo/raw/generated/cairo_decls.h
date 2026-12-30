@@ -59,25 +59,29 @@ cairo_scaled_font_t *cairo_scaled_font_t_copy_from_ml(value val);
 #define cairo_path_t_val(val) ((cairo_path_t*)ml_gir_record_ptr_val((val), "cairo_path_t"))
 value cairo_path_t_adopt_to_ml(const cairo_path_t *ptr);
 
-#define cairo_rectangle_t_val(val) ((cairo_rectangle_t*)ml_gir_record_ptr_val((val), "cairo_rectangle_t"))
+cairo_rectangle_t *cairo_rectangle_t_from_ml(value val, cairo_rectangle_t *out);
+#define cairo_rectangle_t_val(val) cairo_rectangle_t_from_ml((val), &(cairo_rectangle_t){0})
 value cairo_rectangle_t_adopt_to_ml(const cairo_rectangle_t *ptr);
 value cairo_rectangle_t_copy_to_ml(const cairo_rectangle_t *ptr);
 cairo_rectangle_t *cairo_rectangle_t_copy_from_ml(value val);
 
-#define cairo_rectangle_int_t_val(val) ((cairo_rectangle_int_t*)ml_gir_record_ptr_val((val), "cairo_rectangle_int_t"))
+cairo_rectangle_int_t *cairo_rectangle_int_t_from_ml(value val, cairo_rectangle_int_t *out);
+#define cairo_rectangle_int_t_val(val) cairo_rectangle_int_t_from_ml((val), &(cairo_rectangle_int_t){0})
 value cairo_rectangle_int_t_adopt_to_ml(const cairo_rectangle_int_t *ptr);
 value cairo_rectangle_int_t_copy_to_ml(const cairo_rectangle_int_t *ptr);
 cairo_rectangle_int_t *cairo_rectangle_int_t_copy_from_ml(value val);
 
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1,18,0)
-#define cairo_glyph_t_val(val) ((cairo_glyph_t*)ml_gir_record_ptr_val((val), "cairo_glyph_t"))
+cairo_glyph_t *cairo_glyph_t_from_ml(value val, cairo_glyph_t *out);
+#define cairo_glyph_t_val(val) cairo_glyph_t_from_ml((val), &(cairo_glyph_t){0})
 value cairo_glyph_t_adopt_to_ml(const cairo_glyph_t *ptr);
 value cairo_glyph_t_copy_to_ml(const cairo_glyph_t *ptr);
 cairo_glyph_t *cairo_glyph_t_copy_from_ml(value val);
 #endif
 
 #if CAIRO_VERSION >= CAIRO_VERSION_ENCODE(1,18,0)
-#define cairo_text_cluster_t_val(val) ((cairo_text_cluster_t*)ml_gir_record_ptr_val((val), "cairo_text_cluster_t"))
+cairo_text_cluster_t *cairo_text_cluster_t_from_ml(value val, cairo_text_cluster_t *out);
+#define cairo_text_cluster_t_val(val) cairo_text_cluster_t_from_ml((val), &(cairo_text_cluster_t){0})
 value cairo_text_cluster_t_adopt_to_ml(const cairo_text_cluster_t *ptr);
 value cairo_text_cluster_t_copy_to_ml(const cairo_text_cluster_t *ptr);
 cairo_text_cluster_t *cairo_text_cluster_t_copy_from_ml(value val);

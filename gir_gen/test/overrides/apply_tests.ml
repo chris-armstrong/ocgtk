@@ -303,6 +303,52 @@ let test_interface_method_ignore () =
   let m = hd_exn "Expected one method" surviving.methods in
   Alcotest.(check string) "remaining method" "set_action_name" m.method_name
 
+let test_record_field_default () =
+  let field name = make_record_field ~name ~version:None in
+  let record =
+    make_record ~name:"LogAttr" ~version:None
+      ~fields:[ field "is_white"; field "is_word_boundary" ]
+      ~constructors:[] ~methods:[] ~functions:[]
+  in
+  let overrides =
+    make_library_overrides ~name:"Pango"
+      ~records:
+        [
+          make_record_override ~name:"LogAttr"
+            ~fields:
+              [
+                make_component ~name:"is_word_boundary" ~default:"false"
+                  ~action:
+                    (Some
+                       (Set_version
+                          (make_version_spec ~version:"1.22"
+                             ~namespace:(Some "Pango") ())))
+                  ();
+              ]
+            ();
+        ]
+      ()
+  in
+  let result =
+    Gir_gen_lib.Override_apply.apply_overrides ~overrides ~classes:[]
+      ~interfaces:[] ~enums:[] ~bitfields:[] ~records:[ record ] ~functions:[]
+  in
+  let record = hd_exn "Expected one record" result.records in
+  Alcotest.(
+    check
+      (list
+         (pair string (triple (option string) (option string) (option string)))))
+    "default, version and its namespace"
+    [
+      ("is_white", (None, None, None));
+      ("is_word_boundary", (Some "false", Some "1.22", Some "Pango"));
+    ]
+    (List.map
+       (fun (f : Gir_gen_lib.Types.gir_record_field) ->
+         ( f.field_name,
+           (f.field_default, f.field_version, f.field_version_namespace) ))
+       record.fields)
+
 let test_interface_ignore () =
   let intf =
     make_interface ~name:"Actionable" ~version:None ~methods:[] ~properties:[]
@@ -659,6 +705,7 @@ let test_combined_class_and_component () =
 
 let test_suite =
   [
+    ("record field default", `Quick, test_record_field_default);
     ("class ignore", `Quick, test_class_ignore);
     ( "class ignore preserves surviving",
       `Quick,

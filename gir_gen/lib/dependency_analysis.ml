@@ -209,8 +209,18 @@ let extract_record_dependencies (ctx : generation_context) (rec_ : gir_record) :
     List.concat_map rec_.constructors ~f:(extract_constructor_dependencies ctx)
   in
 
+  let field_deps =
+    if Record_ownership.is_value_record ~ctx rec_ then
+      List.filter_map rec_.fields ~f:(fun field -> field.field_type)
+      |> List.map ~f:(fun gir_type ->
+          Option.fold gir_type.array ~none:gir_type ~some:(fun array ->
+              array.element_type))
+      |> List.concat_map ~f:(extract_dependencies_from_type ctx)
+    else []
+  in
+
   (* Remove self-references and duplicates *)
-  let all_deps = method_deps @ constructor_deps in
+  let all_deps = method_deps @ constructor_deps @ field_deps in
   List.filter all_deps ~f:(fun dep -> not (String.equal dep rec_.record_name))
   |> List.sort_uniq ~cmp:String.compare
 

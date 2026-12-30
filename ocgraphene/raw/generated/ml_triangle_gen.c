@@ -35,64 +35,58 @@ graphene_triangle_t *graphene_triangle_t_copy_from_ml(value val) {
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
 
 
-CAMLexport CAMLprim value ml_graphene_triangle_alloc(value unit)
+CAMLexport CAMLprim value ml_graphene_triangle_init_from_vec3(value arg1, value arg2, value arg3)
 {
-CAMLparam1(unit);
+CAMLparam3(arg1, arg2, arg3);
+graphene_triangle_t *instance = &(graphene_triangle_t){0};
 
-graphene_triangle_t *obj = graphene_triangle_alloc();
-
-CAMLreturn(graphene_triangle_t_adopt_to_ml(obj));
-}
-CAMLexport CAMLprim value ml_graphene_triangle_init_from_vec3(value self, value arg1, value arg2, value arg3)
-{
-CAMLparam4(self, arg1, arg2, arg3);
-
-graphene_triangle_t* result = graphene_triangle_init_from_vec3(graphene_triangle_t_val(self), Option_val(arg1, graphene_vec3_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL), Option_val(arg3, graphene_vec3_t_val, NULL));
-CAMLreturn(graphene_triangle_t_copy_to_ml(result));
+graphene_triangle_init_from_vec3(instance, Option_val(arg1, graphene_vec3_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL), Option_val(arg3, graphene_vec3_t_val, NULL));
+CAMLreturn(graphene_triangle_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_triangle_init_from_point3d(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_triangle_init_from_point3d(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(arg1, arg2, arg3);
+graphene_triangle_t *instance = &(graphene_triangle_t){0};
 
-graphene_triangle_t* result = graphene_triangle_init_from_point3d(graphene_triangle_t_val(self), Option_val(arg1, graphene_point3d_t_val, NULL), Option_val(arg2, graphene_point3d_t_val, NULL), Option_val(arg3, graphene_point3d_t_val, NULL));
-CAMLreturn(graphene_triangle_t_copy_to_ml(result));
+graphene_triangle_init_from_point3d(instance, Option_val(arg1, graphene_point3d_t_val, NULL), Option_val(arg2, graphene_point3d_t_val, NULL), Option_val(arg3, graphene_point3d_t_val, NULL));
+CAMLreturn(graphene_triangle_t_copy_to_ml(instance));
 }
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,10,0)
 
-CAMLexport CAMLprim value ml_graphene_triangle_init_from_float(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_triangle_init_from_float(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(arg1, arg2, arg3);
+graphene_triangle_t *instance = &(graphene_triangle_t){0};
     int arg1_length = Wosize_val(arg1);
     float* c_arg1 = (float*)g_malloc(sizeof(float) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
-      c_arg1[i] = Double_val(Field(arg1, i));
+      c_arg1[i] = Double_array_field(arg1, i);
     }
     int arg2_length = Wosize_val(arg2);
     float* c_arg2 = (float*)g_malloc(sizeof(float) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = Double_val(Field(arg2, i));
+      c_arg2[i] = Double_array_field(arg2, i);
     }
     int arg3_length = Wosize_val(arg3);
     float* c_arg3 = (float*)g_malloc(sizeof(float) * arg3_length);
     for (int i = 0; i < arg3_length; i++) {
-      c_arg3[i] = Double_val(Field(arg3, i));
+      c_arg3[i] = Double_array_field(arg3, i);
     }
 
-graphene_triangle_t* result = graphene_triangle_init_from_float(graphene_triangle_t_val(self), c_arg1, c_arg2, c_arg3);
+graphene_triangle_init_from_float(instance, c_arg1, c_arg2, c_arg3);
     g_free(c_arg1);
     g_free(c_arg2);
     g_free(c_arg3);
-CAMLreturn(graphene_triangle_t_copy_to_ml(result));
+CAMLreturn(graphene_triangle_t_copy_to_ml(instance));
 }
 
 #else
 
-CAMLexport CAMLprim value ml_graphene_triangle_init_from_float(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_triangle_init_from_float(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-(void)self;
+CAMLparam3(arg1, arg2, arg3);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -248,15 +242,6 @@ CAMLprim value ml_graphene_triangle_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_graphene_triangle_alloc(value unit)
-{
-CAMLparam1(unit);
-(void)unit;
-caml_failwith("Triangle requires Graphene >= 1.2");
-return Val_unit;
-}
-
-
 CAMLexport CAMLprim value ml_graphene_triangle_contains_point(value self, value arg1)
 {
 CAMLparam2(self, arg1);
@@ -363,10 +348,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_triangle_init_from_float(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_triangle_init_from_float(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-(void)self;
+CAMLparam3(arg1, arg2, arg3);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -375,10 +359,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_triangle_init_from_point3d(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_triangle_init_from_point3d(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-(void)self;
+CAMLparam3(arg1, arg2, arg3);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -387,10 +370,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_triangle_init_from_vec3(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_triangle_init_from_vec3(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-(void)self;
+CAMLparam3(arg1, arg2, arg3);
 (void)arg1;
 (void)arg2;
 (void)arg3;

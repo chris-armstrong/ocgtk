@@ -248,3 +248,24 @@
  (package ocgtk)
  (modules test_record_ownership)
  (libraries ocgtk ocgraphene ocpango ocgsk ocgdk alcotest gtk_test_helpers))
+
+(test
+ (name test_value_records)
+ (package ocgtk)
+ (modules test_value_records)
+ (foreign_stubs
+  (language c)
+  (names test_value_records_stubs)
+  (flags
+   (:include %{project_root}/ocgtk/raw/cflag-gtk.sexp)))
+ (flags
+  (:standard -open Ocglib))
+ (libraries
+  ocglib
+  ocgtk
+  ocgraphene
+  ocpango
+  ocgsk
+  ocgdk
+  alcotest
+  gtk_test_helpers))

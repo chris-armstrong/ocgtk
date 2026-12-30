@@ -34,8 +34,9 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
   let transfer_strategy =
     match cr.cr_type with
     | Crt_Class _ | Crt_Interface -> Ts_gobject
-    | Crt_Record { opaque; get_type_func; plain_data } ->
+    | Crt_Record { opaque; get_type_func; plain_data; value_record } ->
         Record_ownership.strategy ~opaque ~get_type_func ~plain_data
+          ~value_record
     | Crt_Enum | Crt_Bitfield | Crt_Constant -> Ts_none
   in
   {
@@ -459,6 +460,17 @@ let type_mappings : (string * Types.type_mapping) list =
         ml_to_c = "Int_val";
         layer2_class = None;
         c_type = "gchar";
+        is_value_type_record = false;
+        transfer_strategy = Ts_none;
+      } );
+    (* PangoGlyphUnit is an alias of gint32, in Pango units *)
+    ( "GlyphUnit",
+      {
+        ocaml_type = "int";
+        c_to_ml = "Val_int";
+        ml_to_c = "Int_val";
+        layer2_class = None;
+        c_type = "PangoGlyphUnit";
         is_value_type_record = false;
         transfer_strategy = Ts_none;
       } );

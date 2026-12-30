@@ -19,7 +19,8 @@
     non-zero values.
 
     More complicated placement of overlays is possible by connecting to the
-    [Gtk.Overlay::get-child-position] signal.
+    {{!Ocgtk.Raw.Overlay.val-on_get_child_position}[Gtk.Overlay::get-child-position]}
+    signal.
 
     An overlay’s minimum and natural sizes are those of its main child. The
     sizes of overlay children are not considered when measuring these preferred
@@ -129,3 +130,22 @@ external add_overlay :
     {{!Ocgtk.Raw.Widget.val-get_valign}[Gtk.Widget:valign]} properties. *)
 
 (* Properties *)
+
+let on_get_child_position ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let widget =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Gobject.Value.get_object_exn v
+            (Event_controller_and__layout_child_and__layout_manager_and__root_and__tooltip_and__widget
+             .Widget
+             .gtype ())
+        in
+        let result = callback ~widget in
+        let v = Gobject.Closure.result argv in
+        let x = result in
+        Option.iter (Ocgdk_raw.Rectangle.set_closure_arg argv ~pos:2) x;
+        Gobject.Value.set_boolean v (Option.is_some x))
+  in
+  Gobject.Signal.connect obj ~name:"get-child-position" ~callback:closure
+    ~after:(Option.value after ~default:false)

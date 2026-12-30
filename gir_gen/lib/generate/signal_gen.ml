@@ -156,13 +156,36 @@ let classify_return ~ctx (return_type : gir_type) :
   | Signal_marshaller.Unsupported reason ->
       Fmt.error "unsupported return type: %s" reason
 
+(** The parameters the handler takes, and the marshaller for its result when the
+    signal's last parameter is a record to fill in and its [gboolean] result
+    says whether the handler did. A value record can't be filled in, so the
+    handler returns it, or [None] for [FALSE]. *)
+let classify_filled_record ~ctx (signal : gir_signal) =
+  let marshaller, passed =
+    match List.rev signal.sig_parameters with
+    | { direction = Out; caller_allocates = true; param_type; _ } :: passed
+      when String.equal signal.return_type.name "gboolean" ->
+        (* Position 0 is the object that emits the signal. *)
+        ( Signal_marshaller.classify_filled_record ~ctx ~gir_type:param_type
+            ~pos:(List.length signal.sig_parameters),
+          List.rev passed )
+    | _ -> (None, [])
+  in
+  if Option.is_some marshaller then (passed, marshaller)
+  else (signal.sig_parameters, None)
+
 let classify ~ctx (signal : gir_signal) : (signal_emission, string) result =
   let ( let* ) = Result.bind in
+  let passed_params, filled_record = classify_filled_record ~ctx signal in
   (* Collect In-direction parameters; fail on Out/InOut or unsupported type *)
-  let param_results = List.map signal.sig_parameters ~f:(classify_param ~ctx) in
+  let param_results = List.map passed_params ~f:(classify_param ~ctx) in
   let* supported_params = collect_param_results param_results in
   (* Classify the return type *)
-  let* return_marshaller = classify_return ~ctx signal.return_type in
+  let* return_marshaller =
+    match filled_record with
+    | Some marshaller -> Ok (Some marshaller)
+    | None -> classify_return ~ctx signal.return_type
+  in
   let strategy =
     match (supported_params, return_marshaller) with
     | [], None -> `Connect_simple
@@ -214,9 +237,22 @@ let l2_callback_type ~current_layer2_module (e : signal_emission) : string =
 (* emit_l1_val                                                        *)
 (* ================================================================= *)
 
+(* The GIR doc tells a C handler to fill in the record, which here it returns. *)
+let filled_record_note (e : signal_emission) =
+  List.find_opt e.signal.sig_parameters ~f:(fun (p : gir_param) ->
+      not
+        (List.exists e.param_marshallers ~f:(fun ((passed : gir_param), _) ->
+             String.equal passed.param_name p.param_name)))
+  |> Option.map (fun (p : gir_param) ->
+      Fmt.str
+        "The handler returns the value of [%s], or [None] where a C handler \
+         returns [FALSE]."
+        (Utils.ocaml_parameter_name p.param_name))
+
 let with_signal_doc ~refs ~indent (e : signal_emission) declaration =
   Doc_emit.around
-    (Doc_emit.item_doc ~indent ~refs ~context:Doc_translate.Member e.signal.doc)
+    (Doc_emit.item_doc ~indent ~refs ~context:Doc_translate.Member
+       ?suffix:(filled_record_note e) e.signal.doc)
     declaration
 
 let emit_l1_val ~refs ~current_class (e : signal_emission) : string =

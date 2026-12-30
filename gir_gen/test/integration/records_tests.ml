@@ -168,16 +168,29 @@ let test_non_opaque_record_in_property () =
   let c_content = read_file c_file in
   let c_functions = C_parser.parse_c_code c_content in
 
-  assert_true "Property getter should copy the GtkRectangle"
-    (List.exists
-       (fun (f : C_ast.c_function) ->
-         C_validation.calls_c_function f "GtkRectangle_copy_to_ml")
-       c_functions);
-  assert_true "Property setter should use GtkRectangle_val"
-    (List.exists
-       (fun (f : C_ast.c_function) ->
-         C_validation.calls_c_function f "GtkRectangle_val")
-       c_functions)
+  (* The converter is an argument of the macro that handles NULL. *)
+  let converts name ~macro ~converter =
+    let func = C_ast.find_function c_functions name |> assert_some_value name in
+    assert_true
+      (Fmt.str "%s should use %s with %s" name macro converter)
+      (List.exists
+         (function
+           | C_ast.VarDecl (_, _, Some (C_ast.Call (callee, args)))
+           | Assign (_, Call (callee, args))
+           | VarDecl (_, _, Some (Macro (callee, args)))
+           | Assign (_, Macro (callee, args)) ->
+               String.equal callee macro
+               && List.exists
+                    (fun arg -> C_ast.expr_uses_var arg converter)
+                    args
+           | VarDecl _ | Assign _ | Return _ | ExprStmt _ | IfStmt _ | Empty ->
+               false)
+         func.body)
+  in
+  converts "ml_gtk_rect_widget_get_bounds" ~macro:"Val_option"
+    ~converter:"GtkRectangle_copy_to_ml";
+  converts "ml_gtk_rect_widget_set_bounds" ~macro:"Option_val"
+    ~converter:"GtkRectangle_val"
 
 let versioned_record_gir =
   wrap_namespace

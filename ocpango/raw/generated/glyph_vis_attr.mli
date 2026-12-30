@@ -13,6 +13,17 @@
 
     Layer 2 code can use {!Ocpango.Glyph_vis_attr}, with the same [t]. *)
 
-type t = [ `pango_glyph_vis_attr ] Gobject.record
+type t = {
+  is_cluster_start : bool;
+      (** set for the first logical glyph in each cluster. *)
+  is_color : bool;
+      (** set if the the font will render this glyph with color. Since 1.50
+
+          Needs Pango 1.50. With an older library it reads as [false], and a
+          value you set is ignored. *)
+}
+
+val make : is_cluster_start:bool -> ?is_color:bool -> unit -> t
+(** A record with these fields. *)
 
 (* Methods *)

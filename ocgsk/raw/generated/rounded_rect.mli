@@ -18,7 +18,14 @@
 
     Layer 2 code can use {!Ocgsk.Rounded_rect}, with the same [t]. *)
 
-type t = [ `gsk_rounded_rect ] Gobject.record
+type t = {
+  bounds : Ocgraphene_raw.Rect.t;  (** the bounds of the rectangle *)
+  corner : Ocgraphene_raw.Size.t array;  (** the size of the 4 rounded corners *)
+}
+
+val make :
+  bounds:Ocgraphene_raw.Rect.t -> corner:Ocgraphene_raw.Size.t array -> t
+(** A record with these fields. *)
 
 (* Methods *)
 
@@ -58,19 +65,18 @@ external intersects_rect : t -> Ocgraphene_raw.Rect.t -> bool
   = "ml_gsk_rounded_rect_intersects_rect"
 (** Checks if part a rectangle is contained inside the rounded rectangle. *)
 
-external init_from_rect : t -> Ocgraphene_raw.Rect.t -> float -> t
+external init_from_rect : Ocgraphene_raw.Rect.t -> float -> t
   = "ml_gsk_rounded_rect_init_from_rect"
 (** Initializes a rounded rectangle to the given bounds and sets the radius of
     all four corners equally. *)
 
 external init :
-  t ->
   Ocgraphene_raw.Rect.t ->
   Ocgraphene_raw.Size.t ->
   Ocgraphene_raw.Size.t ->
   Ocgraphene_raw.Size.t ->
   Ocgraphene_raw.Size.t ->
-  t = "ml_gsk_rounded_rect_init_bytecode" "ml_gsk_rounded_rect_init_native"
+  t = "ml_gsk_rounded_rect_init"
 (** Initializes a rounded rectangle with the given values.
 
     This function will implicitly normalize the rounded rectangle before

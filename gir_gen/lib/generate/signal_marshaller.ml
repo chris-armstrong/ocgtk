@@ -219,6 +219,45 @@ let classify_gobject ~ctx ~gir_type ~namespace ~name : result =
          ~is_same_ns_class ~nullable:false ~gtype_mod_path ())
 
 (* ===================================================================== *)
+(* Value record helpers                                                  *)
+(* ===================================================================== *)
+
+(** The layer 1 module of a value record that a GValue can hold. *)
+let value_record_module ~ctx gir_type =
+  match Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type with
+  | Some { transfer_strategy = Ts_value (Some _); ocaml_type; _ } ->
+      String.chop_suffix ~suf:".t" ocaml_type
+  | Some _ | None -> None
+
+let classify_record ~ctx ~(gir_type : gir_type) ~namespace ~name =
+  match value_record_module ~ctx gir_type with
+  | Some module_path when not gir_type.nullable ->
+      Supported
+        (make_marshaller ~ocaml_type:(module_path ^ ".t")
+           ~getter_expr:(module_path ^ ".of_value v")
+           ~setter_expr:
+             (Fmt.str "Gobject.Closure.set_result argv (%s.to_value x)"
+                module_path)
+           ())
+  | Some _ | None ->
+      Fmt.kstr
+        (fun s -> Unsupported s)
+        "boxed type %s.%s not yet supported" namespace name
+
+let classify_filled_record ~ctx ~gir_type ~pos =
+  value_record_module ~ctx gir_type
+  |> Option.map (fun module_path ->
+      make_marshaller ~nullable:true
+        ~ocaml_type:(module_path ^ ".t option")
+        ~getter_expr:"()"
+        ~setter_expr:
+          (Fmt.str
+             "Option.iter (%s.set_closure_arg argv ~pos:%d) x;\n\
+             \    Gobject.Value.set_boolean v (Option.is_some x)"
+             module_path pos)
+        ())
+
+(* ===================================================================== *)
 (* Main classify function                                                *)
 (* ===================================================================== *)
 
@@ -263,9 +302,7 @@ let classify ~ctx ~gir_type : result =
         | Type_mappings.Tk_Class | Type_mappings.Tk_Interface ->
             classify_gobject ~ctx ~gir_type ~namespace ~name
         | Type_mappings.Tk_Record ->
-            Fmt.kstr
-              (fun s -> Unsupported s)
-              "boxed type %s.%s not yet supported" namespace name
+            classify_record ~ctx ~gir_type ~namespace ~name
         | Type_mappings.Tk_Primitive ->
             (* A primitive not in our table — should not happen often *)
             Fmt.kstr

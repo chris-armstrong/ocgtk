@@ -33,27 +33,6 @@ graphene_vec3_t *graphene_vec3_t_copy_from_ml(value val) {
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
 
-CAMLexport CAMLprim value ml_graphene_vec3_alloc(value unit)
-{
-CAMLparam1(unit);
-
-graphene_vec3_t *obj = graphene_vec3_alloc();
-
-CAMLreturn(graphene_vec3_t_adopt_to_ml(obj));
-}
-#else
-
-CAMLexport CAMLprim value ml_graphene_vec3_alloc(value unit)
-{
-CAMLparam1(unit);
-(void)unit;
-caml_failwith("Vec3 requires Graphene >= 1.0");
-return Val_unit;
-}
-#endif
-
-#if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-
 CAMLexport CAMLprim value ml_graphene_vec3_to_float(value self)
 {
 CAMLparam1(self);
@@ -62,9 +41,9 @@ float out1[3];
 graphene_vec3_to_float(graphene_vec3_t_val(self), out1);
     int out1_length = 3;
     CAMLlocal1(ml_out1);
-    ml_out1 = caml_alloc(out1_length, 0);
+    ml_out1 = caml_alloc_float_array(out1_length);
     for (int i = 0; i < out1_length; i++) {
-      Store_field(ml_out1, i, caml_copy_double(out1[i]));
+      Store_double_array_field(ml_out1, i, out1[i]);
     }
 
 CAMLreturn(ml_out1);
@@ -310,20 +289,20 @@ return Val_unit;
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
 
-CAMLexport CAMLprim value ml_graphene_vec3_init_from_vec3(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_vec3_init_from_vec3(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_vec3_t *instance = &(graphene_vec3_t){0};
 
-graphene_vec3_t* result = graphene_vec3_init_from_vec3(graphene_vec3_t_val(self), graphene_vec3_t_val(arg1));
-CAMLreturn(graphene_vec3_t_copy_to_ml(result));
+graphene_vec3_init_from_vec3(instance, graphene_vec3_t_val(arg1));
+CAMLreturn(graphene_vec3_t_copy_to_ml(instance));
 }
 
 #else
 
-CAMLexport CAMLprim value ml_graphene_vec3_init_from_vec3(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_vec3_init_from_vec3(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Vec3 requires Graphene >= 1.0");
 return Val_unit;
@@ -332,26 +311,26 @@ return Val_unit;
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
 
-CAMLexport CAMLprim value ml_graphene_vec3_init_from_float(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_vec3_init_from_float(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_vec3_t *instance = &(graphene_vec3_t){0};
     int arg1_length = Wosize_val(arg1);
     float* c_arg1 = (float*)g_malloc(sizeof(float) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
-      c_arg1[i] = Double_val(Field(arg1, i));
+      c_arg1[i] = Double_array_field(arg1, i);
     }
 
-graphene_vec3_t* result = graphene_vec3_init_from_float(graphene_vec3_t_val(self), c_arg1);
+graphene_vec3_init_from_float(instance, c_arg1);
     g_free(c_arg1);
-CAMLreturn(graphene_vec3_t_copy_to_ml(result));
+CAMLreturn(graphene_vec3_t_copy_to_ml(instance));
 }
 
 #else
 
-CAMLexport CAMLprim value ml_graphene_vec3_init_from_float(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_vec3_init_from_float(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Vec3 requires Graphene >= 1.0");
 return Val_unit;
@@ -360,20 +339,20 @@ return Val_unit;
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
 
-CAMLexport CAMLprim value ml_graphene_vec3_init(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_vec3_init(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(arg1, arg2, arg3);
+graphene_vec3_t *instance = &(graphene_vec3_t){0};
 
-graphene_vec3_t* result = graphene_vec3_init(graphene_vec3_t_val(self), Double_val(arg1), Double_val(arg2), Double_val(arg3));
-CAMLreturn(graphene_vec3_t_copy_to_ml(result));
+graphene_vec3_init(instance, Double_val(arg1), Double_val(arg2), Double_val(arg3));
+CAMLreturn(graphene_vec3_t_copy_to_ml(instance));
 }
 
 #else
 
-CAMLexport CAMLprim value ml_graphene_vec3_init(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_vec3_init(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-(void)self;
+CAMLparam3(arg1, arg2, arg3);
 (void)arg1;
 (void)arg2;
 (void)arg3;

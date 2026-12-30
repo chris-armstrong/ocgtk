@@ -26,12 +26,11 @@ let build_method_signature ~ctx ~class_name (meth : gir_method) =
   in
 
   let final_ret_type =
-    Layer1_helpers.combine_return_and_out_types ret_type_ocaml out_types
+    Layer1_helpers.method_result_type meth ~return_type:ret_type_ocaml
+      ~out_types
   in
-  let final_ret_type =
-    Layer1_helpers.result_type ~throws:meth.throws final_ret_type
-  in
-  String.concat ~sep:" -> " ([ "t" ] @ param_types @ [ final_ret_type ])
+  String.concat ~sep:" -> "
+    (Layer1_helpers.method_param_types meth param_types @ [ final_ret_type ])
 
 (** Format an external method declaration with bytecode/native support for >5
     parameters *)
@@ -49,12 +48,7 @@ let generate_method_decl ~ctx ~class_name ~c_type ~c_symbol_prefix ~buf
     Utils.ocaml_function_name ~class_name ~c_type ?c_symbol_prefix
       meth.method_name
   in
-  let in_params =
-    List.filter
-      ~f:(fun p -> Gir_type_pred.Gir_direction.is_in p.direction)
-      meth.parameters
-  in
-  let param_count = 1 + List.length in_params in
+  let param_count = Method_instance.c_param_count meth in
   let doc = Entity_doc.method_ ~refs:(Doc_resolve.env_of_ctx ctx) meth in
   bprintf buf "%s" (Doc_emit.before_item doc);
 

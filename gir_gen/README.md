@@ -36,6 +36,7 @@ GIR XML (e.g., Gtk-4.0.gir)
 |------|---------|
 | `types.ml` | AST for GIR elements (classes, methods, types, enums, records, signals) |
 | `parse/gir_parser.ml` | XML parsing → AST |
+| `method_instance.ml` | Whether a record's method reads, changes or fills in its record, and the arguments and result that follow |
 | `record_ownership.ml` | Which converters a record has, and which one fits a given transfer |
 | `type_mappings.ml` | Maps C types to OCaml types (`gint` → `int`, etc.) + cross-namespace resolution |
 | `override_types.ml` / `override_parser.ml` / `override_apply.ml` | Override sexp parsing and application |
@@ -47,6 +48,9 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `generate/c_stub_array_conv.ml` | Array conversion code generation |
 | `generate/layer1/layer1_main.ml` | OCaml interface generation (Layer 1) |
 | `generate/class_gen.ml` | High-level wrapper orchestration (Layer 2) |
+| `generate/value_record.ml` | The fields of a plain data record, as OCaml and C types |
+| `generate/c_stub_value_record.ml` | C converters and `GValue` stubs of a plain data record |
+| `generate/layer1/layer1_value_record.ml` | OCaml type, `make` and `GValue` functions of a plain data record |
 | `generate/layer2_record.ml` | Record modules (Layer 2) |
 | `generate/signal_gen.ml` / `signal_marshaller.ml` | Signal handler generation |
 | `generate/enum_code.ml` | Enum/bitfield type and converter generation |
@@ -332,7 +336,7 @@ The tool produces a **four-layer binding system** from GIR introspection data:
 - Proper CAMLparam/CAMLreturn macros throughout
 
 ### Layer 2: Low-Level OCaml Interfaces (`<class_name>.ml/.mli`)
-- Polymorphic variant type definitions: `type t = [`widget | ...] Gobject.obj`, or `[`gdk_rgb_a] Gobject.record` for a record (see `generate/layer1/layer1_main.ml`)
+- Polymorphic variant type definitions: `type t = [`widget | ...] Gobject.obj`, or `[`gtk_text_iter] Gobject.record` for a record (see `generate/layer1/layer1_main.ml`)
 - External function declarations for constructors, methods, and properties
 - Hierarchy accessor methods (`as_widget`, `as_event_controller`, etc.) 
 - Combined modules for cyclic dependencies using Tarjan's SCC algorithm (see `dependency_analysis.ml`)
@@ -572,15 +576,12 @@ signal coverage, supported/unsupported patterns, and the signal-corpus regressio
 
 **Impact:** Async APIs, custom sorting/filtering callbacks, iteration callbacks all unavailable.
 
-### 8. Record Field Accessors - Not Generated
-**Issue:** Records parsed but no field getter/setter generation.
+### 8. Record Field Accessors - Plain Data Only
+**Working:** A record that holds only plain data, such as `GdkRGBA`, is an OCaml record with the struct's fields and their GIR documentation.
 
-**Missing:**
-- Field accessor methods for record structs
-- Nested record access
-- Field documentation from GIR
+**Missing:** Field accessors for the other records.
 
-**Impact:** Users cannot access struct fields without writing manual C stubs.
+**Impact:** Users cannot access the fields of those records without writing manual C stubs.
 
 ### 9. Layer 1 Accessor Methods - Not Generated
 **Issue:** `as_widget : t -> Widget.t` and similar parent-chain accessor
@@ -729,7 +730,7 @@ The original design plan outlined a comprehensive multi-phase implementation. Th
 3. Make hierarchy detection dynamic (complete Phase 6)
 4. Add widget-specific patterns (complete Phase 7)
 5. Add callback type support
-6. Generate record field accessors
+6. Generate field accessors for records that hold more than plain data
 7. Add boxed record / `GArray` signal parameter support to close remaining signal gaps
 
 ---

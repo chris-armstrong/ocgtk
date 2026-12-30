@@ -1,6 +1,27 @@
 class type overlay_t = object
   inherit Widget.widget_t
 
+  (** {2:signals Signals} *)
+
+  method on_get_child_position :
+    ?after:bool ->
+    callback:(widget:Widget.widget_t -> Ocgdk.Raw.Rectangle.t option) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted to determine the position and size of any overlay child widgets.
+
+      A handler for this signal should fill [allocation] with the desired
+      position and size for [widget], relative to the 'main' child of [overlay].
+
+      The default handler for this signal uses the [widget]'s halign and valign
+      properties to determine the position and gives the widget its natural size
+      (except that an alignment of [GTK_ALIGN_FILL] will cause the overlay to be
+      full-width/height). If the main child is a [GtkScrolledWindow], the
+      overlays are placed relative to its contents.
+
+      The handler returns the value of [allocation], or [None] where a C handler
+      returns [FALSE]. *)
+
   (** {2:methods Methods} *)
 
   method add_overlay : Widget.widget_t -> unit
@@ -47,6 +68,10 @@ end
 class overlay (obj : Raw.Overlay.t) : overlay_t =
   object (self)
     inherit Widget.widget (obj :> Raw.Widget.t)
+
+    method on_get_child_position ?(after = false) ~callback () =
+      Raw.Overlay.on_get_child_position ~after self#as_overlay
+        ~callback:(fun ~widget -> callback ~widget:(new Widget.widget widget))
 
     method add_overlay : Widget.widget_t -> unit =
       fun widget ->

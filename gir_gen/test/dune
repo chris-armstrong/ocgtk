@@ -50,6 +50,7 @@
   array_tests
   record_macro_tests
   record_ownership_tests
+  value_record_tests
   list_conv_tests
   type_conversion_tests
   c_stub_version_guard_tests

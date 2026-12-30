@@ -12,22 +12,17 @@ type t = [ `graphene_quad ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_quad_get_type"
 
-external alloc : unit -> t = "ml_graphene_quad_alloc"
-(** Allocates a new #graphene_quad_t instance.
-
-    The contents of the returned instance are undefined. *)
-
 (* Methods *)
 
-external init_from_rect : t -> Rect.t -> t = "ml_graphene_quad_init_from_rect"
+external init_from_rect : Rect.t -> t = "ml_graphene_quad_init_from_rect"
 (** Initializes a #graphene_quad_t using the four corners of the given
     #graphene_rect_t. *)
 
-external init_from_points : t -> Point.t array -> t
+external init_from_points : Point.t array -> t
   = "ml_graphene_quad_init_from_points"
 (** Initializes a #graphene_quad_t using an array of points. *)
 
-external init : t -> Point.t -> Point.t -> Point.t -> Point.t -> t
+external init : Point.t -> Point.t -> Point.t -> Point.t -> t
   = "ml_graphene_quad_init"
 (** Initializes a #graphene_quad_t with the given points. *)
 

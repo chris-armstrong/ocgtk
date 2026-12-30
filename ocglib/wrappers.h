@@ -79,6 +79,29 @@ CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name);
 CAMLexport GType ml_gir_record_gtype_val(value v);
 
 /* ==================================================================== */
+/* Value records: plain data structs that are OCaml records             */
+/* ==================================================================== */
+
+/* The greatest gulong an OCaml int can be compared with. */
+#define ML_MAX_GULONG \
+    (sizeof(gulong) < sizeof(gint64) ? (gint64)G_MAXULONG : G_MAXINT64)
+
+/* The OCaml int [v], for a field that holds [min] to [max]. Raises
+ * Invalid_argument, naming the field, when it is outside them. */
+CAMLexport gint64 ml_int_in_range(value v, gint64 min, gint64 max,
+                                  const char *field);
+
+/* Raises Invalid_argument, naming the field, unless the OCaml array has
+ * [length] elements. */
+CAMLexport void ml_check_array_length(value array, mlsize_t length,
+                                      const char *field);
+
+/* Raises Failure: a NULL pointer has no fields to convert. */
+CAMLnoreturn_start
+CAMLexport void ml_raise_null_record(const char *record)
+CAMLnoreturn_end;
+
+/* ==================================================================== */
 /* GObject helpers with automatic reference counting                   */
 /* ==================================================================== */
 
@@ -302,6 +325,18 @@ CAMLprim GValue *GValue_val(value val);
    ownership of the original.  The returned block's finalizer calls
    g_value_unset.  src must not be NULL (caller must check). */
 extern value Val_GValue_copy(const GValue *src);
+
+/* The boxed pointer inside a Gobject.Value.t, which keeps it. Raises
+   Invalid_argument if the GValue does not hold a [type]. May be NULL. */
+CAMLexport const void *ml_gvalue_boxed_ptr(value val, GType type);
+
+/* A new Gobject.Value.t holding a copy of [boxed]. */
+CAMLexport value ml_gvalue_of_boxed_ptr(GType type, const void *boxed);
+
+/* The struct that the emitter of a signal passed as argument [pos], for a
+   handler to write to. Raises Failure when the handler has returned, since the
+   struct may be gone, and Invalid_argument if the argument is not a [type]. */
+CAMLexport void *ml_closure_boxed_arg(value argv, value pos, GType type);
 
 /* ==================================================================== */
 /* GVariant                                                             */

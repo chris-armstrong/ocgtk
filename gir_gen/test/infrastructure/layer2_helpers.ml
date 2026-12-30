@@ -64,6 +64,8 @@ let create_test_method ~name ~c_identifier () =
     method_name = name;
     c_identifier;
     instance_transfer = TransferNone;
+    instance_is_const = false;
+    instance_role = Instance_in;
     parameters = [];
     return_type =
       {
@@ -103,6 +105,8 @@ let create_test_method_with_param ~name ~c_identifier ~param_name ~param_type ()
     method_name = name;
     c_identifier;
     instance_transfer = TransferNone;
+    instance_is_const = false;
+    instance_role = Instance_in;
     parameters = [ param ];
     return_type =
       {
@@ -130,6 +134,8 @@ let create_test_method_with_params ~name ~c_identifier ~params () =
     method_name = name;
     c_identifier;
     instance_transfer = TransferNone;
+    instance_is_const = false;
+    instance_role = Instance_in;
     parameters = params;
     return_type =
       {
@@ -157,6 +163,8 @@ let create_test_method_with_return ~name ~c_identifier ~return_type () =
     method_name = name;
     c_identifier;
     instance_transfer = TransferNone;
+    instance_is_const = false;
+    instance_role = Instance_in;
     parameters = [];
     return_type;
     doc = None;
@@ -177,6 +185,8 @@ let create_test_method_throwing ~name ~c_identifier () =
     method_name = name;
     c_identifier;
     instance_transfer = TransferNone;
+    instance_is_const = false;
+    instance_role = Instance_in;
     parameters = [];
     return_type =
       {

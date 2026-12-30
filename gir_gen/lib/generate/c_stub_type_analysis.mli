@@ -5,6 +5,7 @@ module Type_analysis : sig
     has_pointer : bool;
     pointer_like : bool;
     record_info : (Types.gir_record * bool * bool) option;
+    is_value_record : bool;
     class_info : Types.gir_class option;
     is_enum : bool;
     is_bitfield : bool;

@@ -181,7 +181,8 @@ The `classify` function returns `Supported marshaller | Unsupported reason`:
 
 - **GLib.Variant**: `get_variant` / `set_variant`.
 
-- **Unsupported** (signal is skipped): arrays, boxed records, callback types,
+- **Unsupported** (signal is skipped): arrays, boxed records other than
+  plain data types, callback types,
   `gpointer`, and types not in the primitive table.
 
 ### Type rendering
@@ -309,19 +310,39 @@ absorbed into the combined module for that cycle.
 
 ---
 
+## Handlers that Fill In a Record
+
+`GtkOverlay::get-child-position` passes a `GdkRectangle` for the handler to fill
+in, and the handler returns whether it did. `GdkRectangle` is an immutable OCaml
+record, so the OCaml handler returns it as an option:
+
+```ocaml
+overlay#on_get_child_position
+  ~callback:(fun ~widget:_ ->
+    Some (Rectangle.make ~x:0 ~y:0 ~width:100 ~height:50)) ()
+```
+
+The arguments an OCaml callback gets are copies, which the emitter never sees.
+The generated closure calls `Rectangle.set_closure_arg argv ~pos:2`, which
+writes to the original struct. `ml_closure_marshal` keeps a pointer to the
+original arguments in `argv` while the callback runs, and clears it afterwards.
+Later writes raise `Failure`.
+
+---
+
 ## What Remains Unsupported
 
 The following signal parameter patterns are skipped (the signal is omitted from
 generated output). The counts below come from the signal-corpus regression
-baseline `gir_gen/test/corpus/signal_corpus_baseline.sexp` (466 signals across
-7 namespaces; 413 generated, 53 skipped):
+baseline `gir_gen/test/corpus/signal_corpus_baseline.sexp` (464 signals across
+7 namespaces; 414 generated, 50 skipped):
 
 | Pattern | Count | Reason |
 |---------|------:|--------|
-| Boxed record types | 47 | `Gobject.Value.get_boxed` is available at runtime, but per-type ownership semantics require a dedicated safety review; intentionally deferred to a later milestone |
-| `GArray` / array types | 7 | Marshalling arrays through `GValue` for signal parameters is not yet implemented; intentionally deferred to a later milestone for safety (see [ROADMAP.md](../ROADMAP.md)) |
-| `GObject.Object` meta-type | 5 | Generic `GObject.Object` parameter/return lacks a concrete L2 class wrapper; needs design work |
-| Non-In direction parameters | 3 | Out/InOut signal parameters are not supported |
+| Boxed record types | 33 | Plain data types, such as `GdkRGBA`, are generated. For the others, `Gobject.Value.get_boxed` is available at runtime, but per-type ownership semantics require a dedicated safety review; intentionally deferred to a later milestone |
+| `GArray` / array types | 6 | Marshalling arrays through `GValue` for signal parameters is not yet implemented; intentionally deferred to a later milestone for safety (see [ROADMAP.md](../ROADMAP.md)) |
+| `GObject.Object` meta-type | 7 | Generic `GObject.Object` parameter/return lacks a concrete L2 class wrapper; needs design work |
+| Non-In direction parameters | 2 | Out/InOut signal parameters are not supported, except a plain data type that the handler fills in (see below) |
 | `GLib.Error` | 1 | Boxed record variant; deferred with other boxed records |
 | `GLib.VariantDict` | 1 | Variant-dict handling not yet wired for signal marshalling |
 | Callback parameters | 0 present in corpus | Deferred to Milestone 4 |

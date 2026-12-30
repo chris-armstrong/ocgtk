@@ -117,6 +117,37 @@ let test_record_override () =
   Alcotest.(check int) "methods" 1 (List.length r.methods);
   Alcotest.(check int) "functions" 1 (List.length r.functions)
 
+let default_text =
+  "(overrides (library \"Pango\") (record LogAttr (field is_word_boundary \
+   (version \"1.22\") (default false)) (field is_white (default true))))"
+
+let test_field_default () =
+  let ov = parse_ok default_text in
+  let r = hd_exn "Expected one record" ov.records in
+  Alcotest.(check (list (triple string bool (option string))))
+    "name, has a version, default"
+    [
+      ("is_word_boundary", true, Some "false"); ("is_white", false, Some "true");
+    ]
+    (List.map
+       (fun (c : component_override) ->
+         (c.component_name, Option.is_some c.action, c.default))
+       r.fields)
+
+let test_default_only_on_fields () =
+  let err =
+    parse_err
+      "(overrides (library \"Gtk\") (record TextIter (method copy (default \
+       1))))"
+  in
+  match err with
+  | Invalid_format { location; _ } ->
+      Alcotest.(check string) "location" "copy" location
+  | e ->
+      Alcotest.fail
+        (Fmt.str "Expected Invalid_format, got: %s"
+           (Gir_gen_lib.Override_parser.format_error e))
+
 let test_enum_override () =
   let ov =
     parse_ok
@@ -399,6 +430,8 @@ let test_roundtrip_record () =
   in
   roundtrip original
 
+let test_roundtrip_field_default () = roundtrip (parse_ok default_text)
+
 let test_roundtrip_enum () =
   let original =
     parse_ok
@@ -607,6 +640,7 @@ let test_suite_roundtrip =
     ("class_components", `Quick, test_roundtrip_class_components);
     ("interface", `Quick, test_roundtrip_interface);
     ("record", `Quick, test_roundtrip_record);
+    ("field_default", `Quick, test_roundtrip_field_default);
     ("enum", `Quick, test_roundtrip_enum);
     ("bitfield", `Quick, test_roundtrip_bitfield);
     ("standalone_function", `Quick, test_roundtrip_standalone_function);
@@ -625,6 +659,8 @@ let test_suite =
     ("class_with_signal", `Quick, test_class_with_signal);
     ("interface_override", `Quick, test_interface_override);
     ("record_override", `Quick, test_record_override);
+    ("field_default", `Quick, test_field_default);
+    ("default_only_on_fields", `Quick, test_default_only_on_fields);
     ("enum_override", `Quick, test_enum_override);
     ("bitfield_override", `Quick, test_bitfield_override);
     ("standalone_function", `Quick, test_standalone_function);

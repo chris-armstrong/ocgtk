@@ -5,6 +5,8 @@
 
     Layer 2 code can use {!Ocgtk.Accessible_text_range}, with the same [t]. *)
 
-type t = [ `gtk_accessible_text_range ] Gobject.record
+type t = { start : Gsize.t; length : Gsize.t }
+
+let make ~start ~length = { start; length }
 
 (* Methods *)

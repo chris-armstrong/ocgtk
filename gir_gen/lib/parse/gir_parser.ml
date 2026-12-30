@@ -20,6 +20,16 @@ type class_contents = {
   cc_deprecated_doc : string option;
 }
 
+(* What the parser keeps of an <instance-parameter>. *)
+type instance = { transfer : transfer_ownership; is_const : bool }
+
+let no_instance = { transfer = TransferNone; is_const = false }
+
+let is_pointer_to_const (gir_type : gir_type) =
+  Option.fold gir_type.c_type ~none:false ~some:(fun c_type ->
+      String.starts_with c_type ~prefix:"const "
+      || String.equal c_type "gconstpointer")
+
 (* Namespace-resolution context. [ns] maps an XML namespace prefix (e.g. "c",
    "glib") to its URI. The mapping is built from the document's own xmlns
    declarations — which Xmlm surfaces as attributes on the root element — by
@@ -771,7 +781,7 @@ let parse_gir_input input filter_classes =
     | Some _ | None -> Types.TransferNone
   (* [fold_callable_body] folds the children shared by <method>,
      <virtual-method>, <constructor>, and <signal> into
-     (return_type, (instance_transfer, params), doc, return_doc,
+     (return_type, (instance, params), doc, return_doc,
      deprecated_doc): <return-value> via [parse_return_value], <parameters>
      via [parse_parameters], <doc>/<doc-deprecated> via [doc_arms].
      [params] is in reverse order; callers [List.rev] it. *)
@@ -804,24 +814,16 @@ let parse_gir_input input filter_classes =
             tag
     in
     Gir_xml_fold.fold_element ~input ~dispatch
-      ~init:(void_type, (Types.TransferNone, []), None, None, None)
+      ~init:(void_type, (no_instance, []), None, None, None)
       ()
   (* Fold a method/virtual-method/constructor body via [fold_callable_body].
      The glib:get/set-property attributes are read by [build_method] from the
      element's own [attrs]. *)
   and parse_method () =
-    let ( return_type,
-          (instance_transfer, params),
-          doc,
-          return_doc,
-          deprecated_doc ) =
+    let return_type, (instance, params), doc, return_doc, deprecated_doc =
       fold_callable_body ()
     in
-    ( return_type,
-      (instance_transfer, List.rev params),
-      doc,
-      return_doc,
-      deprecated_doc )
+    (return_type, (instance, List.rev params), doc, return_doc, deprecated_doc)
   (* [build_method] is the shared body of a <method> or <virtual-method>:
      given the (name, c:identifier) pair — already validated by the caller via
      [Gir_xml_fold.required] on [name_and_c_identifier] — it reads the
@@ -836,18 +838,16 @@ let parse_gir_input input filter_classes =
     in
     let get_property = get_attr ~ctx "glib:get-property" attrs in
     let set_property = get_attr ~ctx "glib:set-property" attrs in
-    let ( return_type,
-          (instance_transfer, params),
-          doc,
-          return_doc,
-          deprecated_doc ) =
+    let return_type, (instance, params), doc, return_doc, deprecated_doc =
       parse_method ()
     in
     {
       method_name;
       c_identifier = c_id;
       return_type;
-      instance_transfer;
+      instance_transfer = instance.transfer;
+      instance_is_const = instance.is_const;
+      instance_role = Instance_in;
       parameters = params;
       doc;
       return_doc;
@@ -871,11 +871,7 @@ let parse_gir_input input filter_classes =
     let ctor_introspectable =
       get_attr ~ctx "introspectable" attrs |> Utils.parse_bool ~default:true
     in
-    let ( _return_type,
-          (_instance_transfer, params),
-          doc,
-          _return_doc,
-          deprecated_doc ) =
+    let _return_type, (_instance, params), doc, _return_doc, deprecated_doc =
       parse_method ()
     in
     {
@@ -894,11 +890,7 @@ let parse_gir_input input filter_classes =
   (* Parse glib:signal elements via [fold_callable_body]. *)
   and parse_signal attrs =
     let build signal_name =
-      let ( return_type,
-            (_instance_transfer, params),
-            doc,
-            return_doc,
-            deprecated_doc ) =
+      let return_type, (_instance, params), doc, return_doc, deprecated_doc =
         fold_callable_body ()
       in
       let run_when =
@@ -1101,13 +1093,9 @@ let parse_gir_input input filter_classes =
               (rt, params, doc, rdoc, d))
             tag
     in
-    let ( return_type,
-          (_instance_transfer, params),
-          doc,
-          return_doc,
-          deprecated_doc ) =
+    let return_type, (_instance, params), doc, return_doc, deprecated_doc =
       Gir_xml_fold.fold_element ~input ~dispatch
-        ~init:(None, (Types.TransferNone, []), None, None, None)
+        ~init:(None, (no_instance, []), None, None, None)
         ()
     in
     match (function_name, c_identifier, return_type) with
@@ -1202,7 +1190,7 @@ let parse_gir_input input filter_classes =
         | _ -> None)
       ~init:init_type ()
   (* Parse parameters list. The outer fold collects <parameter> children
-     and the ownership transfer of the <instance-parameter>; each <parameter>
+     and what [instance] keeps of the <instance-parameter>; each <parameter>
      handler reads its own attributes and delegates its children to
      [parse_parameter_type]. The list is returned in reverse order; callers
      [List.rev] it. *)
@@ -1210,7 +1198,7 @@ let parse_gir_input input filter_classes =
     let dispatch = function
       | _, "parameter" ->
           Some
-            (fun ~attrs (instance_transfer, acc) ->
+            (fun ~attrs (instance, acc) ->
               let param_attrs = attrs in
               let param_name =
                 Option.value ~default:"arg" (get_attr ~ctx "name" attrs)
@@ -1233,7 +1221,7 @@ let parse_gir_input input filter_classes =
               let param_type, varargs, param_doc =
                 parse_parameter_type ~param_attrs ~transfer_ownership ()
               in
-              ( instance_transfer,
+              ( instance,
                 {
                   param_name;
                   param_type;
@@ -1246,11 +1234,16 @@ let parse_gir_input input filter_classes =
                 :: acc ))
       | _, "instance-parameter" ->
           Some
-            (Gir_xml_fold.leaf ~input (fun ~attrs (_instance_transfer, acc) ->
-                 (transfer_ownership_of_attrs attrs, acc)))
+            (fun ~attrs (_instance, acc) ->
+              let transfer = transfer_ownership_of_attrs attrs in
+              let instance_type, _varargs, _doc =
+                parse_parameter_type ~param_attrs:attrs
+                  ~transfer_ownership:transfer ()
+              in
+              ({ transfer; is_const = is_pointer_to_const instance_type }, acc))
       | _ -> None
     in
-    Gir_xml_fold.fold_element ~input ~dispatch ~init:(Types.TransferNone, []) ()
+    Gir_xml_fold.fold_element ~input ~dispatch ~init:(no_instance, []) ()
   and parse_repository _ =
     let init =
       {
@@ -1436,8 +1429,16 @@ let parse_gir_input input filter_classes =
                           field_type;
                           readable;
                           writable;
+                          is_private =
+                            get_attr ~ctx "private" attrs |> Utils.parse_bool;
+                          field_bits =
+                            Option.bind
+                              (get_attr ~ctx "bits" attrs)
+                              int_of_string_opt;
+                          field_default = None;
                           field_doc;
                           field_version = get_attr ~ctx "version" attrs;
+                          field_version_namespace = None;
                           field_os = None;
                           deprecation =
                             add_deprecated_doc field_deprecated_doc

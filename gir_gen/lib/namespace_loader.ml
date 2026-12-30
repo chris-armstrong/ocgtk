@@ -13,12 +13,18 @@ type t = {
 type error =
   | Override_error of { file : string; error : Override_parser.parse_error }
   | Reference_error of { file : string; reason : string }
+  | Missing_field_default of { record : string; field : string }
 
 let format_error = function
   | Override_error { file; error } ->
       Fmt.str "override file %s: %s" file (Override_parser.format_error error)
   | Reference_error { file; reason } ->
       Fmt.str "references file %s: %s" file reason
+  | Missing_field_default { record; field } ->
+      Fmt.str
+        "field %s.%s has a version, so it needs a (default ...) override: what \
+         it reads as when the installed library lacks it"
+        record field
 
 let namespace_cross_references (crn : cross_reference_namespace) =
   {
@@ -49,14 +55,50 @@ let load_reference_files reference_files =
       let* ncr = load_reference_file file in
       Ok (StringMap.add ncr.ncr_namespace_name ncr loaded))
 
+(* A boxed GValue can hold NULL and the GIR does not say which properties do, so
+   a property that has a value record is an [option]. *)
+let set_nullable ~ctx (prop : gir_property) =
+  let is_value_record =
+    Type_mappings.find_type_mapping_for_gir_type ~ctx prop.prop_type
+    |> Option.fold ~none:false ~some:Record_ownership.is_value_mapping
+  in
+  if is_value_record then
+    { prop with prop_type = { prop.prop_type with nullable = true } }
+  else prop
+
+(* What needs the whole context to work out *)
+let refine_context (ctx : generation_context) =
+  {
+    ctx with
+    records = List.map ctx.records ~f:(Method_instance.set_roles ~ctx);
+    classes =
+      List.map ctx.classes ~f:(fun (cls : gir_class) ->
+          {
+            cls with
+            properties = List.map cls.properties ~f:(set_nullable ~ctx);
+          });
+    interfaces =
+      List.map ctx.interfaces ~f:(fun (intf : gir_interface) ->
+          {
+            intf with
+            properties = List.map intf.properties ~f:(set_nullable ~ctx);
+          });
+  }
+
+let check_field_defaults (ctx : generation_context) =
+  let missing (record : gir_record) =
+    List.find_opt record.fields ~f:(fun (field : gir_record_field) ->
+        Option.is_some field.field_version && Option.is_none field.field_default)
+    |> Option.map (fun (field : gir_record_field) ->
+        Missing_field_default
+          { record = record.record_name; field = field.field_name })
+  in
+  List.filter ctx.records ~f:(Record_ownership.is_value_record ~ctx)
+  |> List.find_map ~f:missing
+  |> Option.fold ~none:(Ok ()) ~some:Result.error
+
 let build_generation_context ~namespace ~repository ~classes ~interfaces ~enums
     ~bitfields ~records ~constants ~cross_references =
-  let generated_classes =
-    List.filter ~f:Generate.Filtering.should_generate_class classes
-  in
-  let generated_interfaces =
-    List.filter ~f:Generate.Filtering.should_generate_interface interfaces
-  in
   let records =
     List.filter ~f:Generate.Filtering.should_generate_record records
   in
@@ -78,11 +120,15 @@ let build_generation_context ~namespace ~repository ~classes ~interfaces ~enums
         Generate.Doc_index.build ~namespace:namespace.namespace_name ~classes
           ~interfaces ~records ~enums ~bitfields ~constants ~cross_references;
     }
+    |> refine_context
   in
   let entities =
-    List.map ~f:entity_of_class generated_classes
-    @ List.map ~f:entity_of_interface generated_interfaces
-    @ List.map ~f:entity_of_record records
+    (List.filter ctx_initial.classes ~f:Generate.Filtering.should_generate_class
+    |> List.map ~f:entity_of_class)
+    @ (List.filter ctx_initial.interfaces
+         ~f:Generate.Filtering.should_generate_interface
+      |> List.map ~f:entity_of_interface)
+    @ List.map ~f:entity_of_record ctx_initial.records
   in
   let module_groups =
     Dependency_analysis.compute_module_groups ctx_initial entities
@@ -152,6 +198,7 @@ let load ?(filter_classes = []) ?overrides_file ~reference_files gir_file =
       ~bitfields:applied.bitfields ~records:applied.records ~constants
       ~cross_references
   in
+  let* () = check_field_defaults ctx in
   Ok
     {
       ctx;

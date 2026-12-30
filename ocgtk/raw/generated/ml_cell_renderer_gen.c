@@ -324,9 +324,9 @@ if (pspec == NULL) caml_failwith("ml_gtk_cell_renderer_get_cell_background_rgba:
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "cell-background-rgba", &prop_gvalue);
-          caml_failwith("unsupported property type");
+          prop_value = (GdkRGBA*)g_value_get_boxed(&prop_gvalue);
 
-      result = GdkRGBA_copy_to_ml(prop_value);
+      result = Val_option(prop_value, GdkRGBA_copy_to_ml);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -334,12 +334,12 @@ CAMLexport CAMLprim value ml_gtk_cell_renderer_set_cell_background_rgba(value se
 {
     CAMLparam2(self, new_value);
 GtkCellRenderer *obj = (GtkCellRenderer *)GtkCellRenderer_val(self);
-    GdkRGBA *c_value = GdkRGBA_val(new_value);
+    GdkRGBA *c_value = Option_val(new_value, GdkRGBA_val, NULL);
 GParamSpec *pspec = g_object_class_find_property(G_OBJECT_GET_CLASS(obj), "cell-background-rgba");
 if (pspec == NULL) caml_failwith("ml_gtk_cell_renderer_set_cell_background_rgba: property 'cell-background-rgba' not found");
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
-          caml_failwith("unsupported property type");
+          g_value_set_boxed(&prop_gvalue, c_value);
 g_object_set_property(G_OBJECT(obj), "cell-background-rgba", &prop_gvalue);
 g_value_unset(&prop_gvalue);
     CAMLreturn(Val_unit);

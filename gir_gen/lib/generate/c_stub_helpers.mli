@@ -201,6 +201,18 @@ val namespace_display_name : string -> string
 val format_version_for_message : Version_guard.version -> string
 (** Format version string for failwith messages *)
 
+val make_method_params : Types.gir_method -> string list * string list
+(** The C parameter declarations and names of a method's stub. *)
+
+val emit_failwith_stub_core :
+  ml_name:string ->
+  params:string list ->
+  param_names:string list ->
+  param_count_for_caml:int ->
+  failwith_msg:string ->
+  string
+(** A stub that raises [Failure]. *)
+
 val emit_fallback_constructor_stub :
   ctx:Types.generation_context ->
   c_type:string ->

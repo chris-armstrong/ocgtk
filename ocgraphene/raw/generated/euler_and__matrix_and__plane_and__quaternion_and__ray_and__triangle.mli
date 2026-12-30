@@ -18,11 +18,6 @@ module rec Euler : sig
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_euler_get_type"
 
-  external alloc : unit -> t = "ml_graphene_euler_alloc"
-  (** Allocates a new #graphene_euler_t.
-
-      The contents of the returned structure are undefined. *)
-
   (* Methods *)
 
   external to_vec3 : t -> Vec3_and__vec4.Vec3.t = "ml_graphene_euler_to_vec3"
@@ -57,12 +52,12 @@ module rec Euler : sig
       #graphene_euler_t. *)
 
   external init_with_order :
-    t -> float -> float -> float -> Ocgraphene_enums.eulerorder -> t
+    float -> float -> float -> Ocgraphene_enums.eulerorder -> t
     = "ml_graphene_euler_init_with_order"
   (** Initializes a #graphene_euler_t with the given angles and [order]. *)
 
   external init_from_vec3 :
-    t -> Vec3_and__vec4.Vec3.t option -> Ocgraphene_enums.eulerorder -> t
+    Vec3_and__vec4.Vec3.t option -> Ocgraphene_enums.eulerorder -> t
     = "ml_graphene_euler_init_from_vec3"
   (** Initializes a #graphene_euler_t using the angles contained in a
       #graphene_vec3_t.
@@ -71,13 +66,13 @@ module rec Euler : sig
       initialized with all angles set to 0. *)
 
   external init_from_radians :
-    t -> float -> float -> float -> Ocgraphene_enums.eulerorder -> t
+    float -> float -> float -> Ocgraphene_enums.eulerorder -> t
     = "ml_graphene_euler_init_from_radians"
   (** Initializes a #graphene_euler_t using the given angles and order of
       rotation. *)
 
   external init_from_quaternion :
-    t -> Quaternion.t option -> Ocgraphene_enums.eulerorder -> t
+    Quaternion.t option -> Ocgraphene_enums.eulerorder -> t
     = "ml_graphene_euler_init_from_quaternion"
   (** Initializes a #graphene_euler_t using the given normalized quaternion.
 
@@ -85,15 +80,14 @@ module rec Euler : sig
       initialized with all angles set to 0. *)
 
   external init_from_matrix :
-    t -> Matrix.t option -> Ocgraphene_enums.eulerorder -> t
+    Matrix.t option -> Ocgraphene_enums.eulerorder -> t
     = "ml_graphene_euler_init_from_matrix"
   (** Initializes a #graphene_euler_t using the given rotation matrix.
 
       If the #graphene_matrix_t [m] is [None], the #graphene_euler_t will be
       initialized with all angles set to 0. *)
 
-  external init_from_euler : t -> t option -> t
-    = "ml_graphene_euler_init_from_euler"
+  external init_from_euler : t option -> t = "ml_graphene_euler_init_from_euler"
   (** Initializes a #graphene_euler_t using the angles and order of another
       #graphene_euler_t.
 
@@ -101,7 +95,7 @@ module rec Euler : sig
       calling {{!Ocgraphene.Raw.Euler.val-init}[graphene_euler_init ()]} with
       all angles set to 0. *)
 
-  external init : t -> float -> float -> float -> t = "ml_graphene_euler_init"
+  external init : float -> float -> float -> t = "ml_graphene_euler_init"
   (** Initializes a #graphene_euler_t using the given angles.
 
       The order of the rotations is
@@ -160,9 +154,6 @@ and Matrix : sig
   type t = [ `graphene_matrix ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_matrix_get_type"
-
-  external alloc : unit -> t = "ml_graphene_matrix_alloc"
-  (** Allocates a new #graphene_matrix_t. *)
 
   (* Methods *)
 
@@ -418,40 +409,36 @@ and Matrix : sig
       interpolation cannot be performed, and this function will return an
       identity matrix. *)
 
-  external init_translate : t -> Point3_d.t -> t
+  external init_translate : Point3_d.t -> t
     = "ml_graphene_matrix_init_translate"
   (** Initializes a #graphene_matrix_t with a translation to the given
       coordinates. *)
 
-  external init_skew : t -> float -> float -> t = "ml_graphene_matrix_init_skew"
+  external init_skew : float -> float -> t = "ml_graphene_matrix_init_skew"
   (** Initializes a #graphene_matrix_t with a skew transformation with the given
       factors. *)
 
-  external init_scale : t -> float -> float -> float -> t
+  external init_scale : float -> float -> float -> t
     = "ml_graphene_matrix_init_scale"
   (** Initializes a #graphene_matrix_t with the given scaling factors. *)
 
-  external init_rotate : t -> float -> Vec3_and__vec4.Vec3.t -> t
+  external init_rotate : float -> Vec3_and__vec4.Vec3.t -> t
     = "ml_graphene_matrix_init_rotate"
   (** Initializes [m] to represent a rotation of [angle] degrees on the axis
       represented by the [axis] vector. *)
 
-  external init_perspective : t -> float -> float -> float -> float -> t
+  external init_perspective : float -> float -> float -> float -> t
     = "ml_graphene_matrix_init_perspective"
   (** Initializes a #graphene_matrix_t with a perspective projection. *)
 
-  external init_ortho :
-    t -> float -> float -> float -> float -> float -> float -> t
+  external init_ortho : float -> float -> float -> float -> float -> float -> t
     = "ml_graphene_matrix_init_ortho_bytecode"
       "ml_graphene_matrix_init_ortho_native"
   (** Initializes a #graphene_matrix_t with an orthographic projection. *)
 
   external init_look_at :
-    t ->
-    Vec3_and__vec4.Vec3.t ->
-    Vec3_and__vec4.Vec3.t ->
-    Vec3_and__vec4.Vec3.t ->
-    t = "ml_graphene_matrix_init_look_at"
+    Vec3_and__vec4.Vec3.t -> Vec3_and__vec4.Vec3.t -> Vec3_and__vec4.Vec3.t -> t
+    = "ml_graphene_matrix_init_look_at"
   [@@ocaml.doc
     "Initializes a #graphene_matrix_t so that it positions the \"camera\"\n\
     \  at the given [eye] coordinates towards an object at the [center]\n\
@@ -468,11 +455,11 @@ and Matrix : sig
     \  camera projection transform to get from view to screen\n\
     \  coordinates."]
 
-  external init_identity : t -> t = "ml_graphene_matrix_init_identity"
+  external init_identity : unit -> t = "ml_graphene_matrix_init_identity"
   (** Initializes a #graphene_matrix_t with the identity matrix. *)
 
   external init_frustum :
-    t -> float -> float -> float -> float -> float -> float -> t
+    float -> float -> float -> float -> float -> float -> t
     = "ml_graphene_matrix_init_frustum_bytecode"
       "ml_graphene_matrix_init_frustum_native"
   (** Initializes a #graphene_matrix_t compatible with #graphene_frustum_t.
@@ -482,7 +469,6 @@ and Matrix : sig
                                                       ()]} *)
 
   external init_from_vec4 :
-    t ->
     Vec3_and__vec4.Vec4.t ->
     Vec3_and__vec4.Vec4.t ->
     Vec3_and__vec4.Vec4.t ->
@@ -490,17 +476,16 @@ and Matrix : sig
     t = "ml_graphene_matrix_init_from_vec4"
   (** Initializes a #graphene_matrix_t with the given four row vectors. *)
 
-  external init_from_matrix : t -> t -> t
-    = "ml_graphene_matrix_init_from_matrix"
+  external init_from_matrix : t -> t = "ml_graphene_matrix_init_from_matrix"
   (** Initializes a #graphene_matrix_t using the values of the given matrix. *)
 
-  external init_from_float : t -> float array -> t
+  external init_from_float : float array -> t
     = "ml_graphene_matrix_init_from_float"
   (** Initializes a #graphene_matrix_t with the given array of floating point
       values. *)
 
   external init_from_2d :
-    t -> float -> float -> float -> float -> float -> float -> t
+    float -> float -> float -> float -> float -> float -> t
     = "ml_graphene_matrix_init_from_2d_bytecode"
       "ml_graphene_matrix_init_from_2d_native"
   (** Initializes a #graphene_matrix_t from the values of an affine
@@ -606,11 +591,6 @@ and Plane : sig
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_plane_get_type"
 
-  external alloc : unit -> t = "ml_graphene_plane_alloc"
-  (** Allocates a new #graphene_plane_t structure.
-
-      The contents of the returned structure are undefined. *)
-
   (* Methods *)
 
   external transform : t -> Matrix.t -> Matrix.t option -> t
@@ -631,12 +611,12 @@ and Plane : sig
   (** Negates the normal vector and constant of a #graphene_plane_t, effectively
       mirroring the plane across the origin. *)
 
-  external init_from_vec4 : t -> Vec3_and__vec4.Vec4.t -> t
+  external init_from_vec4 : Vec3_and__vec4.Vec4.t -> t
     = "ml_graphene_plane_init_from_vec4"
   (** Initializes the given #graphene_plane_t using the components of the given
       #graphene_vec4_t vector. *)
 
-  external init_from_points : t -> Point3_d.t -> Point3_d.t -> Point3_d.t -> t
+  external init_from_points : Point3_d.t -> Point3_d.t -> Point3_d.t -> t
     = "ml_graphene_plane_init_from_points"
   (** Initializes the given #graphene_plane_t using the 3 provided co-planar
       points.
@@ -644,16 +624,16 @@ and Plane : sig
       The winding order is counter-clockwise, and determines which direction the
       normal vector will point. *)
 
-  external init_from_point : t -> Vec3_and__vec4.Vec3.t -> Point3_d.t -> t
+  external init_from_point : Vec3_and__vec4.Vec3.t -> Point3_d.t -> t
     = "ml_graphene_plane_init_from_point"
   (** Initializes the given #graphene_plane_t using the given normal vector and
       an arbitrary co-planar point. *)
 
-  external init_from_plane : t -> t -> t = "ml_graphene_plane_init_from_plane"
+  external init_from_plane : t -> t = "ml_graphene_plane_init_from_plane"
   (** Initializes the given #graphene_plane_t using the normal vector and
       constant of another #graphene_plane_t. *)
 
-  external init : t -> Vec3_and__vec4.Vec3.t option -> float -> t
+  external init : Vec3_and__vec4.Vec3.t option -> float -> t
     = "ml_graphene_plane_init"
   (** Initializes the given #graphene_plane_t using the given [normal] vector
       and [constant] values. *)
@@ -684,11 +664,6 @@ and Quaternion : sig
   type t = [ `graphene_quaternion ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_quaternion_get_type"
-
-  external alloc : unit -> t = "ml_graphene_quaternion_alloc"
-  (** Allocates a new #graphene_quaternion_t.
-
-      The contents of the returned value are undefined. *)
 
   (* Methods *)
 
@@ -733,14 +708,14 @@ and Quaternion : sig
   (** Inverts a #graphene_quaternion_t, and returns the conjugate quaternion of
       [q]. *)
 
-  external init_identity : t -> t = "ml_graphene_quaternion_init_identity"
+  external init_identity : unit -> t = "ml_graphene_quaternion_init_identity"
   (** Initializes a #graphene_quaternion_t using the identity transformation. *)
 
-  external init_from_vec4 : t -> Vec3_and__vec4.Vec4.t -> t
+  external init_from_vec4 : Vec3_and__vec4.Vec4.t -> t
     = "ml_graphene_quaternion_init_from_vec4"
   (** Initializes a #graphene_quaternion_t with the values from [src]. *)
 
-  external init_from_radians : t -> float -> float -> float -> t
+  external init_from_radians : float -> float -> float -> t
     = "ml_graphene_quaternion_init_from_radians"
   (** Initializes a #graphene_quaternion_t using the values of the Euler angles
       on each axis.
@@ -749,20 +724,20 @@ and Quaternion : sig
       {{!Ocgraphene.Raw.Quaternion.val-init_from_euler}[graphene_quaternion_init_from_euler
                                                         ()]} *)
 
-  external init_from_quaternion : t -> t -> t
+  external init_from_quaternion : t -> t
     = "ml_graphene_quaternion_init_from_quaternion"
   (** Initializes a #graphene_quaternion_t with the values from [src]. *)
 
-  external init_from_matrix : t -> Matrix.t -> t
+  external init_from_matrix : Matrix.t -> t
     = "ml_graphene_quaternion_init_from_matrix"
   (** Initializes a #graphene_quaternion_t using the rotation components of a
       transformation matrix. *)
 
-  external init_from_euler : t -> Euler.t -> t
+  external init_from_euler : Euler.t -> t
     = "ml_graphene_quaternion_init_from_euler"
   (** Initializes a #graphene_quaternion_t using the given #graphene_euler_t. *)
 
-  external init_from_angles : t -> float -> float -> float -> t
+  external init_from_angles : float -> float -> float -> t
     = "ml_graphene_quaternion_init_from_angles"
   (** Initializes a #graphene_quaternion_t using the values of the Euler angles
       on each axis.
@@ -771,12 +746,12 @@ and Quaternion : sig
       {{!Ocgraphene.Raw.Quaternion.val-init_from_euler}[graphene_quaternion_init_from_euler
                                                         ()]} *)
 
-  external init_from_angle_vec3 : t -> float -> Vec3_and__vec4.Vec3.t -> t
+  external init_from_angle_vec3 : float -> Vec3_and__vec4.Vec3.t -> t
     = "ml_graphene_quaternion_init_from_angle_vec3"
   (** Initializes a #graphene_quaternion_t using an [angle] on a specific
       [axis]. *)
 
-  external init : t -> float -> float -> float -> float -> t
+  external init : float -> float -> float -> float -> t
     = "ml_graphene_quaternion_init"
   (** Initializes a #graphene_quaternion_t using the given four values. *)
 
@@ -800,11 +775,6 @@ and Ray : sig
   type t = [ `graphene_ray ] Gobject.record
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_ray_get_type"
-
-  external alloc : unit -> t = "ml_graphene_ray_alloc"
-  (** Allocates a new #graphene_ray_t structure.
-
-      The contents of the returned structure are undefined. *)
 
   (* Methods *)
 
@@ -856,15 +826,15 @@ and Ray : sig
       [b]. *)
 
   external init_from_vec3 :
-    t -> Vec3_and__vec4.Vec3.t option -> Vec3_and__vec4.Vec3.t option -> t
+    Vec3_and__vec4.Vec3.t option -> Vec3_and__vec4.Vec3.t option -> t
     = "ml_graphene_ray_init_from_vec3"
   (** Initializes the given #graphene_ray_t using the given vectors. *)
 
-  external init_from_ray : t -> t -> t = "ml_graphene_ray_init_from_ray"
+  external init_from_ray : t -> t = "ml_graphene_ray_init_from_ray"
   (** Initializes the given #graphene_ray_t using the origin and direction
       values of another #graphene_ray_t. *)
 
-  external init : t -> Point3_d.t option -> Vec3_and__vec4.Vec3.t option -> t
+  external init : Point3_d.t option -> Vec3_and__vec4.Vec3.t option -> t
     = "ml_graphene_ray_init"
   (** Initializes the given #graphene_ray_t using the given [origin] and
       [direction] values. *)
@@ -914,15 +884,9 @@ and Triangle : sig
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_triangle_get_type"
 
-  external alloc : unit -> t = "ml_graphene_triangle_alloc"
-  (** Allocates a new #graphene_triangle_t.
-
-      The contents of the returned structure are undefined. *)
-
   (* Methods *)
 
   external init_from_vec3 :
-    t ->
     Vec3_and__vec4.Vec3.t option ->
     Vec3_and__vec4.Vec3.t option ->
     Vec3_and__vec4.Vec3.t option ->
@@ -930,11 +894,11 @@ and Triangle : sig
   (** Initializes a #graphene_triangle_t using the three given vectors. *)
 
   external init_from_point3d :
-    t -> Point3_d.t option -> Point3_d.t option -> Point3_d.t option -> t
+    Point3_d.t option -> Point3_d.t option -> Point3_d.t option -> t
     = "ml_graphene_triangle_init_from_point3d"
   (** Initializes a #graphene_triangle_t using the three given 3D points. *)
 
-  external init_from_float : t -> float array -> float array -> float array -> t
+  external init_from_float : float array -> float array -> float array -> t
     = "ml_graphene_triangle_init_from_float"
   (** Initializes a #graphene_triangle_t using the three given arrays of
       floating point values, each representing the coordinates of a point in 3D

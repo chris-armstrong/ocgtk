@@ -6,6 +6,19 @@ class type cell_area_t = object
 
   (** {2:signals Signals} *)
 
+  method on_add_editable :
+    ?after:bool ->
+    callback:
+      (renderer:Cell_renderer.cell_renderer_t ->
+      editable:Cell_editable.cell_editable_t ->
+      cell_area:Ocgdk.Raw.Rectangle.t ->
+      path:string ->
+      unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Indicates that editing has started on [renderer] and that [editable]
+      should be added to the owning cell-layouting widget at [cell_area]. *)
+
   method on_focus_changed :
     ?after:bool ->
     callback:(renderer:Cell_renderer.cell_renderer_t -> path:string -> unit) ->
@@ -360,6 +373,14 @@ end
 class cell_area (obj : Raw.Cell_area.t) : cell_area_t =
   object (self)
     inherit Buildable.buildable (Raw.Buildable.from_gobject obj)
+
+    method on_add_editable ?(after = false) ~callback () =
+      Raw.Cell_area.on_add_editable ~after self#as_cell_area
+        ~callback:(fun ~renderer ~editable ~cell_area ~path ->
+          callback
+            ~renderer:(new Cell_renderer.cell_renderer renderer)
+            ~editable:(new Cell_editable.cell_editable editable)
+            ~cell_area ~path)
 
     method on_focus_changed ?(after = false) ~callback () =
       Raw.Cell_area.on_focus_changed ~after self#as_cell_area

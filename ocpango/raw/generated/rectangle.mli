@@ -9,6 +9,14 @@
 
     Layer 2 code can use {!Ocpango.Rectangle}, with the same [t]. *)
 
-type t = [ `pango_rectangle ] Gobject.record
+type t = {
+  x : int;  (** X coordinate of the left side of the rectangle. *)
+  y : int;  (** Y coordinate of the the top side of the rectangle. *)
+  width : int;  (** width of the rectangle. *)
+  height : int;  (** height of the rectangle. *)
+}
+
+val make : x:int -> y:int -> width:int -> height:int -> t
+(** A record with these fields. *)
 
 (* Methods *)

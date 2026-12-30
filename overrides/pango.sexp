@@ -125,13 +125,14 @@
   )
 
   (record GlyphVisAttr
-    (field is_color (version "1.50"))
+    (field is_color (version "1.50") (default false))
   )
 
   (record LogAttr
-    (field is_expandable_space (version "1.18"))
-    (field is_word_boundary (version "1.22"))
-    (field break_inserts_hyphen (version "1.50"))
-    (field break_removes_preceding (version "1.50"))
+    (field is_expandable_space (version "1.18") (default false))
+    (field is_word_boundary (version "1.22") (default false))
+    (field break_inserts_hyphen (version "1.50") (default false))
+    (field break_removes_preceding (version "1.50") (default false))
+    (field reserved (ignore))
   )
 )

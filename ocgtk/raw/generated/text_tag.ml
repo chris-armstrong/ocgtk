@@ -111,11 +111,11 @@ external set_background_full_height_set : t -> bool -> unit
   = "ml_gtk_text_tag_set_background_full_height_set"
 (** Whether the [background-full-height] property is set. *)
 
-external get_background_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_background_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_text_tag_get_background_rgba"
 (** Background color as a [GdkRGBA]. *)
 
-external set_background_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_background_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_text_tag_set_background_rgba"
 (** Background color as a [GdkRGBA]. *)
 
@@ -216,11 +216,11 @@ external set_font_features_set : t -> bool -> unit
 external set_foreground : t -> string -> unit = "ml_gtk_text_tag_set_foreground"
 (** Foreground color as a string. *)
 
-external get_foreground_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_foreground_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_text_tag_get_foreground_rgba"
 (** Foreground color as a [GdkRGBA]. *)
 
-external set_foreground_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_foreground_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_text_tag_set_foreground_rgba"
 (** Foreground color as a [GdkRGBA]. *)
 
@@ -383,13 +383,13 @@ external set_overline : t -> Ocpango_enums.overline -> unit
   = "ml_gtk_text_tag_set_overline"
 (** Style of overline for this text. *)
 
-external get_overline_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_overline_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_text_tag_get_overline_rgba"
 (** This property modifies the color of overlines.
 
     If not set, overlines will use the foreground color. *)
 
-external set_overline_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_overline_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_text_tag_set_overline_rgba"
 (** This property modifies the color of overlines.
 
@@ -414,11 +414,11 @@ external set_paragraph_background : t -> string -> unit
   = "ml_gtk_text_tag_set_paragraph_background"
 (** The paragraph background color as a string. *)
 
-external get_paragraph_background_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_paragraph_background_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_text_tag_get_paragraph_background_rgba"
 (** The paragraph background color as a [GdkRGBA]. *)
 
-external set_paragraph_background_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_paragraph_background_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_text_tag_set_paragraph_background_rgba"
 (** The paragraph background color as a [GdkRGBA]. *)
 
@@ -603,13 +603,13 @@ external set_strikethrough : t -> bool -> unit
   = "ml_gtk_text_tag_set_strikethrough"
 (** Whether to strike through the text. *)
 
-external get_strikethrough_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_strikethrough_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_text_tag_get_strikethrough_rgba"
 (** This property modifies the color of strikeouts.
 
     If not set, strikeouts will use the foreground color. *)
 
-external set_strikethrough_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_strikethrough_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_text_tag_set_strikethrough_rgba"
 (** This property modifies the color of strikeouts.
 
@@ -683,7 +683,7 @@ external set_underline : t -> Ocpango_enums.underline -> unit
   = "ml_gtk_text_tag_set_underline"
 (** Style of underline for this text. *)
 
-external get_underline_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_underline_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_text_tag_get_underline_rgba"
 (** This property modifies the color of underlines.
 
@@ -695,7 +695,7 @@ external get_underline_rgba : t -> Ocgdk_raw.Rgb_a.t
     an alternate color may be applied instead of the foreground. Setting this
     property will always override those defaults. *)
 
-external set_underline_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_underline_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_text_tag_set_underline_rgba"
 (** This property modifies the color of underlines.
 

@@ -2,10 +2,7 @@
 
     [Print_settings.get_page_ranges] returns an array of [GtkPageRange] structs,
     a plain record with no [glib:get-type]. The structs live inside the array,
-    which the stub frees, so each OCaml element must be a copy: wrapping a
-    pointer into the array makes its finaliser free memory that was never
-    allocated on its own. [Page_range.t] has no field accessors, so the tests
-    only check the array length and that finalisation survives. *)
+    which the stub frees, so each OCaml element must hold a copy. *)
 
 open Alcotest
 open Ocgtk
@@ -16,30 +13,44 @@ let make_settings () =
   Raw.Print_settings.set s "page-ranges" (Some "0-2,4-6,9-9");
   s
 
-let test_get_page_ranges_length () =
+let pairs =
+  Array.map (fun (range : Raw.Page_range.t) -> (range.start, range.end_))
+
+let expected = [| (0, 2); (4, 6); (9, 9) |]
+let check_pairs = check (array (pair int int))
+
+let test_get_page_ranges () =
   let ranges, n = Raw.Print_settings.get_page_ranges (make_settings ()) in
   check int "n_ranges" 3 n;
-  check int "array length" 3 (Array.length ranges)
+  check_pairs "ranges" expected (pairs ranges)
+
+let test_set_page_ranges () =
+  let settings = Raw.Print_settings.new_ () in
+  let ranges =
+    Array.map (fun (start, end_) -> Raw.Page_range.make ~start ~end_) expected
+  in
+  Raw.Print_settings.set_page_ranges settings ranges (Array.length ranges);
+  check_pairs "ranges" expected
+    (pairs (fst (Raw.Print_settings.get_page_ranges settings)))
 
 let test_page_ranges_survive_gc () =
-  (let ranges, _ = Raw.Print_settings.get_page_ranges (make_settings ()) in
-   ignore (Sys.opaque_identity ranges));
-  (* Drop the elements, then run their finalisers. *)
-  Gc.full_major ();
-  Gc.full_major ();
-  (* Churn the allocator so a stale pointer is more likely to be noticed. *)
+  let ranges, _ = Raw.Print_settings.get_page_ranges (make_settings ()) in
+  Gc.compact ();
+  (* Reuse the memory the stub freed, so that a stale pointer reads something
+     else. *)
   for _ = 1 to 100 do
     ignore (Sys.opaque_identity (Bytes.create 64))
   done;
   Gc.full_major ();
-  check pass "finalizers ran without crashing" () ()
+  check_pairs "ranges" expected (pairs ranges)
 
 let () =
   run "Plain record arrays"
     [
       ( "Print_settings.get_page_ranges",
         [
-          test_case "returns 3 ranges" `Quick test_get_page_ranges_length;
+          test_case "returns 3 ranges" `Quick test_get_page_ranges;
+          test_case "set_page_ranges" `Quick test_set_page_ranges;
           test_case "survives GC of elements" `Quick test_page_ranges_survive_gc;
         ] );
     ]

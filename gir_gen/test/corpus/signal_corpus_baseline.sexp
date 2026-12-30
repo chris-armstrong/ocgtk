@@ -1,12 +1,7 @@
-(((namespace Gtk) (total_signals 346) (supported 306) (unsupported 40)
+(((namespace Gtk) (total_signals 346) (supported 309) (unsupported 37)
   (by_reason
-   (("non-In direction parameter 'allocation'" 1)
-    ("non-In direction parameter 'new_value'" 1)
+   (("non-In direction parameter 'new_value'" 1)
     ("non-In direction parameter 'position'" 1)
-    ("unsupported parameter type for 'cell_area': boxed type Gdk.Rectangle not yet supported"
-     1)
-    ("unsupported parameter type for 'color': boxed type Gdk.RGBA not yet supported"
-     1)
     ("unsupported parameter type for 'iter': boxed type Gtk.TreeIter not yet supported"
      7)
     ("unsupported parameter type for 'location': boxed type Gtk.TextIter not yet supported"

@@ -49,6 +49,7 @@ let generate_property_methods ~ctx ~module_name ~current_layer2_module
   let generate_setter _prop prop_snake =
     let method_name = Emitted_members.l2_setter_name prop in
 
+    let nullable = prop.prop_type.nullable in
     let method_params_expr, value_resolve_expr, impl_wrapper =
       match
         Type_mappings.find_type_mapping_for_gir_type ~ctx prop.prop_type
@@ -60,18 +61,16 @@ let generate_property_methods ~ctx ~module_name ~current_layer2_module
             |> Option.value
                  ~default:(class_info.class_module ^ "." ^ class_info.class_type)
           in
-          ( Fmt.str ": %s -> unit " class_ref,
-            "v#" ^ class_info.class_layer1_accessor,
+          let accessor = class_info.class_layer1_accessor in
+          ( Fmt.str ": %s%s -> unit " class_ref
+              (if nullable then " option" else ""),
+            (if nullable then Fmt.str "(Option.map (fun v -> v#%s) v)" accessor
+             else "v#" ^ accessor),
             "fun v -> " )
       | _ -> ("v", "v", "")
     in
     let impl =
-      if prop.prop_type.nullable then
-        Fmt.str
-          "match %s with | Some v -> %s.set_%s obj v | None -> %s.set_%s obj \
-           None"
-          value_resolve_expr module_name prop_snake module_name prop_snake
-      else Fmt.str "%s.set_%s obj %s" module_name prop_snake value_resolve_expr
+      Fmt.str "%s.set_%s obj %s" module_name prop_snake value_resolve_expr
     in
     Fmt.str "  method %s %s = %s %s\n" method_name method_params_expr
       impl_wrapper impl
@@ -83,13 +82,9 @@ let generate_property_signatures ~ctx ~class_name ~current_layer2_module
   let prop = accessors.prop in
   let generate_getter _prop _prop_snake =
     let ocaml_type =
-      match
-        Class_gen_type_resolution.resolve_ocaml_type ~ctx ~current_layer2_module
-          ~gir_type:prop.prop_type
-      with
-      | None -> ""
-      | Some ocaml_type ->
-          if prop.prop_type.nullable then ocaml_type ^ " option" else ocaml_type
+      Class_gen_type_resolution.resolve_ocaml_type ~ctx ~current_layer2_module
+        ~gir_type:prop.prop_type
+      |> Option.value ~default:""
     in
     let method_name = Emitted_members.l2_getter_name prop in
     Doc_emit.around

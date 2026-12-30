@@ -194,6 +194,18 @@ several namespaces have a `Rectangle` or a `Matrix`:
 type t = [`gtk_text_iter] Gobject.record
 ```
 
+A record that holds only plain data, with no private field, is instead an
+immutable OCaml record, converted at each call:
+
+```ocaml
+(* raw/generated/rgb_a.mli — Layer 1 *)
+type t = { red : float; green : float; blue : float; alpha : float }
+```
+
+A C function that changes such a record can't change the OCaml value, so the
+external returns the new one. `gir_gen/lib/method_instance.ml` decides which
+functions those are.
+
 At Layer 2 the module has the same type and the same functions:
 
 - When no function mentions a GObject, the module is `include Raw.Rgb_a`. Its

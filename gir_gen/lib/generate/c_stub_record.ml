@@ -42,6 +42,12 @@ let with_guards ~ctx ~buf (record : gir_record) emit =
     (fun os -> bprintf buf "%s\n" (C_stub_helpers.os_to_c_guard_close os))
     record.os
 
+let is_value = function
+  | Ts_value _ -> true
+  | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_none
+  | Ts_gobject | Ts_gvariant ->
+      false
+
 let generate_forward_decls ~ctx ~records =
   let buf = Buffer.create 2048 in
   Buffer.add_string buf
@@ -53,9 +59,12 @@ let generate_forward_decls ~ctx ~records =
       let c_type = record.c_type in
       let strategy = Record_ownership.strategy_of_record ~ctx record in
       with_guards ~ctx ~buf record (fun () ->
-          bprintf buf
-            "#define %s_val(val) ((%s*)ml_gir_record_ptr_val((val), %S))\n"
-            c_type c_type c_type;
+          if is_value strategy then
+            C_stub_value_record.emit_declarations ~buf ~c_type
+          else
+            bprintf buf
+              "#define %s_val(val) ((%s*)ml_gir_record_ptr_val((val), %S))\n"
+              c_type c_type c_type;
           bprintf buf "value %s(const %s *ptr);\n"
             (Record_ownership.adopt_to_ml c_type)
             c_type;
@@ -71,13 +80,13 @@ let generate_forward_decls ~ctx ~records =
               bprintf buf "value %s(const %s *ptr);\n"
                 (Record_ownership.static_to_ml c_type)
                 c_type
-          | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_none
-          | Ts_gobject | Ts_gvariant ->
+          | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
+          | Ts_none | Ts_gobject | Ts_gvariant ->
               ());
       Buffer.add_string buf "\n");
   Buffer.contents buf
 
-(* The converters to OCaml all return [Val_none] for NULL. *)
+(* These converters to OCaml all return [Val_none] for NULL. *)
 let emit_to_ml ~buf ~name ~c_type expr =
   bprintf buf "value %s(const %s *ptr) {\n" name c_type;
   bprintf buf "  if (ptr == NULL) return Val_none;\n";
@@ -90,36 +99,42 @@ let emit_copy_from_ml ~buf ~c_type expr =
   bprintf buf "  return %s;\n" expr;
   bprintf buf "}\n\n"
 
-let generate_record_converters ~ctx ~buf (record : gir_record) =
+let emit_pointer_converters ~buf ~strategy (record : gir_record) =
   let c_type = record.c_type in
   let adopt expr =
     Fmt.str "ml_gir_record_val_ptr_with_type(%s, %s)" (get_type_expr record)
       expr
   in
-  with_guards ~ctx ~buf record (fun () ->
+  emit_to_ml ~buf
+    ~name:(Record_ownership.adopt_to_ml c_type)
+    ~c_type (adopt "ptr");
+  match strategy with
+  | Ts_boxed get_type ->
       emit_to_ml ~buf
-        ~name:(Record_ownership.adopt_to_ml c_type)
-        ~c_type (adopt "ptr");
-      match Record_ownership.strategy_of_record ~ctx record with
-      | Ts_boxed get_type ->
-          emit_to_ml ~buf
-            ~name:(Record_ownership.copy_to_ml c_type)
-            ~c_type
-            (adopt (Fmt.str "g_boxed_copy(%s(), ptr)" get_type));
-          emit_copy_from_ml ~buf ~c_type
-            (Fmt.str "g_boxed_copy(%s(), %s_val(val))" get_type c_type)
-      | Ts_plain_data ->
-          emit_to_ml ~buf
-            ~name:(Record_ownership.copy_to_ml c_type)
-            ~c_type
-            (adopt (Fmt.str "ml_gir_record_dup(ptr, sizeof(%s))" c_type));
-          emit_copy_from_ml ~buf ~c_type
-            (Fmt.str "ml_gir_record_dup(%s_val(val), sizeof(%s))" c_type c_type)
-      | Ts_c_owned ->
-          emit_to_ml ~buf
-            ~name:(Record_ownership.static_to_ml c_type)
-            ~c_type "ml_gir_record_val_static(ptr)"
-      | Ts_plain_pointers | Ts_none | Ts_gobject | Ts_gvariant -> ());
+        ~name:(Record_ownership.copy_to_ml c_type)
+        ~c_type
+        (adopt (Fmt.str "g_boxed_copy(%s(), ptr)" get_type));
+      emit_copy_from_ml ~buf ~c_type
+        (Fmt.str "g_boxed_copy(%s(), %s_val(val))" get_type c_type)
+  | Ts_plain_data ->
+      emit_to_ml ~buf
+        ~name:(Record_ownership.copy_to_ml c_type)
+        ~c_type
+        (adopt (Fmt.str "ml_gir_record_dup(ptr, sizeof(%s))" c_type));
+      emit_copy_from_ml ~buf ~c_type
+        (Fmt.str "ml_gir_record_dup(%s_val(val), sizeof(%s))" c_type c_type)
+  | Ts_c_owned ->
+      emit_to_ml ~buf
+        ~name:(Record_ownership.static_to_ml c_type)
+        ~c_type "ml_gir_record_val_static(ptr)"
+  | Ts_value _ | Ts_plain_pointers | Ts_none | Ts_gobject | Ts_gvariant -> ()
+
+let generate_record_converters ~ctx ~buf (record : gir_record) =
+  let strategy = Record_ownership.strategy_of_record ~ctx record in
+  with_guards ~ctx ~buf record (fun () ->
+      if is_value strategy then
+        C_stub_value_record.emit_converters ~ctx ~buf record
+      else emit_pointer_converters ~buf ~strategy record);
   bprintf buf "\n"
 
 let generate_record_c_code ~ctx (record : gir_record) =
@@ -163,5 +178,7 @@ let generate_record_c_code ~ctx (record : gir_record) =
       bprintf buf "  CAMLreturn(Val_long(%s()));\n" get_type_func;
       bprintf buf "}\n"
   | None -> ());
+  if Record_ownership.is_value_record ~ctx record then
+    C_stub_value_record.emit_gvalue_stubs ~ctx ~buf record;
 
   Buffer.contents buf

@@ -22,6 +22,43 @@ usable OCaml GTK 4 binding library.
   `Ocgdk.Rectangle.t` and `Ocpango.Rectangle.t` are now different types.
   `Gobject.Value.get_boxed` and `set_boxed` work on `Gobject.record`.
 
+### Breaking: plain data types are OCaml records
+
+- **28 C structs that only hold data are immutable OCaml records**, so their
+  fields can be read and built from OCaml: `Gdk.RGBA`, `Gdk.Rectangle`,
+  `Graphene.Point`, `Point3D`, `Rect` and `Size`, `Gsk.RoundedRect`,
+  `ColorStop` and `Shadow`, `Gtk.Border`, `Requisition` and `PageRange`,
+  `Pango.Rectangle`, `Color`, `Matrix` and `LogAttr`, and others. Write
+  `rgba.red` to read a field, and `Rgb_a.make ~red ~green ~blue ~alpha` or a
+  record literal to build one. A value that doesn't fit its C field raises
+  `Invalid_argument`.
+- **Functions that change one of these records return the new one.**
+  `Pango.Matrix.scale matrix 2.0 2.0` returns the scaled matrix, and
+  `Gdk.RGBA.parse "red"` returns an option instead of filling in a record.
+- **Graphene initialisers return a new value.** Every `init` function drops its
+  first argument, for the types that are still abstract too, and the `alloc`
+  functions they needed are gone. Replace `Vec3.init (Vec3.alloc ()) x y z` with
+  `Vec3.init x y z`.
+- **Properties that hold these records are options**, such as
+  `text_tag#foreground_rgba`, because GTK uses `NULL` for "not set". They used
+  to raise "unsupported property type".
+- **`of_value` and `to_value`** in each of these modules replace
+  `Gobject.Value.get_boxed` and `set_boxed`.
+
+### Added
+
+- Signals that pass a plain data type: `Gtk.ColorChooser::color-activated`,
+  `Gtk.CellArea::add-editable` and `Gtk.Overlay::get-child-position`. The
+  handler of the last one returns the child's rectangle, or `None` to leave it
+  to GTK.
+
+### Fixed: arrays of floats
+
+- **`float array` arguments and results are read and built as OCaml stores
+  them.** Functions such as `Graphene.Vec4.to_float`, `init_from_float` and
+  `Gsk.Stroke.set_dash` treated the floats as pointers, which crashed or gave
+  wrong numbers.
+
 ### Fixed: record ownership
 
 - **Records are copied or taken over according to their GIR annotations.**

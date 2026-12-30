@@ -46,7 +46,12 @@ let mixed_namespace () =
       Type_factory.make_cross_reference_entity ~cr_name:"R"
         ~cr_type:
           (Crt_Record
-             { opaque = true; get_type_func = None; plain_data = false })
+             {
+               opaque = true;
+               get_type_func = None;
+               plain_data = false;
+               value_record = false;
+             })
         ~cr_c_type:"R" ();
       constant_entity;
     ]

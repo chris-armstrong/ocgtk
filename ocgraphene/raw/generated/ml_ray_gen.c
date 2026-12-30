@@ -35,14 +35,6 @@ graphene_ray_t *graphene_ray_t_copy_from_ml(value val) {
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,4,0)
 
 
-CAMLexport CAMLprim value ml_graphene_ray_alloc(value unit)
-{
-CAMLparam1(unit);
-
-graphene_ray_t *obj = graphene_ray_alloc();
-
-CAMLreturn(graphene_ray_t_adopt_to_ml(obj));
-}
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,10,0)
 
 CAMLexport CAMLprim value ml_graphene_ray_intersects_triangle(value self, value arg1)
@@ -190,28 +182,31 @@ return Val_unit;
 }
 #endif
 
-CAMLexport CAMLprim value ml_graphene_ray_init_from_vec3(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_ray_init_from_vec3(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(arg1, arg2);
+graphene_ray_t *instance = &(graphene_ray_t){0};
 
-graphene_ray_t* result = graphene_ray_init_from_vec3(graphene_ray_t_val(self), Option_val(arg1, graphene_vec3_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL));
-CAMLreturn(graphene_ray_t_copy_to_ml(result));
+graphene_ray_init_from_vec3(instance, Option_val(arg1, graphene_vec3_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL));
+CAMLreturn(graphene_ray_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_ray_init_from_ray(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_ray_init_from_ray(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_ray_t *instance = &(graphene_ray_t){0};
 
-graphene_ray_t* result = graphene_ray_init_from_ray(graphene_ray_t_val(self), graphene_ray_t_val(arg1));
-CAMLreturn(graphene_ray_t_copy_to_ml(result));
+graphene_ray_init_from_ray(instance, graphene_ray_t_val(arg1));
+CAMLreturn(graphene_ray_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_ray_init(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_ray_init(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(arg1, arg2);
+graphene_ray_t *instance = &(graphene_ray_t){0};
 
-graphene_ray_t* result = graphene_ray_init(graphene_ray_t_val(self), Option_val(arg1, graphene_point3d_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL));
-CAMLreturn(graphene_ray_t_copy_to_ml(result));
+graphene_ray_init(instance, Option_val(arg1, graphene_point3d_t_val, NULL), Option_val(arg2, graphene_vec3_t_val, NULL));
+CAMLreturn(graphene_ray_t_copy_to_ml(instance));
 }
 
 CAMLexport CAMLprim value ml_graphene_ray_get_position_at(value self, value arg1)
@@ -286,15 +281,6 @@ CAMLprim value ml_graphene_ray_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_graphene_ray_alloc(value unit)
-{
-CAMLparam1(unit);
-(void)unit;
-caml_failwith("Ray requires Graphene >= 1.4");
-return Val_unit;
-}
-
-
 CAMLexport CAMLprim value ml_graphene_ray_equal(value self, value arg1)
 {
 CAMLparam2(self, arg1);
@@ -363,10 +349,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_ray_init(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_ray_init(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
-(void)self;
+CAMLparam2(arg1, arg2);
 (void)arg1;
 (void)arg2;
 caml_failwith("Ray requires Graphene >= 1.4");
@@ -374,20 +359,18 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_ray_init_from_ray(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_ray_init_from_ray(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Ray requires Graphene >= 1.4");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_ray_init_from_vec3(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_ray_init_from_vec3(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
-(void)self;
+CAMLparam2(arg1, arg2);
 (void)arg1;
 (void)arg2;
 caml_failwith("Ray requires Graphene >= 1.4");

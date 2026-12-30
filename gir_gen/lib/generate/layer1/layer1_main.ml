@@ -4,10 +4,19 @@ open StdLabels
 open Gen_buffer
 open Types
 
-(** Generate type declaration for the module, with the definition computed by
-    {!Layer1_helpers.base_type}. *)
-let generate_type_declaration ~output_mode:_ ~base_type buf : unit =
-  bprintf buf "type t = %s\n\n" base_type
+(** The value record that an entity is, if it is one. *)
+let find_value_record ~ctx ~(entity_kind : Filtering.entity_kind) ~c_type =
+  match entity_kind with
+  | Record -> Value_record.find ~ctx ~c_type
+  | Class | Interface -> None
+
+(** Generate type declaration for the module: a value record's fields, or the
+    definition computed by {!Layer1_helpers.base_type}. *)
+let generate_type_declaration ~ctx ~output_mode ~entity_kind ~c_type ~base_type
+    buf : unit =
+  match find_value_record ~ctx ~entity_kind ~c_type with
+  | Some record -> Layer1_value_record.generate ~ctx ~output_mode record buf
+  | None -> bprintf buf "type t = %s\n\n" base_type
 
 (** Generate constructors section *)
 let generate_constructors_section ~ctx ~class_name ~constructors buf : unit =
@@ -72,7 +81,8 @@ let generate_gtype_external ~ctx ~class_name buf =
 let generate_ml_interface_internal ~ctx ~output_mode ~class_name ~c_type
     ~constructors ~methods ~properties ~base_type ?c_symbol_prefix ~entity_kind
     ?from_gobject_c_name ?(signals = []) ?glib_get_type buf : unit =
-  generate_type_declaration ~output_mode ~base_type buf;
+  generate_type_declaration ~ctx ~output_mode ~entity_kind ~c_type ~base_type
+    buf;
   Option.iter
     (fun _ -> generate_gtype_external ~ctx ~class_name buf)
     glib_get_type;

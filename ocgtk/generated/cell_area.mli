@@ -210,7 +210,9 @@ class type cell_area_t =
      trigger the \
      {{!Ocgtk.Cell_area.class-type-cell_area_t.method-on_focus_changed}[Gtk.CellArea::focus-changed]} \
      signal to fire; as well\n\
-     as [Gtk.CellArea::add-editable] in the case that an editable cell\n\
+     as \
+     {{!Ocgtk.Cell_area.class-type-cell_area_t.method-on_add_editable}[Gtk.CellArea::add-editable]} \
+     in the case that an editable cell\n\
      was clicked and needs to start editing. You can call\n\
      {{!Ocgtk.Cell_area.class-type-cell_area_t.method-stop_editing}[Gtk.CellArea.stop_editing]} \
      at any time to cancel any cell editing\n\
@@ -504,7 +506,9 @@ class cell_area : Raw.Cell_area.t -> cell_area_t
  trigger the \
  {{!Ocgtk.Cell_area.class-type-cell_area_t.method-on_focus_changed}[Gtk.CellArea::focus-changed]} \
  signal to fire; as well\n\
- as [Gtk.CellArea::add-editable] in the case that an editable cell\n\
+ as \
+ {{!Ocgtk.Cell_area.class-type-cell_area_t.method-on_add_editable}[Gtk.CellArea::add-editable]} \
+ in the case that an editable cell\n\
  was clicked and needs to start editing. You can call\n\
  {{!Ocgtk.Cell_area.class-type-cell_area_t.method-stop_editing}[Gtk.CellArea.stop_editing]} \
  at any time to cancel any cell editing\n\

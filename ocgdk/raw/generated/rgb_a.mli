@@ -12,7 +12,36 @@
 
     Layer 2 code can use {!Ocgdk.Rgb_a}, with the same [t]. *)
 
-type t = [ `gdk_rgb_a ] Gobject.record
+type t = {
+  red : float;
+      (** The intensity of the red channel from 0.0 to 1.0 inclusive *)
+  green : float;
+      (** The intensity of the green channel from 0.0 to 1.0 inclusive *)
+  blue : float;
+      (** The intensity of the blue channel from 0.0 to 1.0 inclusive *)
+  alpha : float;
+      (** The opacity of the color from 0.0 for completely translucent to 1.0
+          for opaque *)
+}
+
+val make : red:float -> green:float -> blue:float -> alpha:float -> t
+(** A record with these fields. *)
+
+external of_value : Gobject.Value.t -> t = "ml_gdk_rgb_a_of_value"
+(** The record in a [GValue].
+
+    @raise Invalid_argument if the value holds another type.
+    @raise Failure if it holds no record. *)
+
+external to_value : t -> Gobject.Value.t = "ml_gdk_rgb_a_to_value"
+(** A new [GValue] holding the record. *)
+
+external set_closure_arg : Gobject.Closure.argv -> pos:int -> t -> unit
+  = "ml_gdk_rgb_a_set_closure_arg"
+(** Overwrites the record that a signal passes for its handler to fill in.
+    Generated handlers use this.
+
+    @raise Failure once the handler has returned. *)
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_rgb_a_get_type"
 
@@ -32,7 +61,7 @@ external to_string : t -> string = "ml_gdk_rgba_to_string"
     and “b” are represented as 8-bit integers. If this is a concern, you should
     use a different representation. *)
 
-external parse : t -> string -> bool = "ml_gdk_rgba_parse"
+external parse : string -> t option = "ml_gdk_rgba_parse"
 [@@ocaml.doc
   "Parses a textual representation of a color.\n\n\
    The string can be either one of:\n\n\

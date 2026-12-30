@@ -294,6 +294,12 @@ let generate_constructors = Code_gen.generate_constructors
 let generate_methods = Code_gen.generate_methods
 let default_type_mapping = Code_gen.default_type_mapping
 
+(* A property's type has no C type, but a value record is always passed by
+   pointer. *)
+let may_be_null ~mapping c_type =
+  Record_ownership.is_value_mapping mapping
+  || Option.exists (String.ends_with ~suffix:"*") c_type
+
 (* Nullable conversion expressions - these depend on Type_analysis.analyze_property_type *)
 let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
     ~(mapping : type_mapping) ?(direction : Types.gir_direction = In) () =
@@ -325,11 +331,7 @@ let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
     match gir_type with
     | { c_type; _ } when is_string_type c_type ->
         Fmt.str "Val_option_string(%s)" var_expr
-    | { c_type = Some c_type; _ }
-      when String.length c_type > 0
-           && String.equal
-                (String.sub c_type ~pos:(String.length c_type - 1) ~len:1)
-                "*" ->
+    | { c_type; _ } when may_be_null ~mapping c_type ->
         Fmt.str "Val_option(%s, %s)" var_expr converter
     | _ -> Fmt.str "%s(%s)" converter var_expr
 
@@ -367,11 +369,7 @@ let nullable_ml_to_c_expr ?consumed ~var ~(gir_type : gir_type)
           match gir_type with
           | { c_type; _ } when is_string_type c_type ->
               Fmt.str "String_option_val(%s)" var
-          | { c_type = Some c_type; _ }
-            when String.length c_type > 0
-                 && String.equal
-                      (String.sub c_type ~pos:(String.length c_type - 1) ~len:1)
-                      "*" ->
+          | { c_type; _ } when may_be_null ~mapping c_type ->
               Fmt.str "Option_val(%s, %s, NULL)" var ml_to_c
           | _ -> Fmt.str "%s(%s)" ml_to_c var)
 
@@ -394,18 +392,22 @@ let make_constructor_params param_count =
   in
   (params, param_names)
 
-(** Build params and param_names for a method with [n] in-parameters plus self.
-*)
-let make_method_params in_param_count =
-  let param_names =
-    "self"
-    :: List.init ~len:in_param_count ~f:(fun i -> Fmt.str "arg%d" (i + 1))
-  in
-  let params =
-    "value self"
-    :: List.init ~len:in_param_count ~f:(fun i -> Fmt.str "value arg%d" (i + 1))
-  in
-  (params, param_names)
+(** Build params and param_names for a method: its record or object, unless the
+    function makes a new record, then the in-parameters. *)
+let make_method_params (meth : gir_method) =
+  let count = Method_instance.c_param_count meth in
+  if Method_instance.is_filled meth then
+    let has_in_params =
+      List.exists meth.parameters ~f:(fun (p : gir_param) ->
+          Gir_type_pred.Gir_direction.is_in p.direction)
+    in
+    make_constructor_params (if has_in_params then count else 0)
+  else
+    let args =
+      List.init ~len:(count - 1) ~f:(fun i -> Fmt.str "arg%d" (i + 1))
+    in
+    let param_names = "self" :: args in
+    (List.map ~f:(fun name -> "value " ^ name) param_names, param_names)
 
 (* [generate_multi_param_function ~ml_name ~params ~param_names body_code]
    generates both native and bytecode C wrapper variants for functions with >5 parameters.
@@ -517,14 +519,8 @@ let emit_fallback_constructor_stub ~ctx ~c_type:_ ~class_name ~ml_name
 (** Emit a class-level fallback stub for a method. *)
 let emit_fallback_method_stub ~ctx ~c_type:_ ~class_name ~ml_name
     ~c_identifier:_ ~version (meth : gir_method) =
-  let in_params =
-    List.filter
-      ~f:(fun p -> match p.direction with Out -> false | In | InOut -> true)
-      meth.parameters
-  in
-  let param_count = 1 + List.length in_params in
-  let params, param_names = make_method_params (List.length in_params) in
-  let param_count_for_caml = if param_count = 0 then 1 else min param_count 5 in
+  let params, param_names = make_method_params meth in
+  let param_count_for_caml = min (Method_instance.c_param_count meth) 5 in
   let display_ns = namespace_display_name ctx.namespace.namespace_name in
   let failwith_msg =
     Fmt.str "%s requires %s >= %s" class_name display_ns
@@ -569,14 +565,8 @@ let emit_fallback_get_type_stub ~ctx ~class_name ~ml_name ~version =
 (** Emit a class-level fallback stub for a record method. *)
 let emit_fallback_record_method_stub ~ctx ~c_type:_ ~class_name ~ml_name
     ~version (meth : gir_method) =
-  let in_params =
-    List.filter
-      ~f:(fun p -> match p.direction with Out -> false | In | InOut -> true)
-      meth.parameters
-  in
-  let param_count = 1 + List.length in_params in
-  let params, param_names = make_method_params (List.length in_params) in
-  let param_count_for_caml = if param_count = 0 then 1 else min param_count 5 in
+  let params, param_names = make_method_params meth in
+  let param_count_for_caml = min (Method_instance.c_param_count meth) 5 in
   let display_ns = namespace_display_name ctx.namespace.namespace_name in
   let failwith_msg =
     Fmt.str "%s requires %s >= %s" class_name display_ns
@@ -660,14 +650,8 @@ let emit_os_fallback_constructor_stub ~ctx:_ ~c_type:_ ~class_name ~ml_name
 (** Emit an OS-fallback method stub that raises [caml_failwith]. *)
 let emit_os_fallback_method_stub ~ctx:_ ~c_type:_ ~class_name ~ml_name
     ~c_identifier:_ ~os (meth : gir_method) =
-  let in_params =
-    List.filter
-      ~f:(fun p -> match p.direction with Out -> false | In | InOut -> true)
-      meth.parameters
-  in
-  let param_count = 1 + List.length in_params in
-  let params, param_names = make_method_params (List.length in_params) in
-  let param_count_for_caml = if param_count = 0 then 1 else min param_count 5 in
+  let params, param_names = make_method_params meth in
+  let param_count_for_caml = min (Method_instance.c_param_count meth) 5 in
   let failwith_msg =
     Fmt.str "%s is only available on %s" class_name (os_display_name os)
   in

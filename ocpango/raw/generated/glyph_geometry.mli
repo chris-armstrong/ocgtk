@@ -19,6 +19,13 @@
 
     Layer 2 code can use {!Ocpango.Glyph_geometry}, with the same [t]. *)
 
-type t = [ `pango_glyph_geometry ] Gobject.record
+type t = {
+  width : int;  (** the logical width to use for the the character. *)
+  x_offset : int;  (** horizontal offset from nominal character position. *)
+  y_offset : int;  (** vertical offset from nominal character position. *)
+}
+
+val make : width:int -> x_offset:int -> y_offset:int -> t
+(** A record with these fields. *)
 
 (* Methods *)

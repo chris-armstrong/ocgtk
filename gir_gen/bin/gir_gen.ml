@@ -399,6 +399,14 @@ CAMLprim value %s(value unit)
              ml_name get_type_func)
     | None -> ());
 
+    let value_record =
+      Gir_gen_lib.Generate.Value_record.find ~ctx ~c_type:entity.c_type
+    in
+    Option.iter
+      (Gir_gen_lib.Generate.C_stub_value_record.emit_gvalue_stubs ~ctx
+         ~buf:body_buf)
+      value_record;
+
     let body_content = Buffer.contents body_buf in
 
     (* Apply version guard (inner) to produce version_guarded_content *)
@@ -543,6 +551,10 @@ CAMLprim value %s(value unit)
                       (Gir_gen_lib.Generate.C_stub_helpers
                        .emit_fallback_get_type_stub ~ctx ~class_name:entity.name
                          ~ml_name ~version));
+                Option.iter
+                  (Gir_gen_lib.Generate.C_stub_value_record
+                   .emit_fallback_gvalue_stubs ~buf:version_buf ~ctx ~version)
+                  value_record;
 
                 Buffer.add_string version_buf "\n";
                 match
@@ -1516,6 +1528,8 @@ let write_references ~output_file
                opaque = rec_.opaque;
                get_type_func = rec_.glib_get_type;
                plain_data = Gir_gen_lib.Record_ownership.is_plain_data ~ctx rec_;
+               value_record =
+                 Gir_gen_lib.Record_ownership.is_value_record ~ctx rec_;
              }))
     @ (constants
       |> List.filter ~f:Constant_code.is_generated

@@ -8,6 +8,8 @@
 
     Layer 2 code can use {!Ocgtk.Page_range}, with the same [t]. *)
 
-type t = [ `gtk_page_range ] Gobject.record
+type t = { start : int; end_ : int }
+
+let make ~start ~end_ = { start; end_ }
 
 (* Methods *)

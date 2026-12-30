@@ -19,6 +19,14 @@ module Array_conv = struct
       definition in [Filtering]. *)
   let is_string_array = Filtering.is_string_array
 
+  let is_float (element_tm : type_mapping) =
+    String.equal element_tm.ocaml_type "float"
+
+  (* Element [i] of an OCaml array. OCaml stores an array of floats unboxed. *)
+  let element_from_ml (element_tm : type_mapping) array =
+    if is_float element_tm then Fmt.str "Double_array_field(%s, i)" array
+    else Fmt.str "%s(Field(%s, i))" element_tm.ml_to_c array
+
   (** Generate conversion code for zero-terminated arrays. Handles both pointer
       arrays (NULL-terminated) and non-pointer arrays (structs).
       [elem_type_alloc] is the pre-computed element type for allocation —
@@ -31,23 +39,25 @@ module Array_conv = struct
         "int %s = Wosize_val(%s);\n\
         \    %s* %s = (%s*)g_malloc(sizeof(%s) * (%s + 1));\n\
         \    for (int i = 0; i < %s; i++) {\n\
-        \      %s[i] = %s(Field(%s, i));\n\
+        \      %s[i] = %s;\n\
         \    }\n\
         \    %s[%s] = NULL;"
         length_var var elem_type_alloc c_array_var elem_type_alloc
-        elem_type_alloc length_var length_var c_array_var element_tm.ml_to_c var
+        elem_type_alloc length_var length_var c_array_var
+        (element_from_ml element_tm var)
         c_array_var length_var
     else
       Fmt.str
         "int %s = Wosize_val(%s);\n\
         \    %s* %s = (%s*)g_malloc(sizeof(%s) * (%s + 1));\n\
         \    for (int i = 0; i < %s; i++) {\n\
-        \      %s[i] = %s%s(Field(%s, i));\n\
+        \      %s[i] = %s%s;\n\
         \    }\n\
         \    %s[%s] = (%s){0};"
         length_var var elem_type_alloc c_array_var elem_type_alloc
         elem_type_alloc length_var length_var c_array_var deref_prefix
-        element_tm.ml_to_c var c_array_var length_var elem_type_alloc
+        (element_from_ml element_tm var)
+        c_array_var length_var elem_type_alloc
 
   (** Generate conversion code for non-zero-terminated arrays. Allocates memory
       without extra slot for NULL terminator. [elem_type_alloc] is the
@@ -58,10 +68,11 @@ module Array_conv = struct
       "int %s = Wosize_val(%s);\n\
       \    %s* %s = (%s*)g_malloc(sizeof(%s) * %s);\n\
       \    for (int i = 0; i < %s; i++) {\n\
-      \      %s[i] = %s%s(Field(%s, i));\n\
+      \      %s[i] = %s%s;\n\
       \    }"
       length_var var elem_type_alloc c_array_var elem_type_alloc elem_type_alloc
-      length_var length_var c_array_var deref_prefix element_tm.ml_to_c var
+      length_var length_var c_array_var deref_prefix
+      (element_from_ml element_tm var)
 
   (** Generate length code when length is explicitly provided. *)
   let length_code_explicit ~length_var ~expr =
@@ -217,12 +228,13 @@ module Array_conv = struct
                   \        %s = Wosize_val(array);\n\
                   \        %s = (%s*)g_malloc(sizeof(%s) * (%s + 1));\n\
                   \        for (int i = 0; i < %s; i++) {\n\
-                  \          %s[i] = %s%s(Field(array, i));\n\
+                  \          %s[i] = %s%s;\n\
                   \        }\n\
                   \        %s[%s] = %s;"
                   var length_var c_array_var elem_type_alloc elem_type_alloc
                   length_var length_var c_array_var deref_prefix
-                  element_tm.ml_to_c c_array_var length_var
+                  (element_from_ml element_tm "array")
+                  c_array_var length_var
                   (if is_pointer_array then "NULL"
                    else Fmt.str "(%s){0}" elem_type_alloc)
               else
@@ -231,11 +243,11 @@ module Array_conv = struct
                   \        %s = Wosize_val(array);\n\
                   \        %s = (%s*)g_malloc(sizeof(%s) * %s);\n\
                   \        for (int i = 0; i < %s; i++) {\n\
-                  \          %s[i] = %s%s(Field(array, i));\n\
+                  \          %s[i] = %s%s;\n\
                   \        }"
                   var length_var c_array_var elem_type_alloc elem_type_alloc
                   length_var length_var c_array_var deref_prefix
-                  element_tm.ml_to_c
+                  (element_from_ml element_tm "array")
             in
             Fmt.str
               "int %s = 0;\n\
@@ -359,10 +371,21 @@ module Array_conv = struct
           | Types.TransferFull | Types.TransferFloating -> true
           | Types.TransferNone | Types.TransferContainer -> false
         in
+        let is_float_array = is_float element_tm && not is_pointer_array in
+        let alloc, store =
+          if is_float_array then
+            ( Fmt.str "caml_alloc_float_array(%s)" length_var,
+              "Store_double_array_field" )
+          else (Fmt.str "caml_alloc(%s, 0)" length_var, "Store_field")
+        in
         let element_expr =
           (if is_gptr_array then Fmt.str "(%s)%s[i]" element_c_type data_var
            else Fmt.str "%s%s[i]" addr_prefix data_var)
-          |> Record_ownership.element_to_ml ~owned:is_element_owned element_tm
+          |> fun element ->
+          if is_float_array then element
+          else
+            Record_ownership.element_to_ml ~owned:is_element_owned element_tm
+              element
         in
 
         (* Inner body: array alloc + loop, WITHOUT the CAMLlocal1 declaration.
@@ -371,11 +394,11 @@ module Array_conv = struct
         let inner_body_code =
           Fmt.str
             "%s\n\
-            \      %s = caml_alloc(%s, 0);\n\
+            \      %s = %s;\n\
             \      for (int i = 0; i < %s; i++) {\n\
-            \        Store_field(%s, i, %s);\n\
+            \        %s(%s, i, %s);\n\
             \      }"
-            length_code ml_array_var length_var length_var ml_array_var
+            length_code ml_array_var alloc length_var store ml_array_var
             element_expr
         in
 
@@ -385,11 +408,11 @@ module Array_conv = struct
           Fmt.str
             "%s\n\
             \    CAMLlocal1(%s);\n\
-            \    %s = caml_alloc(%s, 0);\n\
+            \    %s = %s;\n\
             \    for (int i = 0; i < %s; i++) {\n\
-            \      Store_field(%s, i, %s);\n\
+            \      %s(%s, i, %s);\n\
             \    }"
-            length_code ml_array_var ml_array_var length_var length_var
+            length_code ml_array_var ml_array_var alloc length_var store
             ml_array_var element_expr
         in
 

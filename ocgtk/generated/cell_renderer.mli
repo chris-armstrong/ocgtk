@@ -198,10 +198,10 @@ class type cell_renderer_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRenderer.cell-background.html}upstream
        docs}. *)
 
-  method cell_background_rgba : Ocgdk.Raw.Rgb_a.t
+  method cell_background_rgba : Ocgdk.Raw.Rgb_a.t option
   (** Cell background as a [GdkRGBA] *)
 
-  method set_cell_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_cell_background_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** Cell background as a [GdkRGBA] *)
 
   method cell_background_set : bool

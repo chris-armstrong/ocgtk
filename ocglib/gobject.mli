@@ -196,7 +196,10 @@ module Value : sig
       OCaml GC frees it with the type's own [g_boxed_free] when the block is
       collected. Raises
       {{:https://ocaml.org/manual/5.3/api/Stdlib.html#EXCEPTIONInvalid_argument}Invalid_argument}
-      if the GValue does not hold a boxed type. *)
+      if the GValue does not hold a boxed type.
+
+      A plain data type such as [Ocgdk.Rectangle] is an OCaml record, not a
+      ['a record]. Use its own [of_value] and [to_value]. *)
 
   val set_boxed : t -> 'a record -> unit
   (** Set a boxed GIR record on a GValue holding a boxed GType. The argument
@@ -270,7 +273,9 @@ module Closure : sig
   (** Closure invocation context. Fully self-contained: every GValue it carries
       is an OCaml-owned deep copy of the invocation's parameters, so reading the
       fields is safe at any time — including after the callback has returned, if
-      argv is retained. *)
+      argv is retained. Only the [set_closure_arg] of a record module writes to
+      an original parameter, and it raises [Failure] once the callback has
+      returned. *)
 
   val create : (argv -> unit) -> t
   (** Create a closure from an OCaml callback. The callback receives an argv

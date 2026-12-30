@@ -83,59 +83,65 @@ let build_os_filter ~context os_vals not_os_vals =
              message = "Cannot mix (os ...) and (not_os ...) on the same entity";
            })
 
+type qualifiers = {
+  action : override_action option;
+  os_names : string list;  (** In reverse order, as is [not_os_names]. *)
+  not_os_names : string list;
+  default : string option;
+}
+
+let no_qualifiers =
+  { action = None; os_names = []; not_os_names = []; default = None }
+
+let unknown_qualifier ~comp_name name =
+  Error
+    (Invalid_format
+       {
+         location = comp_name;
+         message =
+           Fmt.str
+             "Unknown qualifier '%s'; expected ignore, version, os, not_os, \
+              or, on a record field, default"
+             name;
+       })
+
 (** Parse optional qualifiers from a component body: (ignore), (version ...),
-    (os "..."), (not_os "..."). Returns [(action, os)] where both are options.
-*)
-let parse_component_qualifiers ~comp_name body =
-  let rec go action os_vals not_os_vals = function
-    | [] -> (
-        match
-          build_os_filter ~context:comp_name (List.rev os_vals)
-            (List.rev not_os_vals)
-        with
-        | Error e -> Error e
-        | Ok os -> Ok (action, os))
-    | Sexp.Atom "ignore" :: rest | Sexp.List [ Sexp.Atom "ignore" ] :: rest ->
-        go (Some Ignore) os_vals not_os_vals rest
-    | Sexp.List (Sexp.Atom "version" :: args) :: rest -> (
-        match parse_version_spec ~comp_name args with
-        | Error e -> Error e
-        | Ok a -> go (Some a) os_vals not_os_vals rest)
-    | Sexp.List [ Sexp.Atom "os"; Sexp.Atom os_val ] :: rest ->
-        go action (os_val :: os_vals) not_os_vals rest
-    | Sexp.List [ Sexp.Atom "not_os"; Sexp.Atom os_val ] :: rest ->
-        go action os_vals (os_val :: not_os_vals) rest
-    | Sexp.List (Sexp.Atom k :: _) :: _ ->
-        Error
-          (Invalid_format
-             {
-               location = Fmt.str "%s" comp_name;
-               message =
-                 Fmt.str
-                   "Unknown qualifier '%s'; expected ignore, version, os, or \
-                    not_os"
-                   k;
-             })
-    | _ :: rest -> go action os_vals not_os_vals rest
+    (os "..."), (not_os "...") and, on a record field, (default ...). *)
+let parse_component_qualifiers ~comp_kind ~comp_name body =
+  let add acc = function
+    | Sexp.Atom "ignore" | Sexp.List [ Sexp.Atom "ignore" ] ->
+        Ok { acc with action = Some Ignore }
+    | Sexp.List (Sexp.Atom "version" :: args) ->
+        let* action = parse_version_spec ~comp_name args in
+        Ok { acc with action = Some action }
+    | Sexp.List [ Sexp.Atom "os"; Sexp.Atom name ] ->
+        Ok { acc with os_names = name :: acc.os_names }
+    | Sexp.List [ Sexp.Atom "not_os"; Sexp.Atom name ] ->
+        Ok { acc with not_os_names = name :: acc.not_os_names }
+    | Sexp.List [ Sexp.Atom "default"; Sexp.Atom value ]
+      when String.equal comp_kind "field" ->
+        Ok { acc with default = Some value }
+    | Sexp.List (Sexp.Atom name :: _) -> unknown_qualifier ~comp_name name
+    | Sexp.Atom _ | Sexp.List _ -> Ok acc
   in
-  go None [] [] body
+  List.fold_left
+    (fun acc sexp ->
+      let* acc = acc in
+      add acc sexp)
+    (Ok no_qualifiers) body
 
 let parse_component ~entity_name sexp =
   match sexp with
-  (* Legacy short form: (kind name ignore) *)
-  | Sexp.List [ Sexp.Atom _comp_kind; Sexp.Atom comp_name; Sexp.Atom "ignore" ]
-  | Sexp.List
-      [
-        Sexp.Atom _comp_kind;
-        Sexp.Atom comp_name;
-        Sexp.List [ Sexp.Atom "ignore" ];
-      ] ->
-      Ok { component_name = comp_name; action = Some Ignore; os = None }
-  (* General form: (kind name qualifier...) *)
-  | Sexp.List (Sexp.Atom _comp_kind :: Sexp.Atom comp_name :: body) -> (
-      match parse_component_qualifiers ~comp_name body with
-      | Error e -> Error e
-      | Ok (None, None) ->
+  | Sexp.List (Sexp.Atom comp_kind :: Sexp.Atom comp_name :: body) -> (
+      let* ({ action; os_names; not_os_names; default } : qualifiers) =
+        parse_component_qualifiers ~comp_kind ~comp_name body
+      in
+      let* os =
+        build_os_filter ~context:comp_name (List.rev os_names)
+          (List.rev not_os_names)
+      in
+      match (action, os, default) with
+      | None, None, None ->
           Error
             (Invalid_format
                {
@@ -144,7 +150,10 @@ let parse_component ~entity_name sexp =
                    "Expected at least one qualifier: (ignore), (version \
                     \"X.Y\"), or (os \"...\")";
                })
-      | Ok (action, os) -> Ok { component_name = comp_name; action; os })
+      | _ ->
+          Ok
+            ({ component_name = comp_name; action; os; default }
+              : component_override))
   | _ ->
       Error
         (Invalid_format

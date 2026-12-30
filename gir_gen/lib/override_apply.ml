@@ -88,7 +88,11 @@ let signal_set_version vs (s : gir_signal) =
   { s with version = Some vs.vs_version; version_namespace = vs.vs_namespace }
 
 let field_set_version vs (f : gir_record_field) =
-  { f with field_version = Some vs.vs_version }
+  {
+    f with
+    field_version = Some vs.vs_version;
+    field_version_namespace = vs.vs_namespace;
+  }
 
 let function_set_version vs (f : gir_function) =
   { f with version = Some vs.vs_version; version_namespace = vs.vs_namespace }
@@ -164,6 +168,14 @@ let apply_interface_components (ov : interface_override) (intf : gir_interface)
   in
   { intf with methods; properties; signals }
 
+let field_set_default ~overrides (field : gir_record_field) =
+  {
+    field with
+    field_default =
+      find_component_override ~overrides ~name:field.field_name
+      |> Fun.flip Option.bind (fun (c : component_override) -> c.default);
+  }
+
 let apply_record_components (ov : record_override) (rec_ : gir_record) :
     gir_record =
   let fields =
@@ -171,6 +183,7 @@ let apply_record_components (ov : record_override) (rec_ : gir_record) :
       ~get_name:(fun (f : gir_record_field) -> f.field_name)
       ~set_version:field_set_version ~set_os:field_set_os ~overrides:ov.fields
       rec_.fields
+    |> List.map (field_set_default ~overrides:ov.fields)
   in
   let constructors =
     apply_components_by_name

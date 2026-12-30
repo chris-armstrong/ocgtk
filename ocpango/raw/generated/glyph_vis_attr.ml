@@ -13,6 +13,9 @@
 
     Layer 2 code can use {!Ocpango.Glyph_vis_attr}, with the same [t]. *)
 
-type t = [ `pango_glyph_vis_attr ] Gobject.record
+type t = { is_cluster_start : bool; is_color : bool }
+
+let make ~is_cluster_start ?(is_color = false) () =
+  { is_cluster_start; is_color }
 
 (* Methods *)

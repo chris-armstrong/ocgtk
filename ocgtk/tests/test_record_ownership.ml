@@ -9,8 +9,9 @@
 open Alcotest
 open Ocgtk
 module Rect = Ocgraphene.Raw.Rect
-module Quad = Ocgraphene.Raw.Quad
+module Vec2 = Ocgraphene.Raw.Vec2
 module Point = Ocgraphene.Raw.Point
+module Size = Ocgraphene.Raw.Size
 module Transform = Ocgsk.Raw.Transform
 module Layout = Ocpango.Raw.Layout
 module Layout_line = Ocpango.Raw.Layout_line
@@ -24,7 +25,7 @@ let run_finalisers () =
   Gc.full_major ();
   (* Reuse freed blocks, so that a stale pointer reads something else. *)
   for _ = 1 to 200 do
-    ignore (Sys.opaque_identity (Point.init (Point.alloc ()) 77.0 77.0))
+    ignore (Sys.opaque_identity (Vec2.init 77.0 77.0))
   done
 
 (* Runs [f] many times, with the finalisers of each batch run in between. *)
@@ -36,13 +37,10 @@ let stress f =
     run_finalisers ()
   done
 
-let point x y = Point.init (Point.alloc ()) x y
+let point x y = Point.make ~x ~y
 
 let rect x y width height =
-  let right = x +. width and bottom = y +. height in
-  Quad.init (Quad.alloc ()) (point x y) (point right y) (point right bottom)
-    (point x bottom)
-  |> Quad.bounds
+  Rect.make ~origin:(point x y) ~size:(Size.make ~width ~height)
 
 let same_point =
   testable (fun ppf _ -> Format.pp_print_string ppf "point") Point.equal
@@ -65,8 +63,7 @@ let test_out_record_array_elements_are_separate () =
   let vertices = Rect.get_vertices rect in
   run_finalisers ();
   check int "four corners" 4 (Array.length vertices);
-  check (float 1e-6) "x of the third corner" 4.0
-    (Ocgraphene.Raw.Vec2.get_x vertices.(2));
+  check (float 1e-6) "x of the third corner" 4.0 (Vec2.get_x vertices.(2));
   stress (fun () -> Rect.get_vertices rect)
 
 let test_widget_colour_is_copied () =
@@ -193,8 +190,16 @@ let test_constructor_does_not_leak =
   check_bounded ~count (fun () -> Raw.Border.new_ ())
 
 let test_returned_record_does_not_leak () =
+  let vector = Vec2.init 3.0 4.0 in
+  check_bounded ~count (fun () -> Vec2.normalize vector) ()
+
+let test_returned_value_record_does_not_leak () =
   let rect = rect 0.0 0.0 10.0 20.0 in
   check_bounded ~count (fun () -> Rect.get_center rect) ()
+
+let test_gvalue_of_value_record_does_not_leak () =
+  let point = point 1.0 2.0 in
+  check_bounded ~count (fun () -> Point.of_value (Point.to_value point)) ()
 
 let test_consuming_call_does_not_leak () =
   let base = Transform.new_ () in
@@ -230,6 +235,9 @@ let () =
         [
           case "constructor" test_constructor_does_not_leak;
           case "returned record" test_returned_record_does_not_leak;
+          case "returned value record" test_returned_value_record_does_not_leak;
+          case "GValue of a value record"
+            test_gvalue_of_value_record_does_not_leak;
           case "consuming call" test_consuming_call_does_not_leak;
         ] );
     ]

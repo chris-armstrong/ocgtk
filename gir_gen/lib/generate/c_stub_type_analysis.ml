@@ -12,6 +12,7 @@ module Type_analysis = struct
     has_pointer : bool;
     pointer_like : bool;
     record_info : (gir_record * bool * bool) option;
+    is_value_record : bool;
     class_info : gir_class option;
     is_enum : bool;
     is_bitfield : bool;
@@ -107,6 +108,10 @@ module Type_analysis = struct
     let record_info =
       Type_mappings.lookup_record ~records:ctx.records ~lookup_str:gir_type.name
     in
+    let is_value_record =
+      Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type
+      |> Option.exists Record_ownership.is_value_mapping
+    in
     let class_info =
       Type_mappings.lookup_class ~classes:ctx.classes ~lookup_str:gir_type.name
     in
@@ -132,6 +137,7 @@ module Type_analysis = struct
       has_pointer;
       pointer_like;
       record_info;
+      is_value_record;
       class_info;
       is_enum;
       is_bitfield;

@@ -5,6 +5,8 @@
 
     Layer 2 code can use {!Ocgsk.Color_stop}, with the same [t]. *)
 
-type t = [ `gsk_color_stop ] Gobject.record
+type t = { offset : float; color : Ocgdk_raw.Rgb_a.t }
+
+let make ~offset ~color = { offset; color }
 
 (* Methods *)

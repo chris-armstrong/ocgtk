@@ -15,6 +15,10 @@ type component_override = {
   component_name : string;
   action : override_action option;
   os : Os_filter.t option;
+  default : string option;
+      (** [(default v)], on record fields only: what the field reads as when the
+          installed library lacks it, and what [make] uses when the caller
+          leaves it out. *)
 }
 [@@deriving sexp, eq]
 

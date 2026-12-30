@@ -187,9 +187,9 @@ guint out2;
 gboolean result = gdk_event_get_axes(GdkEvent_val(self), &out1, &out2);
     int out1_length = out2;
     CAMLlocal1(ml_out1);
-    ml_out1 = caml_alloc(out1_length, 0);
+    ml_out1 = caml_alloc_float_array(out1_length);
     for (int i = 0; i < out1_length; i++) {
-      Store_field(ml_out1, i, caml_copy_double(out1[i]));
+      Store_double_array_field(ml_out1, i, out1[i]);
     }
 
 CAMLlocal1(ret);

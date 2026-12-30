@@ -119,7 +119,8 @@ value PangoAttribute_adopt_to_ml(const PangoAttribute *ptr);
 value PangoAttribute_copy_to_ml(const PangoAttribute *ptr);
 PangoAttribute *PangoAttribute_copy_from_ml(value val);
 
-#define PangoColor_val(val) ((PangoColor*)ml_gir_record_ptr_val((val), "PangoColor"))
+PangoColor *PangoColor_from_ml(value val, PangoColor *out);
+#define PangoColor_val(val) PangoColor_from_ml((val), &(PangoColor){0})
 value PangoColor_adopt_to_ml(const PangoColor *ptr);
 value PangoColor_copy_to_ml(const PangoColor *ptr);
 PangoColor *PangoColor_copy_from_ml(value val);
@@ -134,12 +135,14 @@ value PangoFontMetrics_adopt_to_ml(const PangoFontMetrics *ptr);
 value PangoFontMetrics_copy_to_ml(const PangoFontMetrics *ptr);
 PangoFontMetrics *PangoFontMetrics_copy_from_ml(value val);
 
-#define PangoGlyphGeometry_val(val) ((PangoGlyphGeometry*)ml_gir_record_ptr_val((val), "PangoGlyphGeometry"))
+PangoGlyphGeometry *PangoGlyphGeometry_from_ml(value val, PangoGlyphGeometry *out);
+#define PangoGlyphGeometry_val(val) PangoGlyphGeometry_from_ml((val), &(PangoGlyphGeometry){0})
 value PangoGlyphGeometry_adopt_to_ml(const PangoGlyphGeometry *ptr);
 value PangoGlyphGeometry_copy_to_ml(const PangoGlyphGeometry *ptr);
 PangoGlyphGeometry *PangoGlyphGeometry_copy_from_ml(value val);
 
-#define PangoGlyphInfo_val(val) ((PangoGlyphInfo*)ml_gir_record_ptr_val((val), "PangoGlyphInfo"))
+PangoGlyphInfo *PangoGlyphInfo_from_ml(value val, PangoGlyphInfo *out);
+#define PangoGlyphInfo_val(val) PangoGlyphInfo_from_ml((val), &(PangoGlyphInfo){0})
 value PangoGlyphInfo_adopt_to_ml(const PangoGlyphInfo *ptr);
 value PangoGlyphInfo_copy_to_ml(const PangoGlyphInfo *ptr);
 PangoGlyphInfo *PangoGlyphInfo_copy_from_ml(value val);
@@ -161,7 +164,8 @@ value PangoGlyphString_adopt_to_ml(const PangoGlyphString *ptr);
 value PangoGlyphString_copy_to_ml(const PangoGlyphString *ptr);
 PangoGlyphString *PangoGlyphString_copy_from_ml(value val);
 
-#define PangoGlyphVisAttr_val(val) ((PangoGlyphVisAttr*)ml_gir_record_ptr_val((val), "PangoGlyphVisAttr"))
+PangoGlyphVisAttr *PangoGlyphVisAttr_from_ml(value val, PangoGlyphVisAttr *out);
+#define PangoGlyphVisAttr_val(val) PangoGlyphVisAttr_from_ml((val), &(PangoGlyphVisAttr){0})
 value PangoGlyphVisAttr_adopt_to_ml(const PangoGlyphVisAttr *ptr);
 value PangoGlyphVisAttr_copy_to_ml(const PangoGlyphVisAttr *ptr);
 PangoGlyphVisAttr *PangoGlyphVisAttr_copy_from_ml(value val);
@@ -186,19 +190,22 @@ value PangoLayoutLine_adopt_to_ml(const PangoLayoutLine *ptr);
 value PangoLayoutLine_copy_to_ml(const PangoLayoutLine *ptr);
 PangoLayoutLine *PangoLayoutLine_copy_from_ml(value val);
 
-#define PangoLogAttr_val(val) ((PangoLogAttr*)ml_gir_record_ptr_val((val), "PangoLogAttr"))
+PangoLogAttr *PangoLogAttr_from_ml(value val, PangoLogAttr *out);
+#define PangoLogAttr_val(val) PangoLogAttr_from_ml((val), &(PangoLogAttr){0})
 value PangoLogAttr_adopt_to_ml(const PangoLogAttr *ptr);
 value PangoLogAttr_copy_to_ml(const PangoLogAttr *ptr);
 PangoLogAttr *PangoLogAttr_copy_from_ml(value val);
 
 #if PANGO_VERSION_CHECK(1,6,0)
-#define PangoMatrix_val(val) ((PangoMatrix*)ml_gir_record_ptr_val((val), "PangoMatrix"))
+PangoMatrix *PangoMatrix_from_ml(value val, PangoMatrix *out);
+#define PangoMatrix_val(val) PangoMatrix_from_ml((val), &(PangoMatrix){0})
 value PangoMatrix_adopt_to_ml(const PangoMatrix *ptr);
 value PangoMatrix_copy_to_ml(const PangoMatrix *ptr);
 PangoMatrix *PangoMatrix_copy_from_ml(value val);
 #endif
 
-#define PangoRectangle_val(val) ((PangoRectangle*)ml_gir_record_ptr_val((val), "PangoRectangle"))
+PangoRectangle *PangoRectangle_from_ml(value val, PangoRectangle *out);
+#define PangoRectangle_val(val) PangoRectangle_from_ml((val), &(PangoRectangle){0})
 value PangoRectangle_adopt_to_ml(const PangoRectangle *ptr);
 value PangoRectangle_copy_to_ml(const PangoRectangle *ptr);
 PangoRectangle *PangoRectangle_copy_from_ml(value val);

@@ -17,6 +17,7 @@ type wrapped_function = {
   results : value list;
       (** The return value, unless it is [unit], then the out parameters. *)
   throws : bool;
+  optional : bool;  (** The results are in an [option]. *)
 }
 
 let has_objects { objects; _ } = Option.is_some objects
@@ -45,26 +46,36 @@ let named_param ~ctx ~class_name (param : gir_param) =
   ( Utils.ocaml_parameter_name param.param_name,
     param_value ~ctx ~class_name param )
 
+let self_value = { ocaml_type = "t"; objects = None }
+
 let of_method ~ctx ~class_name ~c_type (meth : gir_method) =
   let params, out_params =
     List.partition meth.parameters ~f:(fun (param : gir_param) ->
         Gir_type_pred.Gir_direction.is_in param.direction)
   in
+  let is_filled = Method_instance.is_filled meth in
   let return_value =
-    if Utils.is_void_return_type meth.return_type then []
+    if is_filled || Utils.is_void_return_type meth.return_type then []
     else
       [
         value ~ctx ~class_name ~nullable:meth.return_type.nullable
           meth.return_type;
       ]
   in
+  let changed_record =
+    match meth.instance_role with
+    | Instance_in -> []
+    | Instance_updated | Instance_filled -> [ self_value ]
+  in
   {
     name = Utils.ocaml_function_name ~class_name ~c_type meth.method_name;
-    has_self = true;
+    has_self = not is_filled;
     params = List.map params ~f:(named_param ~ctx ~class_name);
     results =
-      return_value @ List.map out_params ~f:(param_value ~ctx ~class_name);
+      return_value @ changed_record
+      @ List.map out_params ~f:(param_value ~ctx ~class_name);
     throws = meth.throws;
+    optional = Method_instance.is_optional meth;
   }
 
 let of_constructor ~ctx ~class_name (ctor : gir_constructor) =
@@ -72,18 +83,20 @@ let of_constructor ~ctx ~class_name (ctor : gir_constructor) =
     name = Utils.ocaml_constructor_name ~class_name ctor;
     has_self = false;
     params = List.map ctor.ctor_parameters ~f:(named_param ~ctx ~class_name);
-    results = [ { ocaml_type = "t"; objects = None } ];
+    results = [ self_value ];
     throws = ctor.throws;
+    optional = false;
   }
 
 let is_wrapped { params; results; _ } =
   List.exists params ~f:(fun (_, value) -> has_objects value)
   || List.exists results ~f:has_objects
 
-let signature { name; has_self; params; results; throws } =
+let signature { name; has_self; params; results; throws; optional } =
   let result =
     List.map results ~f:(fun v -> v.ocaml_type)
     |> Layer1_helpers.combine_return_and_out_types "unit"
+    |> (fun result -> if optional then Fmt.str "(%s) option" result else result)
     |> Layer1_helpers.result_type ~throws
   in
   Fmt.str "val %s : %s\n" name
@@ -93,9 +106,10 @@ let signature { name; has_self; params; results; throws } =
        @ [ result ]))
 
 (* The layer 1 call [call], with the objects in its results converted *)
-let results_to_layer2 ~throws results call =
+let results_to_layer2 ~throws ~optional results call =
   match results with
-  | [ { objects = Some value; _ } ] -> Resolution.to_layer2 ~throws value call
+  | [ { objects = Some value; _ } ] when not optional ->
+      Resolution.to_layer2 ~throws value call
   | _ when not (List.exists results ~f:has_objects) -> call
   | _ ->
       let names = List.mapi results ~f:(fun i _ -> Fmt.str "r%d" i) in
@@ -104,12 +118,15 @@ let results_to_layer2 ~throws results call =
             Resolution.to_layer2 ~throws:false value name)
       in
       Fmt.str "%s(fun (%s) -> (%s)) (%s)"
-        (if throws then "Result.map " else "")
+        (if throws then "Result.map "
+         else if optional then "Option.map "
+         else "")
         (String.concat ~sep:", " names)
         (String.concat ~sep:", " (List.map2 names results ~f:convert))
         call
 
-let definition ~layer1_module { name; has_self; params; results; throws } =
+let definition ~layer1_module
+    { name; has_self; params; results; throws; optional } =
   let self = if has_self then [ "self" ] else [] in
   let parameter (name, { ocaml_type; objects }) =
     if Option.is_some objects then Fmt.str "(%s : %s)" name ocaml_type else name
@@ -124,7 +141,7 @@ let definition ~layer1_module { name; has_self; params; results; throws } =
   in
   Fmt.str "let %s =\n  %s\n\n"
     (String.concat ~sep:" " ((name :: self) @ List.map params ~f:parameter))
-    (results_to_layer2 ~throws results call)
+    (results_to_layer2 ~throws ~optional results call)
 
 (* ========== Modules ========== *)
 
@@ -188,7 +205,12 @@ let method_declaration ~ctx ~class_name ~c_type buf ((meth : gir_method), func)
 
 let explicit_interface ~ctx buf (entity : entity) =
   let class_name = entity.name in
-  bprintf buf "type t = %s.t\n\n" (layer1_module ~ctx entity);
+  let layer1_type = layer1_module ~ctx entity ^ ".t" in
+  (match Value_record.find ~ctx ~c_type:entity.c_type with
+  | Some record ->
+      Layer1.Layer1_value_record.generate ~ctx
+        ~output_mode:Layer1_helpers.Interface ~manifest:layer1_type record buf
+  | None -> bprintf buf "type t = %s\n\n" layer1_type);
   Option.iter
     (fun _ -> Layer1.Layer1_main.generate_gtype_external ~ctx ~class_name buf)
     (entity_glib_get_type entity);

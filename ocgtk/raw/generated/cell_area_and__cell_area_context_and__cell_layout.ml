@@ -385,6 +385,19 @@ module rec Cell_area : sig
 
   (* Properties *)
 
+  val on_add_editable :
+    ?after:bool ->
+    t ->
+    callback:
+      (renderer:Cell_renderer.t ->
+      editable:Cell_editable.t ->
+      cell_area:Ocgdk_raw.Rectangle.t ->
+      path:string ->
+      unit) ->
+    Gobject.Signal.handler_id
+  (** Indicates that editing has started on [renderer] and that [editable]
+      should be added to the owning cell-layouting widget at [cell_area]. *)
+
   val on_focus_changed :
     ?after:bool ->
     t ->
@@ -787,6 +800,30 @@ end = struct
       a widget if it currently has the focus. *)
 
   (* Properties *)
+
+  let on_add_editable ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let renderer =
+            let v = Gobject.Closure.nth argv ~pos:1 in
+            Gobject.Value.get_object_exn v (Cell_renderer.gtype ())
+          in
+          let editable =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_object_exn v (Cell_editable.gtype ())
+          in
+          let cell_area =
+            let v = Gobject.Closure.nth argv ~pos:3 in
+            Ocgdk_raw.Rectangle.of_value v
+          in
+          let path =
+            let v = Gobject.Closure.nth argv ~pos:4 in
+            Gobject.Value.get_string v
+          in
+          callback ~renderer ~editable ~cell_area ~path)
+    in
+    Gobject.Signal.connect obj ~name:"add-editable" ~callback:closure
+      ~after:(Option.value after ~default:false)
 
   let on_focus_changed ?after obj ~callback =
     let closure =

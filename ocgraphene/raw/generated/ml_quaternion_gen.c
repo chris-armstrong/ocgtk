@@ -35,14 +35,6 @@ graphene_quaternion_t *graphene_quaternion_t_copy_from_ml(value val) {
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_alloc(value unit)
-{
-CAMLparam1(unit);
-
-graphene_quaternion_t *obj = graphene_quaternion_alloc();
-
-CAMLreturn(graphene_quaternion_t_adopt_to_ml(obj));
-}
 CAMLexport CAMLprim value ml_graphene_quaternion_to_vec4(value self)
 {
 CAMLparam1(self);
@@ -206,90 +198,98 @@ graphene_quaternion_invert(graphene_quaternion_t_val(self), &out1);
 CAMLreturn(graphene_quaternion_t_copy_to_ml(&out1));
 }
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_identity(value self)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_identity(value unit)
 {
-CAMLparam1(self);
+CAMLparam1(unit);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init_identity(graphene_quaternion_t_val(self));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init_identity(instance);
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_vec4(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_vec4(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init_from_vec4(graphene_quaternion_t_val(self), graphene_vec4_t_val(arg1));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init_from_vec4(instance, graphene_vec4_t_val(arg1));
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_radians(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_radians(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(arg1, arg2, arg3);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init_from_radians(graphene_quaternion_t_val(self), Double_val(arg1), Double_val(arg2), Double_val(arg3));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init_from_radians(instance, Double_val(arg1), Double_val(arg2), Double_val(arg3));
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_quaternion(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_quaternion(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init_from_quaternion(graphene_quaternion_t_val(self), graphene_quaternion_t_val(arg1));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init_from_quaternion(instance, graphene_quaternion_t_val(arg1));
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_matrix(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_matrix(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init_from_matrix(graphene_quaternion_t_val(self), graphene_matrix_t_val(arg1));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init_from_matrix(instance, graphene_matrix_t_val(arg1));
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_euler(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_euler(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init_from_euler(graphene_quaternion_t_val(self), graphene_euler_t_val(arg1));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init_from_euler(instance, graphene_euler_t_val(arg1));
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
 #else
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_euler(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_euler(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Quaternion requires Graphene >= 1.2");
 return Val_unit;
 }
 #endif
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_angles(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_angles(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(arg1, arg2, arg3);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init_from_angles(graphene_quaternion_t_val(self), Double_val(arg1), Double_val(arg2), Double_val(arg3));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init_from_angles(instance, Double_val(arg1), Double_val(arg2), Double_val(arg3));
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_angle_vec3(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_angle_vec3(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(arg1, arg2);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init_from_angle_vec3(graphene_quaternion_t_val(self), Double_val(arg1), graphene_vec3_t_val(arg2));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init_from_angle_vec3(instance, Double_val(arg1), graphene_vec3_t_val(arg2));
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_graphene_quaternion_init(value arg1, value arg2, value arg3, value arg4)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(arg1, arg2, arg3, arg4);
+graphene_quaternion_t *instance = &(graphene_quaternion_t){0};
 
-graphene_quaternion_t* result = graphene_quaternion_init(graphene_quaternion_t_val(self), Double_val(arg1), Double_val(arg2), Double_val(arg3), Double_val(arg4));
-CAMLreturn(graphene_quaternion_t_copy_to_ml(result));
+graphene_quaternion_init(instance, Double_val(arg1), Double_val(arg2), Double_val(arg3), Double_val(arg4));
+CAMLreturn(graphene_quaternion_t_copy_to_ml(instance));
 }
 
 CAMLexport CAMLprim value ml_graphene_quaternion_equal(value self, value arg1)
@@ -343,15 +343,6 @@ CAMLprim value ml_graphene_quaternion_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_alloc(value unit)
-{
-CAMLparam1(unit);
-(void)unit;
-caml_failwith("Quaternion requires Graphene >= 1.0");
-return Val_unit;
-}
-
-
 CAMLexport CAMLprim value ml_graphene_quaternion_add(value self, value arg1)
 {
 CAMLparam2(self, arg1);
@@ -382,10 +373,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_graphene_quaternion_init(value arg1, value arg2, value arg3, value arg4)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
-(void)self;
+CAMLparam4(arg1, arg2, arg3, arg4);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -395,10 +385,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_angle_vec3(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_angle_vec3(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
-(void)self;
+CAMLparam2(arg1, arg2);
 (void)arg1;
 (void)arg2;
 caml_failwith("Quaternion requires Graphene >= 1.0");
@@ -406,10 +395,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_angles(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_angles(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-(void)self;
+CAMLparam3(arg1, arg2, arg3);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -418,40 +406,36 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_euler(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_euler(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Quaternion requires Graphene >= 1.0");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_matrix(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_matrix(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Quaternion requires Graphene >= 1.0");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_quaternion(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_quaternion(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Quaternion requires Graphene >= 1.0");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_radians(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_radians(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-(void)self;
+CAMLparam3(arg1, arg2, arg3);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -460,20 +444,19 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_from_vec4(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_from_vec4(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Quaternion requires Graphene >= 1.0");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quaternion_init_identity(value self)
+CAMLexport CAMLprim value ml_graphene_quaternion_init_identity(value unit)
 {
-CAMLparam1(self);
-(void)self;
+CAMLparam1(unit);
+(void)unit;
 caml_failwith("Quaternion requires Graphene >= 1.0");
 return Val_unit;
 }

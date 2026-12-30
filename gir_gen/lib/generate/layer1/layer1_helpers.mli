@@ -26,6 +26,15 @@ val combine_return_and_out_types : string -> string list -> string
 val result_type : throws:bool -> string -> string
 (** The type of what a function returns, in a [result] when it throws. *)
 
+val method_param_types : Types.gir_method -> string list -> string list
+(** The parameter types of a method's function: [t] first, unless the function
+    makes the record. *)
+
+val method_result_type :
+  Types.gir_method -> return_type:string -> out_types:string list -> string
+(** The type of what a method's function returns, with the record that the C
+    function changed or filled in. *)
+
 val method_handles_property :
   StdLabels.String.t -> Types.gir_method list -> bool
 

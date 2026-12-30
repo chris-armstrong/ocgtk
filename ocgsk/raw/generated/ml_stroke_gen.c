@@ -102,7 +102,7 @@ CAMLparam3(self, arg1, arg2);
         arg1_length = Wosize_val(array);
         c_arg1 = (float*)g_malloc(sizeof(float) * arg1_length);
         for (int i = 0; i < arg1_length; i++) {
-          c_arg1[i] = Double_val(Field(array, i));
+          c_arg1[i] = Double_array_field(array, i);
         }
     }
 
@@ -162,9 +162,9 @@ const float* result = gsk_stroke_get_dash(GskStroke_val(self), &out1);
       ml_result_opt = Val_none;
     } else {
       int result_length = out1;
-      ml_result = caml_alloc(result_length, 0);
+      ml_result = caml_alloc_float_array(result_length);
       for (int i = 0; i < result_length; i++) {
-        Store_field(ml_result, i, caml_copy_double(result[i]));
+        Store_double_array_field(ml_result, i, result[i]);
       }
       ml_result_opt = Val_some(ml_result);
           }

@@ -10,7 +10,7 @@ or reading existing ones.
 | Kind | ops struct (extern) | identifier | Allocator | Reader |
 |------|---------------------|------------|-----------|--------|
 | GObject | `ocgtk_gobject_ops` | `"ocgtk.gobject"` | `ml_gobject_val_of_ext` | `ml_gobject_ext_of_val` (or per-class `<X>_val` macros from generated `<ns>_decls.h`) |
-| GIR record (opaque or boxed) | `ocgtk_gir_record_ops` | `"ocgtk.gir_record"` | `ml_gir_record_val_ptr` / `ml_gir_record_val_ptr_with_type` / `ml_gir_record_val_static`, normally through a per-record converter (see [Record ownership](#record-ownership)) | `ml_gir_record_ptr_val(v, "<TypeName>")` (or per-record `<X>_val` macros) |
+| GIR record (opaque or boxed, but not a [value record](#record-ownership)) | `ocgtk_gir_record_ops` | `"ocgtk.gir_record"` | `ml_gir_record_val_ptr` / `ml_gir_record_val_ptr_with_type` / `ml_gir_record_val_static`, normally through a per-record converter (see [Record ownership](#record-ownership)) | `ml_gir_record_ptr_val(v, "<TypeName>")` (or per-record `<X>_val` macros) |
 | GVariant | `ocgtk_gvariant_ops` | `"ocgtk.gvariant"` | `Val_GVariant` | `GVariant_val` |
 | GVariantType | `ocgtk_gvariant_type_ops` | `"ocgtk.gvariant_type"` | `Val_GVariantType` | `GVariantType_val` |
 | GBytes | `ocgtk_gbytes_ops` | `"ocgtk.gbytes"` | `Val_GBytes` | `GBytes_val` |
@@ -35,17 +35,31 @@ a converter for each answer:
 | `<X>_copy_from_ml(v)` | an argument or instance C takes over (`transfer-ownership="full"`) | a copy for C to free |
 
 Not every record has every converter. `gir_gen/lib/record_ownership.ml` sorts
-records into four kinds, and generates only the converters that are safe for
+records into five kinds, and generates only the converters that are safe for
 each kind:
 
-- **Boxed records** have a GType, such as `GtkTreePath`.
+- **Value records** hold only plain data (see below) and have no private field,
+  such as `GdkRGBA`. They are OCaml records, not custom blocks.
+  - Converters: `<X>_copy_to_ml`, `<X>_adopt_to_ml`, `<X>_from_ml`,
+    `<X>_copy_from_ml` and `<X>_val`.
+  - `<X>_copy_to_ml` builds the OCaml record, and `<X>_adopt_to_ml` also frees
+    the struct. `<X>_from_ml(v, out)` fills in the struct `out`. It raises
+    `Invalid_argument` for a number that doesn't fit its field.
+  - `<X>_val(v)` points to a struct in the block of C code that calls it. The
+    pointer is invalid after that block, so never store it. To keep the struct
+    from inside a loop, copy it (`array[i] = *<X>_val(v)`).
+  - An OCaml record with only `float` fields is a block of unboxed doubles, so
+    its converters use `Double_flat_field`. The same goes for a `float array`,
+    with `Double_array_field`.
+- **Boxed records** are other records with a GType, such as `GtkTreePath`.
   - Converters: `<X>_adopt_to_ml`, `<X>_copy_to_ml`, `<X>_copy_from_ml` and
     `<X>_val`.
   - Copies are made with `g_boxed_copy`, and the finaliser calls
     `g_boxed_free`. For a reference-counted record, such as `PangoAttrList`,
     the copy is a new reference to the same record.
 - **Plain data records** have no GType, and their fields are only numbers,
-  enums and other plain data records, such as `PangoRectangle`.
+  enums, and fixed-size arrays or structs of these. They have a private field,
+  or they would be value records.
   - Converters: `<X>_adopt_to_ml`, `<X>_copy_to_ml`, `<X>_copy_from_ml` and
     `<X>_val`.
   - Copies duplicate the bytes of the struct, and the finaliser calls `g_free`.
