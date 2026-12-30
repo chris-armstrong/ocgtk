@@ -48,7 +48,7 @@ let generate_method_decl ~ctx ~class_name ~c_type ~c_symbol_prefix ~buf
     Utils.ocaml_function_name ~class_name ~c_type ?c_symbol_prefix
       meth.method_name
   in
-  let param_count = Method_instance.c_param_count meth in
+  let param_count = List.length (Method_instance.c_param_names meth) in
   let doc = Entity_doc.method_ ~refs:(Doc_resolve.env_of_ctx ctx) meth in
   bprintf buf "%s" (Doc_emit.before_item doc);
 

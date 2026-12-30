@@ -332,6 +332,10 @@ let make_gir_namespace ?(namespace_name = "Test") ?(namespace_version = "1.0")
 let make_gir_include ?(include_name = "GObject") ?(include_version = "2.0") () =
   { include_name; include_version }
 
+let pointer_to ?nullable ?transfer_ownership (record : gir_record) =
+  make_gir_type ~name:record.record_name ~c_type:(record.c_type ^ "*") ?nullable
+    ?transfer_ownership ()
+
 let make_gir_repository ?(repository_includes = [])
     ?(repository_c_includes = []) ?(repository_packages = []) () =
   {

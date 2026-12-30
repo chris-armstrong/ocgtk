@@ -49,6 +49,7 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `generate/layer1/layer1_main.ml` | OCaml interface generation (Layer 1) |
 | `generate/class_gen.ml` | High-level wrapper orchestration (Layer 2) |
 | `generate/value_record.ml` | The fields of a plain data record, as OCaml and C types |
+| `generate/c_float_array.ml` | C access to the elements of an OCaml array, unboxed for floats |
 | `generate/c_stub_value_record.ml` | C converters and `GValue` stubs of a plain data record |
 | `generate/layer1/layer1_value_record.ml` | OCaml type, `make` and `GValue` functions of a plain data record |
 | `generate/layer2_record.ml` | Record modules (Layer 2) |

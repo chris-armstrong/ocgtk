@@ -867,6 +867,15 @@ static value emission_of_args(value args)
     return Field(args, Wosize_val(args) - 1);
 }
 
+/* The index [pos] of a parameter in the args array */
+static int arg_index(value args, value pos, const char *error)
+{
+    int index = Int_val(pos);
+    if (index < 0 || index >= (int)Wosize_val(args) - 1)
+        caml_invalid_argument(error);
+    return index;
+}
+
 static void ml_closure_marshal(GClosure *closure,
                                  GValue *return_value,
                                  guint n_params,
@@ -980,11 +989,8 @@ CAMLprim value ml_g_closure_get_arg(value argv_val, value pos)
 {
     CAMLparam2(argv_val, pos);
     value args_val = Field(argv_val, 2);
-    int index = Int_val(pos);
-    int nargs = Wosize_val(args_val) - 1;
-
-    if (index < 0 || index >= nargs)
-        caml_invalid_argument("closure_get_arg: index out of bounds");
+    int index =
+        arg_index(args_val, pos, "closure_get_arg: index out of bounds");
 
     CAMLreturn(Field(args_val, index));
 }
@@ -992,11 +998,10 @@ CAMLprim value ml_g_closure_get_arg(value argv_val, value pos)
 CAMLexport void *ml_closure_boxed_arg(value argv, value pos, GType type)
 {
     value args = Field(argv, 2);
-    int index = Int_val(pos);
+    int index =
+        arg_index(args, pos, "closure argument: index out of bounds");
     const GValue *param_values = Emission_val(emission_of_args(args))->param_values;
 
-    if (index < 0 || index >= (int)Wosize_val(args) - 1)
-        caml_invalid_argument("closure argument: index out of bounds");
     if (param_values == NULL)
         caml_failwith("closure argument: the signal handler has returned");
     void *boxed = (void *)boxed_ptr_of_type(&param_values[index], type);
@@ -1022,11 +1027,8 @@ CAMLprim value ml_g_closure_get_arg_type(value argv_val, value pos)
 {
     CAMLparam2(argv_val, pos);
     value args_val = Field(argv_val, 2);
-    int index = Int_val(pos);
-    int nargs = Wosize_val(args_val) - 1;
-
-    if (index < 0 || index >= nargs)
-        caml_invalid_argument("closure_get_arg_type: index out of bounds");
+    int index =
+        arg_index(args_val, pos, "closure_get_arg_type: index out of bounds");
 
     GValue *gv = GValue_val(Field(args_val, index));
     CAMLreturn(Val_long(G_VALUE_TYPE(gv)));

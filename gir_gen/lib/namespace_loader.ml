@@ -58,11 +58,7 @@ let load_reference_files reference_files =
 (* A boxed GValue can hold NULL and the GIR does not say which properties do, so
    a property that has a value record is an [option]. *)
 let set_nullable ~ctx (prop : gir_property) =
-  let is_value_record =
-    Type_mappings.find_type_mapping_for_gir_type ~ctx prop.prop_type
-    |> Option.fold ~none:false ~some:Record_ownership.is_value_mapping
-  in
-  if is_value_record then
+  if Type_mappings.is_value_record_type ~ctx prop.prop_type then
     { prop with prop_type = { prop.prop_type with nullable = true } }
   else prop
 

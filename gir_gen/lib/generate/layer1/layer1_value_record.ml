@@ -3,12 +3,10 @@ open Gen_buffer
 open Types
 
 let missing_field_note ~ctx (field : Value_record.field) =
-  match (field.gir.field_version, Value_record.default field) with
-  | Some version, Some { ml; _ } ->
-      let namespace =
-        Option.value field.gir.field_version_namespace
-          ~default:ctx.namespace.namespace_name
-      in
+  match
+    (Value_record.required_version ~ctx field, Value_record.default field)
+  with
+  | Some (namespace, version), Some { ml; _ } ->
       Some
         (Fmt.str
            "Needs %s %s. With an older library it reads as [%s], and a value \
@@ -86,8 +84,7 @@ let gvalue_functions =
 let gvalue_externals ~ctx (record : gir_record) buf =
   List.iter gvalue_functions ~f:(fun (name, signature, doc) ->
       bprintf buf "external %s : %s = %S\n(** %s *)\n\n" name signature
-        (C_stub_value_record.gvalue_stub_name ~ctx
-           ~record_name:record.record_name name)
+        (C_stub_value_record.gvalue_stub_name ~ctx record name)
         doc)
 
 let generate ~ctx ~output_mode ?manifest (record : gir_record) buf =

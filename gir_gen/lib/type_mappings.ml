@@ -866,6 +866,11 @@ and handle_array_type ~ctx (gir_type : Types.gir_type) =
     (build_container_mapping ~element_mapping:elem_mapping
        ~container_suffix:" array" ~c_type ~marker:"ARRAY_INLINE")
 
+let is_value_record_type ~ctx gir_type =
+  find_type_mapping_for_gir_type ~ctx gir_type
+  |> Option.exists (fun mapping ->
+      Record_ownership.is_value mapping.transfer_strategy)
+
 let simplify_self_reference ~class_name ~ocaml_type =
   let current_module = Utils.module_name_of_class class_name in
   let self_type = current_module ^ ".t" in

@@ -34,11 +34,6 @@ let ctx =
       [ boxed_record; plain_data_record; pointer_record; c_owned_record ];
   }
 
-let pointer_to ?nullable ?(transfer_ownership = TransferNone)
-    (record : gir_record) =
-  make_gir_type ~name:record.record_name ~c_type:(record.c_type ^ "*") ?nullable
-    ~transfer_ownership ()
-
 let method_of ?(return_type = void_type) ?parameters ?instance_transfer () =
   make_gir_method ~method_name:"act" ~c_identifier:"gtk_boxed_act" ~return_type
     ?parameters ?instance_transfer ()

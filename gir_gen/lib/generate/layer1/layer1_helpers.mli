@@ -23,8 +23,9 @@ val combine_return_and_out_types : string -> string list -> string
 (** The type of a function that returns the first type and has out parameters of
     the others; a ["unit"] return is left out when there are any. *)
 
-val result_type : throws:bool -> string -> string
-(** The type of what a function returns, in a [result] when it throws. *)
+val result_type : ?optional:bool -> throws:bool -> string -> string
+(** The type of what a function returns: in an [option] when [optional], and in
+    a [result] when it throws. *)
 
 val method_param_types : Types.gir_method -> string list -> string list
 (** The parameter types of a method's function: [t] first, unless the function

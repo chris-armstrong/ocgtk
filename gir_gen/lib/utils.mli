@@ -37,6 +37,10 @@ val ml_constructor_name :
 
 val ml_method_name : class_name:'a -> Types.gir_method -> string
 
+val ml_type_function_name :
+  namespace_name:string -> class_name:string -> string -> string
+(** The C name of a stub about the type itself, such as ["get_type"]. *)
+
 val ml_property_name :
   ctx:Types.generation_context ->
   class_name:string ->

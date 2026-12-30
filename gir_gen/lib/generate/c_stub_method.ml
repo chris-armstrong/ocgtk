@@ -321,17 +321,10 @@ let handle_void_return ~c_name ~args ~out_array_conv_code ~out_conversions
    FALSE when it could not: [None], or [Some] of what it filled in. *)
 let handle_optional_return ~c_name ~args ~out_array_conv_code ~out_conversions
     ~out_array_cleanup_list =
-  let stores =
-    match out_conversions with
-    | [ single ] -> [ Fmt.str "ret = %s;" single ]
-    | _ ->
-        Fmt.str "ret = caml_alloc(%d, 0);" (List.length out_conversions)
-        :: List.mapi out_conversions ~f:(fun i expr ->
-            Fmt.str "Store_field(ret, %d, %s);" i expr)
-  in
   ( Fmt.str "gboolean result = %s(%s);\n%s" c_name args out_array_conv_code,
     String.concat ~sep:"\n    "
-      (("CAMLlocal1(ret);" :: "if (!result) CAMLreturn(Val_none);" :: stores)
+      ("CAMLlocal1(ret);" :: "if (!result) CAMLreturn(Val_none);"
+       :: C_stub_helpers.store_results out_conversions
       @ [ "CAMLreturn(Val_some(ret));" ]),
     out_array_cleanup_list )
 
@@ -434,10 +427,9 @@ let handle_list_return ~ctx ~(meth : gir_method) ~c_name ~args
          c:type says const GList*.  Val_GList_with uses g_list_last and the
          cleanup uses g_list_free, neither of which accept const GList*. *)
       let c_call_base =
-        match meth.return_type.c_type with
-        | Some ct when CCString.prefix ~pre:"const " ct ->
-            Fmt.str "GList* c_result = (GList*)%s(%s);" c_name args
-        | _ -> Fmt.str "GList* c_result = %s(%s);" c_name args
+        if Gir_type_pred.is_pointer_to_const meth.return_type then
+          Fmt.str "GList* c_result = (GList*)%s(%s);" c_name args
+        else Fmt.str "GList* c_result = %s(%s);" c_name args
       in
       let c_call =
         if String.length out_array_conv_code > 0 then
@@ -694,8 +686,8 @@ let instance_code ~ctx ~c_type (meth : gir_method) =
 let generate_c_method ~ctx ~c_type (meth : gir_method) class_name =
   let c_name = meth.c_identifier in
   let ml_name = Utils.ml_method_name ~class_name meth in
-  let param_count = Method_instance.c_param_count meth in
   let params, param_names = C_stub_helpers.make_method_params meth in
+  let param_count = List.length params in
 
   let instance = instance_code ~ctx ~c_type meth in
 

@@ -164,15 +164,6 @@ val emit_fallback_property_setter_stub :
   Types.gir_property ->
   string
 
-val emit_fallback_record_method_stub :
-  ctx:Types.generation_context ->
-  c_type:string ->
-  class_name:string ->
-  ml_name:string ->
-  version:Version_guard.version ->
-  Types.gir_method ->
-  string
-
 val emit_fallback_get_type_stub :
   ctx:Types.generation_context ->
   class_name:string ->

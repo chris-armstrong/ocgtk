@@ -264,6 +264,13 @@ val make_gir_include :
   unit ->
   Gir_gen_lib.Types.gir_include
 
+val pointer_to :
+  ?nullable:bool ->
+  ?transfer_ownership:Gir_gen_lib.Types.transfer_ownership ->
+  Gir_gen_lib.Types.gir_record ->
+  Gir_gen_lib.Types.gir_type
+(** The type of a pointer to a record. *)
+
 val make_gir_repository :
   ?repository_includes:Gir_gen_lib.Types.gir_include list ->
   ?repository_c_includes:string list ->

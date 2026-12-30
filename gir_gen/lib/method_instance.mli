@@ -17,5 +17,6 @@ val is_filled : Types.gir_method -> bool
 val is_optional : Types.gir_method -> bool
 (** The function returns [None] when the C function returns [FALSE]. *)
 
-val c_param_count : Types.gir_method -> int
-(** How many arguments the function takes, counting a [unit] one. *)
+val c_param_names : Types.gir_method -> string list
+(** The names of the parameters of the method's C stub, never empty: [self],
+    unless the function makes the record, then the in-parameters. *)

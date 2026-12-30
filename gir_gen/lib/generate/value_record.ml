@@ -56,6 +56,14 @@ let field ~ctx (gir : gir_record_field) =
 
 let fields ~ctx (record : gir_record) = List.map record.fields ~f:(field ~ctx)
 
+let required_version ~ctx field =
+  Option.map
+    (fun version ->
+      ( Option.value field.gir.field_version_namespace
+          ~default:ctx.namespace.namespace_name,
+        version ))
+    field.gir.field_version
+
 let is_flat =
   List.for_all ~f:(fun field -> String.equal field.ocaml_type "float")
 

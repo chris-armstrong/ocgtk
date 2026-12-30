@@ -247,9 +247,7 @@ let from_gobject_stub_name ~namespace_name ~class_name =
 
 (** C name of the get_type wrapper stub for [class_name] in [namespace_name]. *)
 let get_type_stub_name ~namespace_name ~class_name =
-  Fmt.str "ml_%s_%s_get_type"
-    (Gir_gen_lib.Utils.to_snake_case namespace_name)
-    (Gir_gen_lib.Utils.to_snake_case class_name)
+  Gir_gen_lib.Utils.ml_type_function_name ~namespace_name ~class_name "get_type"
 
 (** Derives the GType macro name from a [glib:get-type] function name. *)
 let gtype_macro_from_get_type get_type_fn =

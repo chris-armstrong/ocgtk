@@ -36,11 +36,15 @@ val strategy :
 val strategy_of_record :
   ctx:Types.generation_context -> Types.gir_record -> Types.transfer_strategy
 
-val is_value_mapping : Types.type_mapping -> bool
+val is_value : Types.transfer_strategy -> bool
 (** Whether the type is a value record. *)
 
 val can_copy : Types.transfer_strategy -> bool
 (** Whether the record has [_copy_to_ml] and [_copy_from_ml] converters. *)
+
+val copy_expr : get_type_func:string option -> c_type:string -> string -> string
+(** [copy_expr ~get_type_func ~c_type pointer] is the C expression for a heap
+    copy of a record that {!can_copy}. *)
 
 val adopt_to_ml : string -> string
 (** [adopt_to_ml c_type] is the name of the converter. Likewise the others. *)

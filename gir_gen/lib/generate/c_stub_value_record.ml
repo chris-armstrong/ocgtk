@@ -14,7 +14,7 @@ let display_name ~ctx (record : gir_record) =
   Fmt.str "%s.%s" ctx.namespace.namespace_name record.record_name
 
 let is_float = function
-  | Scalar { mapping; _ } -> String.equal mapping.ocaml_type "float"
+  | Scalar { mapping; _ } -> C_float_array.is_float mapping
   | Flag | Nested _ -> false
 
 (* ========== C to OCaml ========== *)
@@ -27,33 +27,21 @@ let element_to_ml element expr =
   | Nested mapping -> Fmt.str "%s(&%s)" mapping.c_to_ml expr
 
 let store_array ~size element expr =
-  let alloc, store =
-    if is_float element then
-      ( Fmt.str "caml_alloc_float_array(%d)" size,
-        Fmt.str "Store_double_array_field(item, i, %s[i]);" expr )
-    else
-      ( Fmt.str "caml_alloc(%d, 0)" size,
-        Fmt.str "Store_field(item, i, %s);"
-          (element_to_ml element (expr ^ "[i]")) )
-  in
-  Fmt.str "  item = %s;\n  for (int i = 0; i < %d; i++) %s\n" alloc size store
+  let is_float = is_float element in
+  let item = expr ^ "[i]" in
+  Fmt.str "  item = %s;\n  for (int i = 0; i < %d; i++) %s\n"
+    (C_float_array.alloc ~is_float (string_of_int size))
+    size
+    (C_float_array.store ~is_float "item"
+       (if is_float then item else element_to_ml element item))
 
 (* Emits [present], or [missing] when the library is older than the field *)
 let with_field_guard ~ctx ~buf ?missing (field : field) present =
-  match field.gir.field_version with
+  match Value_record.required_version ~ctx field with
   | None -> Buffer.add_string buf present
-  | Some version ->
-      let namespace =
-        Option.value field.gir.field_version_namespace
-          ~default:ctx.namespace.namespace_name
-      in
-      let guard =
-        Result.bind
-          (Version_guard.parse_version version)
-          (Version_guard.emit_c_guard namespace ~is_opening:true)
-        |> Result.fold ~ok:Fun.id ~error:failwith
-      in
-      bprintf buf "%s\n%s" guard present;
+  | Some (namespace, version) ->
+      C_stub_helpers.emit_version_guard_open buf ~namespace version;
+      Buffer.add_string buf present;
       Option.iter (bprintf buf "#else\n%s") missing;
       Buffer.add_string buf "#endif\n"
 
@@ -123,8 +111,9 @@ let read_field ~record_label ~is_flat index (field : field) =
         (Fmt.str "    .%s = %s,\n" name (element_from_ml ~label element source))
   | Fixed_array { size; element } ->
       let item =
-        if is_float element then Fmt.str "Double_array_field(%s, i)" source
-        else element_from_ml ~label element (Fmt.str "Field(%s, i)" source)
+        C_float_array.get ~is_float:(is_float element)
+          ~convert:(element_from_ml ~label element)
+          source
       in
       `Statement
         (Fmt.str
@@ -163,14 +152,10 @@ let emit_converters ~ctx ~buf (record : gir_record) =
   let fields = Value_record.fields ~ctx record in
   emit_copy_to_ml ~ctx ~buf record fields;
   emit_from_ml ~ctx ~buf record fields;
-  let free, copy =
+  let free =
     match record.glib_get_type with
-    | Some get_type ->
-        ( Fmt.str "g_boxed_free(%s(), (gpointer)ptr)" get_type,
-          Fmt.str "g_boxed_copy(%s(), %s_val(val))" get_type c_type )
-    | None ->
-        ( "g_free((gpointer)ptr)",
-          Fmt.str "ml_gir_record_dup(%s_val(val), sizeof(%s))" c_type c_type )
+    | Some get_type -> Fmt.str "g_boxed_free(%s(), (gpointer)ptr)" get_type
+    | None -> "g_free((gpointer)ptr)"
   in
   bprintf buf
     "value %s(const %s *ptr) {\n\
@@ -181,18 +166,13 @@ let emit_converters ~ctx ~buf (record : gir_record) =
     (Record_ownership.adopt_to_ml c_type)
     c_type
     (Record_ownership.copy_to_ml c_type)
-    free;
-  bprintf buf "%s *%s(value val) {\n  return %s;\n}\n\n" c_type
-    (Record_ownership.copy_from_ml c_type)
-    copy
+    free
 
 (* ========== GValue stubs ========== *)
 
-let gvalue_stub_name ~ctx ~record_name name =
-  Fmt.str "ml_%s_%s_%s"
-    (Utils.to_snake_case ctx.namespace.namespace_name)
-    (Utils.to_snake_case record_name)
-    name
+let gvalue_stub_name ~ctx (record : gir_record) =
+  Utils.ml_type_function_name ~namespace_name:ctx.namespace.namespace_name
+    ~class_name:record.record_name
 
 type gvalue_stub = {
   suffix : string;
@@ -237,7 +217,7 @@ let emit_gvalue_stubs ~ctx ~buf (record : gir_record) =
     (fun get_type ->
       List.iter gvalue_stubs ~f:(fun { suffix; params; body } ->
           bprintf buf "\nCAMLprim value %s(%s)\n{\n  CAMLparam%d(%s);\n%s}\n"
-            (gvalue_stub_name ~ctx ~record_name:record.record_name suffix)
+            (gvalue_stub_name ~ctx record suffix)
             (List.map params ~f:(fun p -> "value " ^ p)
             |> String.concat ~sep:", ")
             (List.length params)
@@ -249,15 +229,9 @@ let emit_fallback_gvalue_stubs ~buf ~ctx ~version (record : gir_record) =
   Option.iter
     (fun _ ->
       List.iter gvalue_stubs ~f:(fun { suffix; params; _ } ->
-          C_stub_helpers.emit_failwith_stub_core
-            ~ml_name:
-              (gvalue_stub_name ~ctx ~record_name:record.record_name suffix)
-            ~params:(List.map params ~f:(fun p -> "value " ^ p))
-            ~param_names:params ~param_count_for_caml:(List.length params)
-            ~failwith_msg:
-              (Fmt.str "%s requires %s >= %s" record.record_name
-                 (C_stub_helpers.namespace_display_name
-                    ctx.namespace.namespace_name)
-                 (C_stub_helpers.format_version_for_message version))
+          C_stub_helpers.emit_version_fallback_stub ~ctx
+            ~class_name:record.record_name ~version
+            ~ml_name:(gvalue_stub_name ~ctx record suffix)
+            ~param_names:params
           |> Buffer.add_string buf))
     record.glib_get_type

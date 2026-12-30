@@ -39,9 +39,6 @@ let numeric_types =
     "Glyph";
   ]
 
-let is_pointer (gir_type : gir_type) =
-  Option.exists (fun c_type -> String.contains c_type '*') gir_type.c_type
-
 let is_same_ns_enum ~ctx name =
   List.exists ctx.enums ~f:(fun (e : gir_enum) -> String.equal e.enum_name name)
   || List.exists ctx.bitfields ~f:(fun (b : gir_bitfield) ->
@@ -65,7 +62,7 @@ and is_plain_type ~ctx (gir_type : gir_type) =
       is_plain_type ~ctx element_type
   | Some { fixed_size = None; _ } -> false
   | None ->
-      (not (is_pointer gir_type))
+      (not (Gir_type_pred.is_pointer gir_type))
       && (List.mem gir_type.name ~set:numeric_types
          || is_plain_entity ~ctx gir_type.name)
 
@@ -106,12 +103,16 @@ let strategy ~get_type_func layout =
 let strategy_of_record ~ctx (record : gir_record) =
   strategy ~get_type_func:record.glib_get_type (layout ~ctx record)
 
-let is_value_mapping (mapping : type_mapping) =
-  match mapping.transfer_strategy with
+let is_value = function
   | Ts_value _ -> true
   | Ts_none | Ts_gobject | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
   | Ts_c_owned | Ts_gvariant ->
       false
+
+let copy_expr ~get_type_func ~c_type pointer =
+  match get_type_func with
+  | Some get_type -> Fmt.str "g_boxed_copy(%s(), %s)" get_type pointer
+  | None -> Fmt.str "ml_gir_record_dup(%s, sizeof(%s))" pointer c_type
 
 let can_copy = function
   | Ts_value _ | Ts_boxed _ | Ts_plain_data -> true

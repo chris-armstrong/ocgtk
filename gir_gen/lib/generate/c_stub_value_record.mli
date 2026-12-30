@@ -25,5 +25,5 @@ val emit_fallback_gvalue_stubs :
 (** The same stubs for a library too old to have the record. Each raises. *)
 
 val gvalue_stub_name :
-  ctx:Types.generation_context -> record_name:string -> string -> string
-(** [gvalue_stub_name ~ctx ~record_name "of_value"] is the C name of a stub. *)
+  ctx:Types.generation_context -> Types.gir_record -> string -> string
+(** [gvalue_stub_name ~ctx record "of_value"] is the C name of a stub. *)

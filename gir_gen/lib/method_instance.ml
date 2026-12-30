@@ -1,4 +1,3 @@
-open Containers
 open StdLabels
 open Types
 
@@ -10,8 +9,6 @@ let has_name ~prefix (meth : gir_method) =
   String.equal meth.method_name prefix
   || String.starts_with ~prefix:(prefix ^ "_") meth.method_name
 
-let is_boolean (gir_type : gir_type) = String.equal gir_type.name "gboolean"
-
 (* An initialiser returns the record it was given. One that doesn't, such as
    [pango_attribute_init], may need memory that is already set up. *)
 let is_initialiser ~ctx record meth =
@@ -20,7 +17,7 @@ let is_initialiser ~ctx record meth =
   && Record_ownership.is_plain_data ~ctx record
 
 let is_parser meth =
-  has_name ~prefix:"parse" meth && is_boolean meth.return_type
+  has_name ~prefix:"parse" meth && Gir_type_pred.is_boolean meth.return_type
 
 let role ~ctx (record : gir_record) (meth : gir_method) =
   if meth.instance_is_const || meth.throws then Instance_in
@@ -50,12 +47,15 @@ let set_roles ~ctx (record : gir_record) =
   in
   { record with methods; constructors }
 
-let is_optional meth = is_filled meth && is_boolean meth.return_type
+let is_optional meth =
+  is_filled meth && Gir_type_pred.is_boolean meth.return_type
 
-let c_param_count (meth : gir_method) =
-  let in_params =
+let c_param_names (meth : gir_method) =
+  let args =
     List.filter meth.parameters ~f:(fun (p : gir_param) ->
         Gir_type_pred.Gir_direction.is_in p.direction)
-    |> List.length
+    |> List.mapi ~f:(fun i _ -> Fmt.str "arg%d" (i + 1))
   in
-  if is_filled meth then max 1 in_params else 1 + in_params
+  match args with
+  | [] when is_filled meth -> [ "unit" ]
+  | _ -> if is_filled meth then args else "self" :: args

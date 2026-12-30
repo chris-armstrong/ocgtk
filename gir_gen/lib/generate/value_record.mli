@@ -30,6 +30,10 @@ val fields : ctx:Types.generation_context -> Types.gir_record -> field list
 
     @raise Failure for a field with a type the generator can't map. *)
 
+val required_version :
+  ctx:Types.generation_context -> field -> (string * string) option
+(** The library namespace and version that first has the field. *)
+
 val is_flat : field list -> bool
 (** Whether OCaml stores the record as a block of unboxed floats, as it does
     when every field is a [float]. *)
