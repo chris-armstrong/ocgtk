@@ -27,9 +27,10 @@ value cairo_text_cluster_t_copy_to_ml(const cairo_text_cluster_t *ptr) {
 }
 
 cairo_text_cluster_t *cairo_text_cluster_t_from_ml(value val, cairo_text_cluster_t *out) {
-  *out = (cairo_text_cluster_t){0};
-  out->num_bytes = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "cairo.TextCluster.num_bytes");
-  out->num_glyphs = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "cairo.TextCluster.num_glyphs");
+  *out = (cairo_text_cluster_t){
+    .num_bytes = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "cairo.TextCluster.num_bytes"),
+    .num_glyphs = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "cairo.TextCluster.num_glyphs"),
+  };
   return out;
 }
 

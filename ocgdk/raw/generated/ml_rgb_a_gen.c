@@ -28,11 +28,12 @@ value GdkRGBA_copy_to_ml(const GdkRGBA *ptr) {
 }
 
 GdkRGBA *GdkRGBA_from_ml(value val, GdkRGBA *out) {
-  *out = (GdkRGBA){0};
-  out->red = Double_flat_field(val, 0);
-  out->green = Double_flat_field(val, 1);
-  out->blue = Double_flat_field(val, 2);
-  out->alpha = Double_flat_field(val, 3);
+  *out = (GdkRGBA){
+    .red = Double_flat_field(val, 0),
+    .green = Double_flat_field(val, 1),
+    .blue = Double_flat_field(val, 2),
+    .alpha = Double_flat_field(val, 3),
+  };
   return out;
 }
 

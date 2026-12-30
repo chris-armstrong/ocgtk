@@ -28,11 +28,12 @@ value cairo_rectangle_t_copy_to_ml(const cairo_rectangle_t *ptr) {
 }
 
 cairo_rectangle_t *cairo_rectangle_t_from_ml(value val, cairo_rectangle_t *out) {
-  *out = (cairo_rectangle_t){0};
-  out->x = Double_flat_field(val, 0);
-  out->y = Double_flat_field(val, 1);
-  out->width = Double_flat_field(val, 2);
-  out->height = Double_flat_field(val, 3);
+  *out = (cairo_rectangle_t){
+    .x = Double_flat_field(val, 0),
+    .y = Double_flat_field(val, 1),
+    .width = Double_flat_field(val, 2),
+    .height = Double_flat_field(val, 3),
+  };
   return out;
 }
 

@@ -28,11 +28,12 @@ value PangoRectangle_copy_to_ml(const PangoRectangle *ptr) {
 }
 
 PangoRectangle *PangoRectangle_from_ml(value val, PangoRectangle *out) {
-  *out = (PangoRectangle){0};
-  out->x = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Pango.Rectangle.x");
-  out->y = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Pango.Rectangle.y");
-  out->width = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "Pango.Rectangle.width");
-  out->height = ml_int_in_range(Field(val, 3), G_MININT, G_MAXINT, "Pango.Rectangle.height");
+  *out = (PangoRectangle){
+    .x = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Pango.Rectangle.x"),
+    .y = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Pango.Rectangle.y"),
+    .width = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "Pango.Rectangle.width"),
+    .height = ml_int_in_range(Field(val, 3), G_MININT, G_MAXINT, "Pango.Rectangle.height"),
+  };
   return out;
 }
 

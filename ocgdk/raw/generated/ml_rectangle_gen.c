@@ -28,11 +28,12 @@ value GdkRectangle_copy_to_ml(const GdkRectangle *ptr) {
 }
 
 GdkRectangle *GdkRectangle_from_ml(value val, GdkRectangle *out) {
-  *out = (GdkRectangle){0};
-  out->x = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gdk.Rectangle.x");
-  out->y = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gdk.Rectangle.y");
-  out->width = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "Gdk.Rectangle.width");
-  out->height = ml_int_in_range(Field(val, 3), G_MININT, G_MAXINT, "Gdk.Rectangle.height");
+  *out = (GdkRectangle){
+    .x = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gdk.Rectangle.x"),
+    .y = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gdk.Rectangle.y"),
+    .width = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "Gdk.Rectangle.width"),
+    .height = ml_int_in_range(Field(val, 3), G_MININT, G_MAXINT, "Gdk.Rectangle.height"),
+  };
   return out;
 }
 

@@ -55,30 +55,31 @@ value PangoLogAttr_copy_to_ml(const PangoLogAttr *ptr) {
 }
 
 PangoLogAttr *PangoLogAttr_from_ml(value val, PangoLogAttr *out) {
-  *out = (PangoLogAttr){0};
-  out->is_line_break = Bool_val(Field(val, 0));
-  out->is_mandatory_break = Bool_val(Field(val, 1));
-  out->is_char_break = Bool_val(Field(val, 2));
-  out->is_white = Bool_val(Field(val, 3));
-  out->is_cursor_position = Bool_val(Field(val, 4));
-  out->is_word_start = Bool_val(Field(val, 5));
-  out->is_word_end = Bool_val(Field(val, 6));
-  out->is_sentence_boundary = Bool_val(Field(val, 7));
-  out->is_sentence_start = Bool_val(Field(val, 8));
-  out->is_sentence_end = Bool_val(Field(val, 9));
-  out->backspace_deletes_character = Bool_val(Field(val, 10));
+  *out = (PangoLogAttr){
+    .is_line_break = Bool_val(Field(val, 0)),
+    .is_mandatory_break = Bool_val(Field(val, 1)),
+    .is_char_break = Bool_val(Field(val, 2)),
+    .is_white = Bool_val(Field(val, 3)),
+    .is_cursor_position = Bool_val(Field(val, 4)),
+    .is_word_start = Bool_val(Field(val, 5)),
+    .is_word_end = Bool_val(Field(val, 6)),
+    .is_sentence_boundary = Bool_val(Field(val, 7)),
+    .is_sentence_start = Bool_val(Field(val, 8)),
+    .is_sentence_end = Bool_val(Field(val, 9)),
+    .backspace_deletes_character = Bool_val(Field(val, 10)),
 #if PANGO_VERSION_CHECK(1,18,0)
-  out->is_expandable_space = Bool_val(Field(val, 11));
+    .is_expandable_space = Bool_val(Field(val, 11)),
 #endif
 #if PANGO_VERSION_CHECK(1,22,0)
-  out->is_word_boundary = Bool_val(Field(val, 12));
+    .is_word_boundary = Bool_val(Field(val, 12)),
 #endif
 #if PANGO_VERSION_CHECK(1,50,0)
-  out->break_inserts_hyphen = Bool_val(Field(val, 13));
+    .break_inserts_hyphen = Bool_val(Field(val, 13)),
 #endif
 #if PANGO_VERSION_CHECK(1,50,0)
-  out->break_removes_preceding = Bool_val(Field(val, 14));
+    .break_removes_preceding = Bool_val(Field(val, 14)),
 #endif
+  };
   return out;
 }
 

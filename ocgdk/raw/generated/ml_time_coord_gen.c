@@ -29,9 +29,10 @@ value GdkTimeCoord_copy_to_ml(const GdkTimeCoord *ptr) {
 }
 
 GdkTimeCoord *GdkTimeCoord_from_ml(value val, GdkTimeCoord *out) {
-  *out = (GdkTimeCoord){0};
-  out->time = UInt32_val(Field(val, 0));
-  out->flags = GdkAxisFlags_val(Field(val, 1));
+  *out = (GdkTimeCoord){
+    .time = UInt32_val(Field(val, 0)),
+    .flags = GdkAxisFlags_val(Field(val, 1)),
+  };
   ml_check_array_length(Field(val, 2), 12, "Gdk.TimeCoord.axes");
   for (int i = 0; i < 12; i++) out->axes[i] = Double_array_field(Field(val, 2), i);
   return out;

@@ -27,10 +27,11 @@ value PangoGlyphGeometry_copy_to_ml(const PangoGlyphGeometry *ptr) {
 }
 
 PangoGlyphGeometry *PangoGlyphGeometry_from_ml(value val, PangoGlyphGeometry *out) {
-  *out = (PangoGlyphGeometry){0};
-  out->width = ml_int_in_range(Field(val, 0), G_MININT32, G_MAXINT32, "Pango.GlyphGeometry.width");
-  out->x_offset = ml_int_in_range(Field(val, 1), G_MININT32, G_MAXINT32, "Pango.GlyphGeometry.x_offset");
-  out->y_offset = ml_int_in_range(Field(val, 2), G_MININT32, G_MAXINT32, "Pango.GlyphGeometry.y_offset");
+  *out = (PangoGlyphGeometry){
+    .width = ml_int_in_range(Field(val, 0), G_MININT32, G_MAXINT32, "Pango.GlyphGeometry.width"),
+    .x_offset = ml_int_in_range(Field(val, 1), G_MININT32, G_MAXINT32, "Pango.GlyphGeometry.x_offset"),
+    .y_offset = ml_int_in_range(Field(val, 2), G_MININT32, G_MAXINT32, "Pango.GlyphGeometry.y_offset"),
+  };
   return out;
 }
 

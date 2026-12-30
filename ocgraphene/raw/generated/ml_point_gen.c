@@ -27,9 +27,10 @@ value graphene_point_t_copy_to_ml(const graphene_point_t *ptr) {
 }
 
 graphene_point_t *graphene_point_t_from_ml(value val, graphene_point_t *out) {
-  *out = (graphene_point_t){0};
-  out->x = Double_flat_field(val, 0);
-  out->y = Double_flat_field(val, 1);
+  *out = (graphene_point_t){
+    .x = Double_flat_field(val, 0),
+    .y = Double_flat_field(val, 1),
+  };
   return out;
 }
 

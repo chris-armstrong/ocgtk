@@ -28,11 +28,12 @@ value GskShadow_copy_to_ml(const GskShadow *ptr) {
 }
 
 GskShadow *GskShadow_from_ml(value val, GskShadow *out) {
-  *out = (GskShadow){0};
-  out->color = *GdkRGBA_val(Field(val, 0));
-  out->dx = Double_val(Field(val, 1));
-  out->dy = Double_val(Field(val, 2));
-  out->radius = Double_val(Field(val, 3));
+  *out = (GskShadow){
+    .color = *GdkRGBA_val(Field(val, 0)),
+    .dx = Double_val(Field(val, 1)),
+    .dy = Double_val(Field(val, 2)),
+    .radius = Double_val(Field(val, 3)),
+  };
   return out;
 }
 

@@ -28,8 +28,9 @@ value GskRoundedRect_copy_to_ml(const GskRoundedRect *ptr) {
 }
 
 GskRoundedRect *GskRoundedRect_from_ml(value val, GskRoundedRect *out) {
-  *out = (GskRoundedRect){0};
-  out->bounds = *graphene_rect_t_val(Field(val, 0));
+  *out = (GskRoundedRect){
+    .bounds = *graphene_rect_t_val(Field(val, 0)),
+  };
   ml_check_array_length(Field(val, 1), 4, "Gsk.RoundedRect.corner");
   for (int i = 0; i < 4; i++) out->corner[i] = *graphene_size_t_val(Field(Field(val, 1), i));
   return out;

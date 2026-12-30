@@ -27,10 +27,11 @@ value GdkKeymapKey_copy_to_ml(const GdkKeymapKey *ptr) {
 }
 
 GdkKeymapKey *GdkKeymapKey_from_ml(value val, GdkKeymapKey *out) {
-  *out = (GdkKeymapKey){0};
-  out->keycode = ml_int_in_range(Field(val, 0), 0, G_MAXUINT, "Gdk.KeymapKey.keycode");
-  out->group = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gdk.KeymapKey.group");
-  out->level = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "Gdk.KeymapKey.level");
+  *out = (GdkKeymapKey){
+    .keycode = ml_int_in_range(Field(val, 0), 0, G_MAXUINT, "Gdk.KeymapKey.keycode"),
+    .group = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gdk.KeymapKey.group"),
+    .level = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "Gdk.KeymapKey.level"),
+  };
   return out;
 }
 

@@ -110,37 +110,52 @@ let element_from_ml ~label element expr =
   | Scalar { mapping; range = None } -> Fmt.str "%s(%s)" mapping.ml_to_c expr
   | Nested mapping -> Fmt.str "*%s(%s)" mapping.ml_to_c expr
 
-let read_field ~ctx ~buf ~record_label ~is_flat index (field : field) =
-  let label = record_label ^ "." ^ field.gir.field_name in
-  let target = "out->" ^ field.gir.field_name in
+let read_field ~record_label ~is_flat index (field : field) =
+  let name = field.gir.field_name in
+  let label = record_label ^ "." ^ name in
   let source = Fmt.str "Field(val, %d)" index in
-  let present =
-    match field.shape with
-    | One _ when is_flat ->
-        Fmt.str "  %s = Double_flat_field(val, %d);\n" target index
-    | One element ->
-        Fmt.str "  %s = %s;\n" target (element_from_ml ~label element source)
-    | Fixed_array { size; element } ->
-        let item =
-          if is_float element then Fmt.str "Double_array_field(%s, i)" source
-          else element_from_ml ~label element (Fmt.str "Field(%s, i)" source)
-        in
-        Fmt.str
-          "  ml_check_array_length(%s, %d, %S);\n\
-          \  for (int i = 0; i < %d; i++) %s[i] = %s;\n"
-          source size label size target item
-  in
-  with_field_guard ~ctx ~buf field present
+  match field.shape with
+  | One _ when is_flat ->
+      `Initializer
+        (Fmt.str "    .%s = Double_flat_field(val, %d),\n" name index)
+  | One element ->
+      `Initializer
+        (Fmt.str "    .%s = %s,\n" name (element_from_ml ~label element source))
+  | Fixed_array { size; element } ->
+      let item =
+        if is_float element then Fmt.str "Double_array_field(%s, i)" source
+        else element_from_ml ~label element (Fmt.str "Field(%s, i)" source)
+      in
+      `Statement
+        (Fmt.str
+           "  ml_check_array_length(%s, %d, %S);\n\
+           \  for (int i = 0; i < %d; i++) out->%s[i] = %s;\n"
+           source size label size name item)
 
 let emit_from_ml ~ctx ~buf (record : gir_record) fields =
   let c_type = record.c_type in
   let is_flat = Value_record.is_flat fields in
+  let record_label = display_name ~ctx record in
+  let initializers, statements =
+    List.mapi fields ~f:(fun index field ->
+        (field, read_field ~record_label ~is_flat index field))
+    |> List.partition_map ~f:(function
+      | field, `Initializer code -> Either.Left (field, code)
+      | field, `Statement code -> Either.Right (field, code))
+  in
+  let emit =
+    List.iter ~f:(fun (field, code) -> with_field_guard ~ctx ~buf field code)
+  in
   bprintf buf "%s *%s(value val, %s *out) {\n" c_type
     (Record_ownership.fill_from_ml c_type)
     c_type;
-  bprintf buf "  *out = (%s){0};\n" c_type;
-  List.iteri fields
-    ~f:(read_field ~ctx ~buf ~record_label:(display_name ~ctx record) ~is_flat);
+  if List.is_empty initializers then bprintf buf "  *out = (%s){0};\n" c_type
+  else begin
+    bprintf buf "  *out = (%s){\n" c_type;
+    emit initializers;
+    Buffer.add_string buf "  };\n"
+  end;
+  emit statements;
   Buffer.add_string buf "  return out;\n}\n\n"
 
 let emit_converters ~ctx ~buf (record : gir_record) =
