@@ -63,3 +63,14 @@ external add_palette :
     If [colors] is [None], removes all previously added palettes. *)
 
 (* Properties *)
+
+val on_color_activated :
+  ?after:bool ->
+  t ->
+  callback:(color:Ocgdk_raw.Rgb_a.t -> unit) ->
+  Gobject.Signal.handler_id
+(** Emitted when a color is activated from the color chooser.
+
+    This usually happens when the user clicks a color swatch, or a color is
+    selected and the user presses one of the keys Space, Shift+Space, Return or
+    Enter. *)

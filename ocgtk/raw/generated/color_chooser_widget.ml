@@ -30,8 +30,9 @@
     [GtkColorChooserWidget] defines a set of built-in actions:
 
     - [color.customize] activates the color editor for the given color.
-    - [color.select] emits the [Gtk.ColorChooser::color-activated] signal for
-      the given color.
+    - [color.select] emits the
+      {{!Ocgtk.Raw.Color_chooser.val-on_color_activated}[Gtk.ColorChooser::color-activated]}
+      signal for the given color.
 
     {b CSS names}
 

@@ -35,14 +35,6 @@ graphene_plane_t *graphene_plane_t_copy_from_ml(value val) {
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
 
 
-CAMLexport CAMLprim value ml_graphene_plane_alloc(value unit)
-{
-CAMLparam1(unit);
-
-graphene_plane_t *obj = graphene_plane_alloc();
-
-CAMLreturn(graphene_plane_t_adopt_to_ml(obj));
-}
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,10,0)
 
 CAMLexport CAMLprim value ml_graphene_plane_transform(value self, value arg1, value arg2)
@@ -85,44 +77,49 @@ graphene_plane_negate(graphene_plane_t_val(self), &out1);
 CAMLreturn(graphene_plane_t_copy_to_ml(&out1));
 }
 
-CAMLexport CAMLprim value ml_graphene_plane_init_from_vec4(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_plane_init_from_vec4(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_plane_t *instance = &(graphene_plane_t){0};
 
-graphene_plane_t* result = graphene_plane_init_from_vec4(graphene_plane_t_val(self), graphene_vec4_t_val(arg1));
-CAMLreturn(graphene_plane_t_copy_to_ml(result));
+graphene_plane_init_from_vec4(instance, graphene_vec4_t_val(arg1));
+CAMLreturn(graphene_plane_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_plane_init_from_points(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_plane_init_from_points(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(arg1, arg2, arg3);
+graphene_plane_t *instance = &(graphene_plane_t){0};
 
-graphene_plane_t* result = graphene_plane_init_from_points(graphene_plane_t_val(self), graphene_point3d_t_val(arg1), graphene_point3d_t_val(arg2), graphene_point3d_t_val(arg3));
-CAMLreturn(graphene_plane_t_copy_to_ml(result));
+graphene_plane_init_from_points(instance, graphene_point3d_t_val(arg1), graphene_point3d_t_val(arg2), graphene_point3d_t_val(arg3));
+CAMLreturn(graphene_plane_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_plane_init_from_point(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_plane_init_from_point(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(arg1, arg2);
+graphene_plane_t *instance = &(graphene_plane_t){0};
 
-graphene_plane_t* result = graphene_plane_init_from_point(graphene_plane_t_val(self), graphene_vec3_t_val(arg1), graphene_point3d_t_val(arg2));
-CAMLreturn(graphene_plane_t_copy_to_ml(result));
+graphene_plane_init_from_point(instance, graphene_vec3_t_val(arg1), graphene_point3d_t_val(arg2));
+CAMLreturn(graphene_plane_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_plane_init_from_plane(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_plane_init_from_plane(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_plane_t *instance = &(graphene_plane_t){0};
 
-graphene_plane_t* result = graphene_plane_init_from_plane(graphene_plane_t_val(self), graphene_plane_t_val(arg1));
-CAMLreturn(graphene_plane_t_copy_to_ml(result));
+graphene_plane_init_from_plane(instance, graphene_plane_t_val(arg1));
+CAMLreturn(graphene_plane_t_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_graphene_plane_init(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_plane_init(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(arg1, arg2);
+graphene_plane_t *instance = &(graphene_plane_t){0};
 
-graphene_plane_t* result = graphene_plane_init(graphene_plane_t_val(self), Option_val(arg1, graphene_vec3_t_val, NULL), Double_val(arg2));
-CAMLreturn(graphene_plane_t_copy_to_ml(result));
+graphene_plane_init(instance, Option_val(arg1, graphene_vec3_t_val, NULL), Double_val(arg2));
+CAMLreturn(graphene_plane_t_copy_to_ml(instance));
 }
 
 CAMLexport CAMLprim value ml_graphene_plane_get_normal(value self)
@@ -170,15 +167,6 @@ CAMLprim value ml_graphene_plane_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_graphene_plane_alloc(value unit)
-{
-CAMLparam1(unit);
-(void)unit;
-caml_failwith("Plane requires Graphene >= 1.2");
-return Val_unit;
-}
-
-
 CAMLexport CAMLprim value ml_graphene_plane_distance(value self, value arg1)
 {
 CAMLparam2(self, arg1);
@@ -217,10 +205,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_plane_init(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_plane_init(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
-(void)self;
+CAMLparam2(arg1, arg2);
 (void)arg1;
 (void)arg2;
 caml_failwith("Plane requires Graphene >= 1.2");
@@ -228,20 +215,18 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_plane_init_from_plane(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_plane_init_from_plane(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Plane requires Graphene >= 1.2");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_plane_init_from_point(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_graphene_plane_init_from_point(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
-(void)self;
+CAMLparam2(arg1, arg2);
 (void)arg1;
 (void)arg2;
 caml_failwith("Plane requires Graphene >= 1.2");
@@ -249,10 +234,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_plane_init_from_points(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_graphene_plane_init_from_points(value arg1, value arg2, value arg3)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-(void)self;
+CAMLparam3(arg1, arg2, arg3);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -261,10 +245,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_plane_init_from_vec4(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_plane_init_from_vec4(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Plane requires Graphene >= 1.2");
 return Val_unit;

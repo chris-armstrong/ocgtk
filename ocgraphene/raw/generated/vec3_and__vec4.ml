@@ -6,14 +6,6 @@ module rec Vec3 : sig
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec3_get_type"
 
-  external alloc : unit -> t = "ml_graphene_vec3_alloc"
-  (** Allocates a new #graphene_vec3_t structure.
-
-      The contents of the returned structure are undefined.
-
-      Use {{!Ocgraphene.Raw.Vec3.val-init}[graphene_vec3_init ()]} to initialize
-      the vector. *)
-
   (* Methods *)
 
   external to_float : t -> float array = "ml_graphene_vec3_to_float"
@@ -55,15 +47,15 @@ module rec Vec3 : sig
   external interpolate : t -> t -> float -> t = "ml_graphene_vec3_interpolate"
   (** Linearly interpolates [v1] and [v2] using the given [factor]. *)
 
-  external init_from_vec3 : t -> t -> t = "ml_graphene_vec3_init_from_vec3"
+  external init_from_vec3 : t -> t = "ml_graphene_vec3_init_from_vec3"
   (** Initializes a #graphene_vec3_t with the values of another
       #graphene_vec3_t. *)
 
-  external init_from_float : t -> float array -> t
+  external init_from_float : float array -> t
     = "ml_graphene_vec3_init_from_float"
   (** Initializes a #graphene_vec3_t with the values from an array. *)
 
-  external init : t -> float -> float -> float -> t = "ml_graphene_vec3_init"
+  external init : float -> float -> float -> t = "ml_graphene_vec3_init"
   (** Initializes a #graphene_vec3_t using the given values.
 
       This function can be called multiple times. *)
@@ -118,14 +110,6 @@ end = struct
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec3_get_type"
 
-  external alloc : unit -> t = "ml_graphene_vec3_alloc"
-  (** Allocates a new #graphene_vec3_t structure.
-
-      The contents of the returned structure are undefined.
-
-      Use {{!Ocgraphene.Raw.Vec3.val-init}[graphene_vec3_init ()]} to initialize
-      the vector. *)
-
   (* Methods *)
 
   external to_float : t -> float array = "ml_graphene_vec3_to_float"
@@ -167,15 +151,15 @@ end = struct
   external interpolate : t -> t -> float -> t = "ml_graphene_vec3_interpolate"
   (** Linearly interpolates [v1] and [v2] using the given [factor]. *)
 
-  external init_from_vec3 : t -> t -> t = "ml_graphene_vec3_init_from_vec3"
+  external init_from_vec3 : t -> t = "ml_graphene_vec3_init_from_vec3"
   (** Initializes a #graphene_vec3_t with the values of another
       #graphene_vec3_t. *)
 
-  external init_from_float : t -> float array -> t
+  external init_from_float : float array -> t
     = "ml_graphene_vec3_init_from_float"
   (** Initializes a #graphene_vec3_t with the values from an array. *)
 
-  external init : t -> float -> float -> float -> t = "ml_graphene_vec3_init"
+  external init : float -> float -> float -> t = "ml_graphene_vec3_init"
   (** Initializes a #graphene_vec3_t using the given values.
 
       This function can be called multiple times. *)
@@ -232,14 +216,6 @@ and Vec4 : sig
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec4_get_type"
 
-  external alloc : unit -> t = "ml_graphene_vec4_alloc"
-  (** Allocates a new #graphene_vec4_t structure.
-
-      The contents of the returned structure are undefined.
-
-      Use {{!Ocgraphene.Raw.Vec4.val-init}[graphene_vec4_init ()]} to initialize
-      the vector. *)
-
   (* Methods *)
 
   external to_float : t -> float array = "ml_graphene_vec4_to_float"
@@ -282,25 +258,25 @@ and Vec4 : sig
   external interpolate : t -> t -> float -> t = "ml_graphene_vec4_interpolate"
   (** Linearly interpolates [v1] and [v2] using the given [factor]. *)
 
-  external init_from_vec4 : t -> t -> t = "ml_graphene_vec4_init_from_vec4"
+  external init_from_vec4 : t -> t = "ml_graphene_vec4_init_from_vec4"
   (** Initializes a #graphene_vec4_t using the components of another
       #graphene_vec4_t. *)
 
-  external init_from_vec3 : t -> Vec3.t -> float -> t
+  external init_from_vec3 : Vec3.t -> float -> t
     = "ml_graphene_vec4_init_from_vec3"
   (** Initializes a #graphene_vec4_t using the components of a #graphene_vec3_t
       and the value of [w]. *)
 
-  external init_from_vec2 : t -> Vec2.t -> float -> float -> t
+  external init_from_vec2 : Vec2.t -> float -> float -> t
     = "ml_graphene_vec4_init_from_vec2"
   (** Initializes a #graphene_vec4_t using the components of a #graphene_vec2_t
       and the values of [z] and [w]. *)
 
-  external init_from_float : t -> float array -> t
+  external init_from_float : float array -> t
     = "ml_graphene_vec4_init_from_float"
   (** Initializes a #graphene_vec4_t with the values inside the given array. *)
 
-  external init : t -> float -> float -> float -> float -> t
+  external init : float -> float -> float -> float -> t
     = "ml_graphene_vec4_init"
   (** Initializes a #graphene_vec4_t using the given values.
 
@@ -348,14 +324,6 @@ end = struct
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_vec4_get_type"
 
-  external alloc : unit -> t = "ml_graphene_vec4_alloc"
-  (** Allocates a new #graphene_vec4_t structure.
-
-      The contents of the returned structure are undefined.
-
-      Use {{!Ocgraphene.Raw.Vec4.val-init}[graphene_vec4_init ()]} to initialize
-      the vector. *)
-
   (* Methods *)
 
   external to_float : t -> float array = "ml_graphene_vec4_to_float"
@@ -398,25 +366,25 @@ end = struct
   external interpolate : t -> t -> float -> t = "ml_graphene_vec4_interpolate"
   (** Linearly interpolates [v1] and [v2] using the given [factor]. *)
 
-  external init_from_vec4 : t -> t -> t = "ml_graphene_vec4_init_from_vec4"
+  external init_from_vec4 : t -> t = "ml_graphene_vec4_init_from_vec4"
   (** Initializes a #graphene_vec4_t using the components of another
       #graphene_vec4_t. *)
 
-  external init_from_vec3 : t -> Vec3.t -> float -> t
+  external init_from_vec3 : Vec3.t -> float -> t
     = "ml_graphene_vec4_init_from_vec3"
   (** Initializes a #graphene_vec4_t using the components of a #graphene_vec3_t
       and the value of [w]. *)
 
-  external init_from_vec2 : t -> Vec2.t -> float -> float -> t
+  external init_from_vec2 : Vec2.t -> float -> float -> t
     = "ml_graphene_vec4_init_from_vec2"
   (** Initializes a #graphene_vec4_t using the components of a #graphene_vec2_t
       and the values of [z] and [w]. *)
 
-  external init_from_float : t -> float array -> t
+  external init_from_float : float array -> t
     = "ml_graphene_vec4_init_from_float"
   (** Initializes a #graphene_vec4_t with the values inside the given array. *)
 
-  external init : t -> float -> float -> float -> float -> t
+  external init : float -> float -> float -> float -> t
     = "ml_graphene_vec4_init"
   (** Initializes a #graphene_vec4_t using the given values.
 

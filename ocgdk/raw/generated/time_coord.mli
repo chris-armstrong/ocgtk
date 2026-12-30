@@ -11,6 +11,16 @@
 
     Layer 2 code can use {!Ocgdk.Time_coord}, with the same [t]. *)
 
-type t = [ `gdk_time_coord ] Gobject.record
+type t = {
+  time : UInt32.t;  (** The timestamp for this event *)
+  flags : Ocgdk_enums.axisflags;
+      (** Flags indicating what axes are present, see
+          {{!Ocgdk.Enums.type-axisflags}[Gdk.AxisFlags]} *)
+  axes : float array;
+      (** axis values, indexed by {{!Ocgdk.Enums.type-axisuse}[Gdk.AxisUse]} *)
+}
+
+val make : time:UInt32.t -> flags:Ocgdk_enums.axisflags -> axes:float array -> t
+(** A record with these fields. *)
 
 (* Methods *)

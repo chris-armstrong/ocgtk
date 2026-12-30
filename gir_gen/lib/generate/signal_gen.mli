@@ -28,8 +28,9 @@ type signal_emission = {
           ["key-pressed"]. *)
   param_marshallers : (gir_param * Signal_marshaller.marshaller) list;
       (** In-direction parameters paired with their marshalling specs. Non-In
-          parameters are excluded (signals with Out/InOut params return [Error]
-          from [classify]). *)
+          parameters are excluded: [classify] returns [Error] for a signal that
+          has one, unless it is a value record for the handler to fill in, which
+          the handler returns instead. *)
   return_marshaller : Signal_marshaller.marshaller option;
       (** [None] for void/unit return; [Some m] for a non-void return type. *)
   strategy : [ `Connect_simple | `Closure ];

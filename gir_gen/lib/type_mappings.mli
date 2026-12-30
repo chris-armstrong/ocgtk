@@ -10,6 +10,15 @@ val map_cross_reference_to_type_mapping :
   Types.type_mapping
 
 val type_mappings : (string * Types.type_mapping) list
+
+val int_range : string -> (string * string) option
+(** The C expressions for the least and greatest value of a GIR type that is a
+    plain [int] in OCaml. [None] for any other type. *)
+
+val find_record_by_c_type :
+  ctx:Types.generation_context -> string -> Types.gir_record option
+(** The record of the current namespace with this C type. *)
+
 val normalize_c_pointer_type : string -> string
 
 val lookup_class :
@@ -73,6 +82,10 @@ val find_type_mapping_for_gir_type :
   ctx:Types.generation_context ->
   Types.gir_type ->
   Types.type_mapping Containers.Option.t
+
+val is_value_record_type :
+  ctx:Types.generation_context -> Types.gir_type -> bool
+(** Whether the type is a value record of any namespace. *)
 
 val list_c_type_of_gir_type : Types.gir_type -> string option -> string
 

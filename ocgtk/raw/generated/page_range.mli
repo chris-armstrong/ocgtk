@@ -8,6 +8,12 @@
 
     Layer 2 code can use {!Ocgtk.Page_range}, with the same [t]. *)
 
-type t = [ `gtk_page_range ] Gobject.record
+type t = {
+  start : int;  (** start of page range. *)
+  end_ : int;  (** end of page range. *)
+}
+
+val make : start:int -> end_:int -> t
+(** A record with these fields. *)
 
 (* Methods *)

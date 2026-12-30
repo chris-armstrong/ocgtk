@@ -129,6 +129,14 @@ module Code_gen = struct
   let base_c_type_of c_type =
     CCString.chop_suffix ~suf:"*" c_type |> Option.value ~default:c_type
 
+  (** The C statements that set [ret] to a result, or to a tuple of several. *)
+  let store_results = function
+    | [ single ] -> [ Fmt.str "ret = %s;" single ]
+    | results ->
+        Fmt.str "ret = caml_alloc(%d, 0);" (List.length results)
+        :: List.mapi results ~f:(fun i expr ->
+            Fmt.str "Store_field(ret, %d, %s);" i expr)
+
   (** Build return statement code based on return type and out parameters.
       Handles both throwing and non-throwing methods. *)
   let build_return_statement ~throws ml_primary out_conversions =
@@ -152,43 +160,17 @@ module Code_gen = struct
             \    if (error == NULL) CAMLreturn(Res_Ok(ret)); else \
              CAMLreturn(Res_Error(Val_GError(error)));"
         else Fmt.str "CAMLreturn(%s);" single
-    | Some v, outs ->
-        let all = v :: outs in
-        let stores =
-          List.mapi
-            ~f:(fun i expr -> Fmt.str "Store_field(ret, %d, %s);" i expr)
-            all
+    | _, outs ->
+        let return =
+          if throws then
+            "if (error == NULL) CAMLreturn(Res_Ok(ret)); else \
+             CAMLreturn(Res_Error(Val_GError(error)));"
+          else "CAMLreturn(ret);"
         in
-        let alloc = Fmt.str "ret = caml_alloc(%d, 0);" (List.length all) in
-        if throws then
-          String.concat ~sep:"\n    "
-            ([ "CAMLlocal1(ret);"; alloc ]
-            @ stores
-            @ [
-                "if (error == NULL) CAMLreturn(Res_Ok(ret)); else \
-                 CAMLreturn(Res_Error(Val_GError(error)));";
-              ])
-        else
-          String.concat ~sep:"\n    "
-            ([ "CAMLlocal1(ret);"; alloc ] @ stores @ [ "CAMLreturn(ret);" ])
-    | None, outs ->
-        let stores =
-          List.mapi
-            ~f:(fun i expr -> Fmt.str "Store_field(ret, %d, %s);" i expr)
-            outs
-        in
-        let alloc = Fmt.str "ret = caml_alloc(%d, 0);" (List.length outs) in
-        if throws then
-          String.concat ~sep:"\n    "
-            ([ "CAMLlocal1(ret);"; alloc ]
-            @ stores
-            @ [
-                "if (error == NULL) CAMLreturn(Res_Ok(ret)); else \
-                 CAMLreturn(Res_Error(Val_GError(error)));";
-              ])
-        else
-          String.concat ~sep:"\n    "
-            ([ "CAMLlocal1(ret);"; alloc ] @ stores @ [ "CAMLreturn(ret);" ])
+        String.concat ~sep:"\n    "
+          ("CAMLlocal1(ret);"
+           :: store_results (Option.to_list ml_primary @ outs)
+          @ [ return ])
 
   (** Generate C code for constructors by iterating and filtering. Applies
       [Filtering.should_generate_constructor] filter and appends generated code
@@ -289,10 +271,17 @@ let generate_gvalue_setter_assignment ~ml_name ~prop_info =
 
 let generate_c_file_header = Code_gen.generate_c_file_header
 let base_c_type_of = Code_gen.base_c_type_of
+let store_results = Code_gen.store_results
 let build_return_statement = Code_gen.build_return_statement
 let generate_constructors = Code_gen.generate_constructors
 let generate_methods = Code_gen.generate_methods
 let default_type_mapping = Code_gen.default_type_mapping
+
+(* A property's type has no C type, but a value record is always passed by
+   pointer. *)
+let may_be_null ~(mapping : type_mapping) gir_type =
+  Record_ownership.is_value mapping.transfer_strategy
+  || Gir_type_pred.is_pointer gir_type
 
 (* Nullable conversion expressions - these depend on Type_analysis.analyze_property_type *)
 let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
@@ -325,11 +314,7 @@ let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
     match gir_type with
     | { c_type; _ } when is_string_type c_type ->
         Fmt.str "Val_option_string(%s)" var_expr
-    | { c_type = Some c_type; _ }
-      when String.length c_type > 0
-           && String.equal
-                (String.sub c_type ~pos:(String.length c_type - 1) ~len:1)
-                "*" ->
+    | _ when may_be_null ~mapping gir_type ->
         Fmt.str "Val_option(%s, %s)" var_expr converter
     | _ -> Fmt.str "%s(%s)" converter var_expr
 
@@ -367,11 +352,7 @@ let nullable_ml_to_c_expr ?consumed ~var ~(gir_type : gir_type)
           match gir_type with
           | { c_type; _ } when is_string_type c_type ->
               Fmt.str "String_option_val(%s)" var
-          | { c_type = Some c_type; _ }
-            when String.length c_type > 0
-                 && String.equal
-                      (String.sub c_type ~pos:(String.length c_type - 1) ~len:1)
-                      "*" ->
+          | _ when may_be_null ~mapping gir_type ->
               Fmt.str "Option_val(%s, %s, NULL)" var ml_to_c
           | _ -> Fmt.str "%s(%s)" ml_to_c var)
 
@@ -380,6 +361,9 @@ let generate_forward_decl_section = Forward_decl.generate_section
 
 (* {1 Version Guard Support} *)
 
+(* The C declarations of a stub's parameters *)
+let declare_params = List.map ~f:(fun name -> "value " ^ name)
+
 (** Build params and param_names for a constructor with [n] parameters. *)
 let make_constructor_params param_count =
   let param_names =
@@ -387,25 +371,11 @@ let make_constructor_params param_count =
     | 0 -> [ "unit" ]
     | n -> List.init ~len:n ~f:(fun i -> Fmt.str "arg%d" (i + 1))
   in
-  let params =
-    match param_count with
-    | 0 -> [ "value unit" ]
-    | n -> List.init ~len:n ~f:(fun i -> Fmt.str "value arg%d" (i + 1))
-  in
-  (params, param_names)
+  (declare_params param_names, param_names)
 
-(** Build params and param_names for a method with [n] in-parameters plus self.
-*)
-let make_method_params in_param_count =
-  let param_names =
-    "self"
-    :: List.init ~len:in_param_count ~f:(fun i -> Fmt.str "arg%d" (i + 1))
-  in
-  let params =
-    "value self"
-    :: List.init ~len:in_param_count ~f:(fun i -> Fmt.str "value arg%d" (i + 1))
-  in
-  (params, param_names)
+let make_method_params (meth : gir_method) =
+  let param_names = Method_instance.c_param_names meth in
+  (declare_params param_names, param_names)
 
 (* [generate_multi_param_function ~ml_name ~params ~param_names body_code]
    generates both native and bytecode C wrapper variants for functions with >5 parameters.
@@ -459,12 +429,11 @@ let generate_multi_param_function ~ml_name ~params ~param_names body_code =
 
   native_func ^ bytecode_func
 
-(** Build a CAMLprim failwith stub. [params] and [param_names] must correspond.
-    [param_count_for_caml] controls how many names appear in CAMLparam. With
-    more than five parameters the stub is a native and bytecode pair, because
-    those are the names its OCaml external refers to. *)
-let emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
-    ~failwith_msg =
+(** Build a CAMLprim failwith stub. With more than five parameters the stub is a
+    native and bytecode pair, because those are the names its OCaml external
+    refers to. *)
+let emit_failwith_stub ~ml_name ~param_names failwith_msg =
+  let params = declare_params param_names in
   let body =
     String.concat ~sep:""
       (List.map ~f:(Fmt.str "(void)%s;\n") param_names
@@ -476,8 +445,8 @@ let emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
     Fmt.str "\nCAMLexport CAMLprim value %s(%s)\n{\nCAMLparam%d(%s);\n%s}\n"
       ml_name
       (String.concat ~sep:", " params)
-      param_count_for_caml
-      (String.concat ~sep:", " (CCList.take param_count_for_caml param_names))
+      (List.length params)
+      (String.concat ~sep:", " param_names)
       body
 
 (** Get the display name for a namespace for use in failwith messages *)
@@ -499,91 +468,44 @@ let format_version_for_message (version : Version_guard.version) =
   if version.micro = 0 then Fmt.str "%d.%d" version.major version.minor
   else Fmt.str "%d.%d.%d" version.major version.minor version.micro
 
+(* A stub for a library older than [version], which has no [class_name] *)
+let emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name ~param_names =
+  emit_failwith_stub ~ml_name ~param_names
+    (Fmt.str "%s requires %s >= %s" class_name
+       (namespace_display_name ctx.namespace.namespace_name)
+       (format_version_for_message version))
+
 (** Emit a class-level fallback stub for a constructor. The stub accepts the
     same parameters and raises caml_failwith with the appropriate message. *)
 let emit_fallback_constructor_stub ~ctx ~c_type:_ ~class_name ~ml_name
     ~c_identifier:_ ~version (ctor : gir_constructor) =
-  let param_count = List.length ctor.ctor_parameters in
-  let params, param_names = make_constructor_params param_count in
-  let param_count_for_caml = if param_count = 0 then 1 else param_count in
-  let display_ns = namespace_display_name ctx.namespace.namespace_name in
-  let failwith_msg =
-    Fmt.str "%s requires %s >= %s" class_name display_ns
-      (format_version_for_message version)
+  let _params, param_names =
+    make_constructor_params (List.length ctor.ctor_parameters)
   in
-  emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
-    ~failwith_msg
+  emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name ~param_names
 
 (** Emit a class-level fallback stub for a method. *)
 let emit_fallback_method_stub ~ctx ~c_type:_ ~class_name ~ml_name
     ~c_identifier:_ ~version (meth : gir_method) =
-  let in_params =
-    List.filter
-      ~f:(fun p -> match p.direction with Out -> false | In | InOut -> true)
-      meth.parameters
-  in
-  let param_count = 1 + List.length in_params in
-  let params, param_names = make_method_params (List.length in_params) in
-  let param_count_for_caml = if param_count = 0 then 1 else min param_count 5 in
-  let display_ns = namespace_display_name ctx.namespace.namespace_name in
-  let failwith_msg =
-    Fmt.str "%s requires %s >= %s" class_name display_ns
-      (format_version_for_message version)
-  in
-  emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
-    ~failwith_msg
+  emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name
+    ~param_names:(Method_instance.c_param_names meth)
 
 (** Emit a class-level fallback stub for a property getter. *)
 let emit_fallback_property_getter_stub ~ctx ~c_type:_ ~class_name ~ml_name
     ~version (_prop : gir_property) =
-  let display_ns = namespace_display_name ctx.namespace.namespace_name in
-  let failwith_msg =
-    Fmt.str "%s requires %s >= %s" class_name display_ns
-      (format_version_for_message version)
-  in
-  emit_failwith_stub_core ~ml_name ~params:[ "value self" ]
-    ~param_names:[ "self" ] ~param_count_for_caml:1 ~failwith_msg
+  emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name
+    ~param_names:[ "self" ]
 
 (** Emit a class-level fallback stub for a property setter. *)
 let emit_fallback_property_setter_stub ~ctx ~c_type:_ ~class_name ~ml_name
     ~version (_prop : gir_property) =
-  let display_ns = namespace_display_name ctx.namespace.namespace_name in
-  let failwith_msg =
-    Fmt.str "%s requires %s >= %s" class_name display_ns
-      (format_version_for_message version)
-  in
-  emit_failwith_stub_core ~ml_name
-    ~params:[ "value self"; "value arg1" ]
-    ~param_names:[ "self"; "arg1" ] ~param_count_for_caml:2 ~failwith_msg
+  emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name
+    ~param_names:[ "self"; "arg1" ]
 
 (** Emit a class-level fallback stub for the [get_type] wrapper. *)
 let emit_fallback_get_type_stub ~ctx ~class_name ~ml_name ~version =
-  let display_ns = namespace_display_name ctx.namespace.namespace_name in
-  let failwith_msg =
-    Fmt.str "%s requires %s >= %s" class_name display_ns
-      (format_version_for_message version)
-  in
-  emit_failwith_stub_core ~ml_name ~params:[ "value unit" ]
-    ~param_names:[ "unit" ] ~param_count_for_caml:1 ~failwith_msg
-
-(** Emit a class-level fallback stub for a record method. *)
-let emit_fallback_record_method_stub ~ctx ~c_type:_ ~class_name ~ml_name
-    ~version (meth : gir_method) =
-  let in_params =
-    List.filter
-      ~f:(fun p -> match p.direction with Out -> false | In | InOut -> true)
-      meth.parameters
-  in
-  let param_count = 1 + List.length in_params in
-  let params, param_names = make_method_params (List.length in_params) in
-  let param_count_for_caml = if param_count = 0 then 1 else min param_count 5 in
-  let display_ns = namespace_display_name ctx.namespace.namespace_name in
-  let failwith_msg =
-    Fmt.str "%s requires %s >= %s" class_name display_ns
-      (format_version_for_message version)
-  in
-  emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
-    ~failwith_msg
+  emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name
+    ~param_names:[ "unit" ]
 
 (* {1 OS Guard Support} *)
 
@@ -644,54 +566,40 @@ let emit_with_os_guard ~os ~failwith_stub ~stub buf =
       Buffer.add_string buf (os_to_c_guard_close os_filter);
       Buffer.add_char buf '\n'
 
-(** Emit an OS-fallback constructor stub that raises [caml_failwith]. Used in
-    the [#else] branch of an OS guard. *)
+(* A stub for the [#else] branch of an OS guard *)
+let emit_os_fallback_stub ~class_name ~os ~ml_name ~param_names =
+  emit_failwith_stub ~ml_name ~param_names
+    (Fmt.str "%s is only available on %s" class_name (os_display_name os))
+
+(** Emit an OS-fallback constructor stub that raises [caml_failwith]. *)
 let emit_os_fallback_constructor_stub ~ctx:_ ~c_type:_ ~class_name ~ml_name
     ~c_identifier:_ ~os (ctor : gir_constructor) =
-  let param_count = List.length ctor.ctor_parameters in
-  let params, param_names = make_constructor_params param_count in
-  let param_count_for_caml = if param_count = 0 then 1 else param_count in
-  let failwith_msg =
-    Fmt.str "%s is only available on %s" class_name (os_display_name os)
+  let _params, param_names =
+    make_constructor_params (List.length ctor.ctor_parameters)
   in
-  emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
-    ~failwith_msg
+  emit_os_fallback_stub ~class_name ~os ~ml_name ~param_names
 
 (** Emit an OS-fallback method stub that raises [caml_failwith]. *)
 let emit_os_fallback_method_stub ~ctx:_ ~c_type:_ ~class_name ~ml_name
     ~c_identifier:_ ~os (meth : gir_method) =
-  let in_params =
-    List.filter
-      ~f:(fun p -> match p.direction with Out -> false | In | InOut -> true)
-      meth.parameters
-  in
-  let param_count = 1 + List.length in_params in
-  let params, param_names = make_method_params (List.length in_params) in
-  let param_count_for_caml = if param_count = 0 then 1 else min param_count 5 in
-  let failwith_msg =
-    Fmt.str "%s is only available on %s" class_name (os_display_name os)
-  in
-  emit_failwith_stub_core ~ml_name ~params ~param_names ~param_count_for_caml
-    ~failwith_msg
+  emit_os_fallback_stub ~class_name ~os ~ml_name
+    ~param_names:(Method_instance.c_param_names meth)
 
 (** Emit an OS-fallback property getter stub that raises [caml_failwith]. *)
 let emit_os_fallback_property_getter_stub ~ctx:_ ~c_type:_ ~class_name ~ml_name
     ~os (_prop : gir_property) =
-  let failwith_msg =
-    Fmt.str "%s is only available on %s" class_name (os_display_name os)
-  in
-  emit_failwith_stub_core ~ml_name ~params:[ "value self" ]
-    ~param_names:[ "self" ] ~param_count_for_caml:1 ~failwith_msg
+  emit_os_fallback_stub ~class_name ~os ~ml_name ~param_names:[ "self" ]
 
 (** Emit an OS-fallback property setter stub that raises [caml_failwith]. *)
 let emit_os_fallback_property_setter_stub ~ctx:_ ~c_type:_ ~class_name ~ml_name
     ~os (_prop : gir_property) =
-  let failwith_msg =
-    Fmt.str "%s is only available on %s" class_name (os_display_name os)
-  in
-  emit_failwith_stub_core ~ml_name
-    ~params:[ "value self"; "value arg1" ]
-    ~param_names:[ "self"; "arg1" ] ~param_count_for_caml:2 ~failwith_msg
+  emit_os_fallback_stub ~class_name ~os ~ml_name ~param_names:[ "self"; "arg1" ]
+
+let emit_version_guard_open buf ~namespace version =
+  Result.bind
+    (Version_guard.parse_version version)
+    (Version_guard.emit_c_guard namespace ~is_opening:true)
+  |> Result.fold ~ok:(bprintf buf "%s\n") ~error:failwith
 
 (** Wrap a generated stub in a member-level version guard when [resolve_guard]
     returns [Member_guard]. [fallback v] is called with the member version to

@@ -318,7 +318,8 @@ value GdkFrameTimings_adopt_to_ml(const GdkFrameTimings *ptr);
 value GdkFrameTimings_copy_to_ml(const GdkFrameTimings *ptr);
 GdkFrameTimings *GdkFrameTimings_copy_from_ml(value val);
 
-#define GdkKeymapKey_val(val) ((GdkKeymapKey*)ml_gir_record_ptr_val((val), "GdkKeymapKey"))
+GdkKeymapKey *GdkKeymapKey_from_ml(value val, GdkKeymapKey *out);
+#define GdkKeymapKey_val(val) GdkKeymapKey_from_ml((val), &(GdkKeymapKey){0})
 value GdkKeymapKey_adopt_to_ml(const GdkKeymapKey *ptr);
 value GdkKeymapKey_copy_to_ml(const GdkKeymapKey *ptr);
 GdkKeymapKey *GdkKeymapKey_copy_from_ml(value val);
@@ -328,12 +329,14 @@ value GdkPopupLayout_adopt_to_ml(const GdkPopupLayout *ptr);
 value GdkPopupLayout_copy_to_ml(const GdkPopupLayout *ptr);
 GdkPopupLayout *GdkPopupLayout_copy_from_ml(value val);
 
-#define GdkRGBA_val(val) ((GdkRGBA*)ml_gir_record_ptr_val((val), "GdkRGBA"))
+GdkRGBA *GdkRGBA_from_ml(value val, GdkRGBA *out);
+#define GdkRGBA_val(val) GdkRGBA_from_ml((val), &(GdkRGBA){0})
 value GdkRGBA_adopt_to_ml(const GdkRGBA *ptr);
 value GdkRGBA_copy_to_ml(const GdkRGBA *ptr);
 GdkRGBA *GdkRGBA_copy_from_ml(value val);
 
-#define GdkRectangle_val(val) ((GdkRectangle*)ml_gir_record_ptr_val((val), "GdkRectangle"))
+GdkRectangle *GdkRectangle_from_ml(value val, GdkRectangle *out);
+#define GdkRectangle_val(val) GdkRectangle_from_ml((val), &(GdkRectangle){0})
 value GdkRectangle_adopt_to_ml(const GdkRectangle *ptr);
 value GdkRectangle_copy_to_ml(const GdkRectangle *ptr);
 GdkRectangle *GdkRectangle_copy_from_ml(value val);
@@ -345,7 +348,8 @@ value GdkTextureDownloader_copy_to_ml(const GdkTextureDownloader *ptr);
 GdkTextureDownloader *GdkTextureDownloader_copy_from_ml(value val);
 #endif
 
-#define GdkTimeCoord_val(val) ((GdkTimeCoord*)ml_gir_record_ptr_val((val), "GdkTimeCoord"))
+GdkTimeCoord *GdkTimeCoord_from_ml(value val, GdkTimeCoord *out);
+#define GdkTimeCoord_val(val) GdkTimeCoord_from_ml((val), &(GdkTimeCoord){0})
 value GdkTimeCoord_adopt_to_ml(const GdkTimeCoord *ptr);
 value GdkTimeCoord_copy_to_ml(const GdkTimeCoord *ptr);
 GdkTimeCoord *GdkTimeCoord_copy_from_ml(value val);

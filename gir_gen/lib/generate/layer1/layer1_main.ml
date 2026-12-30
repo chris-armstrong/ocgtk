@@ -4,10 +4,12 @@ open StdLabels
 open Gen_buffer
 open Types
 
-(** Generate type declaration for the module, with the definition computed by
-    {!Layer1_helpers.base_type}. *)
-let generate_type_declaration ~output_mode:_ ~base_type buf : unit =
-  bprintf buf "type t = %s\n\n" base_type
+(** Generate type declaration for the module: a value record's fields, or the
+    definition computed by {!Layer1_helpers.base_type}. *)
+let generate_type_declaration ~ctx ~output_mode ~c_type ~base_type buf : unit =
+  match Value_record.find ~ctx ~c_type with
+  | Some record -> Layer1_value_record.generate ~ctx ~output_mode record buf
+  | None -> bprintf buf "type t = %s\n\n" base_type
 
 (** Generate constructors section *)
 let generate_constructors_section ~ctx ~class_name ~constructors buf : unit =
@@ -64,15 +66,14 @@ let generate_signal_bindings_section ~ctx ~output_mode ~class_name
    implementations are sequential: the signal closure bodies further down
    reference it. *)
 let generate_gtype_external ~ctx ~class_name buf =
-  bprintf buf
-    "external gtype : unit -> Gobject.Type.t = \"ml_%s_%s_get_type\"\n\n"
-    (Utils.to_snake_case ctx.namespace.namespace_name)
-    (Utils.to_snake_case class_name)
+  bprintf buf "external gtype : unit -> Gobject.Type.t = %S\n\n"
+    (Utils.ml_type_function_name ~namespace_name:ctx.namespace.namespace_name
+       ~class_name "get_type")
 
 let generate_ml_interface_internal ~ctx ~output_mode ~class_name ~c_type
     ~constructors ~methods ~properties ~base_type ?c_symbol_prefix ~entity_kind
     ?from_gobject_c_name ?(signals = []) ?glib_get_type buf : unit =
-  generate_type_declaration ~output_mode ~base_type buf;
+  generate_type_declaration ~ctx ~output_mode ~c_type ~base_type buf;
   Option.iter
     (fun _ -> generate_gtype_external ~ctx ~class_name buf)
     glib_get_type;

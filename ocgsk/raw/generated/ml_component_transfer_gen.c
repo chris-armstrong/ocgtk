@@ -41,7 +41,7 @@ CAMLparam2(arg1, arg2);
     int arg2_length = Wosize_val(arg2);
     float* c_arg2 = (float*)g_malloc(sizeof(float) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = Double_val(Field(arg2, i));
+      c_arg2[i] = Double_array_field(arg2, i);
     }
 
 GskComponentTransfer *obj = gsk_component_transfer_new_discrete(Int_val(arg1), c_arg2);
@@ -87,7 +87,7 @@ CAMLparam2(arg1, arg2);
     int arg2_length = Wosize_val(arg2);
     float* c_arg2 = (float*)g_malloc(sizeof(float) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = Double_val(Field(arg2, i));
+      c_arg2[i] = Double_array_field(arg2, i);
     }
 
 GskComponentTransfer *obj = gsk_component_transfer_new_table(Int_val(arg1), c_arg2);

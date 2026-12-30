@@ -83,10 +83,10 @@ class type cell_renderer_text_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.background.html}upstream
        docs}. *)
 
-  method background_rgba : Ocgdk.Raw.Rgb_a.t
+  method background_rgba : Ocgdk.Raw.Rgb_a.t option
   (** Background color as a [GdkRGBA] *)
 
-  method set_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_background_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** Background color as a [GdkRGBA] *)
 
   method background_set : bool
@@ -186,10 +186,10 @@ class type cell_renderer_text_t = object
       {{:https://docs.gtk.org/gtk4/property.CellRendererText.foreground.html}upstream
        docs}. *)
 
-  method foreground_rgba : Ocgdk.Raw.Rgb_a.t
+  method foreground_rgba : Ocgdk.Raw.Rgb_a.t option
   (** Foreground color as a [GdkRGBA] *)
 
-  method set_foreground_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_foreground_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** Foreground color as a [GdkRGBA] *)
 
   method foreground_set : bool

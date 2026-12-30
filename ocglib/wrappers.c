@@ -138,6 +138,39 @@ CAMLexport GType ml_gir_record_gtype_val(value v) {
 }
 
 /* ==================================================================== */
+/* Value records                                                        */
+/* ==================================================================== */
+
+CAMLexport gint64 ml_int_in_range(value v, gint64 min, gint64 max,
+                                  const char *field) {
+    gint64 n = Long_val(v);
+    if (n < min || n > max) {
+        char msg[256];
+        g_snprintf(msg, sizeof(msg),
+            "%s: %" G_GINT64_FORMAT " is not between %" G_GINT64_FORMAT
+            " and %" G_GINT64_FORMAT, field, n, min, max);
+        caml_invalid_argument(msg);
+    }
+    return n;
+}
+
+CAMLexport void ml_check_array_length(value array, mlsize_t length,
+                                      const char *field) {
+    if (caml_array_length(array) != length) {
+        char msg[256];
+        g_snprintf(msg, sizeof(msg), "%s: expected %lu elements, got %lu", field,
+            (unsigned long)length, (unsigned long)caml_array_length(array));
+        caml_invalid_argument(msg);
+    }
+}
+
+CAMLexport void ml_raise_null_record(const char *record) {
+    char msg[256];
+    g_snprintf(msg, sizeof(msg), "%s: unexpected NULL", record);
+    caml_failwith(msg);
+}
+
+/* ==================================================================== */
 /* GObject helpers with automatic reference counting                    */
 /* ==================================================================== */
 

@@ -19,6 +19,8 @@
 
     Layer 2 code can use {!Ocpango.Glyph_geometry}, with the same [t]. *)
 
-type t = [ `pango_glyph_geometry ] Gobject.record
+type t = { width : int; x_offset : int; y_offset : int }
+
+let make ~width ~x_offset ~y_offset = { width; x_offset; y_offset }
 
 (* Methods *)

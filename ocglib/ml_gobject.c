@@ -583,21 +583,50 @@ CAMLprim value ml_g_value_set_flags_int(value val, value v)
  * internally via g_boxed_copy).
  */
 
+/* GTK sometimes wraps signal parameters in a G_TYPE_VALUE container
+   (a nested GValue). Unwrap it so we operate on the inner value. */
+static const GValue *unwrap_nested_gvalue(const GValue *gv)
+{
+    if (G_VALUE_TYPE(gv) != G_TYPE_VALUE) return gv;
+    const GValue *inner = g_value_get_boxed(gv);
+    if (inner == NULL)
+        caml_failwith("g_value_get_boxed: NULL inner GValue");
+    return inner;
+}
+
+static const void *boxed_ptr_of_type(const GValue *gv, GType type)
+{
+    gv = unwrap_nested_gvalue(gv);
+    if (!G_VALUE_HOLDS(gv, type)) {
+        char msg[256];
+        snprintf(msg, sizeof(msg), "expected a GValue of type %s, got %s",
+            g_type_name(type),
+            G_IS_VALUE(gv) ? G_VALUE_TYPE_NAME(gv) : "an empty one");
+        caml_invalid_argument(msg);
+    }
+    return g_value_get_boxed(gv);
+}
+
+CAMLexport const void *ml_gvalue_boxed_ptr(value val, GType type)
+{
+    return boxed_ptr_of_type(GValue_val(val), type);
+}
+
+CAMLexport value ml_gvalue_of_boxed_ptr(GType type, const void *boxed)
+{
+    value result = ml_g_value_new();
+    GValue *gv = GValue_val(result);
+    g_value_init(gv, type);
+    g_value_set_boxed(gv, boxed);
+    return result;
+}
+
 CAMLprim value ml_g_value_get_boxed(value val)
 {
     CAMLparam1(val);
     CAMLlocal1(result);
 
-    GValue *gv = GValue_val(val);
-
-    /* GTK sometimes wraps signal parameters in a G_TYPE_VALUE container
-       (a nested GValue). Unwrap it so we operate on the inner value. */
-    if (G_VALUE_TYPE(gv) == G_TYPE_VALUE) {
-        const GValue *inner = g_value_get_boxed(gv);
-        if (inner == NULL)
-            caml_failwith("g_value_get_boxed: NULL inner GValue");
-        gv = (GValue *)inner;
-    }
+    const GValue *gv = unwrap_nested_gvalue(GValue_val(val));
 
     if (!G_VALUE_HOLDS_BOXED(gv))
         caml_invalid_argument("g_value_get_boxed: not a boxed value");
@@ -821,7 +850,32 @@ static void ml_closure_invalidate(gpointer data, GClosure *closure)
  * C stack during any collection triggered inside the callback. Because
  * every field holds a well-formed value, argv stays valid after the callback
  * returns, even though the marshaller's borrowed param_values array is dead
- * by then, so callbacks may retain it freely. */
+ * by then, so callbacks may retain it freely.
+ *
+ * The args array ends with one more element, the emission: a block the GC does
+ * not scan. It points to param_values while the callback runs, and is cleared
+ * when the callback returns. ml_closure_boxed_arg uses it to reach a struct
+ * that the emitter reads back. */
+typedef struct {
+    const GValue *param_values;
+} closure_emission;
+
+#define Emission_val(v) ((closure_emission *)Data_abstract_val(v))
+
+static value emission_of_args(value args)
+{
+    return Field(args, Wosize_val(args) - 1);
+}
+
+/* The index [pos] of a parameter in the args array */
+static int arg_index(value args, value pos, const char *error)
+{
+    int index = Int_val(pos);
+    if (index < 0 || index >= (int)Wosize_val(args) - 1)
+        caml_invalid_argument(error);
+    return index;
+}
+
 static void ml_closure_marshal(GClosure *closure,
                                  GValue *return_value,
                                  guint n_params,
@@ -831,7 +885,7 @@ static void ml_closure_marshal(GClosure *closure,
 {
     CAMLparam0();
     CAMLlocal5(argv_val, result_val, callback_val, result, exn);
-    CAMLlocal1(args_val);
+    CAMLlocal2(args_val, emission);
 
     /* Get the OCaml callback directly from closure->data */
     callback_val = (value)closure->data;
@@ -855,7 +909,7 @@ static void ml_closure_marshal(GClosure *closure,
 
     /* args - deep copies of all params, owned by OCaml. Copying is eager so
        no borrowed GLib pointer ever outlives the marshal call. */
-    args_val = caml_alloc(n_params, 0);
+    args_val = caml_alloc(n_params + 1, 0);
     for (guint i = 0; i < n_params; i++) {
         value param_copy = ml_g_value_new();
         ml_gvalue *copy_gv = (ml_gvalue *)Data_custom_val(param_copy);
@@ -863,10 +917,16 @@ static void ml_closure_marshal(GClosure *closure,
         g_value_copy(&param_values[i], &copy_gv->gvalue);
         Store_field(args_val, i, param_copy);
     }
+    emission = caml_alloc(
+        (sizeof(closure_emission) + sizeof(value) - 1) / sizeof(value),
+        Abstract_tag);
+    Emission_val(emission)->param_values = param_values;
+    Store_field(args_val, n_params, emission);
     Store_field(argv_val, 2, args_val);
 
     /* Call OCaml callback with exception handling */
     result = caml_callback_exn(callback_val, argv_val);
+    Emission_val(emission)->param_values = NULL;
 
     /* Check for exceptions */
     if (Is_exception_result(result)) {
@@ -929,13 +989,25 @@ CAMLprim value ml_g_closure_get_arg(value argv_val, value pos)
 {
     CAMLparam2(argv_val, pos);
     value args_val = Field(argv_val, 2);
-    int index = Int_val(pos);
-    int nargs = Wosize_val(args_val);
-
-    if (index < 0 || index >= nargs)
-        caml_invalid_argument("closure_get_arg: index out of bounds");
+    int index =
+        arg_index(args_val, pos, "closure_get_arg: index out of bounds");
 
     CAMLreturn(Field(args_val, index));
+}
+
+CAMLexport void *ml_closure_boxed_arg(value argv, value pos, GType type)
+{
+    value args = Field(argv, 2);
+    int index =
+        arg_index(args, pos, "closure argument: index out of bounds");
+    const GValue *param_values = Emission_val(emission_of_args(args))->param_values;
+
+    if (param_values == NULL)
+        caml_failwith("closure argument: the signal handler has returned");
+    void *boxed = (void *)boxed_ptr_of_type(&param_values[index], type);
+    if (boxed == NULL)
+        caml_failwith("closure argument: NULL boxed pointer");
+    return boxed;
 }
 
 CAMLprim value ml_g_closure_get_result(value argv_val)
@@ -955,11 +1027,8 @@ CAMLprim value ml_g_closure_get_arg_type(value argv_val, value pos)
 {
     CAMLparam2(argv_val, pos);
     value args_val = Field(argv_val, 2);
-    int index = Int_val(pos);
-    int nargs = Wosize_val(args_val);
-
-    if (index < 0 || index >= nargs)
-        caml_invalid_argument("closure_get_arg_type: index out of bounds");
+    int index =
+        arg_index(args_val, pos, "closure_get_arg_type: index out of bounds");
 
     GValue *gv = GValue_val(Field(args_val, index));
     CAMLreturn(Val_long(G_VALUE_TYPE(gv)));

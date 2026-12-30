@@ -13,11 +13,6 @@ module rec Box : sig
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_box_get_type"
 
-  external alloc : unit -> t = "ml_graphene_box_alloc"
-  (** Allocates a new #graphene_box_t.
-
-      The contents of the returned structure are undefined. *)
-
   (* Methods *)
 
   external union : t -> t -> t = "ml_graphene_box_union"
@@ -29,7 +24,7 @@ module rec Box : sig
       If the two boxes do not intersect, [res] will contain a degenerate box
       initialized with [graphene_box_empty ()]. *)
 
-  external init_from_vectors : t -> int -> Vec3_and__vec4.Vec3.t array -> t
+  external init_from_vectors : int -> Vec3_and__vec4.Vec3.t array -> t
     = "ml_graphene_box_init_from_vectors"
   (** Initializes the given #graphene_box_t with the given array of vertices.
 
@@ -37,23 +32,23 @@ module rec Box : sig
       [graphene_box_empty ()]. *)
 
   external init_from_vec3 :
-    t -> Vec3_and__vec4.Vec3.t option -> Vec3_and__vec4.Vec3.t option -> t
+    Vec3_and__vec4.Vec3.t option -> Vec3_and__vec4.Vec3.t option -> t
     = "ml_graphene_box_init_from_vec3"
   (** Initializes the given #graphene_box_t with two vertices stored inside
       #graphene_vec3_t. *)
 
-  external init_from_points : t -> int -> Point3_d.t array -> t
+  external init_from_points : int -> Point3_d.t array -> t
     = "ml_graphene_box_init_from_points"
   (** Initializes the given #graphene_box_t with the given array of vertices.
 
       If [n_points] is 0, the returned box is initialized with
       [graphene_box_empty ()]. *)
 
-  external init_from_box : t -> t -> t = "ml_graphene_box_init_from_box"
+  external init_from_box : t -> t = "ml_graphene_box_init_from_box"
   (** Initializes the given #graphene_box_t with the vertices of another
       #graphene_box_t. *)
 
-  external init : t -> Point3_d.t option -> Point3_d.t option -> t
+  external init : Point3_d.t option -> Point3_d.t option -> t
     = "ml_graphene_box_init"
   (** Initializes the given #graphene_box_t with two vertices. *)
 
@@ -124,11 +119,6 @@ and Sphere : sig
 
   external gtype : unit -> Gobject.Type.t = "ml_graphene_sphere_get_type"
 
-  external alloc : unit -> t = "ml_graphene_sphere_alloc"
-  (** Allocates a new #graphene_sphere_t.
-
-      The contents of the newly allocated structure are undefined. *)
-
   (* Methods *)
 
   external translate : t -> Point3_d.t -> t = "ml_graphene_sphere_translate"
@@ -139,7 +129,7 @@ and Sphere : sig
   (** Checks whether the sphere has a zero radius. *)
 
   external init_from_vectors :
-    t -> int -> Vec3_and__vec4.Vec3.t array -> Point3_d.t option -> t
+    int -> Vec3_and__vec4.Vec3.t array -> Point3_d.t option -> t
     = "ml_graphene_sphere_init_from_vectors"
   (** Initializes the given #graphene_sphere_t using the given array of 3D
       coordinates so that the sphere includes them.
@@ -147,8 +137,7 @@ and Sphere : sig
       The center of the sphere can either be specified, or will be center of the
       3D volume that encompasses all [vectors]. *)
 
-  external init_from_points :
-    t -> int -> Point3_d.t array -> Point3_d.t option -> t
+  external init_from_points : int -> Point3_d.t array -> Point3_d.t option -> t
     = "ml_graphene_sphere_init_from_points"
   (** Initializes the given #graphene_sphere_t using the given array of 3D
       coordinates so that the sphere includes them.
@@ -156,8 +145,7 @@ and Sphere : sig
       The center of the sphere can either be specified, or will be center of the
       3D volume that encompasses all [points]. *)
 
-  external init : t -> Point3_d.t option -> float -> t
-    = "ml_graphene_sphere_init"
+  external init : Point3_d.t option -> float -> t = "ml_graphene_sphere_init"
   (** Initializes the given #graphene_sphere_t with the given [center] and
       [radius]. *)
 

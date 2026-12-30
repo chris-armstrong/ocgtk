@@ -16,14 +16,36 @@
 #include "pango_decls.h"
 
 #if PANGO_VERSION_CHECK(1,6,0)
-value PangoMatrix_adopt_to_ml(const PangoMatrix *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(pango_matrix_get_type(), ptr);
+value PangoMatrix_copy_to_ml(const PangoMatrix *ptr) {
+  if (ptr == NULL) ml_raise_null_record("Pango.Matrix");
+  CAMLparam0();
+  CAMLlocal1(result);
+  result = caml_alloc(6 * Double_wosize, Double_array_tag);
+  Store_double_flat_field(result, 0, ptr->xx);
+  Store_double_flat_field(result, 1, ptr->xy);
+  Store_double_flat_field(result, 2, ptr->yx);
+  Store_double_flat_field(result, 3, ptr->yy);
+  Store_double_flat_field(result, 4, ptr->x0);
+  Store_double_flat_field(result, 5, ptr->y0);
+  CAMLreturn(result);
 }
 
-value PangoMatrix_copy_to_ml(const PangoMatrix *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(pango_matrix_get_type(), g_boxed_copy(pango_matrix_get_type(), ptr));
+PangoMatrix *PangoMatrix_from_ml(value val, PangoMatrix *out) {
+  *out = (PangoMatrix){
+    .xx = Double_flat_field(val, 0),
+    .xy = Double_flat_field(val, 1),
+    .yx = Double_flat_field(val, 2),
+    .yy = Double_flat_field(val, 3),
+    .x0 = Double_flat_field(val, 4),
+    .y0 = Double_flat_field(val, 5),
+  };
+  return out;
+}
+
+value PangoMatrix_adopt_to_ml(const PangoMatrix *ptr) {
+  value result = PangoMatrix_copy_to_ml(ptr);
+  g_boxed_free(pango_matrix_get_type(), (gpointer)ptr);
+  return result;
 }
 
 PangoMatrix *PangoMatrix_copy_from_ml(value val) {
@@ -38,9 +60,10 @@ PangoMatrix *PangoMatrix_copy_from_ml(value val) {
 CAMLexport CAMLprim value ml_pango_matrix_translate(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
+PangoMatrix *instance = PangoMatrix_val(self);
 
-pango_matrix_translate(PangoMatrix_val(self), Double_val(arg1), Double_val(arg2));
-CAMLreturn(Val_unit);
+pango_matrix_translate(instance, Double_val(arg1), Double_val(arg2));
+CAMLreturn(PangoMatrix_copy_to_ml(instance));
 }
 
 #if PANGO_VERSION_CHECK(1,16,0)
@@ -152,17 +175,19 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_matrix_scale(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
+PangoMatrix *instance = PangoMatrix_val(self);
 
-pango_matrix_scale(PangoMatrix_val(self), Double_val(arg1), Double_val(arg2));
-CAMLreturn(Val_unit);
+pango_matrix_scale(instance, Double_val(arg1), Double_val(arg2));
+CAMLreturn(PangoMatrix_copy_to_ml(instance));
 }
 
 CAMLexport CAMLprim value ml_pango_matrix_rotate(value self, value arg1)
 {
 CAMLparam2(self, arg1);
+PangoMatrix *instance = PangoMatrix_val(self);
 
-pango_matrix_rotate(PangoMatrix_val(self), Double_val(arg1));
-CAMLreturn(Val_unit);
+pango_matrix_rotate(instance, Double_val(arg1));
+CAMLreturn(PangoMatrix_copy_to_ml(instance));
 }
 
 #if PANGO_VERSION_CHECK(1,50,0)
@@ -237,9 +262,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_matrix_concat(value self, value arg1)
 {
 CAMLparam2(self, arg1);
+PangoMatrix *instance = PangoMatrix_val(self);
 
-pango_matrix_concat(PangoMatrix_val(self), PangoMatrix_val(arg1));
-CAMLreturn(Val_unit);
+pango_matrix_concat(instance, PangoMatrix_val(arg1));
+CAMLreturn(PangoMatrix_copy_to_ml(instance));
 }
 
 GType pango_matrix_get_type (void);
@@ -249,6 +275,26 @@ CAMLprim value ml_pango_matrix_get_type(value unit)
 {
   CAMLparam1(unit);
   CAMLreturn(Val_long(pango_matrix_get_type()));
+}
+
+CAMLprim value ml_pango_matrix_of_value(value gvalue)
+{
+  CAMLparam1(gvalue);
+  CAMLreturn(PangoMatrix_copy_to_ml(ml_gvalue_boxed_ptr(gvalue, pango_matrix_get_type())));
+}
+
+CAMLprim value ml_pango_matrix_to_value(value val)
+{
+  CAMLparam1(val);
+  CAMLreturn(ml_gvalue_of_boxed_ptr(pango_matrix_get_type(), PangoMatrix_val(val)));
+}
+
+CAMLprim value ml_pango_matrix_set_closure_arg(value argv, value pos, value val)
+{
+  CAMLparam3(argv, pos, val);
+  PangoMatrix *target = ml_closure_boxed_arg(argv, pos, pango_matrix_get_type());
+  *target = *PangoMatrix_val(val);
+  CAMLreturn(Val_unit);
 }
 
 #else
@@ -369,6 +415,32 @@ CAMLexport CAMLprim value ml_pango_matrix_get_type(value unit)
 {
 CAMLparam1(unit);
 (void)unit;
+caml_failwith("Matrix requires Pango >= 1.6");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_matrix_of_value(value gvalue)
+{
+CAMLparam1(gvalue);
+(void)gvalue;
+caml_failwith("Matrix requires Pango >= 1.6");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_matrix_to_value(value val)
+{
+CAMLparam1(val);
+(void)val;
+caml_failwith("Matrix requires Pango >= 1.6");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_pango_matrix_set_closure_arg(value argv, value pos, value val)
+{
+CAMLparam3(argv, pos, val);
+(void)argv;
+(void)pos;
+(void)val;
 caml_failwith("Matrix requires Pango >= 1.6");
 return Val_unit;
 }

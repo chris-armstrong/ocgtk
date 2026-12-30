@@ -11,6 +11,8 @@
 
     Layer 2 code can use {!Ocgdk.Time_coord}, with the same [t]. *)
 
-type t = [ `gdk_time_coord ] Gobject.record
+type t = { time : UInt32.t; flags : Ocgdk_enums.axisflags; axes : float array }
+
+let make ~time ~flags ~axes = { time; flags; axes }
 
 (* Methods *)

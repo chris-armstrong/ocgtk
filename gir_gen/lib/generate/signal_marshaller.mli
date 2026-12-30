@@ -79,6 +79,12 @@ type result =
           human-readable reason (used for error messages and test assertions).
       *)
 
+val classify_filled_record :
+  ctx:generation_context -> gir_type:gir_type -> pos:int -> marshaller option
+(** The return marshaller of a signal whose handler fills in the value record at
+    [pos] and returns whether it did: an [option] of the record. [None] when
+    [gir_type] is not a value record that a [GValue] can hold. *)
+
 val classify : ctx:generation_context -> gir_type:gir_type -> result
 (** [classify ~ctx ~gir_type] determines how to marshal [gir_type] as a signal
     parameter or return type in the context of the namespace described by [ctx].

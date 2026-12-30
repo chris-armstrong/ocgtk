@@ -236,9 +236,9 @@ if (pspec == NULL) caml_failwith("ml_gtk_text_tag_get_background_rgba: property 
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "background-rgba", &prop_gvalue);
-          caml_failwith("unsupported property type");
+          prop_value = (GdkRGBA*)g_value_get_boxed(&prop_gvalue);
 
-      result = GdkRGBA_copy_to_ml(prop_value);
+      result = Val_option(prop_value, GdkRGBA_copy_to_ml);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -246,12 +246,12 @@ CAMLexport CAMLprim value ml_gtk_text_tag_set_background_rgba(value self, value 
 {
     CAMLparam2(self, new_value);
 GtkTextTag *obj = (GtkTextTag *)GtkTextTag_val(self);
-    GdkRGBA *c_value = GdkRGBA_val(new_value);
+    GdkRGBA *c_value = Option_val(new_value, GdkRGBA_val, NULL);
 GParamSpec *pspec = g_object_class_find_property(G_OBJECT_GET_CLASS(obj), "background-rgba");
 if (pspec == NULL) caml_failwith("ml_gtk_text_tag_set_background_rgba: property 'background-rgba' not found");
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
-          caml_failwith("unsupported property type");
+          g_value_set_boxed(&prop_gvalue, c_value);
 g_object_set_property(G_OBJECT(obj), "background-rgba", &prop_gvalue);
 g_value_unset(&prop_gvalue);
     CAMLreturn(Val_unit);
@@ -667,9 +667,9 @@ if (pspec == NULL) caml_failwith("ml_gtk_text_tag_get_foreground_rgba: property 
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "foreground-rgba", &prop_gvalue);
-          caml_failwith("unsupported property type");
+          prop_value = (GdkRGBA*)g_value_get_boxed(&prop_gvalue);
 
-      result = GdkRGBA_copy_to_ml(prop_value);
+      result = Val_option(prop_value, GdkRGBA_copy_to_ml);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -677,12 +677,12 @@ CAMLexport CAMLprim value ml_gtk_text_tag_set_foreground_rgba(value self, value 
 {
     CAMLparam2(self, new_value);
 GtkTextTag *obj = (GtkTextTag *)GtkTextTag_val(self);
-    GdkRGBA *c_value = GdkRGBA_val(new_value);
+    GdkRGBA *c_value = Option_val(new_value, GdkRGBA_val, NULL);
 GParamSpec *pspec = g_object_class_find_property(G_OBJECT_GET_CLASS(obj), "foreground-rgba");
 if (pspec == NULL) caml_failwith("ml_gtk_text_tag_set_foreground_rgba: property 'foreground-rgba' not found");
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
-          caml_failwith("unsupported property type");
+          g_value_set_boxed(&prop_gvalue, c_value);
 g_object_set_property(G_OBJECT(obj), "foreground-rgba", &prop_gvalue);
 g_value_unset(&prop_gvalue);
     CAMLreturn(Val_unit);
@@ -1319,9 +1319,9 @@ if (pspec == NULL) caml_failwith("ml_gtk_text_tag_get_overline_rgba: property 'o
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "overline-rgba", &prop_gvalue);
-          caml_failwith("unsupported property type");
+          prop_value = (GdkRGBA*)g_value_get_boxed(&prop_gvalue);
 
-      result = GdkRGBA_copy_to_ml(prop_value);
+      result = Val_option(prop_value, GdkRGBA_copy_to_ml);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -1329,12 +1329,12 @@ CAMLexport CAMLprim value ml_gtk_text_tag_set_overline_rgba(value self, value ne
 {
     CAMLparam2(self, new_value);
 GtkTextTag *obj = (GtkTextTag *)GtkTextTag_val(self);
-    GdkRGBA *c_value = GdkRGBA_val(new_value);
+    GdkRGBA *c_value = Option_val(new_value, GdkRGBA_val, NULL);
 GParamSpec *pspec = g_object_class_find_property(G_OBJECT_GET_CLASS(obj), "overline-rgba");
 if (pspec == NULL) caml_failwith("ml_gtk_text_tag_set_overline_rgba: property 'overline-rgba' not found");
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
-          caml_failwith("unsupported property type");
+          g_value_set_boxed(&prop_gvalue, c_value);
 g_object_set_property(G_OBJECT(obj), "overline-rgba", &prop_gvalue);
 g_value_unset(&prop_gvalue);
     CAMLreturn(Val_unit);
@@ -1430,9 +1430,9 @@ if (pspec == NULL) caml_failwith("ml_gtk_text_tag_get_paragraph_background_rgba:
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "paragraph-background-rgba", &prop_gvalue);
-          caml_failwith("unsupported property type");
+          prop_value = (GdkRGBA*)g_value_get_boxed(&prop_gvalue);
 
-      result = GdkRGBA_copy_to_ml(prop_value);
+      result = Val_option(prop_value, GdkRGBA_copy_to_ml);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -1440,12 +1440,12 @@ CAMLexport CAMLprim value ml_gtk_text_tag_set_paragraph_background_rgba(value se
 {
     CAMLparam2(self, new_value);
 GtkTextTag *obj = (GtkTextTag *)GtkTextTag_val(self);
-    GdkRGBA *c_value = GdkRGBA_val(new_value);
+    GdkRGBA *c_value = Option_val(new_value, GdkRGBA_val, NULL);
 GParamSpec *pspec = g_object_class_find_property(G_OBJECT_GET_CLASS(obj), "paragraph-background-rgba");
 if (pspec == NULL) caml_failwith("ml_gtk_text_tag_set_paragraph_background_rgba: property 'paragraph-background-rgba' not found");
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
-          caml_failwith("unsupported property type");
+          g_value_set_boxed(&prop_gvalue, c_value);
 g_object_set_property(G_OBJECT(obj), "paragraph-background-rgba", &prop_gvalue);
 g_value_unset(&prop_gvalue);
     CAMLreturn(Val_unit);
@@ -2225,9 +2225,9 @@ if (pspec == NULL) caml_failwith("ml_gtk_text_tag_get_strikethrough_rgba: proper
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "strikethrough-rgba", &prop_gvalue);
-          caml_failwith("unsupported property type");
+          prop_value = (GdkRGBA*)g_value_get_boxed(&prop_gvalue);
 
-      result = GdkRGBA_copy_to_ml(prop_value);
+      result = Val_option(prop_value, GdkRGBA_copy_to_ml);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -2235,12 +2235,12 @@ CAMLexport CAMLprim value ml_gtk_text_tag_set_strikethrough_rgba(value self, val
 {
     CAMLparam2(self, new_value);
 GtkTextTag *obj = (GtkTextTag *)GtkTextTag_val(self);
-    GdkRGBA *c_value = GdkRGBA_val(new_value);
+    GdkRGBA *c_value = Option_val(new_value, GdkRGBA_val, NULL);
 GParamSpec *pspec = g_object_class_find_property(G_OBJECT_GET_CLASS(obj), "strikethrough-rgba");
 if (pspec == NULL) caml_failwith("ml_gtk_text_tag_set_strikethrough_rgba: property 'strikethrough-rgba' not found");
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
-          caml_failwith("unsupported property type");
+          g_value_set_boxed(&prop_gvalue, c_value);
 g_object_set_property(G_OBJECT(obj), "strikethrough-rgba", &prop_gvalue);
 g_value_unset(&prop_gvalue);
     CAMLreturn(Val_unit);
@@ -2572,9 +2572,9 @@ if (pspec == NULL) caml_failwith("ml_gtk_text_tag_get_underline_rgba: property '
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
       g_object_get_property(G_OBJECT(obj), "underline-rgba", &prop_gvalue);
-          caml_failwith("unsupported property type");
+          prop_value = (GdkRGBA*)g_value_get_boxed(&prop_gvalue);
 
-      result = GdkRGBA_copy_to_ml(prop_value);
+      result = Val_option(prop_value, GdkRGBA_copy_to_ml);
 g_value_unset(&prop_gvalue);
 CAMLreturn(result);}
 
@@ -2582,12 +2582,12 @@ CAMLexport CAMLprim value ml_gtk_text_tag_set_underline_rgba(value self, value n
 {
     CAMLparam2(self, new_value);
 GtkTextTag *obj = (GtkTextTag *)GtkTextTag_val(self);
-    GdkRGBA *c_value = GdkRGBA_val(new_value);
+    GdkRGBA *c_value = Option_val(new_value, GdkRGBA_val, NULL);
 GParamSpec *pspec = g_object_class_find_property(G_OBJECT_GET_CLASS(obj), "underline-rgba");
 if (pspec == NULL) caml_failwith("ml_gtk_text_tag_set_underline_rgba: property 'underline-rgba' not found");
 GValue prop_gvalue = G_VALUE_INIT;
 g_value_init(&prop_gvalue, pspec->value_type);
-          caml_failwith("unsupported property type");
+          g_value_set_boxed(&prop_gvalue, c_value);
 g_object_set_property(G_OBJECT(obj), "underline-rgba", &prop_gvalue);
 g_value_unset(&prop_gvalue);
     CAMLreturn(Val_unit);

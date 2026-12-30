@@ -41,6 +41,16 @@ type gir_param = {
   param_doc : string option; (* <doc> child of the <parameter> element *)
 }
 
+(** What a method does with the record it is called on. *)
+type instance_role =
+  | Instance_in  (** Reads it. *)
+  | Instance_updated
+      (** Changes it in place. A plain data record is immutable in OCaml, so the
+          function returns the new value. *)
+  | Instance_filled
+      (** Overwrites all of it, so the function takes no record and returns the
+          new one. With a [gboolean] result it returns an [option]. *)
+
 type gir_method = {
   method_name : string;
   c_identifier : string;
@@ -48,6 +58,10 @@ type gir_method = {
   instance_transfer : transfer_ownership;
       (* transfer-ownership of the <instance-parameter>: [TransferFull] when
          the C function consumes the instance it is called on *)
+  instance_is_const : bool;
+      (* Whether the instance parameter's C type is a pointer to const *)
+  instance_role : instance_role;
+      (* [Instance_in] until [Method_instance] works it out from the record *)
   parameters : gir_param list;
   doc : string option;
   return_doc : string option; (* <doc> child of the <return-value> element *)
@@ -126,8 +140,15 @@ type gir_record_field = {
   field_type : gir_type option;
   readable : bool;
   writable : bool;
+  is_private : bool;
+  field_bits : int option;  (** Width of a C bit-field. *)
+  field_default : string option;
+      (** From the override file: what [make] uses when the caller leaves the
+          field out, and what the field reads as when the installed library
+          lacks it. *)
   field_doc : string option;
   field_version : string option;
+  field_version_namespace : string option;
   field_os : Os_filter.t option;
   deprecation : gir_deprecation option;
 }
@@ -324,8 +345,8 @@ type type_mapping = {
           structs, not GObjects with floating references.
 
           True for: same-namespace non-opaque records, cross-namespace
-          non-opaque records ([Crt_Record {opaque=false}]). False for: classes,
-          interfaces, opaque records, enums, bitfields, primitives. *)
+          non-opaque records (any [record_layout] but [Rl_opaque]). False for:
+          classes, interfaces, opaque records, enums, bitfields, primitives. *)
   transfer_strategy : transfer_strategy;
       (** How values of the type are copied, referenced and freed. Together with
           a value's GIR transfer annotation it selects the converter; see
@@ -336,6 +357,11 @@ and transfer_strategy =
   | Ts_none
   | Ts_gobject
   | Ts_boxed of string
+  | Ts_value of string option
+      (** Record whose struct holds only public plain data. It has no C pointer
+          behind it in OCaml: it is an immutable OCaml record, converted at each
+          call. The string is the C get-type function name of a registered type.
+      *)
   | Ts_plain_data
   | Ts_plain_pointers
   | Ts_c_owned
@@ -359,16 +385,27 @@ type gir_repository = {
       (* <doc:format name=...> of the repository (diagnostics only) *)
 }
 
+(** What the GIR says about a record's struct. [Record_ownership.layout] works
+    it out. *)
+type record_layout =
+  | Rl_opaque  (** The GIR marks the record opaque. *)
+  | Rl_pointers
+      (** The struct holds pointers, or fields the GIR does not describe well
+          enough to rule them out. *)
+  | Rl_private_data
+      (** The struct holds no pointers, so a byte copy shares nothing with the
+          original, but some of its fields are private. *)
+  | Rl_value
+      (** The struct holds no pointers and all its fields are public: an
+          immutable OCaml record. *)
+
+val record_layout_of_sexp : Sexplib0.Sexp.t -> record_layout
+val sexp_of_record_layout : record_layout -> Sexplib0.Sexp.t
+
 type cross_reference_type =
   | Crt_Class of { parent : string option; implements : string list }
   | Crt_Interface
-  | Crt_Record of {
-      opaque : bool;
-      get_type_func : string option;
-      plain_data : bool;
-          (** The struct holds no pointers; see
-              [Record_ownership.is_plain_data]. *)
-    }
+  | Crt_Record of { layout : record_layout; get_type_func : string option }
   | Crt_Enum
   | Crt_Bitfield
   | Crt_Constant

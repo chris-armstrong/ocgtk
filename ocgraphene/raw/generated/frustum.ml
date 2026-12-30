@@ -12,11 +12,6 @@ type t = [ `graphene_frustum ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_frustum_get_type"
 
-external alloc : unit -> t = "ml_graphene_frustum_alloc"
-(** Allocates a new #graphene_frustum_t structure.
-
-    The contents of the returned structure are undefined. *)
-
 (* Methods *)
 
 external intersects_sphere : t -> Box_and__sphere.Sphere.t -> bool
@@ -30,18 +25,15 @@ external intersects_box : t -> Box_and__sphere.Box.t -> bool
 *)
 
 external init_from_matrix :
-  t ->
   Euler_and__matrix_and__plane_and__quaternion_and__ray_and__triangle.Matrix.t ->
   t = "ml_graphene_frustum_init_from_matrix"
 (** Initializes a #graphene_frustum_t using the given [matrix]. *)
 
-external init_from_frustum : t -> t -> t
-  = "ml_graphene_frustum_init_from_frustum"
+external init_from_frustum : t -> t = "ml_graphene_frustum_init_from_frustum"
 (** Initializes the given #graphene_frustum_t using the clipping planes of
     another #graphene_frustum_t. *)
 
 external init :
-  t ->
   Euler_and__matrix_and__plane_and__quaternion_and__ray_and__triangle.Plane.t ->
   Euler_and__matrix_and__plane_and__quaternion_and__ray_and__triangle.Plane.t ->
   Euler_and__matrix_and__plane_and__quaternion_and__ray_and__triangle.Plane.t ->

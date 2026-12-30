@@ -13,13 +13,38 @@
 
     Layer 2 code can use {!Ocpango.Matrix}, with the same [t]. *)
 
-type t = [ `pango_matrix ] Gobject.record
+type t = {
+  xx : float;
+  xy : float;
+  yx : float;
+  yy : float;
+  x0 : float;
+  y0 : float;
+}
+
+let make ~xx ~xy ~yx ~yy ~x0 ~y0 = { xx; xy; yx; yy; x0; y0 }
+
+external of_value : Gobject.Value.t -> t = "ml_pango_matrix_of_value"
+(** The record in a [GValue].
+
+    @raise Invalid_argument if the value holds another type.
+    @raise Failure if it holds no record. *)
+
+external to_value : t -> Gobject.Value.t = "ml_pango_matrix_to_value"
+(** A new [GValue] holding the record. *)
+
+external set_closure_arg : Gobject.Closure.argv -> pos:int -> t -> unit
+  = "ml_pango_matrix_set_closure_arg"
+(** Overwrites the record that a signal passes for its handler to fill in.
+    Generated handlers use this.
+
+    @raise Failure once the handler has returned. *)
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_matrix_get_type"
 
 (* Methods *)
 
-external translate : t -> float -> float -> unit = "ml_pango_matrix_translate"
+external translate : t -> float -> float -> t = "ml_pango_matrix_translate"
 (** Changes the transformation represented by [matrix] to be the transformation
     given by first translating by ([tx], [ty]) then applying the original
     transformation. *)
@@ -81,12 +106,12 @@ external transform_distance : t -> float -> float -> unit
     ([x1]+[dx1],[y1]+[dy1]) will transform to ([x1]+[dx2],[y1]+[dy2]) for all
     values of [x1] and [x2]. *)
 
-external scale : t -> float -> float -> unit = "ml_pango_matrix_scale"
+external scale : t -> float -> float -> t = "ml_pango_matrix_scale"
 (** Changes the transformation represented by [matrix] to be the transformation
     given by first scaling by [sx] in the X direction and [sy] in the Y
     direction then applying the original transformation. *)
 
-external rotate : t -> float -> unit = "ml_pango_matrix_rotate"
+external rotate : t -> float -> t = "ml_pango_matrix_rotate"
 (** Changes the transformation represented by [matrix] to be the transformation
     given by first rotating by [degrees] degrees counter-clockwise then applying
     the original transformation. *)
@@ -120,7 +145,7 @@ external get_font_scale_factor : t -> float
     {{!Ocpango.Raw.Matrix.val-get_font_scale_factors}[Pango.Matrix.get_font_scale_factors]}.
 *)
 
-external concat : t -> t -> unit = "ml_pango_matrix_concat"
+external concat : t -> t -> t = "ml_pango_matrix_concat"
 (** Changes the transformation represented by [matrix] to be the transformation
     given by first applying transformation given by [new_matrix] then applying
     the original transformation. *)

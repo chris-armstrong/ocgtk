@@ -38,12 +38,15 @@ let make_gir_param ~param_name ~param_type ?direction ?nullable ?varargs
 
 let make_gir_method ~method_name ~c_identifier ~return_type ?parameters ?doc
     ?throws ?introspectable ?get_property ?set_property ?version
-    ?(instance_transfer = TransferNone) () =
+    ?(instance_transfer = TransferNone) ?(instance_is_const = false)
+    ?(instance_role = Instance_in) () =
   {
     method_name;
     c_identifier;
     return_type;
     instance_transfer;
+    instance_is_const;
+    instance_role;
     parameters = Option.value parameters ~default:[];
     doc;
     return_doc = None;
@@ -126,14 +129,19 @@ let make_gir_property ~prop_name ~prop_type ?(readable = true)
   }
 
 let make_gir_record_field ~field_name ?field_type ?(readable = true)
-    ?(writable = false) ?field_doc () =
+    ?(writable = false) ?(is_private = false) ?field_bits ?field_default
+    ?field_version ?field_version_namespace ?field_doc () =
   {
     field_name;
     field_type;
     readable;
     writable;
+    is_private;
+    field_bits;
+    field_default;
     field_doc;
-    field_version = None;
+    field_version;
+    field_version_namespace;
     field_os = None;
     deprecation = None;
   }
@@ -324,6 +332,10 @@ let make_gir_namespace ?(namespace_name = "Test") ?(namespace_version = "1.0")
 let make_gir_include ?(include_name = "GObject") ?(include_version = "2.0") () =
   { include_name; include_version }
 
+let pointer_to ?nullable ?transfer_ownership (record : gir_record) =
+  make_gir_type ~name:record.record_name ~c_type:(record.c_type ^ "*") ?nullable
+    ?transfer_ownership ()
+
 let make_gir_repository ?(repository_includes = [])
     ?(repository_c_includes = []) ?(repository_packages = []) () =
   {
@@ -337,7 +349,11 @@ let make_cross_reference_type ?parent = function
   | `Class -> Crt_Class { parent; implements = [] }
   | `Interface -> Crt_Interface
   | `Record opaque ->
-      Crt_Record { opaque; get_type_func = None; plain_data = false }
+      Crt_Record
+        {
+          layout = (if opaque then Rl_opaque else Rl_pointers);
+          get_type_func = None;
+        }
   | `Enum -> Crt_Enum
   | `Bitfield -> Crt_Bitfield
   | `Constant -> Crt_Constant

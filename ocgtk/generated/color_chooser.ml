@@ -1,4 +1,17 @@
 class type color_chooser_t = object
+  (** {2:signals Signals} *)
+
+  method on_color_activated :
+    ?after:bool ->
+    callback:(color:Ocgdk.Raw.Rgb_a.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted when a color is activated from the color chooser.
+
+      This usually happens when the user clicks a color swatch, or a color is
+      selected and the user presses one of the keys Space, Shift+Space, Return
+      or Enter. *)
+
   (** {2:methods Methods} *)
 
   method add_palette :
@@ -37,6 +50,10 @@ end
 (* High-level class for ColorChooser *)
 class color_chooser (obj : Raw.Color_chooser.t) : color_chooser_t =
   object (self)
+    method on_color_activated ?(after = false) ~callback () =
+      Raw.Color_chooser.on_color_activated ~after self#as_color_chooser
+        ~callback
+
     method add_palette :
         Enums.orientation ->
         int ->

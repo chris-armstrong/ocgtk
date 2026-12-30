@@ -49,6 +49,8 @@ val make_gir_method :
   ?set_property:string ->
   ?version:string ->
   ?instance_transfer:Gir_gen_lib.Types.transfer_ownership ->
+  ?instance_is_const:bool ->
+  ?instance_role:Gir_gen_lib.Types.instance_role ->
   unit ->
   Gir_gen_lib.Types.gir_method
 
@@ -105,6 +107,11 @@ val make_gir_record_field :
   ?field_type:Gir_gen_lib.Types.gir_type ->
   ?readable:bool ->
   ?writable:bool ->
+  ?is_private:bool ->
+  ?field_bits:int ->
+  ?field_default:string ->
+  ?field_version:string ->
+  ?field_version_namespace:string ->
   ?field_doc:string ->
   unit ->
   Gir_gen_lib.Types.gir_record_field
@@ -256,6 +263,13 @@ val make_gir_include :
   ?include_version:string ->
   unit ->
   Gir_gen_lib.Types.gir_include
+
+val pointer_to :
+  ?nullable:bool ->
+  ?transfer_ownership:Gir_gen_lib.Types.transfer_ownership ->
+  Gir_gen_lib.Types.gir_record ->
+  Gir_gen_lib.Types.gir_type
+(** The type of a pointer to a record. *)
 
 val make_gir_repository :
   ?repository_includes:Gir_gen_lib.Types.gir_include list ->

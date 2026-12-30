@@ -6,6 +6,7 @@ let copy_to_ml c_type = c_type ^ "_copy_to_ml"
 let adopt_to_ml c_type = c_type ^ "_adopt_to_ml"
 let static_to_ml c_type = c_type ^ "_static_to_ml"
 let copy_from_ml c_type = c_type ^ "_copy_from_ml"
+let fill_from_ml c_type = c_type ^ "_from_ml"
 
 (* [GlyphUnit] and [Glyph] are Pango's aliases of integer types; GIR gives no
    way to resolve an alias from the field that uses it. *)
@@ -38,9 +39,6 @@ let numeric_types =
     "Glyph";
   ]
 
-let is_pointer (gir_type : gir_type) =
-  Option.exists (fun c_type -> String.contains c_type '*') gir_type.c_type
-
 let is_same_ns_enum ~ctx name =
   List.exists ctx.enums ~f:(fun (e : gir_enum) -> String.equal e.enum_name name)
   || List.exists ctx.bitfields ~f:(fun (b : gir_bitfield) ->
@@ -64,7 +62,7 @@ and is_plain_type ~ctx (gir_type : gir_type) =
       is_plain_type ~ctx element_type
   | Some { fixed_size = None; _ } -> false
   | None ->
-      (not (is_pointer gir_type))
+      (not (Gir_type_pred.is_pointer gir_type))
       && (List.mem gir_type.name ~set:numeric_types
          || is_plain_entity ~ctx gir_type.name)
 
@@ -77,31 +75,55 @@ and is_plain_entity ~ctx type_name =
   else
     match find_cross_reference ~ctx ~namespace name with
     | Some (Crt_Enum | Crt_Bitfield) -> true
-    | Some (Crt_Record { plain_data; _ }) -> plain_data
+    | Some (Crt_Record { layout = Rl_value | Rl_private_data; _ }) -> true
+    | Some (Crt_Record { layout = Rl_opaque | Rl_pointers; _ }) -> false
     | Some (Crt_Class _ | Crt_Interface | Crt_Constant) | None -> false
 
-let strategy ~opaque ~get_type_func ~plain_data =
-  match get_type_func with
-  | Some get_type -> Ts_boxed get_type
-  | None ->
-      if opaque then Ts_c_owned
-      else if plain_data then Ts_plain_data
-      else Ts_plain_pointers
+let layout ~ctx (record : gir_record) =
+  if record.opaque then Rl_opaque
+  else if not (is_plain_data ~ctx record) then Rl_pointers
+  else if List.exists record.fields ~f:(fun field -> field.is_private) then
+    Rl_private_data
+  else Rl_value
+
+let is_value_record ~ctx record =
+  match layout ~ctx record with
+  | Rl_value -> true
+  | Rl_opaque | Rl_pointers | Rl_private_data -> false
+
+let strategy ~get_type_func layout =
+  match (layout, get_type_func) with
+  | Rl_value, _ -> Ts_value get_type_func
+  | (Rl_opaque | Rl_pointers | Rl_private_data), Some get_type ->
+      Ts_boxed get_type
+  | Rl_opaque, None -> Ts_c_owned
+  | Rl_pointers, None -> Ts_plain_pointers
+  | Rl_private_data, None -> Ts_plain_data
 
 let strategy_of_record ~ctx (record : gir_record) =
-  strategy ~opaque:record.opaque ~get_type_func:record.glib_get_type
-    ~plain_data:(is_plain_data ~ctx record)
+  strategy ~get_type_func:record.glib_get_type (layout ~ctx record)
+
+let is_value = function
+  | Ts_value _ -> true
+  | Ts_none | Ts_gobject | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
+  | Ts_c_owned | Ts_gvariant ->
+      false
+
+let copy_expr ~get_type_func ~c_type pointer =
+  match get_type_func with
+  | Some get_type -> Fmt.str "g_boxed_copy(%s(), %s)" get_type pointer
+  | None -> Fmt.str "ml_gir_record_dup(%s, sizeof(%s))" pointer c_type
 
 let can_copy = function
-  | Ts_boxed _ | Ts_plain_data -> true
+  | Ts_value _ | Ts_boxed _ | Ts_plain_data -> true
   | Ts_plain_pointers | Ts_c_owned | Ts_none | Ts_gobject | Ts_gvariant -> false
 
 (* A [Ts_plain_pointers] record has no copy converter. Naming it anyway makes
    the C compiler reject a stub that would wrap a borrowed one. *)
 let borrowed_to_ml ~c_type = function
   | Ts_c_owned -> static_to_ml c_type
-  | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_none | Ts_gobject
-  | Ts_gvariant ->
+  | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_none
+  | Ts_gobject | Ts_gvariant ->
       copy_to_ml c_type
 
 let is_owned = function
@@ -110,7 +132,7 @@ let is_owned = function
 
 let c_to_ml_converter ~owned (mapping : type_mapping) =
   match mapping.transfer_strategy with
-  | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned ->
+  | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned ->
       if owned then adopt_to_ml mapping.c_type
       else borrowed_to_ml ~c_type:mapping.c_type mapping.transfer_strategy
   | Ts_none | Ts_gobject | Ts_gvariant -> mapping.c_to_ml
@@ -120,8 +142,8 @@ let element_to_ml ~owned (mapping : type_mapping) expr =
   match mapping.transfer_strategy with
   | Ts_gobject when not owned -> Fmt.str "%s(g_object_ref(%s))" converter expr
   | Ts_gvariant when not owned -> Fmt.str "%s(g_variant_ref(%s))" converter expr
-  | Ts_gobject | Ts_gvariant | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
-  | Ts_c_owned | Ts_none ->
+  | Ts_gobject | Ts_gvariant | Ts_value _ | Ts_boxed _ | Ts_plain_data
+  | Ts_plain_pointers | Ts_c_owned | Ts_none ->
       Fmt.str "%s(%s)" converter expr
 
 let ml_to_c_converter ~consumed (mapping : type_mapping) =

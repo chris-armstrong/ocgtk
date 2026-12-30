@@ -36,13 +36,8 @@ let require_gtk = Gtk_test_helpers.require_gtk
 external plain_record_new : unit -> 'a Gobject.record
   = "ml_test_plain_record_new"
 
-external gdk_rectangle_get_type : unit -> Gobject.g_type
-  = "ml_gdk_rectangle_get_type"
-
-external gdk_rectangle_create : int -> int -> int -> int -> 'a Gobject.record
-  = "ml_test_gdk_rectangle_create"
-
 module Rectangle = Ocgdk.Raw.Rectangle
+module Tree_path = Ocgtk.Raw.Tree_path
 
 (** [true] iff [needle] occurs in [haystack]. Avoids pulling in extra
     dependencies for substring tests on dynamic error messages. *)
@@ -73,15 +68,15 @@ let expect_invalid_argument ~label ~needle f =
 (** A gir_record of a different boxed type must be rejected: the GValue would
     otherwise copy the foreign pointer with the GValue's own [g_boxed_copy]. *)
 let test_set_boxed_rejects_mismatched_boxed_record () =
-  let v = Value.create (gdk_rectangle_get_type ()) in
-  let path = Ocgtk.Raw.Tree_path.new_ () in
+  let v = Value.create (Rectangle.gtype ()) in
+  let path = Tree_path.new_ () in
   expect_invalid_argument ~label:"set_boxed rejects a mismatched boxed record"
     ~needle:"g_value_set_boxed" (fun () -> Value.set_boxed v path)
 
 (** A plain gir_record (no registered GType, g_free finalizer) must be rejected:
     it is not a boxed type at all. *)
 let test_set_boxed_rejects_plain_record () =
-  let v = Value.create (gdk_rectangle_get_type ()) in
+  let v = Value.create (Rectangle.gtype ()) in
   let plain = plain_record_new () in
   expect_invalid_argument ~label:"set_boxed rejects a non-boxed gir_record"
     ~needle:"g_value_set_boxed" (fun () -> Value.set_boxed v plain)
@@ -89,13 +84,12 @@ let test_set_boxed_rejects_plain_record () =
 (** The happy path stays working: a record whose GType matches the GValue
     round-trips. *)
 let test_set_boxed_accepts_matching_boxed_record () =
-  let gtype = gdk_rectangle_get_type () in
-  let v = Value.create gtype in
-  let original = gdk_rectangle_create 10 20 30 40 in
+  let v = Value.create (Tree_path.gtype ()) in
+  let original = Tree_path.new_first () in
   Value.set_boxed v original;
-  let result = (Value.get_boxed v : Rectangle.t) in
-  check bool "matching record still round-trips" true
-    (Rectangle.equal result original)
+  let result = (Value.get_boxed v : Tree_path.t) in
+  check int "matching record still round-trips" 0
+    (Tree_path.compare result original)
 
 (** {2 Typed setter validation} *)
 
@@ -282,10 +276,9 @@ let test_get_string_maps_null_to_empty () =
     accidental misuse (passing the result where a real GObject is expected)
     stays diagnosable. *)
 let test_get_boxed_returns_gir_record_block () =
-  let gtype = gdk_rectangle_get_type () in
-  let v = Value.create gtype in
-  Value.set_boxed v (gdk_rectangle_create 1 2 3 4);
-  let result = (Value.get_boxed v : Rectangle.t) in
+  let v = Value.create (Tree_path.gtype ()) in
+  Value.set_boxed v (Tree_path.new_first ());
+  let result = (Value.get_boxed v : Tree_path.t) in
   check int "get_boxed result classifies as gir_record" kind_gir_record
     (classify_int result)
 

@@ -725,6 +725,50 @@ let test_parse_record () =
   Alcotest.(check bool) "Field is readable" true x_field.readable;
   Alcotest.(check bool) "Field is writable" true x_field.writable
 
+let test_parse_record_struct_details () =
+  let gir_xml =
+    wrap_namespace
+      {|
+    <record name="Flags" c:type="GtkFlags">
+      <field name="on" writable="1" bits="1"><type name="guint" c:type="guint"/></field>
+      <field name="value" readable="0" private="1"><type name="gint" c:type="gint"/></field>
+      <method name="is_on" c:identifier="gtk_flags_is_on">
+        <return-value transfer-ownership="none"><type name="gboolean" c:type="gboolean"/></return-value>
+        <parameters>
+          <instance-parameter name="flags" transfer-ownership="none"><type name="Flags" c:type="const GtkFlags*"/></instance-parameter>
+        </parameters>
+      </method>
+      <method name="toggle" c:identifier="gtk_flags_toggle">
+        <return-value transfer-ownership="none"><type name="none" c:type="void"/></return-value>
+        <parameters>
+          <instance-parameter name="flags" transfer-ownership="full"><type name="Flags" c:type="GtkFlags*"/></instance-parameter>
+        </parameters>
+      </method>
+    </record>
+  |}
+  in
+  let _, _, _, _, _, _, records, _ = parse_gir_string gir_xml in
+  let record = assert_head "records" records in
+  Alcotest.(check (list (triple string bool (option int))))
+    "private and bits"
+    [ ("on", false, Some 1); ("value", true, None) ]
+    (List.map
+       (fun (f : gir_record_field) ->
+         (f.field_name, f.is_private, f.field_bits))
+       record.fields);
+  Alcotest.(check (list (triple string bool bool)))
+    "const instance, consumed instance"
+    [ ("is_on", true, false); ("toggle", false, true) ]
+    (List.map
+       (fun (m : gir_method) ->
+         ( m.method_name,
+           m.instance_is_const,
+           match m.instance_transfer with
+           | TransferFull -> true
+           | TransferNone | TransferContainer | TransferFloating -> false ))
+       record.methods
+    |> List.sort (fun (a, _, _) (b, _, _) -> String.compare a b))
+
 let test_parse_opaque_record () =
   let gir_xml =
     wrap_namespace
@@ -1580,6 +1624,8 @@ let tests =
       test_parse_constant_with_unknown_child;
     (* Record tests *)
     Alcotest.test_case "Parse record" `Quick test_parse_record;
+    Alcotest.test_case "Parse record struct details" `Quick
+      test_parse_record_struct_details;
     Alcotest.test_case "Parse opaque record" `Quick test_parse_opaque_record;
     Alcotest.test_case "Parse record function-then-method" `Quick
       test_parse_record_function_then_method;

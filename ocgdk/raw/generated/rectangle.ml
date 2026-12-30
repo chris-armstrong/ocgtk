@@ -20,7 +20,25 @@
 
     Layer 2 code can use {!Ocgdk.Rectangle}, with the same [t]. *)
 
-type t = [ `gdk_rectangle ] Gobject.record
+type t = { x : int; y : int; width : int; height : int }
+
+let make ~x ~y ~width ~height = { x; y; width; height }
+
+external of_value : Gobject.Value.t -> t = "ml_gdk_rectangle_of_value"
+(** The record in a [GValue].
+
+    @raise Invalid_argument if the value holds another type.
+    @raise Failure if it holds no record. *)
+
+external to_value : t -> Gobject.Value.t = "ml_gdk_rectangle_to_value"
+(** A new [GValue] holding the record. *)
+
+external set_closure_arg : Gobject.Closure.argv -> pos:int -> t -> unit
+  = "ml_gdk_rectangle_set_closure_arg"
+(** Overwrites the record that a signal passes for its handler to fill in.
+    Generated handlers use this.
+
+    @raise Failure once the handler has returned. *)
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_rectangle_get_type"
 

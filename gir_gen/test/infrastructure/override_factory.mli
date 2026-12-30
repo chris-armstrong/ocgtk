@@ -7,6 +7,7 @@ val make_version_spec :
 val make_component :
   ?action:Gir_gen_lib.Override_types.override_action option ->
   ?os:Gir_gen_lib.Os_filter.t option ->
+  ?default:string ->
   name:string ->
   unit ->
   Gir_gen_lib.Override_types.component_override

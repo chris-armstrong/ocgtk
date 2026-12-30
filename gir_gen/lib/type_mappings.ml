@@ -34,8 +34,8 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
   let transfer_strategy =
     match cr.cr_type with
     | Crt_Class _ | Crt_Interface -> Ts_gobject
-    | Crt_Record { opaque; get_type_func; plain_data } ->
-        Record_ownership.strategy ~opaque ~get_type_func ~plain_data
+    | Crt_Record { layout; get_type_func } ->
+        Record_ownership.strategy ~get_type_func layout
     | Crt_Enum | Crt_Bitfield | Crt_Constant -> Ts_none
   in
   {
@@ -83,9 +83,10 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
       | Crt_Record _ | Crt_Enum | Crt_Bitfield | Crt_Constant -> None);
     is_value_type_record =
       (match cr.cr_type with
-      | Crt_Record { opaque = false; _ } -> true
-      | Crt_Class _ | Crt_Interface | Crt_Record _ | Crt_Enum | Crt_Bitfield
-      | Crt_Constant ->
+      | Crt_Record { layout = Rl_pointers | Rl_private_data | Rl_value; _ } ->
+          true
+      | Crt_Record { layout = Rl_opaque; _ }
+      | Crt_Class _ | Crt_Interface | Crt_Enum | Crt_Bitfield | Crt_Constant ->
           false);
     transfer_strategy;
   }
@@ -462,6 +463,17 @@ let type_mappings : (string * Types.type_mapping) list =
         is_value_type_record = false;
         transfer_strategy = Ts_none;
       } );
+    (* PangoGlyphUnit is an alias of gint32, in Pango units *)
+    ( "GlyphUnit",
+      {
+        ocaml_type = "int";
+        c_to_ml = "Val_int";
+        ml_to_c = "Int_val";
+        layer2_class = None;
+        c_type = "PangoGlyphUnit";
+        is_value_type_record = false;
+        transfer_strategy = Ts_none;
+      } );
     (* PangoGlyph is a primitive alias for guint32 *)
     ( "Glyph",
       {
@@ -484,6 +496,21 @@ let type_mappings : (string * Types.type_mapping) list =
         transfer_strategy = Ts_none;
       } );
   ]
+
+let int_range = function
+  | "gchar" -> Some ("G_MININT8", "G_MAXINT8")
+  | "gint" -> Some ("G_MININT", "G_MAXINT")
+  | "guint" -> Some ("0", "G_MAXUINT")
+  | "glong" -> Some ("G_MINLONG", "G_MAXLONG")
+  | "gulong" -> Some ("0", "ML_MAX_GULONG")
+  | "gssize" -> Some ("G_MINSSIZE", "G_MAXSSIZE")
+  | "gunichar" | "Glyph" | "PangoGlyph" -> Some ("0", "G_MAXUINT32")
+  | "GlyphUnit" -> Some ("G_MININT32", "G_MAXINT32")
+  | _ -> None
+
+let find_record_by_c_type ~ctx c_type =
+  List.find_opt ctx.records ~f:(fun (record : gir_record) ->
+      String.equal record.c_type c_type)
 
 let normalize_c_pointer_type lookup_str =
   let trimmed = String.trim lookup_str in
@@ -838,6 +865,11 @@ and handle_array_type ~ctx (gir_type : Types.gir_type) =
   Some
     (build_container_mapping ~element_mapping:elem_mapping
        ~container_suffix:" array" ~c_type ~marker:"ARRAY_INLINE")
+
+let is_value_record_type ~ctx gir_type =
+  find_type_mapping_for_gir_type ~ctx gir_type
+  |> Option.exists (fun mapping ->
+      Record_ownership.is_value mapping.transfer_strategy)
 
 let simplify_self_reference ~class_name ~ocaml_type =
   let current_module = Utils.module_name_of_class class_name in

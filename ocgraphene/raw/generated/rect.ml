@@ -17,7 +17,25 @@
 
     Layer 2 code can use {!Ocgraphene.Rect}, with the same [t]. *)
 
-type t = [ `graphene_rect ] Gobject.record
+type t = { origin : Point.t; size : Size.t }
+
+let make ~origin ~size = { origin; size }
+
+external of_value : Gobject.Value.t -> t = "ml_graphene_rect_of_value"
+(** The record in a [GValue].
+
+    @raise Invalid_argument if the value holds another type.
+    @raise Failure if it holds no record. *)
+
+external to_value : t -> Gobject.Value.t = "ml_graphene_rect_to_value"
+(** A new [GValue] holding the record. *)
+
+external set_closure_arg : Gobject.Closure.argv -> pos:int -> t -> unit
+  = "ml_graphene_rect_set_closure_arg"
+(** Overwrites the record that a signal passes for its handler to fill in.
+    Generated handlers use this.
+
+    @raise Failure once the handler has returned. *)
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_rect_get_type"
 
@@ -130,14 +148,13 @@ external inset : t -> float -> float -> t = "ml_graphene_rect_inset"
     If the size of the resulting inset rectangle has a negative width or height
     then the size will be set to zero. *)
 
-external init_from_rect : t -> t -> t = "ml_graphene_rect_init_from_rect"
+external init_from_rect : t -> t = "ml_graphene_rect_init_from_rect"
 (** Initializes [r] using the given [src] rectangle.
 
     This function will implicitly normalize the #graphene_rect_t before
     returning. *)
 
-external init : t -> float -> float -> float -> float -> t
-  = "ml_graphene_rect_init"
+external init : float -> float -> float -> float -> t = "ml_graphene_rect_init"
 (** Initializes the given #graphene_rect_t with the given values.
 
     This function will implicitly normalize the #graphene_rect_t before

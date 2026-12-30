@@ -1516,7 +1516,8 @@ GtkAccessibleList *GtkAccessibleList_copy_from_ml(value val);
 #endif
 
 #if GTK_CHECK_VERSION(4,14,0)
-#define GtkAccessibleTextRange_val(val) ((GtkAccessibleTextRange*)ml_gir_record_ptr_val((val), "GtkAccessibleTextRange"))
+GtkAccessibleTextRange *GtkAccessibleTextRange_from_ml(value val, GtkAccessibleTextRange *out);
+#define GtkAccessibleTextRange_val(val) GtkAccessibleTextRange_from_ml((val), &(GtkAccessibleTextRange){0})
 value GtkAccessibleTextRange_adopt_to_ml(const GtkAccessibleTextRange *ptr);
 value GtkAccessibleTextRange_copy_to_ml(const GtkAccessibleTextRange *ptr);
 GtkAccessibleTextRange *GtkAccessibleTextRange_copy_from_ml(value val);
@@ -1532,7 +1533,8 @@ value GtkBitsetIter_adopt_to_ml(const GtkBitsetIter *ptr);
 value GtkBitsetIter_copy_to_ml(const GtkBitsetIter *ptr);
 GtkBitsetIter *GtkBitsetIter_copy_from_ml(value val);
 
-#define GtkBorder_val(val) ((GtkBorder*)ml_gir_record_ptr_val((val), "GtkBorder"))
+GtkBorder *GtkBorder_from_ml(value val, GtkBorder *out);
+#define GtkBorder_val(val) GtkBorder_from_ml((val), &(GtkBorder){0})
 value GtkBorder_adopt_to_ml(const GtkBorder *ptr);
 value GtkBorder_copy_to_ml(const GtkBorder *ptr);
 GtkBorder *GtkBorder_copy_from_ml(value val);
@@ -1544,7 +1546,8 @@ value GtkBuildableParseContext_static_to_ml(const GtkBuildableParseContext *ptr)
 #define GtkBuildableParser_val(val) ((GtkBuildableParser*)ml_gir_record_ptr_val((val), "GtkBuildableParser"))
 value GtkBuildableParser_adopt_to_ml(const GtkBuildableParser *ptr);
 
-#define GtkCssLocation_val(val) ((GtkCssLocation*)ml_gir_record_ptr_val((val), "GtkCssLocation"))
+GtkCssLocation *GtkCssLocation_from_ml(value val, GtkCssLocation *out);
+#define GtkCssLocation_val(val) GtkCssLocation_from_ml((val), &(GtkCssLocation){0})
 value GtkCssLocation_adopt_to_ml(const GtkCssLocation *ptr);
 value GtkCssLocation_copy_to_ml(const GtkCssLocation *ptr);
 GtkCssLocation *GtkCssLocation_copy_from_ml(value val);
@@ -1566,7 +1569,8 @@ GtkExpressionWatch *GtkExpressionWatch_copy_from_ml(value val);
 #define GtkPadActionEntry_val(val) ((GtkPadActionEntry*)ml_gir_record_ptr_val((val), "GtkPadActionEntry"))
 value GtkPadActionEntry_adopt_to_ml(const GtkPadActionEntry *ptr);
 
-#define GtkPageRange_val(val) ((GtkPageRange*)ml_gir_record_ptr_val((val), "GtkPageRange"))
+GtkPageRange *GtkPageRange_from_ml(value val, GtkPageRange *out);
+#define GtkPageRange_val(val) GtkPageRange_from_ml((val), &(GtkPageRange){0})
 value GtkPageRange_adopt_to_ml(const GtkPageRange *ptr);
 value GtkPageRange_copy_to_ml(const GtkPageRange *ptr);
 GtkPageRange *GtkPageRange_copy_from_ml(value val);
@@ -1594,7 +1598,8 @@ GtkRecentInfo *GtkRecentInfo_copy_from_ml(value val);
 #define GtkRequestedSize_val(val) ((GtkRequestedSize*)ml_gir_record_ptr_val((val), "GtkRequestedSize"))
 value GtkRequestedSize_adopt_to_ml(const GtkRequestedSize *ptr);
 
-#define GtkRequisition_val(val) ((GtkRequisition*)ml_gir_record_ptr_val((val), "GtkRequisition"))
+GtkRequisition *GtkRequisition_from_ml(value val, GtkRequisition *out);
+#define GtkRequisition_val(val) GtkRequisition_from_ml((val), &(GtkRequisition){0})
 value GtkRequisition_adopt_to_ml(const GtkRequisition *ptr);
 value GtkRequisition_copy_to_ml(const GtkRequisition *ptr);
 GtkRequisition *GtkRequisition_copy_from_ml(value val);

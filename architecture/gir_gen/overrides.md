@@ -98,6 +98,11 @@ Key parser decisions:
 - **`(function ...)` is context-disambiguated**: at the top level of `(overrides ...)`
   it's a namespace-level function; nested inside `(record ...)` or `(enumeration ...)`
   it's an entity-level function. No extra keyword needed.
+- **Record fields accept `(default v)`**, next to `(version ...)`. A plain data
+  record is an OCaml record that always has every field, so `v` is the value of
+  a field that the installed library lacks. It is `true`, `false` or a number,
+  and loading fails if a versioned field of such a record has none:
+  `(field is_word_boundary (version "1.22") (default false))`.
 - **Bitfield members use `member` keyword** (same as enum members), stored in
   `bitfield_override.flags`
 

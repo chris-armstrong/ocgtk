@@ -5,6 +5,11 @@ module Type_analysis : sig
     has_pointer : bool;
     pointer_like : bool;
     record_info : (Types.gir_record * bool * bool) option;
+        (** Only for a record of the namespace being generated. *)
+    is_value_record : bool;
+        (** Also set for a record of another namespace, such as [Gdk.RGBA] in
+            Gtk. The generator has no {!Types.gir_record} for one, only its
+            cross reference. *)
     class_info : Types.gir_class option;
     is_enum : bool;
     is_bitfield : bool;

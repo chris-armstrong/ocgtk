@@ -5,12 +5,32 @@
 
     Layer 2 code can use {!Ocgraphene.Point3_d}, with the same [t]. *)
 
-type t = [ `graphene_point3_d ] Gobject.record
+type t = {
+  x : float;  (** the X coordinate *)
+  y : float;  (** the Y coordinate *)
+  z : float;  (** the Z coordinate *)
+}
+
+val make : x:float -> y:float -> z:float -> t
+(** A record with these fields. *)
+
+external of_value : Gobject.Value.t -> t = "ml_graphene_point3_d_of_value"
+(** The record in a [GValue].
+
+    @raise Invalid_argument if the value holds another type.
+    @raise Failure if it holds no record. *)
+
+external to_value : t -> Gobject.Value.t = "ml_graphene_point3_d_to_value"
+(** A new [GValue] holding the record. *)
+
+external set_closure_arg : Gobject.Closure.argv -> pos:int -> t -> unit
+  = "ml_graphene_point3_d_set_closure_arg"
+(** Overwrites the record that a signal passes for its handler to fill in.
+    Generated handlers use this.
+
+    @raise Failure once the handler has returned. *)
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_point3_d_get_type"
-
-external alloc : unit -> t = "ml_graphene_point3d_alloc"
-(** Allocates a #graphene_point3d_t structure. *)
 
 (* Methods *)
 
@@ -45,16 +65,16 @@ external interpolate : t -> t -> float -> t = "ml_graphene_point3d_interpolate"
 (** Linearly interpolates each component of [a] and [b] using the provided
     [factor], and places the result in [res]. *)
 
-external init_from_vec3 : t -> Vec3_and__vec4.Vec3.t -> t
+external init_from_vec3 : Vec3_and__vec4.Vec3.t -> t
   = "ml_graphene_point3d_init_from_vec3"
 (** Initializes a #graphene_point3d_t using the components of a
     #graphene_vec3_t. *)
 
-external init_from_point : t -> t -> t = "ml_graphene_point3d_init_from_point"
+external init_from_point : t -> t = "ml_graphene_point3d_init_from_point"
 (** Initializes a #graphene_point3d_t using the coordinates of another
     #graphene_point3d_t. *)
 
-external init : t -> float -> float -> float -> t = "ml_graphene_point3d_init"
+external init : float -> float -> float -> t = "ml_graphene_point3d_init"
 (** Initializes a #graphene_point3d_t with the given coordinates. *)
 
 external equal : t -> t -> bool = "ml_graphene_point3d_equal"

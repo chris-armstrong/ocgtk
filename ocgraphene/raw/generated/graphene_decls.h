@@ -47,14 +47,16 @@ graphene_plane_t *graphene_plane_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-#define graphene_point_t_val(val) ((graphene_point_t*)ml_gir_record_ptr_val((val), "graphene_point_t"))
+graphene_point_t *graphene_point_t_from_ml(value val, graphene_point_t *out);
+#define graphene_point_t_val(val) graphene_point_t_from_ml((val), &(graphene_point_t){0})
 value graphene_point_t_adopt_to_ml(const graphene_point_t *ptr);
 value graphene_point_t_copy_to_ml(const graphene_point_t *ptr);
 graphene_point_t *graphene_point_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-#define graphene_point3d_t_val(val) ((graphene_point3d_t*)ml_gir_record_ptr_val((val), "graphene_point3d_t"))
+graphene_point3d_t *graphene_point3d_t_from_ml(value val, graphene_point3d_t *out);
+#define graphene_point3d_t_val(val) graphene_point3d_t_from_ml((val), &(graphene_point3d_t){0})
 value graphene_point3d_t_adopt_to_ml(const graphene_point3d_t *ptr);
 value graphene_point3d_t_copy_to_ml(const graphene_point3d_t *ptr);
 graphene_point3d_t *graphene_point3d_t_copy_from_ml(value val);
@@ -82,7 +84,8 @@ graphene_ray_t *graphene_ray_t_copy_from_ml(value val);
 #endif
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-#define graphene_rect_t_val(val) ((graphene_rect_t*)ml_gir_record_ptr_val((val), "graphene_rect_t"))
+graphene_rect_t *graphene_rect_t_from_ml(value val, graphene_rect_t *out);
+#define graphene_rect_t_val(val) graphene_rect_t_from_ml((val), &(graphene_rect_t){0})
 value graphene_rect_t_adopt_to_ml(const graphene_rect_t *ptr);
 value graphene_rect_t_copy_to_ml(const graphene_rect_t *ptr);
 graphene_rect_t *graphene_rect_t_copy_from_ml(value val);
@@ -99,7 +102,8 @@ value graphene_simd4x4f_t_copy_to_ml(const graphene_simd4x4f_t *ptr);
 graphene_simd4x4f_t *graphene_simd4x4f_t_copy_from_ml(value val);
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
-#define graphene_size_t_val(val) ((graphene_size_t*)ml_gir_record_ptr_val((val), "graphene_size_t"))
+graphene_size_t *graphene_size_t_from_ml(value val, graphene_size_t *out);
+#define graphene_size_t_val(val) graphene_size_t_from_ml((val), &(graphene_size_t){0})
 value graphene_size_t_adopt_to_ml(const graphene_size_t *ptr);
 value graphene_size_t_copy_to_ml(const graphene_size_t *ptr);
 graphene_size_t *graphene_size_t_copy_from_ml(value val);

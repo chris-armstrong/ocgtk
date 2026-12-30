@@ -160,6 +160,7 @@ val build_method_return :
   meth:Types.gir_method ->
   c_name:string ->
   c_args:string list ->
+  instance_results:string list ->
   string * string * string list
 
 val generate_c_method :

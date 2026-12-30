@@ -59,6 +59,8 @@ module GValue = struct
       String.equal c_type_name "GVariant"
       || String.equal c_type_name "GVariant*"
     then GVariant
+    else if prop_info.is_value_record then
+      Boxed { c_type = prop_info.base_type; is_pointer = true }
     else
       match prop_info.record_info with
       | Some (record, is_pointer, _) ->

@@ -70,8 +70,28 @@ let combine_return_and_out_types ret_type out_types =
   | ret, [] -> ret
   | ret, lst -> String.concat ~sep:" * " (ret :: lst)
 
-let result_type ~throws ocaml_type =
+let result_type ?(optional = false) ~throws ocaml_type =
+  let ocaml_type =
+    if optional then Fmt.str "(%s) option" ocaml_type else ocaml_type
+  in
   if throws then Fmt.str "(%s, GError.t) result" ocaml_type else ocaml_type
+
+let method_param_types (meth : gir_method) param_types =
+  if not (Method_instance.is_filled meth) then "t" :: param_types
+  else if List.is_empty param_types then [ "unit" ]
+  else param_types
+
+let method_result_type (meth : gir_method) ~return_type ~out_types =
+  let combined =
+    match meth.instance_role with
+    | Instance_in -> combine_return_and_out_types return_type out_types
+    | Instance_updated ->
+        combine_return_and_out_types return_type ("t" :: out_types)
+    | Instance_filled -> combine_return_and_out_types "unit" ("t" :: out_types)
+  in
+  result_type
+    ~optional:(Method_instance.is_optional meth)
+    ~throws:meth.throws combined
 
 (** Check if any method handles the given property *)
 let method_handles_property prop_name methods =

@@ -298,7 +298,7 @@ let generate_ref_sink_stmt ~transfer_ownership (mapping : Types.type_mapping) =
       | Types.TransferNone -> "\nif (result) g_variant_ref(result);"
       | Types.TransferFull | Types.TransferContainer | Types.TransferFloating ->
           "")
-  | Types.Ts_none | Types.Ts_boxed _ | Types.Ts_plain_data
+  | Types.Ts_none | Types.Ts_value _ | Types.Ts_boxed _ | Types.Ts_plain_data
   | Types.Ts_plain_pointers | Types.Ts_c_owned ->
       ""
 
@@ -315,6 +315,17 @@ let handle_void_return ~c_name ~args ~out_array_conv_code ~out_conversions
   in
   ( c_call_with_conv,
     C_stub_helpers.build_return_statement ~throws:false None out_conversions,
+    out_array_cleanup_list )
+
+(* [handle_optional_return] is for a function that fills in a record and returns
+   FALSE when it could not: [None], or [Some] of what it filled in. *)
+let handle_optional_return ~c_name ~args ~out_array_conv_code ~out_conversions
+    ~out_array_cleanup_list =
+  ( Fmt.str "gboolean result = %s(%s);\n%s" c_name args out_array_conv_code,
+    String.concat ~sep:"\n    "
+      ("CAMLlocal1(ret);" :: "if (!result) CAMLreturn(Val_none);"
+       :: C_stub_helpers.store_results out_conversions
+      @ [ "CAMLreturn(Val_some(ret));" ]),
     out_array_cleanup_list )
 
 (* [handle_array_return ~ctx ~meth ~c_name ~args ~out_array_conv_code ~ret_type
@@ -416,10 +427,9 @@ let handle_list_return ~ctx ~(meth : gir_method) ~c_name ~args
          c:type says const GList*.  Val_GList_with uses g_list_last and the
          cleanup uses g_list_free, neither of which accept const GList*. *)
       let c_call_base =
-        match meth.return_type.c_type with
-        | Some ct when CCString.prefix ~pre:"const " ct ->
-            Fmt.str "GList* c_result = (GList*)%s(%s);" c_name args
-        | _ -> Fmt.str "GList* c_result = %s(%s);" c_name args
+        if Gir_type_pred.is_pointer_to_const meth.return_type then
+          Fmt.str "GList* c_result = (GList*)%s(%s);" c_name args
+        else Fmt.str "GList* c_result = %s(%s);" c_name args
       in
       let c_call =
         if String.length out_array_conv_code > 0 then
@@ -477,6 +487,12 @@ let handle_non_void_return ~ctx ~(meth : gir_method) ~c_name ~args ~ret_type
 let build_return_conversion ~ctx ~(meth : gir_method) ~c_name ~args ~ret_type
     ~out_array_conv_code ~out_conversions ~out_array_cleanup_list =
   match ret_type with
+  | _ when Method_instance.is_optional meth ->
+      handle_optional_return ~c_name ~args ~out_array_conv_code ~out_conversions
+        ~out_array_cleanup_list
+  | _ when Method_instance.is_filled meth ->
+      handle_void_return ~c_name ~args ~out_array_conv_code ~out_conversions
+        ~out_array_cleanup_list
   | Some "void" | None ->
       handle_void_return ~c_name ~args ~out_array_conv_code ~out_conversions
         ~out_array_cleanup_list
@@ -577,10 +593,12 @@ let build_method_call ~(meth : gir_method) ~c_name ~c_args =
   in
   Fmt.str "%s(%s);" c_name args
 
-(* [build_method_return ~ctx ~meth ~c_name ~c_args] handles return value conversion
-   from C to OCaml. Generates conversion code for out-parameters and return values.
+(* [build_method_return ~ctx ~meth ~c_name ~c_args ~instance_results] handles return
+   value conversion from C to OCaml. [instance_results] converts the record the
+   function changed or filled in, if it did. Generates conversion code for out-parameters and return values.
    Returns a tuple of (c_call_code, return_conversion_statement, cleanup_list). *)
-let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args =
+let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args
+    ~instance_results =
   let ret_type = meth.return_type.c_type in
   let out_array_length_map =
     Out_conv.build_out_array_length_map meth.parameters
@@ -601,7 +619,7 @@ let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args =
         | None -> (results_rev, List.rev_append new_cleanups cleanups_rev))
       ~init:([], []) params_with_idx
   in
-  let out_conversions = List.rev results_rev in
+  let out_conversions = instance_results @ List.rev results_rev in
   let out_array_cleanup_list = List.rev cleanups_rev in
   let out_array_conv_code = Buffer.contents out_array_conversions_buf in
 
@@ -619,8 +637,7 @@ let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args =
    original. *)
 let instance_converter ~ctx ~c_type (meth : gir_method) =
   let is_copyable_record =
-    List.find_opt ctx.records ~f:(fun (r : gir_record) ->
-        String.equal r.c_type c_type)
+    Type_mappings.find_record_by_c_type ~ctx c_type
     |> Option.exists (fun r ->
         Record_ownership.(can_copy (strategy_of_record ~ctx r)))
   in
@@ -628,6 +645,36 @@ let instance_converter ~ctx ~c_type (meth : gir_method) =
   | TransferFull when is_copyable_record -> Record_ownership.copy_from_ml c_type
   | TransferFull | TransferNone | TransferContainer | TransferFloating ->
       c_type ^ "_val"
+
+type instance_code = {
+  declaration : string;
+  argument : string;
+  results : string list;
+}
+
+(* The instance argument. A record the function changes or fills in is a struct
+   on the stub's stack, which is a result as well. *)
+let instance_code ~ctx ~c_type (meth : gir_method) =
+  let results = [ Record_ownership.copy_to_ml c_type ^ "(instance)" ] in
+  match meth.instance_role with
+  | Instance_in ->
+      {
+        declaration = "";
+        argument = Fmt.str "%s(self)" (instance_converter ~ctx ~c_type meth);
+        results = [];
+      }
+  | Instance_updated ->
+      {
+        declaration = Fmt.str "%s *instance = %s_val(self);\n" c_type c_type;
+        argument = "instance";
+        results;
+      }
+  | Instance_filled ->
+      {
+        declaration = Fmt.str "%s *instance = &(%s){0};\n" c_type c_type;
+        argument = "instance";
+        results;
+      }
 
 (* [generate_c_method ~ctx ~c_type meth class_name] generates a C wrapper function for a GIR method.
     Takes self parameter (instance) and processes in/out/inout parameter conversions to/from OCaml.
@@ -639,34 +686,24 @@ let instance_converter ~ctx ~c_type (meth : gir_method) =
 let generate_c_method ~ctx ~c_type (meth : gir_method) class_name =
   let c_name = meth.c_identifier in
   let ml_name = Utils.ml_method_name ~class_name meth in
-  let in_params =
-    List.filter
-      ~f:(fun p -> match p.direction with Out -> false | In | InOut -> true)
-      meth.parameters
-  in
-  let param_count = 1 + List.length in_params in
-  let params =
-    "value self"
-    :: List.mapi ~f:(fun i _ -> Fmt.str "value arg%d" (i + 1)) in_params
-  in
-  let param_names =
-    "self" :: List.mapi ~f:(fun i _ -> Fmt.str "arg%d" (i + 1)) in_params
-  in
+  let params, param_names = C_stub_helpers.make_method_params meth in
+  let param_count = List.length params in
 
-  let self_cast = Fmt.str "%s(self)" (instance_converter ~ctx ~c_type meth) in
+  let instance = instance_code ~ctx ~c_type meth in
 
   (* Build C call - handle nullable parameters *)
   let out_decls, c_args, param_cleanups = build_method_params ~ctx ~meth in
-  (* Add self to c_args *)
-  let c_args = self_cast :: c_args in
+  let c_args = instance.argument :: c_args in
 
   (* Build return conversion *)
   let locals = Buffer.create 256 in
   if meth.throws then Buffer.add_string locals "GError *error = NULL;\n";
+  Buffer.add_string locals instance.declaration;
   Buffer.add_string locals out_decls;
   let locals = Buffer.contents locals in
   let c_call, ret_conv, return_cleanups =
     build_method_return ~ctx ~meth ~c_name ~c_args
+      ~instance_results:instance.results
   in
 
   (* Emit cleanup code for arrays (both parameter and return cleanups) *)

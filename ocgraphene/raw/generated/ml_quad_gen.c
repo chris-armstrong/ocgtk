@@ -35,56 +35,50 @@ graphene_quad_t *graphene_quad_t_copy_from_ml(value val) {
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,0,0)
 
 
-CAMLexport CAMLprim value ml_graphene_quad_alloc(value unit)
+CAMLexport CAMLprim value ml_graphene_quad_init_from_rect(value arg1)
 {
-CAMLparam1(unit);
+CAMLparam1(arg1);
+graphene_quad_t *instance = &(graphene_quad_t){0};
 
-graphene_quad_t *obj = graphene_quad_alloc();
-
-CAMLreturn(graphene_quad_t_adopt_to_ml(obj));
-}
-CAMLexport CAMLprim value ml_graphene_quad_init_from_rect(value self, value arg1)
-{
-CAMLparam2(self, arg1);
-
-graphene_quad_t* result = graphene_quad_init_from_rect(graphene_quad_t_val(self), graphene_rect_t_val(arg1));
-CAMLreturn(graphene_quad_t_copy_to_ml(result));
+graphene_quad_init_from_rect(instance, graphene_rect_t_val(arg1));
+CAMLreturn(graphene_quad_t_copy_to_ml(instance));
 }
 
 #if GRAPHENE_VERSION >= GRAPHENE_ENCODE_VERSION(1,2,0)
 
-CAMLexport CAMLprim value ml_graphene_quad_init_from_points(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quad_init_from_points(value arg1)
 {
-CAMLparam2(self, arg1);
+CAMLparam1(arg1);
+graphene_quad_t *instance = &(graphene_quad_t){0};
     int arg1_length = Wosize_val(arg1);
     graphene_point_t* c_arg1 = (graphene_point_t*)g_malloc(sizeof(graphene_point_t) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
       c_arg1[i] = *graphene_point_t_val(Field(arg1, i));
     }
 
-graphene_quad_t* result = graphene_quad_init_from_points(graphene_quad_t_val(self), c_arg1);
+graphene_quad_init_from_points(instance, c_arg1);
     g_free(c_arg1);
-CAMLreturn(graphene_quad_t_copy_to_ml(result));
+CAMLreturn(graphene_quad_t_copy_to_ml(instance));
 }
 
 #else
 
-CAMLexport CAMLprim value ml_graphene_quad_init_from_points(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quad_init_from_points(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Quad requires Graphene >= 1.2");
 return Val_unit;
 }
 #endif
 
-CAMLexport CAMLprim value ml_graphene_quad_init(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_graphene_quad_init(value arg1, value arg2, value arg3, value arg4)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(arg1, arg2, arg3, arg4);
+graphene_quad_t *instance = &(graphene_quad_t){0};
 
-graphene_quad_t* result = graphene_quad_init(graphene_quad_t_val(self), graphene_point_t_val(arg1), graphene_point_t_val(arg2), graphene_point_t_val(arg3), graphene_point_t_val(arg4));
-CAMLreturn(graphene_quad_t_copy_to_ml(result));
+graphene_quad_init(instance, graphene_point_t_val(arg1), graphene_point_t_val(arg2), graphene_point_t_val(arg3), graphene_point_t_val(arg4));
+CAMLreturn(graphene_quad_t_copy_to_ml(instance));
 }
 
 CAMLexport CAMLprim value ml_graphene_quad_get_point(value self, value arg1)
@@ -124,15 +118,6 @@ CAMLprim value ml_graphene_quad_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_graphene_quad_alloc(value unit)
-{
-CAMLparam1(unit);
-(void)unit;
-caml_failwith("Quad requires Graphene >= 1.0");
-return Val_unit;
-}
-
-
 CAMLexport CAMLprim value ml_graphene_quad_bounds(value self)
 {
 CAMLparam1(self);
@@ -162,10 +147,9 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quad_init(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_graphene_quad_init(value arg1, value arg2, value arg3, value arg4)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
-(void)self;
+CAMLparam4(arg1, arg2, arg3, arg4);
 (void)arg1;
 (void)arg2;
 (void)arg3;
@@ -175,20 +159,18 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quad_init_from_points(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quad_init_from_points(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Quad requires Graphene >= 1.0");
 return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_graphene_quad_init_from_rect(value self, value arg1)
+CAMLexport CAMLprim value ml_graphene_quad_init_from_rect(value arg1)
 {
-CAMLparam2(self, arg1);
-(void)self;
+CAMLparam1(arg1);
 (void)arg1;
 caml_failwith("Quad requires Graphene >= 1.0");
 return Val_unit;

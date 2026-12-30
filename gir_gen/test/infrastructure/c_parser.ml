@@ -23,7 +23,7 @@ let parse_function_signature line =
   else
     let pattern =
       Re.Str.regexp
-        {|^\([a-zA-Z_][a-zA-Z0-9_* ]*\) \([a-zA-Z_][a-zA-Z0-9_]*\)(\([^)]*\))$|}
+        {|^\([a-zA-Z_][a-zA-Z0-9_* ]*[ *]\)\([a-zA-Z_][a-zA-Z0-9_]*\)(\([^)]*\))$|}
     in
     if Re.Str.string_match pattern line_stripped 0 then
       let return_type = strip (Re.Str.matched_group 1 line_stripped) in
@@ -49,6 +49,56 @@ let parse_function_signature line =
       in
       Some (return_type, name, params)
     else None
+
+(* Splits a call's arguments at the commas outside nested calls *)
+let split_arguments str =
+  let add (depth, current, args) c =
+    match c with
+    | ',' when depth = 0 -> (depth, "", current :: args)
+    | '(' -> (depth + 1, current ^ "(", args)
+    | ')' -> (depth - 1, current ^ ")", args)
+    | c -> (depth, current ^ String.make 1 c, args)
+  in
+  let _depth, last, args = String.fold_left add (0, "", []) str in
+  List.rev (last :: args)
+
+(* Uppercase names that start a call, not a declaration *)
+let known_uppercase_functions =
+  [
+    "Store_field";
+    "Store_double_flat_field";
+    "Store_double_array_field";
+    "CAMLlocal";
+    "CAMLparam";
+    "CAMLreturn";
+    "CAMLxparam";
+  ]
+
+(* Whether a word starts a declaration: a type name such as [PangoRectangle] or
+   [graphene_vec3_t], or a common C type. It may carry the "(" of a call. *)
+let looks_like_type_name s =
+  String.length s > 0
+  &&
+  let base_name =
+    try String.sub s 0 (String.index s '(') with Not_found -> s
+  in
+  (not (List.mem base_name known_uppercase_functions))
+  && ((s.[0] >= 'A' && s.[0] <= 'Z')
+     || String.ends_with ~suffix:"_t" s
+     || List.mem s
+          [
+            "value";
+            "int";
+            "char";
+            "void";
+            "GError";
+            "gboolean";
+            "gint";
+            "const";
+            "guint";
+            "float";
+            "double";
+          ])
 
 (* Parse a simple expression (variable, literal, function call, macro) *)
 let rec parse_expr str =
@@ -117,12 +167,10 @@ and parse_function_call str =
     let paren_end = find_matching_paren str paren_idx 0 in
     let args_str = String.sub str (paren_idx + 1) (paren_end - paren_idx - 1) in
 
-    (* Parse arguments (simple split by comma for now) *)
     let args =
       if strip args_str = "" then []
       else
-        String.split_on_char ',' args_str
-        |> List.map (fun arg -> parse_expr (strip arg))
+        split_arguments args_str |> List.map (fun arg -> parse_expr (strip arg))
     in
 
     (* Check if it's a known macro *)
@@ -407,38 +455,6 @@ and parse_statement line =
     let words =
       String.split_on_char ' ' line_stripped |> List.filter (( <> ) "")
     in
-    let known_uppercase_functions =
-      [ "Store_field"; "CAMLlocal"; "CAMLparam"; "CAMLreturn"; "CAMLxparam" ]
-    in
-    let looks_like_type_name s =
-      (* Type names often start with uppercase (PangoRectangle, GtkWidget)
-         or are common C types (int, char, void, etc.)
-         But not known function names like Store_field
-         Note: s might include trailing ( from function calls, so check prefix *)
-      String.length s > 0
-      &&
-      let base_name =
-        try String.sub s 0 (String.index s '(') with Not_found -> s
-      in
-      (not (List.mem base_name known_uppercase_functions))
-      && ((s.[0] >= 'A' && s.[0] <= 'Z')
-         ||
-         (* Starts with uppercase *)
-         List.mem s
-           [
-             "value";
-             "int";
-             "char";
-             "void";
-             "GError";
-             "gboolean";
-             "gint";
-             "const";
-             "guint";
-             "float";
-             "double";
-           ])
-    in
     match words with
     | first :: _ when looks_like_type_name first -> parse_var_decl line_stripped
     | _ :: second :: _ when String.equal second "*" ->
@@ -452,35 +468,6 @@ and parse_statement line =
     (* Might be a variable declaration without initialization *)
     let words =
       String.split_on_char ' ' line_stripped |> List.filter (( <> ) "")
-    in
-    let known_uppercase_functions =
-      [ "Store_field"; "CAMLlocal"; "CAMLparam"; "CAMLreturn"; "CAMLxparam" ]
-    in
-    let looks_like_type_name s =
-      String.length s > 0
-      &&
-      let base_name =
-        try String.sub s 0 (String.index s '(') with Not_found -> s
-      in
-      (not (List.mem base_name known_uppercase_functions))
-      && ((s.[0] >= 'A' && s.[0] <= 'Z')
-         || String.ends_with ~suffix:"_t" s
-         ||
-         (* C typedef convention: graphene_vec3_t, etc. *)
-         List.mem s
-           [
-             "value";
-             "int";
-             "char";
-             "void";
-             "GError";
-             "gboolean";
-             "gint";
-             "const";
-             "guint";
-             "float";
-             "double";
-           ])
     in
     match words with
     | first :: _ :: _ when looks_like_type_name first ->

@@ -71,10 +71,10 @@ class type text_tag_t = object
   method set_background_full_height_set : bool -> unit
   (** Whether the [background-full-height] property is set. *)
 
-  method background_rgba : Ocgdk.Raw.Rgb_a.t
+  method background_rgba : Ocgdk.Raw.Rgb_a.t option
   (** Background color as a [GdkRGBA]. *)
 
-  method set_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_background_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** Background color as a [GdkRGBA]. *)
 
   method background_set : bool
@@ -164,10 +164,10 @@ class type text_tag_t = object
   method set_foreground : string -> unit
   (** Foreground color as a string. *)
 
-  method foreground_rgba : Ocgdk.Raw.Rgb_a.t
+  method foreground_rgba : Ocgdk.Raw.Rgb_a.t option
   (** Foreground color as a [GdkRGBA]. *)
 
-  method set_foreground_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_foreground_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** Foreground color as a [GdkRGBA]. *)
 
   method foreground_set : bool
@@ -311,12 +311,12 @@ class type text_tag_t = object
   method set_overline : Ocpango.Enums.overline -> unit
   (** Style of overline for this text. *)
 
-  method overline_rgba : Ocgdk.Raw.Rgb_a.t
+  method overline_rgba : Ocgdk.Raw.Rgb_a.t option
   (** This property modifies the color of overlines.
 
       If not set, overlines will use the foreground color. *)
 
-  method set_overline_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_overline_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** This property modifies the color of overlines.
 
       If not set, overlines will use the foreground color. *)
@@ -336,10 +336,10 @@ class type text_tag_t = object
   method set_paragraph_background : string -> unit
   (** The paragraph background color as a string. *)
 
-  method paragraph_background_rgba : Ocgdk.Raw.Rgb_a.t
+  method paragraph_background_rgba : Ocgdk.Raw.Rgb_a.t option
   (** The paragraph background color as a [GdkRGBA]. *)
 
-  method set_paragraph_background_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_paragraph_background_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** The paragraph background color as a [GdkRGBA]. *)
 
   method paragraph_background_set : bool
@@ -494,12 +494,12 @@ class type text_tag_t = object
   method set_strikethrough : bool -> unit
   (** Whether to strike through the text. *)
 
-  method strikethrough_rgba : Ocgdk.Raw.Rgb_a.t
+  method strikethrough_rgba : Ocgdk.Raw.Rgb_a.t option
   (** This property modifies the color of strikeouts.
 
       If not set, strikeouts will use the foreground color. *)
 
-  method set_strikethrough_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_strikethrough_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** This property modifies the color of strikeouts.
 
       If not set, strikeouts will use the foreground color. *)
@@ -558,7 +558,7 @@ class type text_tag_t = object
   method set_underline : Ocpango.Enums.underline -> unit
   (** Style of underline for this text. *)
 
-  method underline_rgba : Ocgdk.Raw.Rgb_a.t
+  method underline_rgba : Ocgdk.Raw.Rgb_a.t option
   (** This property modifies the color of underlines.
 
       If not set, underlines will use the foreground color.
@@ -567,7 +567,7 @@ class type text_tag_t = object
       color may be applied instead of the foreground. Setting this property will
       always override those defaults. *)
 
-  method set_underline_rgba : Ocgdk.Raw.Rgb_a.t -> unit
+  method set_underline_rgba : Ocgdk.Raw.Rgb_a.t option -> unit
   (** This property modifies the color of underlines.
 
       If not set, underlines will use the foreground color.

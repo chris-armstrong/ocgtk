@@ -1,7 +1,8 @@
 (** Who owns a record, and which converter follows from it.
 
-    A record reaches OCaml as a custom block holding a C pointer. Three
-    converters build one, and picking the wrong one is a double free or a leak:
+    A record reaches OCaml as a custom block holding a C pointer, or, when it is
+    a value record, as an OCaml record holding its fields. Three converters
+    build one, and picking the wrong one is a double free or a leak:
 
     - [<c_type>_copy_to_ml] copies what a borrowed pointer refers to: a
       [transfer none] value, a struct on the C stack, or an element inside a C
@@ -12,7 +13,10 @@
 
     In the other direction [<c_type>_val] lends the pointer to a C call, and
     [<c_type>_copy_from_ml] makes a copy for a C function that consumes its
-    argument. *)
+    argument. For a value record both fill a new C struct from the fields. *)
+
+val layout :
+  ctx:Types.generation_context -> Types.gir_record -> Types.record_layout
 
 val is_plain_data : ctx:Types.generation_context -> Types.gir_record -> bool
 (** [is_plain_data ~ctx record] is [true] when the struct's fields are all
@@ -20,17 +24,27 @@ val is_plain_data : ctx:Types.generation_context -> Types.gir_record -> bool
     byte copy shares nothing with the original. A record whose fields are not
     described, or have a type this cannot resolve, is not plain data. *)
 
+val is_value_record : ctx:Types.generation_context -> Types.gir_record -> bool
+(** [is_value_record ~ctx record] is [true] for plain data whose fields are all
+    public, so every value record is plain data. It is an immutable OCaml record
+    instead of a C pointer. A struct with private fields can't be, because its
+    fields say nothing about what they hold. *)
+
 val strategy :
-  opaque:bool ->
-  get_type_func:string option ->
-  plain_data:bool ->
-  Types.transfer_strategy
+  get_type_func:string option -> Types.record_layout -> Types.transfer_strategy
 
 val strategy_of_record :
   ctx:Types.generation_context -> Types.gir_record -> Types.transfer_strategy
 
+val is_value : Types.transfer_strategy -> bool
+(** Whether the type is a value record. *)
+
 val can_copy : Types.transfer_strategy -> bool
 (** Whether the record has [_copy_to_ml] and [_copy_from_ml] converters. *)
+
+val copy_expr : get_type_func:string option -> c_type:string -> string -> string
+(** [copy_expr ~get_type_func ~c_type pointer] is the C expression for a heap
+    copy of a record that {!can_copy}. *)
 
 val adopt_to_ml : string -> string
 (** [adopt_to_ml c_type] is the name of the converter. Likewise the others. *)
@@ -38,6 +52,9 @@ val adopt_to_ml : string -> string
 val copy_to_ml : string -> string
 val static_to_ml : string -> string
 val copy_from_ml : string -> string
+
+val fill_from_ml : string -> string
+(** The function that fills a C struct from a value record. *)
 
 val borrowed_to_ml : c_type:string -> Types.transfer_strategy -> string
 (** The converter for a borrowed record pointer. *)

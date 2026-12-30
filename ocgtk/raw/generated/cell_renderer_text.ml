@@ -87,11 +87,11 @@ external set_background : t -> string -> unit
     {{:https://docs.gtk.org/gtk4/property.CellRendererText.background.html}upstream
      docs}. *)
 
-external get_background_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_background_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_cell_renderer_text_get_background_rgba"
 (** Background color as a [GdkRGBA] *)
 
-external set_background_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_background_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_cell_renderer_text_set_background_rgba"
 (** Background color as a [GdkRGBA] *)
 
@@ -208,11 +208,11 @@ external set_foreground : t -> string -> unit
     {{:https://docs.gtk.org/gtk4/property.CellRendererText.foreground.html}upstream
      docs}. *)
 
-external get_foreground_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_foreground_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_cell_renderer_text_get_foreground_rgba"
 (** Foreground color as a [GdkRGBA] *)
 
-external set_foreground_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_foreground_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_cell_renderer_text_set_foreground_rgba"
 (** Foreground color as a [GdkRGBA] *)
 

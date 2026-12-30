@@ -45,8 +45,9 @@
     [GtkColorChooserWidget] defines a set of built-in actions:
 
     - [color.customize] activates the color editor for the given color.
-    - [color.select] emits the [Gtk.ColorChooser::color-activated] signal for
-      the given color.
+    - [color.select] emits the
+      {{!Ocgtk.Color_chooser.class-type-color_chooser_t.method-on_color_activated}
+       [Gtk.ColorChooser::color-activated]} signal for the given color.
 
     {b CSS names}
 
@@ -109,8 +110,9 @@ class color_chooser_widget :
     [GtkColorChooserWidget] defines a set of built-in actions:
 
     - [color.customize] activates the color editor for the given color.
-    - [color.select] emits the [Gtk.ColorChooser::color-activated] signal for
-      the given color.
+    - [color.select] emits the
+      {{!Ocgtk.Color_chooser.class-type-color_chooser_t.method-on_color_activated}
+       [Gtk.ColorChooser::color-activated]} signal for the given color.
 
     {b CSS names}
 

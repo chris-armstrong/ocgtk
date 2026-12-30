@@ -187,7 +187,8 @@
  trigger the \
  {{!Ocgtk.Raw.Cell_area.val-on_focus_changed}[Gtk.CellArea::focus-changed]} \
  signal to fire; as well\n\
- as [Gtk.CellArea::add-editable] in the case that an editable cell\n\
+ as {{!Ocgtk.Raw.Cell_area.val-on_add_editable}[Gtk.CellArea::add-editable]} \
+ in the case that an editable cell\n\
  was clicked and needs to start editing. You can call\n\
  {{!Ocgtk.Raw.Cell_area.val-stop_editing}[Gtk.CellArea.stop_editing]} at any \
  time to cancel any cell editing\n\

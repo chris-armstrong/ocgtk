@@ -390,6 +390,19 @@ module rec Cell_area : sig
 
   (* Properties *)
 
+  val on_add_editable :
+    ?after:bool ->
+    t ->
+    callback:
+      (renderer:Cell_renderer.t ->
+      editable:Cell_editable.t ->
+      cell_area:Ocgdk_raw.Rectangle.t ->
+      path:string ->
+      unit) ->
+    Gobject.Signal.handler_id
+  (** Indicates that editing has started on [renderer] and that [editable]
+      should be added to the owning cell-layouting widget at [cell_area]. *)
+
   val on_focus_changed :
     ?after:bool ->
     t ->
@@ -596,7 +609,8 @@ end
    trigger the \
    {{!Ocgtk.Raw.Cell_area.val-on_focus_changed}[Gtk.CellArea::focus-changed]} \
    signal to fire; as well\n\
-   as [Gtk.CellArea::add-editable] in the case that an editable cell\n\
+   as {{!Ocgtk.Raw.Cell_area.val-on_add_editable}[Gtk.CellArea::add-editable]} \
+   in the case that an editable cell\n\
    was clicked and needs to start editing. You can call\n\
    {{!Ocgtk.Raw.Cell_area.val-stop_editing}[Gtk.CellArea.stop_editing]} at any \
    time to cancel any cell editing\n\

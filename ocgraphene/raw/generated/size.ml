@@ -5,14 +5,27 @@
 
     Layer 2 code can use {!Ocgraphene.Size}, with the same [t]. *)
 
-type t = [ `graphene_size ] Gobject.record
+type t = { width : float; height : float }
+
+let make ~width ~height = { width; height }
+
+external of_value : Gobject.Value.t -> t = "ml_graphene_size_of_value"
+(** The record in a [GValue].
+
+    @raise Invalid_argument if the value holds another type.
+    @raise Failure if it holds no record. *)
+
+external to_value : t -> Gobject.Value.t = "ml_graphene_size_to_value"
+(** A new [GValue] holding the record. *)
+
+external set_closure_arg : Gobject.Closure.argv -> pos:int -> t -> unit
+  = "ml_graphene_size_set_closure_arg"
+(** Overwrites the record that a signal passes for its handler to fill in.
+    Generated handlers use this.
+
+    @raise Failure once the handler has returned. *)
 
 external gtype : unit -> Gobject.Type.t = "ml_graphene_size_get_type"
-
-external alloc : unit -> t = "ml_graphene_size_alloc"
-(** Allocates a new #graphene_size_t.
-
-    The contents of the returned value are undefined. *)
 
 (* Methods *)
 
@@ -23,11 +36,11 @@ external interpolate : t -> t -> float -> t = "ml_graphene_size_interpolate"
 (** Linearly interpolates the two given #graphene_size_t using the given
     interpolation [factor]. *)
 
-external init_from_size : t -> t -> t = "ml_graphene_size_init_from_size"
+external init_from_size : t -> t = "ml_graphene_size_init_from_size"
 (** Initializes a #graphene_size_t using the width and height of the given
     [src]. *)
 
-external init : t -> float -> float -> t = "ml_graphene_size_init"
+external init : float -> float -> t = "ml_graphene_size_init"
 (** Initializes a #graphene_size_t using the given [width] and [height]. *)
 
 external equal : t -> t -> bool = "ml_graphene_size_equal"

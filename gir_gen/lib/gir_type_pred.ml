@@ -21,6 +21,16 @@ let is_glist (gt : Types.gir_type) = is_glist_name gt.name
 let is_gslist (gt : Types.gir_type) = is_gslist_name gt.name
 let is_list (gt : Types.gir_type) = is_glist gt || is_gslist gt
 let is_hash_table (gt : Types.gir_type) = is_hash_table_name gt.name
+let is_boolean (gt : Types.gir_type) = CCString.equal gt.name "gboolean"
+
+let is_pointer (gt : Types.gir_type) =
+  Option.fold gt.c_type ~none:false ~some:(fun c_type ->
+      String.contains c_type '*')
+
+let is_pointer_to_const (gt : Types.gir_type) =
+  Option.fold gt.c_type ~none:false ~some:(fun c_type ->
+      String.starts_with c_type ~prefix:"const "
+      || String.equal c_type "gconstpointer")
 
 (* [gir_array]-level predicates. A container's [array_name] is an [string
    option] (set by the parser for GList/GSList/GPtrArray/HashTable/...); route

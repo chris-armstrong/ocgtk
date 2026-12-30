@@ -15,14 +15,34 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gsk_decls.h"
 
-value GskParseLocation_adopt_to_ml(const GskParseLocation *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(0, ptr);
+value GskParseLocation_copy_to_ml(const GskParseLocation *ptr) {
+  if (ptr == NULL) ml_raise_null_record("Gsk.ParseLocation");
+  CAMLparam0();
+  CAMLlocal1(result);
+  result = caml_alloc(5, 0);
+  Store_field(result, 0, Val_gsize(ptr->bytes));
+  Store_field(result, 1, Val_gsize(ptr->chars));
+  Store_field(result, 2, Val_gsize(ptr->lines));
+  Store_field(result, 3, Val_gsize(ptr->line_bytes));
+  Store_field(result, 4, Val_gsize(ptr->line_chars));
+  CAMLreturn(result);
 }
 
-value GskParseLocation_copy_to_ml(const GskParseLocation *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GskParseLocation)));
+GskParseLocation *GskParseLocation_from_ml(value val, GskParseLocation *out) {
+  *out = (GskParseLocation){
+    .bytes = Gsize_val(Field(val, 0)),
+    .chars = Gsize_val(Field(val, 1)),
+    .lines = Gsize_val(Field(val, 2)),
+    .line_bytes = Gsize_val(Field(val, 3)),
+    .line_chars = Gsize_val(Field(val, 4)),
+  };
+  return out;
+}
+
+value GskParseLocation_adopt_to_ml(const GskParseLocation *ptr) {
+  value result = GskParseLocation_copy_to_ml(ptr);
+  g_free((gpointer)ptr);
+  return result;
 }
 
 GskParseLocation *GskParseLocation_copy_from_ml(value val) {

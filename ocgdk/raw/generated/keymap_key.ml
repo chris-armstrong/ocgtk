@@ -5,6 +5,8 @@
 
     Layer 2 code can use {!Ocgdk.Keymap_key}, with the same [t]. *)
 
-type t = [ `gdk_keymap_key ] Gobject.record
+type t = { keycode : int; group : int; level : int }
+
+let make ~keycode ~group ~level = { keycode; group; level }
 
 (* Methods *)

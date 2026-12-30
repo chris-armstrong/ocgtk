@@ -209,7 +209,8 @@
    takes over one the caller owns, and X_static_to_ml wraps one that C owns
    for the life of the program. X_val lends a record to C, and
    X_copy_from_ml gives C a copy to keep. */
-#define GskColorStop_val(val) ((GskColorStop*)ml_gir_record_ptr_val((val), "GskColorStop"))
+GskColorStop *GskColorStop_from_ml(value val, GskColorStop *out);
+#define GskColorStop_val(val) GskColorStop_from_ml((val), &(GskColorStop){0})
 value GskColorStop_adopt_to_ml(const GskColorStop *ptr);
 value GskColorStop_copy_to_ml(const GskColorStop *ptr);
 GskColorStop *GskColorStop_copy_from_ml(value val);
@@ -221,7 +222,8 @@ value GskComponentTransfer_copy_to_ml(const GskComponentTransfer *ptr);
 GskComponentTransfer *GskComponentTransfer_copy_from_ml(value val);
 #endif
 
-#define GskParseLocation_val(val) ((GskParseLocation*)ml_gir_record_ptr_val((val), "GskParseLocation"))
+GskParseLocation *GskParseLocation_from_ml(value val, GskParseLocation *out);
+#define GskParseLocation_val(val) GskParseLocation_from_ml((val), &(GskParseLocation){0})
 value GskParseLocation_adopt_to_ml(const GskParseLocation *ptr);
 value GskParseLocation_copy_to_ml(const GskParseLocation *ptr);
 GskParseLocation *GskParseLocation_copy_from_ml(value val);
@@ -254,7 +256,8 @@ value GskPathPoint_copy_to_ml(const GskPathPoint *ptr);
 GskPathPoint *GskPathPoint_copy_from_ml(value val);
 #endif
 
-#define GskRoundedRect_val(val) ((GskRoundedRect*)ml_gir_record_ptr_val((val), "GskRoundedRect"))
+GskRoundedRect *GskRoundedRect_from_ml(value val, GskRoundedRect *out);
+#define GskRoundedRect_val(val) GskRoundedRect_from_ml((val), &(GskRoundedRect){0})
 value GskRoundedRect_adopt_to_ml(const GskRoundedRect *ptr);
 value GskRoundedRect_copy_to_ml(const GskRoundedRect *ptr);
 GskRoundedRect *GskRoundedRect_copy_from_ml(value val);
@@ -264,7 +267,8 @@ value GskShaderArgsBuilder_adopt_to_ml(const GskShaderArgsBuilder *ptr);
 value GskShaderArgsBuilder_copy_to_ml(const GskShaderArgsBuilder *ptr);
 GskShaderArgsBuilder *GskShaderArgsBuilder_copy_from_ml(value val);
 
-#define GskShadow_val(val) ((GskShadow*)ml_gir_record_ptr_val((val), "GskShadow"))
+GskShadow *GskShadow_from_ml(value val, GskShadow *out);
+#define GskShadow_val(val) GskShadow_from_ml((val), &(GskShadow){0})
 value GskShadow_adopt_to_ml(const GskShadow *ptr);
 value GskShadow_copy_to_ml(const GskShadow *ptr);
 GskShadow *GskShadow_copy_from_ml(value val);

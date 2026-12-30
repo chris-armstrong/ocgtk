@@ -35,7 +35,8 @@
     non-zero values.
 
     More complicated placement of overlays is possible by connecting to the
-    [Gtk.Overlay::get-child-position] signal.
+    {{!Ocgtk.Overlay.class-type-overlay_t.method-on_get_child_position}[Gtk.Overlay::get-child-position]}
+    signal.
 
     An overlay’s minimum and natural sizes are those of its main child. The
     sizes of overlay children are not considered when measuring these preferred
@@ -55,6 +56,27 @@
     position. *)
 class type overlay_t = object
   inherit Widget.widget_t
+
+  (** {2:signals Signals} *)
+
+  method on_get_child_position :
+    ?after:bool ->
+    callback:(widget:Widget.widget_t -> Ocgdk.Raw.Rectangle.t option) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted to determine the position and size of any overlay child widgets.
+
+      A handler for this signal should fill [allocation] with the desired
+      position and size for [widget], relative to the 'main' child of [overlay].
+
+      The default handler for this signal uses the [widget]'s halign and valign
+      properties to determine the position and gives the widget its natural size
+      (except that an alignment of [GTK_ALIGN_FILL] will cause the overlay to be
+      full-width/height). If the main child is a [GtkScrolledWindow], the
+      overlays are placed relative to its contents.
+
+      The handler returns the value of [allocation], or [None] where a C handler
+      returns [FALSE]. *)
 
   (** {2:methods Methods} *)
 
@@ -122,7 +144,8 @@ class overlay : Raw.Overlay.t -> overlay_t
     non-zero values.
 
     More complicated placement of overlays is possible by connecting to the
-    [Gtk.Overlay::get-child-position] signal.
+    {{!Ocgtk.Overlay.class-type-overlay_t.method-on_get_child_position}[Gtk.Overlay::get-child-position]}
+    signal.
 
     An overlay’s minimum and natural sizes are those of its main child. The
     sizes of overlay children are not considered when measuring these preferred

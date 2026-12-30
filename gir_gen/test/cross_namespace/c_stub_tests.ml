@@ -254,7 +254,7 @@ let test_copy_function_returns_copy_result () =
     "Return does not call g_new0" false
     (List.exists (fun s -> String.equal s "g_new0") calls)
 
-(* A plain struct's converters should be valid C that wraps the byte copy. *)
+(* A plain struct's converters should be valid C. *)
 let test_record_copy_parses_successfully () =
   let open Gir_gen_lib.Types in
   let ctx = Helpers.create_test_context () in
@@ -297,13 +297,9 @@ let test_record_copy_parses_successfully () =
     "Has return statement" true
     (Option.is_some (C_ast.return_expr func));
 
-  (* Positive: the copy is what gets wrapped in a custom block *)
-  List.iter
-    (fun callee ->
-      Alcotest.(check bool)
-        callee true
-        (C_ast.function_calls_function func callee))
-    [ "ml_gir_record_val_ptr_with_type"; "ml_gir_record_dup" ]
+  Alcotest.(check bool)
+    "converts the field" true
+    (C_ast.function_calls_function func "Val_int")
 
 (* Bug 10: Module name capitalization must match dune convention
    Dune lowercases all characters after the first in module names, and the
@@ -951,31 +947,17 @@ let test_fixed_size_float_array_return () =
 
   (* Positive: allocates an OCaml array for the result *)
   Alcotest.(check bool)
-    "Allocates OCaml array with caml_alloc" true
-    (C_validation.calls_caml_alloc func);
+    "Allocates a float array" true
+    (C_validation.calls_c_function func "caml_alloc_float_array");
 
-  (* Positive: has element conversion loop *)
+  (* OCaml stores a float array unboxed, so boxed elements would be read as
+     pointers. *)
   Alcotest.(check bool)
-    "Has Store_field conversion loop" true
-    (C_validation.has_conversion_loop func);
-
-  (* Positive: uses caml_copy_double for float conversion *)
-  let uses_float_conversion =
-    let rec check_expr = function
-      | C_ast.Call ("caml_copy_double", _) -> true
-      | C_ast.Call (_, args) -> List.exists check_expr args
-      | C_ast.Macro (_, args) -> List.exists check_expr args
-      | _ -> false
-    in
-    let check_stmt = function
-      | C_ast.ExprStmt e -> check_expr e
-      | C_ast.VarDecl (_, _, Some e) -> check_expr e
-      | _ -> false
-    in
-    List.exists check_stmt func.C_ast.body
-  in
+    "Stores unboxed floats" true
+    (C_validation.calls_c_function func "Store_double_array_field");
   Alcotest.(check bool)
-    "Uses caml_copy_double for float elements" true uses_float_conversion;
+    "No boxed floats" false
+    (C_validation.calls_c_function func "caml_copy_double");
 
   (* Critical: verify NO NULL-termination counting loop
      The bug was generating: "while (result[result_length] != NULL) result_length++;"

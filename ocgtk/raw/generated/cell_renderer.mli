@@ -241,11 +241,11 @@ external set_cell_background : t -> string -> unit
     {{:https://docs.gtk.org/gtk4/property.CellRenderer.cell-background.html}upstream
      docs}. *)
 
-external get_cell_background_rgba : t -> Ocgdk_raw.Rgb_a.t
+external get_cell_background_rgba : t -> Ocgdk_raw.Rgb_a.t option
   = "ml_gtk_cell_renderer_get_cell_background_rgba"
 (** Cell background as a [GdkRGBA] *)
 
-external set_cell_background_rgba : t -> Ocgdk_raw.Rgb_a.t -> unit
+external set_cell_background_rgba : t -> Ocgdk_raw.Rgb_a.t option -> unit
   = "ml_gtk_cell_renderer_set_cell_background_rgba"
 (** Cell background as a [GdkRGBA] *)
 

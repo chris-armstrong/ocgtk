@@ -10,27 +10,19 @@ module Log =
          (Logs.Src.create "gir_gen.c_stub_class"
             ~doc:"C stub code generation for class/interface support"))
 
-(** Generate forward declarations for class converters.
-
-    This function generates declarations only for classes in the current
-    namespace. External record declarations come from included headers via the
-    library-specific <ns>_decls.h files as part of cross-namespace header
-    refactoring. *)
-let emit_version_guard_open buf ~namespace version_str =
-  let ( let* ) = Result.bind in
-  match
-    let* version = Version_guard.parse_version version_str in
-    Version_guard.emit_c_guard namespace version ~is_opening:true
-  with
-  | Error msg -> failwith msg
-  | Ok guard -> Buffer.add_string buf (guard ^ "\n")
-
 (* [generate_forward_decls ~classes ~interfaces] generates forward declaration macros for
     class and interface conversion functions. Creates #define macros for Val_<type> and <type>_val
     conversions that map between OCaml values and C pointers using helper functions. The Val_<type>
     macro wraps ml_gobject_val_of_ext, while <type>_val extracts via ml_gobject_ext_of_val.
     Avoids duplicate declarations using a hashtable of seen types to handle shared inheritance.
     Returns the complete C macro declarations as a string. *)
+
+(** Generate forward declarations for class converters.
+
+    This function generates declarations only for classes in the current
+    namespace. External record declarations come from included headers via the
+    library-specific <ns>_decls.h files as part of cross-namespace header
+    refactoring. *)
 let generate_forward_decls ~namespace_prefix ~classes ~interfaces =
   let buf = Buffer.create 2048 in
   let seen = Hashtbl.create 97 in
@@ -47,7 +39,8 @@ let generate_forward_decls ~namespace_prefix ~classes ~interfaces =
             Buffer.add_string buf (C_stub_helpers.os_to_c_guard_open os ^ "\n"))
           cls.os;
         Option.iter
-          (emit_version_guard_open buf ~namespace:namespace_prefix)
+          (C_stub_helpers.emit_version_guard_open buf
+             ~namespace:namespace_prefix)
           cls.version;
         bprintf buf "#ifndef Val_%s\n" cls.c_type;
         bprintf buf "#define %s_val(val) ((%s*)ml_gobject_ext_of_val(val))\n"
@@ -76,7 +69,8 @@ let generate_forward_decls ~namespace_prefix ~classes ~interfaces =
             Buffer.add_string buf (C_stub_helpers.os_to_c_guard_open os ^ "\n"))
           intf.os;
         Option.iter
-          (emit_version_guard_open buf ~namespace:namespace_prefix)
+          (C_stub_helpers.emit_version_guard_open buf
+             ~namespace:namespace_prefix)
           intf.version;
         bprintf buf "#ifndef Val_%s\n" intf.c_type;
         bprintf buf "#define %s_val(val) ((%s*)ml_gobject_ext_of_val(val))\n"

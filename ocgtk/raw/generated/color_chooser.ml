@@ -63,3 +63,15 @@ external add_palette :
     If [colors] is [None], removes all previously added palettes. *)
 
 (* Properties *)
+
+let on_color_activated ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let color =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Ocgdk_raw.Rgb_a.of_value v
+        in
+        callback ~color)
+  in
+  Gobject.Signal.connect obj ~name:"color-activated" ~callback:closure
+    ~after:(Option.value after ~default:false)

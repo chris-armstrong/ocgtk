@@ -247,9 +247,7 @@ let from_gobject_stub_name ~namespace_name ~class_name =
 
 (** C name of the get_type wrapper stub for [class_name] in [namespace_name]. *)
 let get_type_stub_name ~namespace_name ~class_name =
-  Fmt.str "ml_%s_%s_get_type"
-    (Gir_gen_lib.Utils.to_snake_case namespace_name)
-    (Gir_gen_lib.Utils.to_snake_case class_name)
+  Gir_gen_lib.Utils.ml_type_function_name ~namespace_name ~class_name "get_type"
 
 (** Derives the GType macro name from a [glib:get-type] function name. *)
 let gtype_macro_from_get_type get_type_fn =
@@ -399,6 +397,14 @@ CAMLprim value %s(value unit)
              ml_name get_type_func)
     | None -> ());
 
+    let value_record =
+      Gir_gen_lib.Generate.Value_record.find ~ctx ~c_type:entity.c_type
+    in
+    Option.iter
+      (Gir_gen_lib.Generate.C_stub_value_record.emit_gvalue_stubs ~ctx
+         ~buf:body_buf)
+      value_record;
+
     let body_content = Buffer.contents body_buf in
 
     (* Apply version guard (inner) to produce version_guarded_content *)
@@ -543,6 +549,10 @@ CAMLprim value %s(value unit)
                       (Gir_gen_lib.Generate.C_stub_helpers
                        .emit_fallback_get_type_stub ~ctx ~class_name:entity.name
                          ~ml_name ~version));
+                Option.iter
+                  (Gir_gen_lib.Generate.C_stub_value_record
+                   .emit_fallback_gvalue_stubs ~buf:version_buf ~ctx ~version)
+                  value_record;
 
                 Buffer.add_string version_buf "\n";
                 match
@@ -1513,9 +1523,8 @@ let write_references ~output_file
         typed ~cr_name:rec_.record_name ~cr_c_type:rec_.c_type
           (Crt_Record
              {
-               opaque = rec_.opaque;
+               layout = Gir_gen_lib.Record_ownership.layout ~ctx rec_;
                get_type_func = rec_.glib_get_type;
-               plain_data = Gir_gen_lib.Record_ownership.is_plain_data ~ctx rec_;
              }))
     @ (constants
       |> List.filter ~f:Constant_code.is_generated

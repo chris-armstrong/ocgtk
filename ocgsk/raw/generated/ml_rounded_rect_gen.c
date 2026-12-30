@@ -15,14 +15,31 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gsk_decls.h"
 
-value GskRoundedRect_adopt_to_ml(const GskRoundedRect *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(0, ptr);
+value GskRoundedRect_copy_to_ml(const GskRoundedRect *ptr) {
+  if (ptr == NULL) ml_raise_null_record("Gsk.RoundedRect");
+  CAMLparam0();
+  CAMLlocal2(result, item);
+  result = caml_alloc(2, 0);
+  Store_field(result, 0, graphene_rect_t_copy_to_ml(&ptr->bounds));
+  item = caml_alloc(4, 0);
+  for (int i = 0; i < 4; i++) Store_field(item, i, graphene_size_t_copy_to_ml(&ptr->corner[i]));
+  Store_field(result, 1, item);
+  CAMLreturn(result);
 }
 
-value GskRoundedRect_copy_to_ml(const GskRoundedRect *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(0, ml_gir_record_dup(ptr, sizeof(GskRoundedRect)));
+GskRoundedRect *GskRoundedRect_from_ml(value val, GskRoundedRect *out) {
+  *out = (GskRoundedRect){
+    .bounds = *graphene_rect_t_val(Field(val, 0)),
+  };
+  ml_check_array_length(Field(val, 1), 4, "Gsk.RoundedRect.corner");
+  for (int i = 0; i < 4; i++) out->corner[i] = *graphene_size_t_val(Field(Field(val, 1), i));
+  return out;
+}
+
+value GskRoundedRect_adopt_to_ml(const GskRoundedRect *ptr) {
+  value result = GskRoundedRect_copy_to_ml(ptr);
+  g_free((gpointer)ptr);
+  return result;
 }
 
 GskRoundedRect *GskRoundedRect_copy_from_ml(value val) {
@@ -71,25 +88,22 @@ gboolean result = gsk_rounded_rect_intersects_rect(GskRoundedRect_val(self), gra
 CAMLreturn(Val_bool(result));
 }
 
-CAMLexport CAMLprim value ml_gsk_rounded_rect_init_from_rect(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gsk_rounded_rect_init_from_rect(value arg1, value arg2)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(arg1, arg2);
+GskRoundedRect *instance = &(GskRoundedRect){0};
 
-GskRoundedRect* result = gsk_rounded_rect_init_from_rect(GskRoundedRect_val(self), graphene_rect_t_val(arg1), Double_val(arg2));
-CAMLreturn(GskRoundedRect_copy_to_ml(result));
+gsk_rounded_rect_init_from_rect(instance, graphene_rect_t_val(arg1), Double_val(arg2));
+CAMLreturn(GskRoundedRect_copy_to_ml(instance));
 }
 
-CAMLexport CAMLprim value ml_gsk_rounded_rect_init_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gsk_rounded_rect_init(value arg1, value arg2, value arg3, value arg4, value arg5)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam1(arg5);
+CAMLparam5(arg1, arg2, arg3, arg4, arg5);
+GskRoundedRect *instance = &(GskRoundedRect){0};
 
-GskRoundedRect* result = gsk_rounded_rect_init(GskRoundedRect_val(self), graphene_rect_t_val(arg1), graphene_size_t_val(arg2), graphene_size_t_val(arg3), graphene_size_t_val(arg4), graphene_size_t_val(arg5));
-CAMLreturn(GskRoundedRect_copy_to_ml(result));}
-
-CAMLexport CAMLprim value ml_gsk_rounded_rect_init_bytecode(value * argv, int argn)
-{
-return ml_gsk_rounded_rect_init_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
+gsk_rounded_rect_init(instance, graphene_rect_t_val(arg1), graphene_size_t_val(arg2), graphene_size_t_val(arg3), graphene_size_t_val(arg4), graphene_size_t_val(arg5));
+CAMLreturn(GskRoundedRect_copy_to_ml(instance));
 }
 
 CAMLexport CAMLprim value ml_gsk_rounded_rect_contains_rect(value self, value arg1)
