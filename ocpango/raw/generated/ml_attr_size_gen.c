@@ -26,9 +26,10 @@ value PangoAttrSize_copy_to_ml(const PangoAttrSize *ptr) {
 }
 
 PangoAttrSize *PangoAttrSize_from_ml(value val, PangoAttrSize *out) {
-  *out = (PangoAttrSize){0};
-  out->size = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Pango.AttrSize.size");
-  out->absolute = Bool_val(Field(val, 1));
+  *out = (PangoAttrSize){
+    .size = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Pango.AttrSize.size"),
+    .absolute = Bool_val(Field(val, 1)),
+  };
   return out;
 }
 

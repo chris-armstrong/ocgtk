@@ -32,10 +32,11 @@ value GtkPadActionEntry_copy_to_ml(const GtkPadActionEntry *ptr) {
 }
 
 GtkPadActionEntry *GtkPadActionEntry_from_ml(value val, GtkPadActionEntry *out) {
-  *out = (GtkPadActionEntry){0};
-  out->type = GtkPadActionType_val(Field(val, 0));
-  out->index = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gtk.PadActionEntry.index");
-  out->mode = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "Gtk.PadActionEntry.mode");
+  *out = (GtkPadActionEntry){
+    .type = GtkPadActionType_val(Field(val, 0)),
+    .index = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gtk.PadActionEntry.index"),
+    .mode = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "Gtk.PadActionEntry.mode"),
+  };
   out->label = g_strdup(String_val(Field(val, 3)));
   out->action_name = g_strdup(String_val(Field(val, 4)));
   return out;

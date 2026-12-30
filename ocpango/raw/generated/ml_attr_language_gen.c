@@ -25,8 +25,9 @@ value PangoAttrLanguage_copy_to_ml(const PangoAttrLanguage *ptr) {
 }
 
 PangoAttrLanguage *PangoAttrLanguage_from_ml(value val, PangoAttrLanguage *out) {
-  *out = (PangoAttrLanguage){0};
-  out->value = Option_val(Field(val, 0), PangoLanguage_val, NULL);
+  *out = (PangoAttrLanguage){
+    .value = Option_val(Field(val, 0), PangoLanguage_val, NULL),
+  };
   return out;
 }
 

@@ -349,10 +349,8 @@ let make_cross_reference_type ?parent = function
   | `Record opaque ->
       Crt_Record
         {
-          opaque;
+          layout = (if opaque then Rl_opaque else Rl_pointers);
           get_type_func = None;
-          plain_data = false;
-          value_record = false;
         }
   | `Enum -> Crt_Enum
   | `Bitfield -> Crt_Bitfield

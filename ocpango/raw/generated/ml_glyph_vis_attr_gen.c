@@ -30,11 +30,12 @@ value PangoGlyphVisAttr_copy_to_ml(const PangoGlyphVisAttr *ptr) {
 }
 
 PangoGlyphVisAttr *PangoGlyphVisAttr_from_ml(value val, PangoGlyphVisAttr *out) {
-  *out = (PangoGlyphVisAttr){0};
-  out->is_cluster_start = Bool_val(Field(val, 0));
+  *out = (PangoGlyphVisAttr){
+    .is_cluster_start = Bool_val(Field(val, 0)),
 #if PANGO_VERSION_CHECK(1,50,0)
-  out->is_color = Bool_val(Field(val, 1));
+    .is_color = Bool_val(Field(val, 1)),
 #endif
+  };
   return out;
 }
 

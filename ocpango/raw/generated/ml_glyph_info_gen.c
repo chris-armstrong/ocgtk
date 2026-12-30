@@ -27,10 +27,11 @@ value PangoGlyphInfo_copy_to_ml(const PangoGlyphInfo *ptr) {
 }
 
 PangoGlyphInfo *PangoGlyphInfo_from_ml(value val, PangoGlyphInfo *out) {
-  *out = (PangoGlyphInfo){0};
-  out->glyph = ml_int_in_range(Field(val, 0), 0, G_MAXUINT32, "Pango.GlyphInfo.glyph");
-  out->geometry = *PangoGlyphGeometry_val(Field(val, 1));
-  out->attr = *PangoGlyphVisAttr_val(Field(val, 2));
+  *out = (PangoGlyphInfo){
+    .glyph = ml_int_in_range(Field(val, 0), 0, G_MAXUINT32, "Pango.GlyphInfo.glyph"),
+    .geometry = *PangoGlyphGeometry_val(Field(val, 1)),
+    .attr = *PangoGlyphVisAttr_val(Field(val, 2)),
+  };
   return out;
 }
 

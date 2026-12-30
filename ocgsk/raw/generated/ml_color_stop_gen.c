@@ -26,9 +26,10 @@ value GskColorStop_copy_to_ml(const GskColorStop *ptr) {
 }
 
 GskColorStop *GskColorStop_from_ml(value val, GskColorStop *out) {
-  *out = (GskColorStop){0};
-  out->offset = Double_val(Field(val, 0));
-  out->color = *GdkRGBA_val(Field(val, 1));
+  *out = (GskColorStop){
+    .offset = Double_val(Field(val, 0)),
+    .color = *GdkRGBA_val(Field(val, 1)),
+  };
   return out;
 }
 

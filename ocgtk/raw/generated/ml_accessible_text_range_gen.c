@@ -28,9 +28,10 @@ value GtkAccessibleTextRange_copy_to_ml(const GtkAccessibleTextRange *ptr) {
 }
 
 GtkAccessibleTextRange *GtkAccessibleTextRange_from_ml(value val, GtkAccessibleTextRange *out) {
-  *out = (GtkAccessibleTextRange){0};
-  out->start = Gsize_val(Field(val, 0));
-  out->length = Gsize_val(Field(val, 1));
+  *out = (GtkAccessibleTextRange){
+    .start = Gsize_val(Field(val, 0)),
+    .length = Gsize_val(Field(val, 1)),
+  };
   return out;
 }
 

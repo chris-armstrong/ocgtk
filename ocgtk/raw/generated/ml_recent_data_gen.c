@@ -35,8 +35,9 @@ value GtkRecentData_copy_to_ml(const GtkRecentData *ptr) {
 }
 
 GtkRecentData *GtkRecentData_from_ml(value val, GtkRecentData *out) {
-  *out = (GtkRecentData){0};
-  out->is_private = Bool_val(Field(val, 6));
+  *out = (GtkRecentData){
+    .is_private = Bool_val(Field(val, 6)),
+  };
   out->display_name = g_strdup(String_option_val(Field(val, 0)));
   out->description = g_strdup(String_option_val(Field(val, 1)));
   out->mime_type = g_strdup(String_val(Field(val, 2)));

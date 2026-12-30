@@ -28,10 +28,11 @@ value cairo_glyph_t_copy_to_ml(const cairo_glyph_t *ptr) {
 }
 
 cairo_glyph_t *cairo_glyph_t_from_ml(value val, cairo_glyph_t *out) {
-  *out = (cairo_glyph_t){0};
-  out->index = ml_int_in_range(Field(val, 0), 0, ML_MAX_GULONG, "cairo.Glyph.index");
-  out->x = Double_val(Field(val, 1));
-  out->y = Double_val(Field(val, 2));
+  *out = (cairo_glyph_t){
+    .index = ml_int_in_range(Field(val, 0), 0, ML_MAX_GULONG, "cairo.Glyph.index"),
+    .x = Double_val(Field(val, 1)),
+    .y = Double_val(Field(val, 2)),
+  };
   return out;
 }
 

@@ -38,17 +38,18 @@ value PangoAnalysis_copy_to_ml(const PangoAnalysis *ptr) {
 }
 
 PangoAnalysis *PangoAnalysis_from_ml(value val, PangoAnalysis *out) {
-  *out = (PangoAnalysis){0};
-  out->font = Option_val(Field(val, 0), PangoFont_val, NULL);
-  out->level = UInt8_val(Field(val, 1));
-  out->gravity = UInt8_val(Field(val, 2));
+  *out = (PangoAnalysis){
+    .font = Option_val(Field(val, 0), PangoFont_val, NULL),
+    .level = UInt8_val(Field(val, 1)),
+    .gravity = UInt8_val(Field(val, 2)),
 #if PANGO_VERSION_CHECK(1,16,0)
-  out->flags = UInt8_val(Field(val, 3));
+    .flags = UInt8_val(Field(val, 3)),
 #endif
 #if PANGO_VERSION_CHECK(1,18,0)
-  out->script = UInt8_val(Field(val, 4));
+    .script = UInt8_val(Field(val, 4)),
 #endif
-  out->language = Option_val(Field(val, 5), PangoLanguage_val, NULL);
+    .language = Option_val(Field(val, 5), PangoLanguage_val, NULL),
+  };
   return out;
 }
 

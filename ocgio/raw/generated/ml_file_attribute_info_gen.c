@@ -28,9 +28,10 @@ value GFileAttributeInfo_copy_to_ml(const GFileAttributeInfo *ptr) {
 }
 
 GFileAttributeInfo *GFileAttributeInfo_from_ml(value val, GFileAttributeInfo *out) {
-  *out = (GFileAttributeInfo){0};
-  out->type = GioFileAttributeType_val(Field(val, 1));
-  out->flags = GioFileAttributeInfoFlags_val(Field(val, 2));
+  *out = (GFileAttributeInfo){
+    .type = GioFileAttributeType_val(Field(val, 1)),
+    .flags = GioFileAttributeInfoFlags_val(Field(val, 2)),
+  };
   out->name = g_strdup(String_val(Field(val, 0)));
   return out;
 }

@@ -25,8 +25,9 @@ value PangoAttrColor_copy_to_ml(const PangoAttrColor *ptr) {
 }
 
 PangoAttrColor *PangoAttrColor_from_ml(value val, PangoAttrColor *out) {
-  *out = (PangoAttrColor){0};
-  out->color = *PangoColor_val(Field(val, 0));
+  *out = (PangoAttrColor){
+    .color = *PangoColor_val(Field(val, 0)),
+  };
   return out;
 }
 

@@ -27,10 +27,11 @@ value PangoColor_copy_to_ml(const PangoColor *ptr) {
 }
 
 PangoColor *PangoColor_from_ml(value val, PangoColor *out) {
-  *out = (PangoColor){0};
-  out->red = UInt16_val(Field(val, 0));
-  out->green = UInt16_val(Field(val, 1));
-  out->blue = UInt16_val(Field(val, 2));
+  *out = (PangoColor){
+    .red = UInt16_val(Field(val, 0)),
+    .green = UInt16_val(Field(val, 1)),
+    .blue = UInt16_val(Field(val, 2)),
+  };
   return out;
 }
 

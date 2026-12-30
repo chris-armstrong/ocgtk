@@ -135,8 +135,8 @@ let test_integer_ranges () =
   List.iter
     (fun line -> check bool_ line true (has_line code line))
     [
-      {|out->count = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gtk.Mixed.count");|};
-      {|out->level = ml_int_in_range(Field(val, 4), 0, 15, "Gtk.Mixed.level");|};
+      {|.count = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gtk.Mixed.count"),|};
+      {|.level = ml_int_in_range(Field(val, 4), 0, 15, "Gtk.Mixed.level"),|};
     ]
 
 let test_missing_field_reads_as_its_default () =

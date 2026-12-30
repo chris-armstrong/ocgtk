@@ -34,9 +34,8 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
   let transfer_strategy =
     match cr.cr_type with
     | Crt_Class _ | Crt_Interface -> Ts_gobject
-    | Crt_Record { opaque; get_type_func; plain_data; value_record } ->
-        Record_ownership.strategy ~opaque ~get_type_func ~plain_data
-          ~value_record
+    | Crt_Record { layout; get_type_func } ->
+        Record_ownership.strategy ~get_type_func layout
     | Crt_Enum | Crt_Bitfield | Crt_Constant -> Ts_none
   in
   {
@@ -84,9 +83,15 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
       | Crt_Record _ | Crt_Enum | Crt_Bitfield | Crt_Constant -> None);
     is_value_type_record =
       (match cr.cr_type with
-      | Crt_Record { opaque = false; _ } -> true
-      | Crt_Class _ | Crt_Interface | Crt_Record _ | Crt_Enum | Crt_Bitfield
-      | Crt_Constant ->
+      | Crt_Record
+          {
+            layout =
+              Rl_pointers | Rl_private_data | Rl_value | Rl_value_pointers;
+            _;
+          } ->
+          true
+      | Crt_Record { layout = Rl_opaque; _ }
+      | Crt_Class _ | Crt_Interface | Crt_Enum | Crt_Bitfield | Crt_Constant ->
           false);
     transfer_strategy;
   }

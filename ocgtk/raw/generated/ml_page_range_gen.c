@@ -27,9 +27,10 @@ value GtkPageRange_copy_to_ml(const GtkPageRange *ptr) {
 }
 
 GtkPageRange *GtkPageRange_from_ml(value val, GtkPageRange *out) {
-  *out = (GtkPageRange){0};
-  out->start = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gtk.PageRange.start");
-  out->end = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gtk.PageRange.end");
+  *out = (GtkPageRange){
+    .start = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gtk.PageRange.start"),
+    .end = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gtk.PageRange.end"),
+  };
   return out;
 }
 

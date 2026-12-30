@@ -28,8 +28,9 @@ value GDBusErrorEntry_copy_to_ml(const GDBusErrorEntry *ptr) {
 }
 
 GDBusErrorEntry *GDBusErrorEntry_from_ml(value val, GDBusErrorEntry *out) {
-  *out = (GDBusErrorEntry){0};
-  out->error_code = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gio.DBusErrorEntry.error_code");
+  *out = (GDBusErrorEntry){
+    .error_code = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gio.DBusErrorEntry.error_code"),
+  };
   out->dbus_error_name = g_strdup(String_val(Field(val, 1)));
   return out;
 }

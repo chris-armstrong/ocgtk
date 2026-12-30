@@ -27,9 +27,10 @@ value graphene_size_t_copy_to_ml(const graphene_size_t *ptr) {
 }
 
 graphene_size_t *graphene_size_t_from_ml(value val, graphene_size_t *out) {
-  *out = (graphene_size_t){0};
-  out->width = Double_flat_field(val, 0);
-  out->height = Double_flat_field(val, 1);
+  *out = (graphene_size_t){
+    .width = Double_flat_field(val, 0),
+    .height = Double_flat_field(val, 1),
+  };
   return out;
 }
 

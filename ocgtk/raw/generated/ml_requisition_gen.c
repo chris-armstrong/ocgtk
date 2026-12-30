@@ -27,9 +27,10 @@ value GtkRequisition_copy_to_ml(const GtkRequisition *ptr) {
 }
 
 GtkRequisition *GtkRequisition_from_ml(value val, GtkRequisition *out) {
-  *out = (GtkRequisition){0};
-  out->width = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gtk.Requisition.width");
-  out->height = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gtk.Requisition.height");
+  *out = (GtkRequisition){
+    .width = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gtk.Requisition.width"),
+    .height = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gtk.Requisition.height"),
+  };
   return out;
 }
 

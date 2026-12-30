@@ -26,8 +26,9 @@ value PangoAttrFontDesc_copy_to_ml(const PangoAttrFontDesc *ptr) {
 }
 
 PangoAttrFontDesc *PangoAttrFontDesc_from_ml(value val, PangoAttrFontDesc *out) {
-  *out = (PangoAttrFontDesc){0};
-  out->desc = PangoFontDescription_val(Field(val, 0));
+  *out = (PangoAttrFontDesc){
+    .desc = PangoFontDescription_val(Field(val, 0)),
+  };
   return out;
 }
 

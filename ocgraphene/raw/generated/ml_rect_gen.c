@@ -27,9 +27,10 @@ value graphene_rect_t_copy_to_ml(const graphene_rect_t *ptr) {
 }
 
 graphene_rect_t *graphene_rect_t_from_ml(value val, graphene_rect_t *out) {
-  *out = (graphene_rect_t){0};
-  out->origin = *graphene_point_t_val(Field(val, 0));
-  out->size = *graphene_size_t_val(Field(val, 1));
+  *out = (graphene_rect_t){
+    .origin = *graphene_point_t_val(Field(val, 0)),
+    .size = *graphene_size_t_val(Field(val, 1)),
+  };
   return out;
 }
 

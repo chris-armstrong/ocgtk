@@ -31,13 +31,14 @@ value PangoMatrix_copy_to_ml(const PangoMatrix *ptr) {
 }
 
 PangoMatrix *PangoMatrix_from_ml(value val, PangoMatrix *out) {
-  *out = (PangoMatrix){0};
-  out->xx = Double_flat_field(val, 0);
-  out->xy = Double_flat_field(val, 1);
-  out->yx = Double_flat_field(val, 2);
-  out->yy = Double_flat_field(val, 3);
-  out->x0 = Double_flat_field(val, 4);
-  out->y0 = Double_flat_field(val, 5);
+  *out = (PangoMatrix){
+    .xx = Double_flat_field(val, 0),
+    .xy = Double_flat_field(val, 1),
+    .yx = Double_flat_field(val, 2),
+    .yy = Double_flat_field(val, 3),
+    .x0 = Double_flat_field(val, 4),
+    .y0 = Double_flat_field(val, 5),
+  };
   return out;
 }
 

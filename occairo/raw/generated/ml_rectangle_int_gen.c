@@ -28,11 +28,12 @@ value cairo_rectangle_int_t_copy_to_ml(const cairo_rectangle_int_t *ptr) {
 }
 
 cairo_rectangle_int_t *cairo_rectangle_int_t_from_ml(value val, cairo_rectangle_int_t *out) {
-  *out = (cairo_rectangle_int_t){0};
-  out->x = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "cairo.RectangleInt.x");
-  out->y = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "cairo.RectangleInt.y");
-  out->width = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "cairo.RectangleInt.width");
-  out->height = ml_int_in_range(Field(val, 3), G_MININT, G_MAXINT, "cairo.RectangleInt.height");
+  *out = (cairo_rectangle_int_t){
+    .x = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "cairo.RectangleInt.x"),
+    .y = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "cairo.RectangleInt.y"),
+    .width = ml_int_in_range(Field(val, 2), G_MININT, G_MAXINT, "cairo.RectangleInt.width"),
+    .height = ml_int_in_range(Field(val, 3), G_MININT, G_MAXINT, "cairo.RectangleInt.height"),
+  };
   return out;
 }
 

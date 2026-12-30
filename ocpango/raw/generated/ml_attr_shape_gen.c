@@ -26,9 +26,10 @@ value PangoAttrShape_copy_to_ml(const PangoAttrShape *ptr) {
 }
 
 PangoAttrShape *PangoAttrShape_from_ml(value val, PangoAttrShape *out) {
-  *out = (PangoAttrShape){0};
-  out->ink_rect = *PangoRectangle_val(Field(val, 0));
-  out->logical_rect = *PangoRectangle_val(Field(val, 1));
+  *out = (PangoAttrShape){
+    .ink_rect = *PangoRectangle_val(Field(val, 0)),
+    .logical_rect = *PangoRectangle_val(Field(val, 1)),
+  };
   return out;
 }
 

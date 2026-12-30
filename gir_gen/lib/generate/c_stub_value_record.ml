@@ -137,40 +137,16 @@ let element_from_ml ~label element expr =
   | Scalar { mapping; range = None } -> Fmt.str "%s(%s)" mapping.ml_to_c expr
   | Nested mapping -> Fmt.str "*%s(%s)" mapping.ml_to_c expr
 
-let pointer_from_ml (field : field) pointer ~target source =
+let pointer_from_ml (field : field) pointer source =
   match pointer with
   | String ->
-      Fmt.str "  %s = g_strdup(%s(%s));\n" target
+      Fmt.str "g_strdup(%s(%s))"
         (if field.is_option then "String_option_val" else "String_val")
         source
-  | String_array -> Fmt.str "  %s = ml_strv_of_array(%s);\n" target source
+  | String_array -> Fmt.str "ml_strv_of_array(%s)" source
   | Reference { ml_to_c; _ } ->
-      if field.is_option then
-        Fmt.str "  %s = Option_val(%s, %s, NULL);\n" target source ml_to_c
-      else Fmt.str "  %s = %s(%s);\n" target ml_to_c source
-
-let read_field ~ctx ~buf ~record_label ~is_flat (index, (field : field)) =
-  let label = field_label ~record_label field in
-  let target = "out->" ^ field.gir.field_name in
-  let source = Fmt.str "Field(val, %d)" index in
-  let present =
-    match field.shape with
-    | One _ when is_flat ->
-        Fmt.str "  %s = Double_flat_field(val, %d);\n" target index
-    | One element ->
-        Fmt.str "  %s = %s;\n" target (element_from_ml ~label element source)
-    | Fixed_array { size; element } ->
-        let item =
-          if is_float element then Fmt.str "Double_array_field(%s, i)" source
-          else element_from_ml ~label element (Fmt.str "Field(%s, i)" source)
-        in
-        Fmt.str
-          "  ml_check_array_length(%s, %d, %S);\n\
-          \  for (int i = 0; i < %d; i++) %s[i] = %s;\n"
-          source size label size target item
-    | Pointer pointer -> pointer_from_ml field pointer ~target source
-  in
-  with_field_guard ~ctx ~buf field present
+      if field.is_option then Fmt.str "Option_val(%s, %s, NULL)" source ml_to_c
+      else Fmt.str "%s(%s)" ml_to_c source
 
 (* The C function that frees what [from_ml] allocated for a field *)
 let free_function (field : field) =
@@ -179,21 +155,66 @@ let free_function (field : field) =
   | Pointer String_array -> Some "g_strfreev"
   | Pointer (Reference _) | One _ | Fixed_array _ -> None
 
+let read_field ~record_label ~is_flat index (field : field) =
+  let name = field.gir.field_name in
+  let label = field_label ~record_label field in
+  let source = Fmt.str "Field(val, %d)" index in
+  match field.shape with
+  | One _ when is_flat ->
+      `Initializer
+        (Fmt.str "    .%s = Double_flat_field(val, %d),\n" name index)
+  | One element ->
+      `Initializer
+        (Fmt.str "    .%s = %s,\n" name (element_from_ml ~label element source))
+  | Fixed_array { size; element } ->
+      let item =
+        if is_float element then Fmt.str "Double_array_field(%s, i)" source
+        else element_from_ml ~label element (Fmt.str "Field(%s, i)" source)
+      in
+      `Statement
+        (Fmt.str
+           "  ml_check_array_length(%s, %d, %S);\n\
+           \  for (int i = 0; i < %d; i++) out->%s[i] = %s;\n"
+           source size label size name item)
+  | Pointer pointer -> (
+      let value = pointer_from_ml field pointer source in
+      match free_function field with
+      | None -> `Initializer (Fmt.str "    .%s = %s,\n" name value)
+      | Some _ -> `Allocation (Fmt.str "  out->%s = %s;\n" name value))
+
 let emit_from_ml ~ctx ~buf (record : gir_record) fields =
   let c_type = record.c_type in
   let is_flat = Value_record.is_flat fields in
+  let record_label = display_name ~ctx record in
+  let initializers, others =
+    List.mapi fields ~f:(fun index field ->
+        (field, read_field ~record_label ~is_flat index field))
+    |> List.partition_map ~f:(function
+      | field, `Initializer code -> Either.Left (field, code)
+      | field, ((`Statement _ | `Allocation _) as other) ->
+          Either.Right (field, other))
+  in
+  let statements, allocations =
+    List.partition_map others ~f:(function
+      | field, `Statement code -> Either.Left (field, code)
+      | field, `Allocation code -> Either.Right (field, code))
+  in
+  let emit =
+    List.iter ~f:(fun (field, code) -> with_field_guard ~ctx ~buf field code)
+  in
   bprintf buf "%s *%s(value val, %s *out) {\n" c_type
     (Record_ownership.fill_from_ml c_type)
     c_type;
-  bprintf buf "  *out = (%s){0};\n" c_type;
-  (* Reading the other fields can raise, which would leak an allocation. *)
-  let allocated, others =
-    List.mapi fields ~f:(fun index field -> (index, field))
-    |> List.partition ~f:(fun (_, field) ->
-        Option.is_some (free_function field))
-  in
-  List.iter (others @ allocated)
-    ~f:(read_field ~ctx ~buf ~record_label:(display_name ~ctx record) ~is_flat);
+  if List.is_empty initializers then bprintf buf "  *out = (%s){0};\n" c_type
+  else begin
+    bprintf buf "  *out = (%s){\n" c_type;
+    emit initializers;
+    Buffer.add_string buf "  };\n"
+  end;
+  emit statements;
+  (* Last, because reading the other fields can raise, which would leak an
+     allocation. *)
+  emit allocations;
   Buffer.add_string buf "  return out;\n}\n\n"
 
 let emit_clear ~ctx ~buf (record : gir_record) fields =

@@ -25,8 +25,9 @@ value PangoAttrFloat_copy_to_ml(const PangoAttrFloat *ptr) {
 }
 
 PangoAttrFloat *PangoAttrFloat_from_ml(value val, PangoAttrFloat *out) {
-  *out = (PangoAttrFloat){0};
-  out->value = Double_flat_field(val, 0);
+  *out = (PangoAttrFloat){
+    .value = Double_flat_field(val, 0),
+  };
   return out;
 }
 

@@ -154,7 +154,7 @@ let position needle =
 
 let test_checked_fields_are_read_before_strings_are_copied () =
   check bool_ "count, then name" true
-    (position "out->count =" < position "out->name =")
+    (position ".count =" < position "out->name =")
 
 (* ---------- methods ------------------------------------------------ *)
 

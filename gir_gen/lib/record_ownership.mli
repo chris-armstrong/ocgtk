@@ -20,6 +20,9 @@
     frees what the former allocated. GLib has no function to free such a struct,
     so one that changes hands is not supported. *)
 
+val layout :
+  ctx:Types.generation_context -> Types.gir_record -> Types.record_layout
+
 val is_plain_data : ctx:Types.generation_context -> Types.gir_record -> bool
 (** [is_plain_data ~ctx record] is [true] when the struct's fields are all
     numbers, enumerations, or fixed arrays and nested structs of the same, so a
@@ -47,11 +50,7 @@ val pointer_field :
     one that can't be converted, such as a [gpointer]. *)
 
 val strategy :
-  opaque:bool ->
-  get_type_func:string option ->
-  plain_data:bool ->
-  value_record:bool ->
-  Types.transfer_strategy
+  get_type_func:string option -> Types.record_layout -> Types.transfer_strategy
 
 val strategy_of_record :
   ctx:Types.generation_context -> Types.gir_record -> Types.transfer_strategy

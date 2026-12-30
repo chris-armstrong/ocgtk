@@ -25,8 +25,9 @@ value PangoAttrInt_copy_to_ml(const PangoAttrInt *ptr) {
 }
 
 PangoAttrInt *PangoAttrInt_from_ml(value val, PangoAttrInt *out) {
-  *out = (PangoAttrInt){0};
-  out->value = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Pango.AttrInt.value");
+  *out = (PangoAttrInt){
+    .value = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Pango.AttrInt.value"),
+  };
   return out;
 }
 

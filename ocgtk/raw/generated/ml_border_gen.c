@@ -29,11 +29,12 @@ value GtkBorder_copy_to_ml(const GtkBorder *ptr) {
 }
 
 GtkBorder *GtkBorder_from_ml(value val, GtkBorder *out) {
-  *out = (GtkBorder){0};
-  out->left = Int16_val(Field(val, 0));
-  out->right = Int16_val(Field(val, 1));
-  out->top = Int16_val(Field(val, 2));
-  out->bottom = Int16_val(Field(val, 3));
+  *out = (GtkBorder){
+    .left = Int16_val(Field(val, 0)),
+    .right = Int16_val(Field(val, 1)),
+    .top = Int16_val(Field(val, 2)),
+    .bottom = Int16_val(Field(val, 3)),
+  };
   return out;
 }
 

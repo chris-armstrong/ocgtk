@@ -30,12 +30,13 @@ value GtkCssLocation_copy_to_ml(const GtkCssLocation *ptr) {
 }
 
 GtkCssLocation *GtkCssLocation_from_ml(value val, GtkCssLocation *out) {
-  *out = (GtkCssLocation){0};
-  out->bytes = Gsize_val(Field(val, 0));
-  out->chars = Gsize_val(Field(val, 1));
-  out->lines = Gsize_val(Field(val, 2));
-  out->line_bytes = Gsize_val(Field(val, 3));
-  out->line_chars = Gsize_val(Field(val, 4));
+  *out = (GtkCssLocation){
+    .bytes = Gsize_val(Field(val, 0)),
+    .chars = Gsize_val(Field(val, 1)),
+    .lines = Gsize_val(Field(val, 2)),
+    .line_bytes = Gsize_val(Field(val, 3)),
+    .line_chars = Gsize_val(Field(val, 4)),
+  };
   return out;
 }
 

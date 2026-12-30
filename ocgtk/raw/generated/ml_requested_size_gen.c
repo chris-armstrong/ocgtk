@@ -27,9 +27,10 @@ value GtkRequestedSize_copy_to_ml(const GtkRequestedSize *ptr) {
 }
 
 GtkRequestedSize *GtkRequestedSize_from_ml(value val, GtkRequestedSize *out) {
-  *out = (GtkRequestedSize){0};
-  out->minimum_size = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gtk.RequestedSize.minimum_size");
-  out->natural_size = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gtk.RequestedSize.natural_size");
+  *out = (GtkRequestedSize){
+    .minimum_size = ml_int_in_range(Field(val, 0), G_MININT, G_MAXINT, "Gtk.RequestedSize.minimum_size"),
+    .natural_size = ml_int_in_range(Field(val, 1), G_MININT, G_MAXINT, "Gtk.RequestedSize.natural_size"),
+  };
   return out;
 }
 
