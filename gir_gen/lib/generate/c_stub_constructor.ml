@@ -190,8 +190,7 @@ let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
    code as a string. *)
 let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
   let is_record =
-    List.exists ctx.records ~f:(fun (r : gir_record) ->
-        String.equal r.c_type c_type)
+    Option.is_some (Type_mappings.find_record_by_c_type ~ctx c_type)
   in
   let val_macro =
     if is_record then Record_ownership.adopt_to_ml c_type else "Val_" ^ c_type
