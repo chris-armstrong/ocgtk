@@ -12,8 +12,6 @@ open Types
    library's page. Members of a cycle have their own shim module in the raw
    library, so they need no cluster in the path. *)
 
-let generated_header = "(* GENERATED CODE - DO NOT EDIT *)\n\n"
-
 let raw_module_aliases ~ctx ~entity_names ~core_modules =
   let raw_module = Module_paths.raw_module ctx.namespace.namespace_name in
   let alias m = (m, raw_module ^ "." ^ m) in
@@ -24,7 +22,7 @@ let raw_module_aliases ~ctx ~entity_names ~core_modules =
 
 let generate_raw_module ~ctx ~entity_names ~core_modules =
   let buf = Buffer.create 4096 in
-  Buffer.add_string buf generated_header;
+  Buffer.add_string buf Common.generated_header;
   Gen_buffer.bprintf buf
     "(** Layer 1: externals and the abstract [t] for each %s type. *)\n\n"
     ctx.namespace.namespace_name;
@@ -35,7 +33,7 @@ let generate_raw_module ~ctx ~entity_names ~core_modules =
 
 let generate_enums_module ~namespace =
   Fmt.str "%s(** %s enumerations and bitfields. *)\n\ninclude %s\n"
-    generated_header namespace
+    Common.generated_header namespace
     (Module_paths.enums_module namespace)
 
 (* The main module is dune's, so it carries no docs and its page shows each

@@ -299,7 +299,7 @@ components (SCC) algorithm and combined into single modules. For example:
 - At layer 2, code outside the group refers to a member through the member's own
   module (`Window.window_t`); only the group's combined module and member modules,
   generated with `current_cycle_classes` set, use the combined name
-- The two layers have separate groups (`module_groups` and `layer2_module_groups`),
+- The two layers have separate groups (`module_groups.l1` and `module_groups.l2`),
   because records take no part in layer 2 cycles
 
 This approach allows OCaml's type checker to validate recursive types while the
@@ -740,8 +740,7 @@ The original design plan outlined a comprehensive multi-phase implementation. Th
 - `parse/gir_parser.ml` (~1560 lines) - GIR XML parsing, extracts classes/interfaces/enums/records/signals/arrays
 - `types.ml` - AST type definitions for GIR elements, `generation_context` with:
   - `cross_references : generation_context_namespace_cross_references StringMap.t` - Cross-namespace type data
-  - `module_groups: (string, string) Hashtbl.t` - Maps class names to combined module names for cyclic groups
-  - `layer2_module_groups: (string, string) Hashtbl.t` - The same for layer 2, without records
+  - `module_groups: (string, string) Hashtbl.t per_layer` - Maps class names to combined module names for cyclic groups, for each layer; layer 2's leaves out records
   - `current_cycle_classes: string list` - Tracks which classes are in the currently-generating cyclic module
 - `type_mappings.ml` (~784 lines) - Type mappings, cross-namespace resolution, `classify_type`, `find_type_mapping_for_gir_type`, array detection
 - `utils.ml` - String normalization, snake_case conversion, `library_wrapper_name`, `external_namespace_to_module_name`

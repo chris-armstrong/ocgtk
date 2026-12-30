@@ -28,13 +28,6 @@ val should_skip_method :
   Types.gir_method ->
   bool
 
-val build_hierarchy_type :
-  ctx:Types.generation_context ->
-  current_layer2_module:StdLabels.String.t ->
-  gir_type:Types.gir_type ->
-  is_nullable:bool ->
-  string
-
 val build_base_type : is_nullable:bool -> string -> string option
 
 val build_param_type_with_hierarchy :
@@ -83,12 +76,6 @@ val convert_param_type_in_string :
   'c * 'd ->
   'e * Types.gir_param ->
   'c * 'd
-
-val find_accessor_name :
-  ctx:Types.generation_context -> Types.gir_param -> string
-
-val generate_hierarchy_param_binding :
-  Buffer.t -> string -> Types.gir_param -> string -> unit
 
 val generate_method_wrappers :
   ctx:Types.generation_context ->

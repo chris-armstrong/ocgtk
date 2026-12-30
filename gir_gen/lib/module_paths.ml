@@ -42,7 +42,7 @@ let same_ns_layer1_module ~ctx name =
   | Raw_library ->
       if List.mem name ~set:ctx.current_cycle_classes then simple
       else
-        Hashtbl.find_opt ctx.module_groups name
+        Hashtbl.find_opt ctx.module_groups.l1 name
         |> Option.fold ~none:simple ~some:(fun cluster ->
             in_cluster ~cluster simple)
 

@@ -241,6 +241,11 @@ let constructor ~(refs : Doc_resolve.env) ~class_name
     ~fallback:(Fmt.str "Create a new [%s]. Wraps %s." class_name wrapped)
     ~refs ~context:Doc_translate.Member ctor.ctor_doc
 
+let method_ ~refs (meth : Types.gir_method) =
+  Doc_emit.item_doc ~indent:""
+    ~ret_shape:(Doc_translate.ret_shape_of_throws meth.throws)
+    ~refs ~context:Doc_translate.Member meth.doc
+
 type accessor = Getter | Setter
 
 (* A [default-value=] is a bare C value: [TRUE], [FALSE] and [NULL] read as the

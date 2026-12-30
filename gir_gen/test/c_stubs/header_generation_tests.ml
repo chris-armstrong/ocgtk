@@ -77,8 +77,7 @@ let create_context_with_mixed_enums () =
     bitfields = [];
     records = [];
     constants = [];
-    module_groups = Hashtbl.create 0;
-    layer2_module_groups = Hashtbl.create 0;
+    module_groups = { l1 = Hashtbl.create 0; l2 = Hashtbl.create 0 };
     current_cycle_classes = [];
     cross_references = StringMap.empty;
     target_library = Raw_library;
@@ -147,8 +146,7 @@ let create_context_with_mixed_bitfields () =
     bitfields = [ local_bitfield ];
     records = [];
     constants = [];
-    module_groups = Hashtbl.create 0;
-    layer2_module_groups = Hashtbl.create 0;
+    module_groups = { l1 = Hashtbl.create 0; l2 = Hashtbl.create 0 };
     current_cycle_classes = [];
     cross_references = StringMap.empty;
     target_library = Raw_library;

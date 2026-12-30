@@ -560,6 +560,9 @@ type doc_index = doc_index_namespace StringMap.t
 (** The namespaces a doc reference can link into, keyed by GIR namespace name:
     the current one and those with a references file. *)
 
+type 'a per_layer = { l1 : 'a; l2 : 'a }
+(** Something computed separately for layer 1 and for layer 2. *)
+
 type generation_context = {
   namespace : gir_namespace;
   repository : gir_repository;
@@ -569,10 +572,8 @@ type generation_context = {
   bitfields : gir_bitfield list;
   records : gir_record list;
   constants : gir_constant list;
-  module_groups : (string, string) Hashtbl.t;
+  module_groups : (string, string) Hashtbl.t per_layer;
       (* class_name -> combined_module_name *)
-  layer2_module_groups : (string, string) Hashtbl.t;
-      (* Likewise at layer 2, where records are not part of any cycle *)
   current_cycle_classes : string list;
       (* Class names in the current cyclic module being generated *)
   cross_references : generation_context_namespace_cross_references StringMap.t;

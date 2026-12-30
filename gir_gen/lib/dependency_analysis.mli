@@ -12,19 +12,17 @@ open Types
 type module_group = Single of entity | Cycle of entity list
 
 val compute_module_groups :
-  generation_context -> entity list -> module_group list
-(** [compute_module_groups ctx entities] computes SCC-based module groups for
-    the given [entities] in context [ctx]. *)
+  generation_context -> entity list -> module_group list per_layer
+(** [compute_module_groups ctx entities] computes the SCC-based module groups of
+    [entities] in context [ctx], for each layer. The layer 2 groups hold only
+    the classes and interfaces: layer 2 names a record by its layer 1 type, so
+    classes never depend on a layer 2 record module and records take no part in
+    a cycle. *)
 
-val compute_layer2_module_groups :
-  generation_context -> entity list -> module_group list
-(** The module groups at layer 2, which hold only the classes and interfaces.
-    Layer 2 names a record by its layer 1 type, so classes never depend on a
-    layer 2 record module and records take no part in a cycle. *)
-
-val create_module_groups_table : module_group list -> (string, string) Hashtbl.t
-(** [create_module_groups_table groups] creates a hashtable mapping each class
-    name to the module name of the group it belongs to. *)
+val create_module_groups_table :
+  module_group list per_layer -> (string, string) Hashtbl.t per_layer
+(** [create_module_groups_table groups] maps each class name to the module name
+    of the group it belongs to, for each layer. *)
 
 val is_cyclic_group : module_group -> bool
 (** [is_cyclic_group group] returns [true] if [group] is a [Cycle]. *)

@@ -176,17 +176,17 @@ let test_definitions () =
     Ml_ast_helpers.parse_implementation
       {|
 let new_ (widgets : Widget.widget_t array) =
-  Raw.Text_iter.new_ (Array.map (fun o -> o#as_widget) widgets)
+  Raw.Text_iter.new_ (Array.map (fun c -> c#as_widget) widgets)
 let get_widget self = new Widget.widget (Raw.Text_iter.get_widget self)
 let get_child self =
-  Option.map (new Widget.widget) (Raw.Text_iter.get_child self)
+  Option.map (fun ret -> new Widget.widget ret) (Raw.Text_iter.get_child self)
 let get_children self =
-  List.map (new Widget.widget) (Raw.Text_iter.get_children self)
-let load self = Result.map (new Widget.widget) (Raw.Text_iter.load self)
+  List.map (fun ret -> new Widget.widget ret) (Raw.Text_iter.get_children self)
+let load self = Result.map (fun ret -> new Widget.widget ret) (Raw.Text_iter.load self)
 let set_child self (child : Widget.widget_t option) =
-  Raw.Text_iter.set_child self (Option.map (fun o -> o#as_widget) child)
+  Raw.Text_iter.set_child self (Option.map (fun c -> c#as_widget) child)
 let find self =
-  (fun (r0, r1) -> (r0, Option.map (new Widget.widget) r1))
+  (fun (r0, r1) -> (r0, Option.map (fun ret -> new Widget.widget ret) r1))
     (Raw.Text_iter.find self)
 |}
   in
@@ -220,6 +220,7 @@ let test_records_leave_layer2_cycles () =
   let entities =
     [ Types.entity_of_class widget_class; Types.entity_of_record record ]
   in
+  let groups = Dependency_analysis.compute_module_groups ctx entities in
   let members groups =
     List.map
       (fun group ->
@@ -231,10 +232,9 @@ let test_records_leave_layer2_cycles () =
   Alcotest.(check (list (list string)))
     "layer 1 combines them"
     [ [ "TextIter"; "Widget" ] ]
-    (members (Dependency_analysis.compute_module_groups ctx entities));
+    (members groups.l1);
   Alcotest.(check (list (list string)))
-    "layer 2 leaves the class on its own" [ [ "Widget" ] ]
-    (members (Dependency_analysis.compute_layer2_module_groups ctx entities))
+    "layer 2 leaves the class on its own" [ [ "Widget" ] ] (members groups.l2)
 
 (* ---------- doc names -------------------------------------------- *)
 

@@ -268,7 +268,7 @@ let create_module_name_for_cycle (entities : entity list) : string =
     first_name ^ "_cycle_" ^ short_hash
 
 (* Compute SCC-based module groups *)
-let compute_module_groups (ctx : generation_context) (entities : entity list) :
+let compute_groups (ctx : generation_context) (entities : entity list) :
     module_group list =
   (* Build dependency graph *)
   let graph = build_dependency_graph ctx in
@@ -292,12 +292,16 @@ let compute_module_groups (ctx : generation_context) (entities : entity list) :
       | [ single ] -> Some (Single single)
       | multiple -> Some (Cycle multiple))
 
-let compute_layer2_module_groups (ctx : generation_context) entities =
+let compute_module_groups (ctx : generation_context) entities =
   let is_record (e : entity) =
     match e.kind with Record _ -> true | Class _ | Interface _ -> false
   in
-  compute_module_groups { ctx with records = [] }
-    (List.filter entities ~f:(fun e -> not (is_record e)))
+  {
+    l1 = compute_groups ctx entities;
+    l2 =
+      compute_groups { ctx with records = [] }
+        (List.filter entities ~f:(fun e -> not (is_record e)));
+  }
 
 (* Check if a module group is cyclic *)
 let is_cyclic_group (group : module_group) : bool =
@@ -320,8 +324,8 @@ let module_name_of_group (group : module_group) : string =
 
 (* Create a hashtable mapping class names to their module names
    For cyclic modules, maps each class to the combined module name *)
-let create_module_groups_table (groups : module_group list) :
-    (string, string) Hashtbl.t =
+let module_names_table (groups : module_group list) : (string, string) Hashtbl.t
+    =
   let tbl = Hashtbl.create 256 in
   List.iter groups ~f:(fun group ->
       let module_name = module_name_of_group group in
@@ -329,3 +333,6 @@ let create_module_groups_table (groups : module_group list) :
       List.iter entities ~f:(fun entity ->
           Hashtbl.add tbl entity.name module_name));
   tbl
+
+let create_module_groups_table { l1; l2 } =
+  { l1 = module_names_table l1; l2 = module_names_table l2 }

@@ -432,8 +432,7 @@ let create_test_context () =
     bitfields = [];
     records = [ gdk_time_coord_record; buildable_parse_context_record ];
     constants = [];
-    module_groups = Hashtbl.create 0;
-    layer2_module_groups = Hashtbl.create 0;
+    module_groups = { l1 = Hashtbl.create 0; l2 = Hashtbl.create 0 };
     current_cycle_classes = [];
     cross_references = StringMap.empty;
     target_library = Raw_library;

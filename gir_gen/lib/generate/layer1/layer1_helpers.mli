@@ -18,7 +18,13 @@ val base_type :
     with its ancestors, and ["[ `gdk_rgb_a ] Gobject.record"] for a record. *)
 
 val print_indent : string -> Buffer.t -> unit
+
 val combine_return_and_out_types : string -> string list -> string
+(** The type of a function that returns the first type and has out parameters of
+    the others; a ["unit"] return is left out when there are any. *)
+
+val result_type : throws:bool -> string -> string
+(** The type of what a function returns, in a [result] when it throws. *)
 
 val method_handles_property :
   StdLabels.String.t -> Types.gir_method list -> bool

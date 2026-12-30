@@ -49,6 +49,39 @@ val resolve_layer2_class_name :
   gir_type:Types.gir_type ->
   string option
 
+(** {1 Values that hold objects} *)
+
+type object_value
+(** A parameter or result that is an object, or a list or array of objects. *)
+
+val object_value :
+  ctx:Types.generation_context ->
+  current_layer2_module:string ->
+  nullable:bool ->
+  Types.gir_type ->
+  object_value option
+(** [None] when the type mentions no class or interface with a layer 2 class. *)
+
+val class_object_value :
+  ctx:Types.generation_context ->
+  current_layer2_module:string ->
+  nullable:bool ->
+  Types.gir_type ->
+  object_value option
+(** Like [object_value], but [None] for an array: the methods and constructors
+    of a class pass arrays of objects as layer 1 values. *)
+
+val object_type : object_value -> string
+(** The value's layer 2 type, such as ["Widget.widget_t list option"]. *)
+
+val to_layer1 : object_value -> string -> string
+(** [to_layer1 value expr] is the expression converting the layer 2 [expr],
+    which must be an identifier, to layer 1. *)
+
+val to_layer2 : throws:bool -> object_value -> string -> string
+(** [to_layer2 ~throws value expr] is the expression converting the layer 1
+    [expr] to layer 2. With [throws], [expr] is a [result] of the value. *)
+
 val resolve_ocaml_type :
   ctx:Types.generation_context ->
   current_layer2_module:StdLabels.String.t ->

@@ -48,3 +48,6 @@ module StringSet : sig
 end
 
 type module_names = { layer1 : string; layer2 : string }
+
+val generated_header : string
+(** The comment that starts a generated OCaml file, and a blank line. *)

@@ -11,9 +11,7 @@ let build_constructor_signature ~ctx ~class_name ctor =
       ~f:(Layer1_helpers.map_constructor_param ~ctx ~class_name)
       ctor.ctor_parameters
   in
-  let return_type =
-    match ctor.throws with true -> "(t, GError.t) result" | false -> "t"
-  in
+  let return_type = Layer1_helpers.result_type ~throws:ctor.throws "t" in
   (* Generate signature: param1 -> param2 -> ... -> t *)
   if List.length param_types = 0 then Fmt.str "unit -> %s" return_type
   else String.concat ~sep:" -> " (param_types @ [ return_type ])

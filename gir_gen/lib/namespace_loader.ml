@@ -4,8 +4,7 @@ open Types
 type t = {
   ctx : generation_context;
   entities : entity list;
-  module_groups : Dependency_analysis.module_group list;
-  layer2_module_groups : Dependency_analysis.module_group list;
+  module_groups : Dependency_analysis.module_group list Types.per_layer;
   header_overrides : Override_types.header_override list;
   ignored_entities : string list;
   override_warnings : string list;
@@ -71,8 +70,7 @@ let build_generation_context ~namespace ~repository ~classes ~interfaces ~enums
       bitfields;
       records;
       constants;
-      module_groups = Hashtbl.create 0;
-      layer2_module_groups = Hashtbl.create 0;
+      module_groups = { l1 = Hashtbl.create 0; l2 = Hashtbl.create 0 };
       current_cycle_classes = [];
       cross_references;
       target_library = Raw_library;
@@ -86,25 +84,20 @@ let build_generation_context ~namespace ~repository ~classes ~interfaces ~enums
     @ List.map ~f:entity_of_interface generated_interfaces
     @ List.map ~f:entity_of_record records
   in
-  let module_groups_list =
+  let module_groups =
     Dependency_analysis.compute_module_groups ctx_initial entities
-  in
-  let layer2_module_groups_list =
-    Dependency_analysis.compute_layer2_module_groups ctx_initial entities
   in
   let ctx =
     {
       ctx_initial with
       module_groups =
-        Dependency_analysis.create_module_groups_table module_groups_list;
-      layer2_module_groups =
-        Dependency_analysis.create_module_groups_table layer2_module_groups_list;
+        Dependency_analysis.create_module_groups_table module_groups;
     }
   in
   let ctx =
     { ctx with doc_index = Generate.Doc_index.with_members ~ctx entities }
   in
-  (ctx, entities, module_groups_list, layer2_module_groups_list)
+  (ctx, entities, module_groups)
 
 let no_overrides ~classes ~interfaces ~enums ~bitfields ~records :
     Override_apply.apply_result * Override_types.header_override list =
@@ -153,7 +146,7 @@ let load ?(filter_classes = []) ?overrides_file ~reference_files gir_file =
       overrides_file
   in
   let* cross_references = load_reference_files reference_files in
-  let ctx, entities, module_groups, layer2_module_groups =
+  let ctx, entities, module_groups =
     build_generation_context ~namespace ~repository ~classes:applied.classes
       ~interfaces:applied.interfaces ~enums:applied.enums
       ~bitfields:applied.bitfields ~records:applied.records ~constants
@@ -164,7 +157,6 @@ let load ?(filter_classes = []) ?overrides_file ~reference_files gir_file =
       ctx;
       entities;
       module_groups;
-      layer2_module_groups;
       header_overrides;
       ignored_entities = applied.ignored_entities;
       override_warnings = applied.warnings;

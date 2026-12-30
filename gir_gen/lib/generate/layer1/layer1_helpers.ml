@@ -70,6 +70,9 @@ let combine_return_and_out_types ret_type out_types =
   | ret, [] -> ret
   | ret, lst -> String.concat ~sep:" * " (ret :: lst)
 
+let result_type ~throws ocaml_type =
+  if throws then Fmt.str "(%s, GError.t) result" ocaml_type else ocaml_type
+
 (** Check if any method handles the given property *)
 let method_handles_property prop_name methods =
   List.exists

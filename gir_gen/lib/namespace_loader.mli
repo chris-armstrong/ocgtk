@@ -10,10 +10,9 @@ type t = {
   ctx : Types.generation_context;
   entities : Types.entity list;
       (** The generated classes, interfaces and records, in that order. *)
-  module_groups : Dependency_analysis.module_group list;
-      (** The entities grouped into modules; each cycle becomes one module. *)
-  layer2_module_groups : Dependency_analysis.module_group list;
-      (** The classes and interfaces likewise, for layer 2. *)
+  module_groups : Dependency_analysis.module_group list Types.per_layer;
+      (** The entities grouped into modules; each cycle becomes one module.
+          Layer 2 groups only the classes and interfaces. *)
   header_overrides : Override_types.header_override list;
       (** Extra C headers from the overrides file. *)
   ignored_entities : string list;
@@ -50,13 +49,12 @@ val build_generation_context :
     Types.generation_context_namespace_cross_references Types.StringMap.t ->
   Types.generation_context
   * Types.entity list
-  * Dependency_analysis.module_group list
-  * Dependency_analysis.module_group list
+  * Dependency_analysis.module_group list Types.per_layer
 (** The generation context of a namespace whose overrides are already applied,
     its generated classes, interfaces and records, and their module groups at
-    layer 1 and at layer 2. [ctx.records] keeps only the records that are
-    generated; [ctx.classes] and [ctx.interfaces] keep every one, since type
-    mapping needs them all. *)
+    each layer. [ctx.records] keeps only the records that are generated;
+    [ctx.classes] and [ctx.interfaces] keep every one, since type mapping needs
+    them all. *)
 
 val load :
   ?filter_classes:string list ->

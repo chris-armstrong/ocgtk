@@ -10,7 +10,7 @@ let or_else f opt = match opt with Some _ -> opt | None -> f ()
    modules, where the member module would be a dependency cycle). Elsewhere it
    is the member module, the public path. *)
 let layer2_class_module ~ctx name =
-  match Hashtbl.find_opt ctx.layer2_module_groups name with
+  match Hashtbl.find_opt ctx.module_groups.l2 name with
   | Some combined_module_name when List.mem name ~set:ctx.current_cycle_classes
     ->
       combined_module_name

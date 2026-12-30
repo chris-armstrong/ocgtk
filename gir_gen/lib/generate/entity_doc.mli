@@ -114,6 +114,9 @@ val constructor :
     new [class_name]. Wraps [c_function]." with the C function linked to its
     gi-docgen page when the namespace has a gi-docgen site. *)
 
+val method_ : refs:Doc_resolve.env -> Types.gir_method -> Doc_emit.t option
+(** A method's doc at either layer: its translated GIR doc. *)
+
 type accessor = Getter | Setter
 
 val property :

@@ -103,7 +103,7 @@ let generate_ml_interface ~ctx ~output_mode ~class_name ~class_doc ~c_type
   (* The blank line makes this a floating module comment. Without it, the
      comment attaches to the first type, odoc no longer shows it as the
      module's synopsis on parent pages, and ocamlformat keeps it there. *)
-  Option.iter (fun doc -> bprintf buf "%s\n\n" (Doc_emit.floating doc))
+  bprintf buf "%s" @@ Doc_emit.floating_item
   @@ Entity_doc.l1_module
        ~refs:(Doc_resolve.env_of_ctx ctx)
        ~entity_kind ~class_name ~class_doc;
@@ -211,7 +211,7 @@ let generate_combined_ml_modules ~ctx ~output_mode ~entities
   (match output_mode with
   | Layer1_helpers.Implementation -> ()
   | Layer1_helpers.Interface ->
-      Option.iter (fun doc -> bprintf buf "%s\n\n" (Doc_emit.floating doc))
+      bprintf buf "%s" @@ Doc_emit.floating_item
       @@ Entity_doc.combined_module ~namespace:ctx.namespace.namespace_name
            ~layer:Entity_doc.Layer1
            ~class_names:(List.map ~f:(fun e -> e.name) entities));
@@ -247,8 +247,7 @@ let generate_cycle_member_shim ~output_mode ~refs ~combined_module_name
         let preamble =
           Entity_doc.l1_module ~refs ~entity_kind ~class_name:member_name
             ~class_doc:member_doc
-          |> Option.fold ~none:"" ~some:(fun doc ->
-              Doc_emit.floating doc ^ "\n\n")
+          |> Doc_emit.floating_item
         in
         Fmt.str "%sinclude module type of struct\n  include %s\nend\n" preamble
           member

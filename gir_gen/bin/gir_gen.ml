@@ -1127,14 +1127,7 @@ let load_namespace ?filter_classes ~overrides_file ~reference_files gir_file =
 
 (* Write the bindings of a loaded namespace *)
 let generate_namespace ~dirs ~generated_stubs
-    ({
-       ctx;
-       entities;
-       module_groups = module_groups_list;
-       layer2_module_groups;
-       header_overrides;
-       _;
-     } :
+    ({ ctx; entities; module_groups; header_overrides; _ } :
       Gir_gen_lib.Namespace_loader.t) =
   let classes = ctx.classes in
   let interfaces = ctx.interfaces in
@@ -1278,12 +1271,12 @@ let generate_namespace ~dirs ~generated_stubs
   (* Use the already computed module groups *)
   Fmt.pr "\nUsing computed dependency groups...\n";
   Fmt.pr "Found %d module groups (%d cyclic, %d acyclic)\n"
-    (List.length module_groups_list)
+    (List.length module_groups.l1)
     (List.length
-       (List.filter module_groups_list
+       (List.filter module_groups.l1
           ~f:Gir_gen_lib.Dependency_analysis.is_cyclic_group))
     (List.length
-       (List.filter module_groups_list ~f:(fun g ->
+       (List.filter module_groups.l1 ~f:(fun g ->
             not (Gir_gen_lib.Dependency_analysis.is_cyclic_group g))));
 
   (* Generate Layer 1 files (OCaml interfaces) *)
@@ -1305,7 +1298,7 @@ let generate_namespace ~dirs ~generated_stubs
           generate_combined_ml_files ~ctx ~dirs ~module_group:group
             ~parent_chain_for_class;
           generate_cycle_member_shims ~ctx ~dirs ~module_group:group)
-    module_groups_list;
+    module_groups.l1;
 
   (* Generate Layer 2 files: wrapper classes, then a module per record *)
   Fmt.pr "\nGenerating Layer 2 class files...\n";
@@ -1332,7 +1325,7 @@ let generate_namespace ~dirs ~generated_stubs
           List.iter cycle_entities ~f:(fun entity ->
               generate_cyclic_shim_files ~ctx ~dirs ~combined_module_name
                 ~entity))
-    layer2_module_groups;
+    module_groups.l2;
   List.iter entities ~f:(fun (entity : entity) ->
       match entity.kind with
       | Record _ -> generate_layer2_record ~ctx ~dirs entity
