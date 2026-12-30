@@ -49,7 +49,7 @@ CAMLparam3(self, arg1, arg2);
         }
     }
 
-gtk_drop_target_set_gtypes(GtkDropTarget_val(self), c_arg1, Gsize_val(arg2));
+gtk_drop_target_set_gtypes(GtkDropTarget_val(self), c_arg1, arg1_length);
     if (c_arg1) g_free(c_arg1);
 CAMLreturn(Val_unit);
 }

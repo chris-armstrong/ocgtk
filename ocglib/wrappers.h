@@ -256,7 +256,7 @@ CAMLprim GSList *GSList_val(value list, gpointer (*func)(value));
  * GSList: C -> OCaml
  *
  * REQUIRED: Function must declare CAMLlocal3(result, item, cell) before use
- * GSList is singly-linked, so we iterate forward (not reverse like GList)
+ * GSList is singly-linked, so cells are appended: cell_var is the last one.
  */
 #define Val_GSList_with(list, result_var, item_var, cell_var, elem_conv_expr) \
     do { \
@@ -264,10 +264,12 @@ CAMLprim GSList *GSList_val(value list, gpointer (*func)(value));
         GSList *_tmp = (list); \
         while (_tmp != NULL) { \
             item_var = (elem_conv_expr); \
-            cell_var = caml_alloc_small(2, 0); \
-            Field(cell_var, 0) = item_var; \
-            Field(cell_var, 1) = result_var; \
-            result_var = cell_var; \
+            value _last = caml_alloc_small(2, 0); \
+            Field(_last, 0) = item_var; \
+            Field(_last, 1) = Val_emptylist; \
+            if (result_var == Val_emptylist) result_var = _last; \
+            else caml_modify(&Field(cell_var, 1), _last); \
+            cell_var = _last; \
             _tmp = _tmp->next; \
         } \
     } while(0)

@@ -62,7 +62,7 @@ graphene_sphere_t *instance = &(graphene_sphere_t){0};
       c_arg2[i] = *graphene_vec3_t_val(Field(arg2, i));
     }
 
-graphene_sphere_init_from_vectors(instance, Int_val(arg1), c_arg2, Option_val(arg3, graphene_point3d_t_val, NULL));
+graphene_sphere_init_from_vectors(instance, arg2_length, c_arg2, Option_val(arg3, graphene_point3d_t_val, NULL));
     g_free(c_arg2);
 CAMLreturn(graphene_sphere_t_copy_to_ml(instance));
 }
@@ -77,7 +77,7 @@ graphene_sphere_t *instance = &(graphene_sphere_t){0};
       c_arg2[i] = *graphene_point3d_t_val(Field(arg2, i));
     }
 
-graphene_sphere_init_from_points(instance, Int_val(arg1), c_arg2, Option_val(arg3, graphene_point3d_t_val, NULL));
+graphene_sphere_init_from_points(instance, arg2_length, c_arg2, Option_val(arg3, graphene_point3d_t_val, NULL));
     g_free(c_arg2);
 CAMLreturn(graphene_sphere_t_copy_to_ml(instance));
 }

@@ -49,7 +49,7 @@ CAMLparam2(arg1, arg2);
       c_arg1[i] = Int_val(Field(arg1, i));
     }
 
-GUnixFDList *obj = g_unix_fd_list_new_from_array(c_arg1, Int_val(arg2));
+GUnixFDList *obj = g_unix_fd_list_new_from_array(c_arg1, arg1_length);
 if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);

@@ -85,7 +85,7 @@ GError *error = NULL;
     }
 gsize out3;
 
-gboolean result = g_output_stream_writev_all(GOutputStream_val(self), c_arg1, Gsize_val(arg2), &out3, Option_val(arg3, GCancellable_val, NULL), &error);
+gboolean result = g_output_stream_writev_all(GOutputStream_val(self), c_arg1, arg1_length, &out3, Option_val(arg3, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
@@ -121,7 +121,7 @@ GError *error = NULL;
     }
 gsize out3;
 
-gboolean result = g_output_stream_writev(GOutputStream_val(self), c_arg1, Gsize_val(arg2), &out3, Option_val(arg3, GCancellable_val, NULL), &error);
+gboolean result = g_output_stream_writev(GOutputStream_val(self), c_arg1, arg1_length, &out3, Option_val(arg3, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);

@@ -31,7 +31,7 @@ GError *error = NULL;
     }
 gsize out3;
 
-GPollableReturn result = g_pollable_output_stream_writev_nonblocking(GPollableOutputStream_val(self), c_arg1, Gsize_val(arg2), &out3, Option_val(arg3, GCancellable_val, NULL), &error);
+GPollableReturn result = g_pollable_output_stream_writev_nonblocking(GPollableOutputStream_val(self), c_arg1, arg1_length, &out3, Option_val(arg3, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);

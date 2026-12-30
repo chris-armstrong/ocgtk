@@ -25,13 +25,17 @@ let generate_constructor_return_stmt ~throws ~val_macro ~var_name =
       val_macro var_name
   else Fmt.str "CAMLreturn(%s(%s));" val_macro var_name
 
-(* [generate_constructor_c_call_args ~ctx ~ctor_parameters] builds C call arguments
+(* [generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters] builds C call arguments
    with nullable handling. For each parameter, looks up type mapping and generates
    appropriate conversion expression. Handles arrays with inline conversion code.
    Returns tuple of (argument_expressions, cleanup_code_list, declarations_buffer). *)
-let generate_constructor_c_call_args ~ctx ~ctor_parameters =
+let generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters =
   let decls = Buffer.create 1024 in
   let cleanups = ref [] in
+  let array_lengths = C_stub_array_length.of_parameters ctor_parameters in
+  C_stub_array_length.checks ~c_identifier array_lengths
+  |> List.iter ~f:(fun check ->
+      Buffer.add_string decls (Fmt.str "    %s\n" check));
   let arg_exprs, _ =
     List.fold_left ctor_parameters ~init:([], 0)
       ~f:(fun (args, idx) (p : gir_param) ->
@@ -60,8 +64,12 @@ let generate_constructor_c_call_args ~ctx ~ctor_parameters =
           | None -> (args @ [ arg_name ], next_idx)
         (* Check if this is a non-list array parameter *)
           else
-          match p.param_type.array with
-          | Some array_info -> (
+          match
+            ( p.param_type.array,
+              C_stub_array_length.variable array_lengths ~param_index:idx )
+          with
+          | None, Some length_var -> (args @ [ length_var ], next_idx)
+          | Some array_info, _ -> (
               (* Handle array parameter with inline conversion *)
               match
                 Type_mappings.find_type_mapping_for_gir_type ~ctx
@@ -89,7 +97,7 @@ let generate_constructor_c_call_args ~ctx ~ctor_parameters =
                   Fmt.failwith
                     "Array element type '%s' not supported in constructor"
                     array_info.element_type.name)
-          | None -> (
+          | None, None -> (
               (* Regular parameter - use existing type mapping *)
               match
                 Type_mappings.find_type_mapping_for_gir_type ~ctx p.param_type
@@ -223,7 +231,8 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
 
   (* Build C call arguments - handle nullable parameters and arrays *)
   let c_args, cleanup_code, array_decls =
-    generate_constructor_c_call_args ~ctx ~ctor_parameters:ctor.ctor_parameters
+    generate_constructor_c_call_args ~ctx ~c_identifier:ctor.c_identifier
+      ~ctor_parameters:ctor.ctor_parameters
   in
 
   (* Build constructor call string with error parameter if needed *)

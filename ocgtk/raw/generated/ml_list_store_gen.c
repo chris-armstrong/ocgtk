@@ -26,7 +26,7 @@ CAMLparam2(arg1, arg2);
       c_arg2[i] = GType_val(Field(arg2, i));
     }
 
-GtkListStore *obj = gtk_list_store_newv(Int_val(arg1), c_arg2);
+GtkListStore *obj = gtk_list_store_newv(arg2_length, c_arg2);
 if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg2);
@@ -43,6 +43,7 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_gtk_list_store_set_valuesv(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+    ml_check_array_length(arg3, caml_array_length(arg2), "gtk_list_store_set_valuesv.values");
     int arg2_length = Wosize_val(arg2);
     int* c_arg2 = (int*)g_malloc(sizeof(int) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
@@ -54,7 +55,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
       c_arg3[i] = *GValue_val(Field(arg3, i));
     }
 
-gtk_list_store_set_valuesv(GtkListStore_val(self), GtkTreeIter_val(arg1), c_arg2, c_arg3, Int_val(arg4));
+gtk_list_store_set_valuesv(GtkListStore_val(self), GtkTreeIter_val(arg1), c_arg2, c_arg3, arg2_length);
     g_free(c_arg2);
     g_free(c_arg3);
 CAMLreturn(Val_unit);
@@ -77,7 +78,7 @@ CAMLparam3(self, arg1, arg2);
       c_arg2[i] = GType_val(Field(arg2, i));
     }
 
-gtk_list_store_set_column_types(GtkListStore_val(self), Int_val(arg1), c_arg2);
+gtk_list_store_set_column_types(GtkListStore_val(self), arg2_length, c_arg2);
     g_free(c_arg2);
 CAMLreturn(Val_unit);
 }
@@ -126,6 +127,7 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_list_store_insert_with_valuesv(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+    ml_check_array_length(arg3, caml_array_length(arg2), "gtk_list_store_insert_with_valuesv.values");
 GtkTreeIter out1 = {0};
     int arg2_length = Wosize_val(arg2);
     int* c_arg2 = (int*)g_malloc(sizeof(int) * arg2_length);
@@ -138,7 +140,7 @@ GtkTreeIter out1 = {0};
       c_arg3[i] = *GValue_val(Field(arg3, i));
     }
 
-gtk_list_store_insert_with_valuesv(GtkListStore_val(self), &out1, Int_val(arg1), c_arg2, c_arg3, Int_val(arg4));
+gtk_list_store_insert_with_valuesv(GtkListStore_val(self), &out1, Int_val(arg1), c_arg2, c_arg3, arg2_length);
     g_free(c_arg2);
     g_free(c_arg3);
 CAMLreturn(GtkTreeIter_copy_to_ml(&out1));

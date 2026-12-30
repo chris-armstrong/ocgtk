@@ -29,7 +29,7 @@ GError *error = NULL;
       c_arg1[i] = *GOutputMessage_val(Field(arg1, i));
     }
 
-gint result = g_datagram_based_send_messages(GDatagramBased_val(self), c_arg1, Int_val(arg2), Int_val(arg3), Int64_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
+gint result = g_datagram_based_send_messages(GDatagramBased_val(self), c_arg1, arg1_length, Int_val(arg3), Int64_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
 
@@ -49,7 +49,7 @@ GError *error = NULL;
       c_arg1[i] = *GInputMessage_val(Field(arg1, i));
     }
 
-gint result = g_datagram_based_receive_messages(GDatagramBased_val(self), c_arg1, Int_val(arg2), Int_val(arg3), Int64_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
+gint result = g_datagram_based_receive_messages(GDatagramBased_val(self), c_arg1, arg1_length, Int_val(arg3), Int64_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
 

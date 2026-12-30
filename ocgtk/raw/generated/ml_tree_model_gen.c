@@ -34,7 +34,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
       c_arg3[i] = Int_val(Field(arg3, i));
     }
 
-gtk_tree_model_rows_reordered_with_length(GtkTreeModel_val(self), GtkTreePath_val(arg1), Option_val(arg2, GtkTreeIter_val, NULL), c_arg3, Int_val(arg4));
+gtk_tree_model_rows_reordered_with_length(GtkTreeModel_val(self), GtkTreePath_val(arg1), Option_val(arg2, GtkTreeIter_val, NULL), c_arg3, arg3_length);
     g_free(c_arg3);
 CAMLreturn(Val_unit);
 }

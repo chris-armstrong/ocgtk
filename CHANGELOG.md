@@ -73,6 +73,22 @@ usable OCaml GTK 4 binding library.
   `Gsk.Stroke.set_dash` treated the floats as pointers, which crashed or gave
   wrong numbers.
 
+### Fixed: lists and array lengths
+
+- **Lists that C returns as a `GSList` are in order.** They were reversed, so
+  `Pango.Layout.get_lines` gave the last line first. This affects 12 functions,
+  including `Gtk.SizeGroup.get_widgets`, `Gtk.TextIter.get_tags` and
+  `Gdk.FileList.get_files`. Remove any `List.rev` that made up for it.
+- **A count that goes with an array argument is ignored**, and C gets the length
+  of the OCaml array. A larger count made C read past the end of the array, in
+  functions such as `Gtk.PadController.set_action_entries` and
+  `Gtk.TreePath.new_from_indicesv`. The parameter is still there, but it can no
+  longer select the first few elements: pass `Array.sub` for that.
+- `Gtk.ListStore` and `Gtk.TreeStore` functions that take an array of columns and
+  one of values raise `Invalid_argument` when the lengths differ.
+- `Gtk.ColorChooser.add_palette` uses its `colors_per_line` argument, instead of
+  the number of colours.
+
 ### Fixed: record ownership
 
 - **Records are copied or taken over according to their GIR annotations.**

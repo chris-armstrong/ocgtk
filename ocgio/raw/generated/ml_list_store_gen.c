@@ -49,7 +49,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
       c_arg3[i] = GObject_ext_of_val(Field(arg3, i));
     }
 
-g_list_store_splice(GListStore_val(self), Int_val(arg1), Int_val(arg2), c_arg3, Int_val(arg4));
+g_list_store_splice(GListStore_val(self), Int_val(arg1), Int_val(arg2), c_arg3, arg3_length);
     g_free(c_arg3);
 CAMLreturn(Val_unit);
 }

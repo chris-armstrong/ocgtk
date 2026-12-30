@@ -25,7 +25,7 @@ CAMLparam2(arg1, arg2);
       c_arg1[i] = GskRenderNode_val(Field(arg1, i));
     }
 
-GskContainerNode *obj = gsk_container_node_new(c_arg1, Int_val(arg2));
+GskContainerNode *obj = gsk_container_node_new(c_arg1, arg1_length);
 if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);

@@ -184,7 +184,7 @@ CAMLparam3(self, arg1, arg2);
       c_arg1[i] = *GtkPageRange_val(Field(arg1, i));
     }
 
-gtk_print_settings_set_page_ranges(GtkPrintSettings_val(self), c_arg1, Int_val(arg2));
+gtk_print_settings_set_page_ranges(GtkPrintSettings_val(self), c_arg1, arg1_length);
     g_free(c_arg1);
 CAMLreturn(Val_unit);
 }

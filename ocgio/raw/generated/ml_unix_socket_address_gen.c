@@ -49,7 +49,7 @@ CAMLparam2(arg1, arg2);
       c_arg1[i] = Int_val(Field(arg1, i));
     }
 
-GUnixSocketAddress *obj = g_unix_socket_address_new_abstract(c_arg1, Int_val(arg2));
+GUnixSocketAddress *obj = g_unix_socket_address_new_abstract(c_arg1, arg1_length);
 if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
@@ -66,7 +66,7 @@ CAMLparam3(arg1, arg2, arg3);
       c_arg1[i] = Int_val(Field(arg1, i));
     }
 
-GUnixSocketAddress *obj = g_unix_socket_address_new_with_type(c_arg1, Int_val(arg2), GioUnixSocketAddressType_val(arg3));
+GUnixSocketAddress *obj = g_unix_socket_address_new_with_type(c_arg1, arg1_length, GioUnixSocketAddressType_val(arg3));
 if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);

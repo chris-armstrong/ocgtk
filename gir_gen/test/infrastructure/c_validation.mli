@@ -216,6 +216,10 @@ val has_conversion_loop : C_ast.c_function -> bool
 val computes_array_length : C_ast.c_function -> string -> bool
 (** Check if function computes array length using Wosize_val *)
 
+val arguments_of_call : C_ast.c_function -> string -> C_ast.c_expr list option
+(** The arguments that the body passes to the named C function, if it calls it
+*)
+
 val passes_length_variable : C_ast.c_function -> string -> bool
 (** Check if function passes a length variable to C function *)
 

@@ -137,7 +137,9 @@ let test_array_argument () =
               ~label:(fresh "label") ~action_name:(fresh "pad.action"))
       in
       Pad_controller.set_action_entries controller entries
-        (Array.length entries))
+        (Array.length entries);
+      (* The stub counts the entries itself. *)
+      Pad_controller.set_action_entries controller entries 1_000_000)
 
 (* ========== Functions that return one ========== *)
 

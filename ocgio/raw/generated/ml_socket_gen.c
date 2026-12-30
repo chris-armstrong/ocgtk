@@ -226,7 +226,7 @@ GError *error = NULL;
       c_arg1[i] = *GOutputMessage_val(Field(arg1, i));
     }
 
-gint result = g_socket_send_messages(GSocket_val(self), c_arg1, Int_val(arg2), Int_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
+gint result = g_socket_send_messages(GSocket_val(self), c_arg1, arg1_length, Int_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -271,7 +271,7 @@ GError *error = NULL;
     }
 gsize out8;
 
-GPollableReturn result = g_socket_send_message_with_timeout(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, Int_val(arg3), c_arg4, Int_val(arg5), Int_val(arg6), Int64_val(arg7), &out8, Option_val(arg8, GCancellable_val, NULL), &error);
+GPollableReturn result = g_socket_send_message_with_timeout(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, arg2_length, c_arg4, arg4_length, Int_val(arg6), Int64_val(arg7), &out8, Option_val(arg8, GCancellable_val, NULL), &error);
     g_free(c_arg2);
     if (c_arg4) g_free(c_arg4);
 CAMLlocal1(ret);
@@ -332,7 +332,7 @@ GError *error = NULL;
         }
     }
 
-gssize result = g_socket_send_message(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, Int_val(arg3), c_arg4, Int_val(arg5), Int_val(arg6), Option_val(arg7, GCancellable_val, NULL), &error);
+gssize result = g_socket_send_message(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, arg2_length, c_arg4, arg4_length, Int_val(arg6), Option_val(arg7, GCancellable_val, NULL), &error);
     g_free(c_arg2);
     if (c_arg4) g_free(c_arg4);
 if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
@@ -354,7 +354,7 @@ GError *error = NULL;
       c_arg1[i] = *GInputMessage_val(Field(arg1, i));
     }
 
-gint result = g_socket_receive_messages(GSocket_val(self), c_arg1, Int_val(arg2), Int_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
+gint result = g_socket_receive_messages(GSocket_val(self), c_arg1, arg1_length, Int_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
     g_free(c_arg1);
 if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }

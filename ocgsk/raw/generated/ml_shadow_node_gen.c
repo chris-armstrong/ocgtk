@@ -25,7 +25,7 @@ CAMLparam3(arg1, arg2, arg3);
       c_arg2[i] = *GskShadow_val(Field(arg2, i));
     }
 
-GskShadowNode *obj = gsk_shadow_node_new(GskRenderNode_val(arg1), c_arg2, Gsize_val(arg3));
+GskShadowNode *obj = gsk_shadow_node_new(GskRenderNode_val(arg1), c_arg2, arg2_length);
 if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg2);

@@ -15,6 +15,12 @@
  (libraries ocglib ocgtk alcotest gtk_test_helpers))
 
 (test
+ (name test_array_lengths)
+ (package ocgtk)
+ (modules test_array_lengths)
+ (libraries ocglib ocgtk alcotest gtk_test_helpers))
+
+(test
  (name test_box)
  (package ocgtk)
  (modules test_box)

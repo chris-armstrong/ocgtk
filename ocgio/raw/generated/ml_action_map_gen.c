@@ -29,7 +29,7 @@ CAMLparam3(self, arg1, arg2);
       c_arg1[i] = *GActionEntry_val(Field(arg1, i));
     }
 
-g_action_map_remove_action_entries(GActionMap_val(self), c_arg1, Int_val(arg2));
+g_action_map_remove_action_entries(GActionMap_val(self), c_arg1, arg1_length);
     g_free(c_arg1);
 CAMLreturn(Val_unit);
 }

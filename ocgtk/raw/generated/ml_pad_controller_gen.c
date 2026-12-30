@@ -35,7 +35,7 @@ CAMLparam3(self, arg1, arg2);
       GtkPadActionEntry_from_ml(Field(arg1, i), &c_arg1[i]);
     }
 
-gtk_pad_controller_set_action_entries(GtkPadController_val(self), c_arg1, Int_val(arg2));
+gtk_pad_controller_set_action_entries(GtkPadController_val(self), c_arg1, arg1_length);
     {
       for (int i = 0; i < arg1_length; i++) GtkPadActionEntry_clear(&c_arg1[i]);
       g_free(c_arg1);

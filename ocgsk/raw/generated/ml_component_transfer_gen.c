@@ -44,7 +44,7 @@ CAMLparam2(arg1, arg2);
       c_arg2[i] = Double_array_field(arg2, i);
     }
 
-GskComponentTransfer *obj = gsk_component_transfer_new_discrete(Int_val(arg1), c_arg2);
+GskComponentTransfer *obj = gsk_component_transfer_new_discrete(arg2_length, c_arg2);
 
     g_free(c_arg2);
 CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
@@ -90,7 +90,7 @@ CAMLparam2(arg1, arg2);
       c_arg2[i] = Double_array_field(arg2, i);
     }
 
-GskComponentTransfer *obj = gsk_component_transfer_new_table(Int_val(arg1), c_arg2);
+GskComponentTransfer *obj = gsk_component_transfer_new_table(arg2_length, c_arg2);
 
     g_free(c_arg2);
 CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));

@@ -65,7 +65,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
         }
     }
 
-gtk_color_chooser_add_palette(GtkColorChooser_val(self), GtkOrientation_val(arg1), arg4_length, Int_val(arg3), c_arg4);
+gtk_color_chooser_add_palette(GtkColorChooser_val(self), GtkOrientation_val(arg1), Int_val(arg2), arg4_length, c_arg4);
     if (c_arg4) g_free(c_arg4);
 CAMLreturn(Val_unit);
 }

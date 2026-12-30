@@ -51,20 +51,20 @@ Arrays accompanied by a separate length parameter, the most common form in GLib:
 ```
 
 The `length="1"` attribute is an index into the parameter list (0-based), not a
-name. The length parameter is **hidden from the OCaml API** — the C stub derives
-it from `Array.length` on the OCaml side:
+name. The C stub **ignores the caller's count** and derives it from the OCaml
+array, so C can't read past the end:
 
 ```c
-/* OCaml sees: val set_gtypes : t -> int array -> unit */
+/* OCaml sees: val set_gtypes : t -> int array -> int -> unit */
 int n_types = Wosize_val(ml_types);
 GType* c_types = ...;
 gtk_drop_target_set_gtypes(self, c_types, n_types);
 ```
 
-This hiding is implemented at the C level: the companion length parameter is
-substituted with `Wosize_val(array)` when the C function is called. The OCaml
-Layer 1 signature still exposes the length parameter; full hiding at the OCaml
-API level is tracked in [ROADMAP.md](../ROADMAP.md) (Array length hiding).
+`c_stub_array_length.ml` finds the length parameters of methods and constructors.
+When several arrays share one, the stub raises `Invalid_argument` if their lengths
+differ. The OCaml signature still exposes the length parameter; hiding it is
+tracked in [ROADMAP.md](../ROADMAP.md) (Array length hiding).
 
 ### GPtrArray
 

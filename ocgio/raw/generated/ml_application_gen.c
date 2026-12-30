@@ -294,7 +294,7 @@ CAMLparam3(self, arg1, arg2);
         }
     }
 
-int result = g_application_run(GApplication_val(self), Int_val(arg1), c_arg2);
+int result = g_application_run(GApplication_val(self), arg2_length, c_arg2);
     if (c_arg2) g_free(c_arg2);
 CAMLreturn(Val_int(result));
 }
@@ -346,7 +346,7 @@ CAMLparam4(self, arg1, arg2, arg3);
       c_arg1[i] = GFile_val(Field(arg1, i));
     }
 
-g_application_open(GApplication_val(self), c_arg1, Int_val(arg2), String_val(arg3));
+g_application_open(GApplication_val(self), c_arg1, arg1_length, String_val(arg3));
     g_free(c_arg1);
 CAMLreturn(Val_unit);
 }

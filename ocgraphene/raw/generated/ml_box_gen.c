@@ -67,7 +67,7 @@ graphene_box_t *instance = &(graphene_box_t){0};
       c_arg2[i] = *graphene_vec3_t_val(Field(arg2, i));
     }
 
-graphene_box_init_from_vectors(instance, Int_val(arg1), c_arg2);
+graphene_box_init_from_vectors(instance, arg2_length, c_arg2);
     g_free(c_arg2);
 CAMLreturn(graphene_box_t_copy_to_ml(instance));
 }
@@ -91,7 +91,7 @@ graphene_box_t *instance = &(graphene_box_t){0};
       c_arg2[i] = *graphene_point3d_t_val(Field(arg2, i));
     }
 
-graphene_box_init_from_points(instance, Int_val(arg1), c_arg2);
+graphene_box_init_from_points(instance, arg2_length, c_arg2);
     g_free(c_arg2);
 CAMLreturn(graphene_box_t_copy_to_ml(instance));
 }

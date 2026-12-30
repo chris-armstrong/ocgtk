@@ -46,7 +46,7 @@ CAMLparam2(arg1, arg2);
         }
     }
 
-GdkContentFormats *obj = gdk_content_formats_new(c_arg1, Int_val(arg2));
+GdkContentFormats *obj = gdk_content_formats_new(c_arg1, arg1_length);
 
     if (c_arg1) g_free(c_arg1);
 CAMLreturn(GdkContentFormats_adopt_to_ml(obj));
