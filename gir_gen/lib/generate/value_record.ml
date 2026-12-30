@@ -6,12 +6,18 @@ type element =
   | Flag
   | Nested of type_mapping
 
-type shape = One of element | Fixed_array of { size : int; element : element }
+type pointer = String | String_array | Reference of type_mapping
+
+type shape =
+  | One of element
+  | Fixed_array of { size : int; element : element }
+  | Pointer of pointer
 
 type field = {
   gir : gir_record_field;
   name : string;
   ocaml_type : string;
+  is_option : bool;
   shape : shape;
 }
 
@@ -31,8 +37,26 @@ let range ~bits (gir_type : gir_type) (mapping : type_mapping) =
         | None ->
             Fmt.failwith "no range known for the integer type %s" gir_type.name)
 
+(* [Type_mappings] leaves [guint8] out because an argument of that type is
+   nearly always part of a block of bytes, which is not an array of integers in
+   OCaml. A field is a small number. *)
+let guint8 =
+  {
+    ocaml_type = "UInt8.t";
+    c_type = "guint8";
+    c_to_ml = "Val_uint8";
+    ml_to_c = "UInt8_val";
+    layer2_class = None;
+    is_value_type_record = false;
+    transfer_strategy = Ts_none;
+  }
+
+let find_mapping ~ctx (gir_type : gir_type) =
+  if String.equal gir_type.name guint8.c_type then Some guint8
+  else Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type
+
 let element ~ctx ~bits (gir_type : gir_type) =
-  match (bits, Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type) with
+  match (bits, find_mapping ~ctx gir_type) with
   | Some 1, _ -> (Flag, "bool")
   | _, None -> Fmt.failwith "field type %s is not supported" gir_type.name
   | _, Some mapping when mapping.is_value_type_record ->
@@ -41,20 +65,53 @@ let element ~ctx ~bits (gir_type : gir_type) =
       ( Scalar { mapping; range = range ~bits gir_type mapping },
         mapping.ocaml_type )
 
+let pointer ~ctx (gir_type : gir_type) : Record_ownership.pointer -> _ =
+  function
+  | String -> (String, "string")
+  | String_array -> (String_array, "string array")
+  | Reference -> (
+      match Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type with
+      | Some mapping -> (Reference mapping, mapping.ocaml_type)
+      | None -> Fmt.failwith "field type %s is not supported" gir_type.name)
+
+let shape ~ctx (gir : gir_record_field) (gir_type : gir_type) =
+  match (gir_type.array, Record_ownership.pointer_field ~ctx gir_type) with
+  | Some { fixed_size = Some size; element_type; _ }, _ ->
+      let element, ocaml_type = element ~ctx ~bits:None element_type in
+      (Fixed_array { size; element }, ocaml_type ^ " array")
+  | _, Some kind ->
+      let pointer, ocaml_type = pointer ~ctx gir_type kind in
+      (Pointer pointer, ocaml_type)
+  | _, None ->
+      let element, ocaml_type = element ~ctx ~bits:gir.field_bits gir_type in
+      (One element, ocaml_type)
+
 let field ~ctx (gir : gir_record_field) =
   let shape, ocaml_type =
     match gir.field_type with
     | None -> Fmt.failwith "field %s has no type" gir.field_name
-    | Some { array = Some { fixed_size = Some size; element_type; _ }; _ } ->
-        let element, ocaml_type = element ~ctx ~bits:None element_type in
-        (Fixed_array { size; element }, ocaml_type ^ " array")
-    | Some gir_type ->
-        let element, ocaml_type = element ~ctx ~bits:gir.field_bits gir_type in
-        (One element, ocaml_type)
+    | Some gir_type -> shape ~ctx gir gir_type
   in
-  { gir; name = Utils.ocaml_parameter_name gir.field_name; ocaml_type; shape }
+  let can_be_option =
+    match shape with
+    | Pointer (String | Reference _) -> true
+    | Pointer String_array | One _ | Fixed_array _ -> false
+  in
+  if gir.field_non_null && not can_be_option then
+    Fmt.failwith "non_null has no effect on field %s: it is never an option"
+      gir.field_name;
+  {
+    gir;
+    name = Utils.ocaml_parameter_name gir.field_name;
+    ocaml_type;
+    is_option = can_be_option && not gir.field_non_null;
+    shape;
+  }
 
 let fields ~ctx (record : gir_record) = List.map record.fields ~f:(field ~ctx)
+
+let field_type field =
+  if field.is_option then field.ocaml_type ^ " option" else field.ocaml_type
 
 let required_version ~ctx field =
   Option.map
@@ -82,14 +139,28 @@ let parse_default field text =
   | "float" ->
       float_of_string_opt text
       |> Option.map (fun f -> { ml = Fmt.str "(%h)" f; c = Fmt.str "%h" f })
+  | "UInt8.t" ->
+      Option.bind (int_of_string_opt text) (fun i ->
+          if i < 0 || i > 255 then None
+          else
+            Some
+              {
+                ml = Fmt.str "(UInt8.of_int %d)" i;
+                c = Fmt.str "Val_uint8(%d)" i;
+              })
   | _ -> None
 
+let implicit_default field =
+  match field.shape with
+  | Pointer String_array -> Some { ml = "[||]"; c = "Atom(0)" }
+  | Pointer (String | Reference _) | One _ | Fixed_array _ -> None
+
 let default field =
-  Option.map
-    (fun text ->
+  match field.gir.field_default with
+  | None -> implicit_default field
+  | Some text -> (
       match parse_default field text with
-      | Some default -> default
+      | Some default -> Some default
       | None ->
           Fmt.failwith "default %s of field %s does not fit its type %s" text
-            field.gir.field_name field.ocaml_type)
-    field.gir.field_default
+            field.gir.field_name (field_type field))

@@ -6,6 +6,8 @@
 
     Layer 2 code can use {!Ocpango.Attr_size}, with the same [t]. *)
 
-type t = [ `pango_attr_size ] Gobject.record
+type t = { size : int; absolute : bool }
+
+let make ~size ~absolute = { size; absolute }
 
 (* Methods *)

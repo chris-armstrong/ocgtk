@@ -13,7 +13,12 @@
 
     In the other direction [<c_type>_val] lends the pointer to a C call, and
     [<c_type>_copy_from_ml] makes a copy for a C function that consumes its
-    argument. For a value record both fill a new C struct from the fields. *)
+    argument. For a value record both fill a new C struct from the fields.
+
+    A value record whose struct points to other memory has only
+    [<c_type>_copy_to_ml], and [<c_type>_from_ml] with [<c_type>_clear], which
+    frees what the former allocated. GLib has no function to free such a struct,
+    so one that changes hands is not supported. *)
 
 val layout :
   ctx:Types.generation_context -> Types.gir_record -> Types.record_layout
@@ -26,9 +31,23 @@ val is_plain_data : ctx:Types.generation_context -> Types.gir_record -> bool
 
 val is_value_record : ctx:Types.generation_context -> Types.gir_record -> bool
 (** [is_value_record ~ctx record] is [true] for plain data whose fields are all
-    public, so every value record is plain data. It is an immutable OCaml record
-    instead of a C pointer. A struct with private fields can't be, because its
-    fields say nothing about what they hold. *)
+    public. It is an immutable OCaml record instead of a C pointer. A struct
+    with private fields can't be, because its fields say nothing about what they
+    hold.
+
+    When the struct has no registered type, its fields can also be pointers, of
+    the kinds in {!pointer}. A registered type has its own way to copy what it
+    points to, so it stays a C pointer. *)
+
+type pointer =
+  | String
+  | String_array  (** Ends with [NULL]. *)
+  | Reference  (** To a GObject or a boxed record. *)
+
+val pointer_field :
+  ctx:Types.generation_context -> Types.gir_type -> pointer option
+(** What a value record's field points to. [None] when it isn't a pointer, or is
+    one that can't be converted, such as a [gpointer]. *)
 
 val strategy :
   get_type_func:string option -> Types.record_layout -> Types.transfer_strategy
@@ -38,6 +57,13 @@ val strategy_of_record :
 
 val is_value : Types.transfer_strategy -> bool
 (** Whether the type is a value record. *)
+
+val clear : string -> string
+(** The function that frees what [fill_from_ml] allocated. *)
+
+val needs_clearing : Types.type_mapping -> bool
+(** Whether a struct filled in from the value record has to be cleared. There is
+    no [<c_type>_val] for these. *)
 
 val can_copy : Types.transfer_strategy -> bool
 (** Whether the record has [_copy_to_ml] and [_copy_from_ml] converters. *)

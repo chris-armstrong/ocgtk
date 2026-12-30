@@ -45,6 +45,20 @@ usable OCaml GTK 4 binding library.
 - **`of_value` and `to_value`** in each of these modules replace
   `Gobject.Value.get_boxed` and `set_boxed`.
 
+### Breaking: structs with strings and references are OCaml records
+
+- **15 more C structs are immutable OCaml records**: `Gtk.RecentData`,
+  `PadActionEntry` and `RequestedSize`, `Gio.FileAttributeInfo` and
+  `DBusErrorEntry`, `Pango.Analysis`, and the nine `Pango.Attr*` types such as
+  `AttrString` and `AttrColor`. Nothing could make one before, so functions such
+  as `Gtk.RecentManager.add_full` could not be called. A field that can be
+  `NULL` is an option, and `make` lets you leave it out.
+- **`Pango.Attribute.as_string`, `as_int`, `as_color` and the other six
+  conversions return these records**, and so does
+  `Gio.FileAttributeInfoList.lookup`. They used to return a pointer into the
+  original, which was freed twice. `lookup` raises `Failure` when the list has
+  no such attribute.
+
 ### Added
 
 - Signals that pass a plain data type: `Gtk.ColorChooser::color-activated`,
@@ -78,11 +92,8 @@ usable OCaml GTK 4 binding library.
 
 ### Removed
 
-- Functions that return a pointer into another record which cannot be copied
-  safely: `Pango.Attribute.as_color`, `as_float`, `as_font_desc`,
-  `as_font_features`, `as_int`, `as_language`, `as_shape`, `as_size` and
-  `as_string`, `Gio.DBusInterfaceSkeleton.get_vtable` and
-  `Gio.FileAttributeInfoList.lookup`.
+- `Gio.DBusInterfaceSkeleton.get_vtable`, which returns a pointer into another
+  record that cannot be copied safely.
 - `Pango.Attribute.destroy` and `Pango.AttrIterator.destroy`. The garbage
   collector frees these, so calling them freed the memory twice.
 

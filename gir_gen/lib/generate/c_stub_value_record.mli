@@ -3,9 +3,14 @@
     [<c_type>_copy_to_ml] builds the OCaml record from a C struct, and
     [<c_type>_from_ml] fills a C struct from an OCaml record. [<c_type>_val] is
     a pointer to a struct on the calling function's stack, filled the same way,
-    so stubs use it just as they use the pointer behind any other record. *)
+    so stubs use it just as they use the pointer behind any other record.
 
-val emit_declarations : buf:Buffer.t -> c_type:string -> unit
+    A struct that points to other memory has no [<c_type>_val]. The stub
+    declares the struct and calls [<c_type>_clear] on it after the C function.
+*)
+
+val emit_declarations :
+  buf:Buffer.t -> c_type:string -> Types.transfer_strategy -> unit
 (** For the namespace's [_decls.h]. *)
 
 val emit_converters :

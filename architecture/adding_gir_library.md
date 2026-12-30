@@ -145,7 +145,7 @@ When adding a new library, be aware of these gir_gen limitations:
 4. **Callbacks**: No callback parameter support in methods (async APIs, custom callbacks).
 5. **Type mapping**: Cross-namespace types are auto-discovered via reference files — see [cross_namespace_types.md](./cross_namespace_types.md). Only primitive/GLib types need manual mapping.
 6. **Platform-specific code**: The override system supports `(os ...)` and `(not_os ...)` directives for conditional compilation.
-7. **Record fields**: A record that holds only plain data is an OCaml record, so its fields can be used directly. Other records have no field accessors. A field of a plain data type that has a `(version ...)` override also needs a `(default ...)`, the value it has with an older library.
+7. **Record fields**: A record that holds only plain data is an OCaml record, so its fields can be used directly. So is an unregistered struct whose pointers are all strings, arrays of strings, GObjects or boxed records. Ignore a field of another pointer type in the overrides file to include the rest of the struct, and mark a pointer that is never `NULL` as `(non_null)`. Other records have no field accessors. A field of an OCaml record that has a `(version ...)` override also needs a `(default ...)`, the value it has with an older library.
 8. **Factory functions**: No high-level factory function generation.
 
 Refer to [ROADMAP.md](../ROADMAP.md) for the full list.

@@ -8,6 +8,8 @@
 
     Layer 2 code can use {!Ocgtk.Requested_size}, with the same [t]. *)
 
-type t = [ `gtk_requested_size ] Gobject.record
+type t = { minimum_size : int; natural_size : int }
+
+let make ~minimum_size ~natural_size = { minimum_size; natural_size }
 
 (* Methods *)

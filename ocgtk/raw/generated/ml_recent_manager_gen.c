@@ -92,8 +92,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_recent_manager_add_full(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
+    GtkRecentData c_arg2 = {0};
 
-gboolean result = gtk_recent_manager_add_full(GtkRecentManager_val(self), String_val(arg1), GtkRecentData_val(arg2));
+gboolean result = gtk_recent_manager_add_full(GtkRecentManager_val(self), String_val(arg1), GtkRecentData_from_ml(arg2, &c_arg2));
+    GtkRecentData_clear(&c_arg2);
 CAMLreturn(Val_bool(result));
 }
 

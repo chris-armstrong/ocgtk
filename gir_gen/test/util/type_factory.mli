@@ -110,6 +110,7 @@ val make_gir_record_field :
   ?is_private:bool ->
   ?field_bits:int ->
   ?field_default:string ->
+  ?field_non_null:bool ->
   ?field_version:string ->
   ?field_version_namespace:string ->
   ?field_doc:string ->

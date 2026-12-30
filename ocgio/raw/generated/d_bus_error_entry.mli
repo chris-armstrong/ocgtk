@@ -5,6 +5,13 @@
 
     Layer 2 code can use {!Ocgio.D_bus_error_entry}, with the same [t]. *)
 
-type t = [ `gio_d_bus_error_entry ] Gobject.record
+type t = {
+  error_code : int;  (** an error code *)
+  dbus_error_name : string;
+      (** the D-Bus error name to associate with [error_code] *)
+}
+
+val make : error_code:int -> dbus_error_name:string -> t
+(** A record with these fields. *)
 
 (* Methods *)

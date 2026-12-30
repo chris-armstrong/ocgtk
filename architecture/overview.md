@@ -194,8 +194,9 @@ several namespaces have a `Rectangle` or a `Matrix`:
 type t = [`gtk_text_iter] Gobject.record
 ```
 
-A record that holds only plain data, with no private field, is instead an
-immutable OCaml record, converted at each call:
+A record with no private field is instead an immutable OCaml record, converted at
+each call, when it holds only plain data. So is an unregistered struct that also
+points to strings, GObjects or boxed records, such as `GtkRecentData`:
 
 ```ocaml
 (* raw/generated/rgb_a.mli — Layer 1 *)

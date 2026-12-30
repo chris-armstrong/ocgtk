@@ -69,50 +69,70 @@
    takes over one the caller owns, and X_static_to_ml wraps one that C owns
    for the life of the program. X_val lends a record to C, and
    X_copy_from_ml gives C a copy to keep. */
-#define PangoAnalysis_val(val) ((PangoAnalysis*)ml_gir_record_ptr_val((val), "PangoAnalysis"))
-value PangoAnalysis_adopt_to_ml(const PangoAnalysis *ptr);
+PangoAnalysis *PangoAnalysis_from_ml(value val, PangoAnalysis *out);
+void PangoAnalysis_clear(PangoAnalysis *ptr);
+value PangoAnalysis_copy_to_ml(const PangoAnalysis *ptr);
 
 #define PangoAttrClass_val(val) ((PangoAttrClass*)ml_gir_record_ptr_val((val), "PangoAttrClass"))
 value PangoAttrClass_adopt_to_ml(const PangoAttrClass *ptr);
 
-#define PangoAttrColor_val(val) ((PangoAttrColor*)ml_gir_record_ptr_val((val), "PangoAttrColor"))
+PangoAttrColor *PangoAttrColor_from_ml(value val, PangoAttrColor *out);
+#define PangoAttrColor_val(val) PangoAttrColor_from_ml((val), &(PangoAttrColor){0})
 value PangoAttrColor_adopt_to_ml(const PangoAttrColor *ptr);
+value PangoAttrColor_copy_to_ml(const PangoAttrColor *ptr);
+PangoAttrColor *PangoAttrColor_copy_from_ml(value val);
 
-#define PangoAttrFloat_val(val) ((PangoAttrFloat*)ml_gir_record_ptr_val((val), "PangoAttrFloat"))
+PangoAttrFloat *PangoAttrFloat_from_ml(value val, PangoAttrFloat *out);
+#define PangoAttrFloat_val(val) PangoAttrFloat_from_ml((val), &(PangoAttrFloat){0})
 value PangoAttrFloat_adopt_to_ml(const PangoAttrFloat *ptr);
+value PangoAttrFloat_copy_to_ml(const PangoAttrFloat *ptr);
+PangoAttrFloat *PangoAttrFloat_copy_from_ml(value val);
 
-#define PangoAttrFontDesc_val(val) ((PangoAttrFontDesc*)ml_gir_record_ptr_val((val), "PangoAttrFontDesc"))
-value PangoAttrFontDesc_adopt_to_ml(const PangoAttrFontDesc *ptr);
+PangoAttrFontDesc *PangoAttrFontDesc_from_ml(value val, PangoAttrFontDesc *out);
+void PangoAttrFontDesc_clear(PangoAttrFontDesc *ptr);
+value PangoAttrFontDesc_copy_to_ml(const PangoAttrFontDesc *ptr);
 
 #if PANGO_VERSION_CHECK(1,38,0)
-#define PangoAttrFontFeatures_val(val) ((PangoAttrFontFeatures*)ml_gir_record_ptr_val((val), "PangoAttrFontFeatures"))
-value PangoAttrFontFeatures_adopt_to_ml(const PangoAttrFontFeatures *ptr);
+PangoAttrFontFeatures *PangoAttrFontFeatures_from_ml(value val, PangoAttrFontFeatures *out);
+void PangoAttrFontFeatures_clear(PangoAttrFontFeatures *ptr);
+value PangoAttrFontFeatures_copy_to_ml(const PangoAttrFontFeatures *ptr);
 #endif
 
-#define PangoAttrInt_val(val) ((PangoAttrInt*)ml_gir_record_ptr_val((val), "PangoAttrInt"))
+PangoAttrInt *PangoAttrInt_from_ml(value val, PangoAttrInt *out);
+#define PangoAttrInt_val(val) PangoAttrInt_from_ml((val), &(PangoAttrInt){0})
 value PangoAttrInt_adopt_to_ml(const PangoAttrInt *ptr);
+value PangoAttrInt_copy_to_ml(const PangoAttrInt *ptr);
+PangoAttrInt *PangoAttrInt_copy_from_ml(value val);
 
 #define PangoAttrIterator_val(val) ((PangoAttrIterator*)ml_gir_record_ptr_val((val), "PangoAttrIterator"))
 value PangoAttrIterator_adopt_to_ml(const PangoAttrIterator *ptr);
 value PangoAttrIterator_copy_to_ml(const PangoAttrIterator *ptr);
 PangoAttrIterator *PangoAttrIterator_copy_from_ml(value val);
 
-#define PangoAttrLanguage_val(val) ((PangoAttrLanguage*)ml_gir_record_ptr_val((val), "PangoAttrLanguage"))
-value PangoAttrLanguage_adopt_to_ml(const PangoAttrLanguage *ptr);
+PangoAttrLanguage *PangoAttrLanguage_from_ml(value val, PangoAttrLanguage *out);
+void PangoAttrLanguage_clear(PangoAttrLanguage *ptr);
+value PangoAttrLanguage_copy_to_ml(const PangoAttrLanguage *ptr);
 
 #define PangoAttrList_val(val) ((PangoAttrList*)ml_gir_record_ptr_val((val), "PangoAttrList"))
 value PangoAttrList_adopt_to_ml(const PangoAttrList *ptr);
 value PangoAttrList_copy_to_ml(const PangoAttrList *ptr);
 PangoAttrList *PangoAttrList_copy_from_ml(value val);
 
-#define PangoAttrShape_val(val) ((PangoAttrShape*)ml_gir_record_ptr_val((val), "PangoAttrShape"))
+PangoAttrShape *PangoAttrShape_from_ml(value val, PangoAttrShape *out);
+#define PangoAttrShape_val(val) PangoAttrShape_from_ml((val), &(PangoAttrShape){0})
 value PangoAttrShape_adopt_to_ml(const PangoAttrShape *ptr);
+value PangoAttrShape_copy_to_ml(const PangoAttrShape *ptr);
+PangoAttrShape *PangoAttrShape_copy_from_ml(value val);
 
-#define PangoAttrSize_val(val) ((PangoAttrSize*)ml_gir_record_ptr_val((val), "PangoAttrSize"))
+PangoAttrSize *PangoAttrSize_from_ml(value val, PangoAttrSize *out);
+#define PangoAttrSize_val(val) PangoAttrSize_from_ml((val), &(PangoAttrSize){0})
 value PangoAttrSize_adopt_to_ml(const PangoAttrSize *ptr);
+value PangoAttrSize_copy_to_ml(const PangoAttrSize *ptr);
+PangoAttrSize *PangoAttrSize_copy_from_ml(value val);
 
-#define PangoAttrString_val(val) ((PangoAttrString*)ml_gir_record_ptr_val((val), "PangoAttrString"))
-value PangoAttrString_adopt_to_ml(const PangoAttrString *ptr);
+PangoAttrString *PangoAttrString_from_ml(value val, PangoAttrString *out);
+void PangoAttrString_clear(PangoAttrString *ptr);
+value PangoAttrString_copy_to_ml(const PangoAttrString *ptr);
 
 #define PangoAttribute_val(val) ((PangoAttribute*)ml_gir_record_ptr_val((val), "PangoAttribute"))
 value PangoAttribute_adopt_to_ml(const PangoAttribute *ptr);

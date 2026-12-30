@@ -35,7 +35,7 @@ a converter for each answer:
 | `<X>_copy_from_ml(v)` | an argument or instance C takes over (`transfer-ownership="full"`) | a copy for C to free |
 
 Not every record has every converter. `gir_gen/lib/record_ownership.ml` sorts
-records into five kinds, and generates only the converters that are safe for
+records into six kinds, and generates only the converters that are safe for
 each kind:
 
 - **Value records** hold only plain data (see below) and have no private field,
@@ -51,6 +51,17 @@ each kind:
   - An OCaml record with only `float` fields is a block of unboxed doubles, so
     its converters use `Double_flat_field`. The same goes for a `float array`,
     with `Double_array_field`.
+- **Value records with pointers** have no GType, and have public fields that
+  point to strings, arrays of strings, GObjects or boxed records, such as
+  `GtkRecentData`. They are OCaml records too.
+  - Converters: `<X>_copy_to_ml`, `<X>_from_ml` and `<X>_clear`.
+  - `<X>_from_ml(v, out)` copies the strings, and lends the GObjects and boxed
+    records. After the C call, `<X>_clear(out)` frees the copies. It does not
+    free the struct itself.
+  - There is no `<X>_val`, because its caller could not clear the struct. There
+    is no `<X>_adopt_to_ml` or `<X>_copy_from_ml` either, because nothing says
+    how C would allocate or free what the struct points to. A stub that needs
+    one of the three does not compile.
 - **Boxed records** are other records with a GType, such as `GtkTreePath`.
   - Converters: `<X>_adopt_to_ml`, `<X>_copy_to_ml`, `<X>_copy_from_ml` and
     `<X>_val`.
@@ -64,7 +75,8 @@ each kind:
     `<X>_val`.
   - Copies duplicate the bytes of the struct, and the finaliser calls `g_free`.
 - **Plain records with pointers** have no GType, and have fields that point to
-  other memory (or that the GIR does not describe), such as `PangoAttrString`.
+  other memory that can't be converted, such as a `gpointer` or a callback, or
+  that the GIR does not describe. `GInputVector` and `GActionEntry` are examples.
   - Converters: `<X>_adopt_to_ml` and `<X>_val`.
   - The finaliser calls `g_free`. There are no copy converters, because a copy
     of the bytes would share the memory the fields point to. Functions that

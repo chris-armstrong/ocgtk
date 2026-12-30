@@ -88,10 +88,17 @@ type qualifiers = {
   os_names : string list;  (** In reverse order, as is [not_os_names]. *)
   not_os_names : string list;
   default : string option;
+  non_null : bool;
 }
 
 let no_qualifiers =
-  { action = None; os_names = []; not_os_names = []; default = None }
+  {
+    action = None;
+    os_names = [];
+    not_os_names = [];
+    default = None;
+    non_null = false;
+  }
 
 let unknown_qualifier ~comp_name name =
   Error
@@ -101,12 +108,13 @@ let unknown_qualifier ~comp_name name =
          message =
            Fmt.str
              "Unknown qualifier '%s'; expected ignore, version, os, not_os, \
-              or, on a record field, default"
+              or, on a record field, default or non_null"
              name;
        })
 
 (** Parse optional qualifiers from a component body: (ignore), (version ...),
-    (os "..."), (not_os "...") and, on a record field, (default ...). *)
+    (os "..."), (not_os "...") and, on a record field, (default ...) and
+    (non_null). *)
 let parse_component_qualifiers ~comp_kind ~comp_name body =
   let add acc = function
     | Sexp.Atom "ignore" | Sexp.List [ Sexp.Atom "ignore" ] ->
@@ -121,6 +129,8 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
     | Sexp.List [ Sexp.Atom "default"; Sexp.Atom value ]
       when String.equal comp_kind "field" ->
         Ok { acc with default = Some value }
+    | Sexp.List [ Sexp.Atom "non_null" ] when String.equal comp_kind "field" ->
+        Ok { acc with non_null = true }
     | Sexp.List (Sexp.Atom name :: _) -> unknown_qualifier ~comp_name name
     | Sexp.Atom _ | Sexp.List _ -> Ok acc
   in
@@ -133,15 +143,16 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
 let parse_component ~entity_name sexp =
   match sexp with
   | Sexp.List (Sexp.Atom comp_kind :: Sexp.Atom comp_name :: body) -> (
-      let* ({ action; os_names; not_os_names; default } : qualifiers) =
+      let* ({ action; os_names; not_os_names; default; non_null } : qualifiers)
+          =
         parse_component_qualifiers ~comp_kind ~comp_name body
       in
       let* os =
         build_os_filter ~context:comp_name (List.rev os_names)
           (List.rev not_os_names)
       in
-      match (action, os, default) with
-      | None, None, None ->
+      match (action, os, default, non_null) with
+      | None, None, None, false ->
           Error
             (Invalid_format
                {
@@ -152,7 +163,7 @@ let parse_component ~entity_name sexp =
                })
       | _ ->
           Ok
-            ({ component_name = comp_name; action; os; default }
+            ({ component_name = comp_name; action; os; default; non_null }
               : component_override))
   | _ ->
       Error

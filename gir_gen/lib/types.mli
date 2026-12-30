@@ -146,6 +146,8 @@ type gir_record_field = {
       (** From the override file: what [make] uses when the caller leaves the
           field out, and what the field reads as when the installed library
           lacks it. *)
+  field_non_null : bool;
+      (** From the override file: a pointer that C never sets to [NULL]. *)
   field_doc : string option;
   field_version : string option;
   field_version_namespace : string option;
@@ -362,6 +364,10 @@ and transfer_strategy =
           behind it in OCaml: it is an immutable OCaml record, converted at each
           call. The string is the C get-type function name of a registered type.
       *)
+  | Ts_value_pointers
+      (** Record with no registered type that is an immutable OCaml record like
+          [Ts_value], but whose struct points to other memory. A struct filled
+          in for a C call has to be cleared after it. *)
   | Ts_plain_data
   | Ts_plain_pointers
   | Ts_c_owned
@@ -390,14 +396,17 @@ type gir_repository = {
 type record_layout =
   | Rl_opaque  (** The GIR marks the record opaque. *)
   | Rl_pointers
-      (** The struct holds pointers, or fields the GIR does not describe well
-          enough to rule them out. *)
+      (** The struct holds pointers that can't be converted, or fields the GIR
+          does not describe well enough to rule them out. *)
   | Rl_private_data
       (** The struct holds no pointers, so a byte copy shares nothing with the
           original, but some of its fields are private. *)
   | Rl_value
       (** The struct holds no pointers and all its fields are public: an
           immutable OCaml record. *)
+  | Rl_value_pointers
+      (** An immutable OCaml record too, but some fields are pointers that can
+          be converted. The struct has no registered type. *)
 
 val record_layout_of_sexp : Sexplib0.Sexp.t -> record_layout
 val sexp_of_record_layout : record_layout -> Sexplib0.Sexp.t

@@ -23,7 +23,8 @@ let field_declaration ~ctx (field : Value_record.field) =
       ?suffix:(missing_field_note ~ctx field)
       field.gir.field_doc
   in
-  Fmt.str "  %s : %s;%s\n" field.name field.ocaml_type
+  Fmt.str "  %s : %s;%s\n" field.name
+    (Value_record.field_type field)
     (Doc_emit.member_suffix doc)
 
 let type_declaration ~ctx ~output_mode ?manifest fields buf =
@@ -34,36 +35,37 @@ let type_declaration ~ctx ~output_mode ?manifest fields buf =
     match output_mode with
     | Layer1_helpers.Interface -> field_declaration ~ctx field
     | Layer1_helpers.Implementation ->
-        Fmt.str "  %s : %s;\n" field.name field.ocaml_type
+        Fmt.str "  %s : %s;\n" field.name (Value_record.field_type field)
   in
   bprintf buf "type t = %s{\n%s}\n\n" manifest
     (List.map fields ~f:declaration |> String.concat ~sep:"")
 
-let has_default field = Option.is_some (Value_record.default field)
+let is_optional (field : Value_record.field) =
+  field.is_option || Option.is_some (Value_record.default field)
 
 (* The trailing [unit] lets a caller leave the optional arguments out. *)
 let make_signature fields buf =
   let argument (field : Value_record.field) =
     Fmt.str "%s%s:%s -> "
-      (if has_default field then "?" else "")
+      (if is_optional field then "?" else "")
       field.name field.ocaml_type
   in
   bprintf buf "val make : %s%st\n(** A record with these fields. *)\n\n"
     (List.map fields ~f:argument |> String.concat ~sep:"")
-    (if List.exists fields ~f:has_default then "unit -> " else "")
+    (if List.exists fields ~f:is_optional then "unit -> " else "")
 
 let make_definition fields buf =
   let parameter (field : Value_record.field) =
     match Value_record.default field with
     | Some { ml; _ } -> Fmt.str "?(%s = %s) " field.name ml
-    | None -> Fmt.str "~%s " field.name
+    | None -> Fmt.str "%s%s " (if field.is_option then "?" else "~") field.name
   in
   let names =
     List.map fields ~f:(fun (field : Value_record.field) -> field.name)
   in
   bprintf buf "let make %s%s= { %s }\n\n"
     (List.map fields ~f:parameter |> String.concat ~sep:"")
-    (if List.exists fields ~f:has_default then "() " else "")
+    (if List.exists fields ~f:is_optional then "() " else "")
     (String.concat ~sep:"; " names)
 
 let gvalue_functions =

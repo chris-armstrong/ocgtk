@@ -83,7 +83,12 @@ let map_cross_reference_to_type_mapping ~ctx ~namespace
       | Crt_Record _ | Crt_Enum | Crt_Bitfield | Crt_Constant -> None);
     is_value_type_record =
       (match cr.cr_type with
-      | Crt_Record { layout = Rl_pointers | Rl_private_data | Rl_value; _ } ->
+      | Crt_Record
+          {
+            layout =
+              Rl_pointers | Rl_private_data | Rl_value | Rl_value_pointers;
+            _;
+          } ->
           true
       | Crt_Record { layout = Rl_opaque; _ }
       | Crt_Class _ | Crt_Interface | Crt_Enum | Crt_Bitfield | Crt_Constant ->

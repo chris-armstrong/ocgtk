@@ -1566,8 +1566,9 @@ value GtkExpressionWatch_adopt_to_ml(const GtkExpressionWatch *ptr);
 value GtkExpressionWatch_copy_to_ml(const GtkExpressionWatch *ptr);
 GtkExpressionWatch *GtkExpressionWatch_copy_from_ml(value val);
 
-#define GtkPadActionEntry_val(val) ((GtkPadActionEntry*)ml_gir_record_ptr_val((val), "GtkPadActionEntry"))
-value GtkPadActionEntry_adopt_to_ml(const GtkPadActionEntry *ptr);
+GtkPadActionEntry *GtkPadActionEntry_from_ml(value val, GtkPadActionEntry *out);
+void GtkPadActionEntry_clear(GtkPadActionEntry *ptr);
+value GtkPadActionEntry_copy_to_ml(const GtkPadActionEntry *ptr);
 
 GtkPageRange *GtkPageRange_from_ml(value val, GtkPageRange *out);
 #define GtkPageRange_val(val) GtkPageRange_from_ml((val), &(GtkPageRange){0})
@@ -1587,16 +1588,20 @@ value GtkPrintSetup_copy_to_ml(const GtkPrintSetup *ptr);
 GtkPrintSetup *GtkPrintSetup_copy_from_ml(value val);
 #endif
 
-#define GtkRecentData_val(val) ((GtkRecentData*)ml_gir_record_ptr_val((val), "GtkRecentData"))
-value GtkRecentData_adopt_to_ml(const GtkRecentData *ptr);
+GtkRecentData *GtkRecentData_from_ml(value val, GtkRecentData *out);
+void GtkRecentData_clear(GtkRecentData *ptr);
+value GtkRecentData_copy_to_ml(const GtkRecentData *ptr);
 
 #define GtkRecentInfo_val(val) ((GtkRecentInfo*)ml_gir_record_ptr_val((val), "GtkRecentInfo"))
 value GtkRecentInfo_adopt_to_ml(const GtkRecentInfo *ptr);
 value GtkRecentInfo_copy_to_ml(const GtkRecentInfo *ptr);
 GtkRecentInfo *GtkRecentInfo_copy_from_ml(value val);
 
-#define GtkRequestedSize_val(val) ((GtkRequestedSize*)ml_gir_record_ptr_val((val), "GtkRequestedSize"))
+GtkRequestedSize *GtkRequestedSize_from_ml(value val, GtkRequestedSize *out);
+#define GtkRequestedSize_val(val) GtkRequestedSize_from_ml((val), &(GtkRequestedSize){0})
 value GtkRequestedSize_adopt_to_ml(const GtkRequestedSize *ptr);
+value GtkRequestedSize_copy_to_ml(const GtkRequestedSize *ptr);
+GtkRequestedSize *GtkRequestedSize_copy_from_ml(value val);
 
 GtkRequisition *GtkRequisition_from_ml(value val, GtkRequisition *out);
 #define GtkRequisition_val(val) GtkRequisition_from_ml((val), &(GtkRequisition){0})

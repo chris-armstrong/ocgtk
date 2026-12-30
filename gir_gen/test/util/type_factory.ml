@@ -130,7 +130,8 @@ let make_gir_property ~prop_name ~prop_type ?(readable = true)
 
 let make_gir_record_field ~field_name ?field_type ?(readable = true)
     ?(writable = false) ?(is_private = false) ?field_bits ?field_default
-    ?field_version ?field_version_namespace ?field_doc () =
+    ?(field_non_null = false) ?field_version ?field_version_namespace ?field_doc
+    () =
   {
     field_name;
     field_type;
@@ -139,6 +140,7 @@ let make_gir_record_field ~field_name ?field_type ?(readable = true)
     is_private;
     field_bits;
     field_default;
+    field_non_null;
     field_doc;
     field_version;
     field_version_namespace;

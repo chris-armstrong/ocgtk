@@ -61,6 +61,195 @@ gboolean result = pango_attribute_equal(PangoAttribute_val(self), PangoAttribute
 CAMLreturn(Val_bool(result));
 }
 
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_string(value self)
+{
+CAMLparam1(self);
+
+PangoAttrString* result = pango_attribute_as_string(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrString_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_string(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_size(value self)
+{
+CAMLparam1(self);
+
+PangoAttrSize* result = pango_attribute_as_size(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrSize_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_size(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_shape(value self)
+{
+CAMLparam1(self);
+
+PangoAttrShape* result = pango_attribute_as_shape(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrShape_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_shape(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_language(value self)
+{
+CAMLparam1(self);
+
+PangoAttrLanguage* result = pango_attribute_as_language(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrLanguage_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_language(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_int(value self)
+{
+CAMLparam1(self);
+
+PangoAttrInt* result = pango_attribute_as_int(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrInt_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_int(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_font_features(value self)
+{
+CAMLparam1(self);
+
+PangoAttrFontFeatures* result = pango_attribute_as_font_features(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrFontFeatures_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_font_features(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_font_desc(value self)
+{
+CAMLparam1(self);
+
+PangoAttrFontDesc* result = pango_attribute_as_font_desc(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrFontDesc_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_font_desc(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_float(value self)
+{
+CAMLparam1(self);
+
+PangoAttrFloat* result = pango_attribute_as_float(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrFloat_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_float(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
+#if PANGO_VERSION_CHECK(1,50,0)
+
+CAMLexport CAMLprim value ml_pango_attribute_as_color(value self)
+{
+CAMLparam1(self);
+
+PangoAttrColor* result = pango_attribute_as_color(PangoAttribute_val(self));
+CAMLreturn(Val_option(result, PangoAttrColor_copy_to_ml));
+}
+
+#else
+
+CAMLexport CAMLprim value ml_pango_attribute_as_color(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("Attribute requires Pango >= 1.50");
+return Val_unit;
+}
+#endif
+
 GType pango_attribute_get_type (void);
 
 

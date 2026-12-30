@@ -1435,6 +1435,7 @@ let parse_gir_input input filter_classes =
                               (get_attr ~ctx "bits" attrs)
                               int_of_string_opt;
                           field_default = None;
+                          field_non_null = false;
                           field_doc;
                           field_version = get_attr ~ctx "version" attrs;
                           field_version_namespace = None;

@@ -349,6 +349,36 @@ let test_record_field_default () =
            (f.field_default, f.field_version, f.field_version_namespace) ))
        record.fields)
 
+let test_record_field_non_null () =
+  let field name = make_record_field ~name ~version:None in
+  let record =
+    make_record ~name:"RecentData" ~version:None
+      ~fields:[ field "description"; field "mime_type" ]
+      ~constructors:[] ~methods:[] ~functions:[]
+  in
+  let overrides =
+    make_library_overrides ~name:"Gtk"
+      ~records:
+        [
+          make_record_override ~name:"RecentData"
+            ~fields:[ make_component ~name:"mime_type" ~non_null:true () ]
+            ();
+        ]
+      ()
+  in
+  let result =
+    Gir_gen_lib.Override_apply.apply_overrides ~overrides ~classes:[]
+      ~interfaces:[] ~enums:[] ~bitfields:[] ~records:[ record ] ~functions:[]
+  in
+  let record = hd_exn "Expected one record" result.records in
+  Alcotest.(check (list (pair string bool)))
+    "non_null"
+    [ ("description", false); ("mime_type", true) ]
+    (List.map
+       (fun (f : Gir_gen_lib.Types.gir_record_field) ->
+         (f.field_name, f.field_non_null))
+       record.fields)
+
 let test_interface_ignore () =
   let intf =
     make_interface ~name:"Actionable" ~version:None ~methods:[] ~properties:[]
@@ -706,6 +736,7 @@ let test_combined_class_and_component () =
 let test_suite =
   [
     ("record field default", `Quick, test_record_field_default);
+    ("record field non_null", `Quick, test_record_field_non_null);
     ("class ignore", `Quick, test_class_ignore);
     ( "class ignore preserves surviving",
       `Quick,

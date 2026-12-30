@@ -103,6 +103,14 @@ Key parser decisions:
   a field that the installed library lacks. It is `true`, `false` or a number,
   and loading fails if a versioned field of such a record has none:
   `(field is_word_boundary (version "1.22") (default false))`.
+- **Record fields accept `(non_null)`** when they point to a string, a GObject or
+  a boxed record. Such a field is an `option` in OCaml, because the GIR doesn't
+  say which pointers can be `NULL`. With `(non_null)` it isn't, `make` requires
+  it, and a `NULL` from C raises `Failure`. Check the C source first:
+  `(field mime_type (non_null))`.
+- **`(ignore)` on a record field** also decides whether the record is an OCaml
+  record, because it needs a type for every field that is left. An ignored field
+  is zero in the struct that C gets.
 - **Bitfield members use `member` keyword** (same as enum members), stored in
   `bitfield_override.flags`
 

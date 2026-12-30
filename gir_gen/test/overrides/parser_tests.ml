@@ -134,6 +134,20 @@ let test_field_default () =
          (c.component_name, Option.is_some c.action, c.default))
        r.fields)
 
+let non_null_text =
+  "(overrides (library \"Gtk\") (record RecentData (field mime_type \
+   (non_null)) (field is_private (default false))))"
+
+let test_field_non_null () =
+  let ov = parse_ok non_null_text in
+  let r = hd_exn "Expected one record" ov.records in
+  Alcotest.(check (list (pair string bool)))
+    "name, non_null"
+    [ ("mime_type", true); ("is_private", false) ]
+    (List.map
+       (fun (c : component_override) -> (c.component_name, c.non_null))
+       r.fields)
+
 let test_default_only_on_fields () =
   let err =
     parse_err
@@ -431,6 +445,7 @@ let test_roundtrip_record () =
   roundtrip original
 
 let test_roundtrip_field_default () = roundtrip (parse_ok default_text)
+let test_roundtrip_field_non_null () = roundtrip (parse_ok non_null_text)
 
 let test_roundtrip_enum () =
   let original =
@@ -641,6 +656,7 @@ let test_suite_roundtrip =
     ("interface", `Quick, test_roundtrip_interface);
     ("record", `Quick, test_roundtrip_record);
     ("field_default", `Quick, test_roundtrip_field_default);
+    ("field_non_null", `Quick, test_roundtrip_field_non_null);
     ("enum", `Quick, test_roundtrip_enum);
     ("bitfield", `Quick, test_roundtrip_bitfield);
     ("standalone_function", `Quick, test_roundtrip_standalone_function);
@@ -660,6 +676,7 @@ let test_suite =
     ("interface_override", `Quick, test_interface_override);
     ("record_override", `Quick, test_record_override);
     ("field_default", `Quick, test_field_default);
+    ("field_non_null", `Quick, test_field_non_null);
     ("default_only_on_fields", `Quick, test_default_only_on_fields);
     ("enum_override", `Quick, test_enum_override);
     ("bitfield_override", `Quick, test_bitfield_override);

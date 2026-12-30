@@ -738,7 +738,7 @@ disconnect itself. A handler may disconnect itself while it is running.)
 
 {2:memory_records Records}
 
-Plain data types, such as [Gdk.Rectangle], are ordinary OCaml records. Any
+Simple structs, such as [Gdk.Rectangle] and [Gtk.RecentData], are ordinary OCaml records. Any
 other record value owns its C memory, which is freed by the garbage collector.
 Either way there is nothing to free by hand. See
 {{!section-records}Record Types}.
@@ -992,13 +992,29 @@ print_string (Rgb_a.to_string faded)
 - [of_value] and [to_value] convert to and from a {!Ocglib.Gobject.Value.t}.
 - When a field needs a newer version of the library than you have, it reads as a default. The field's documentation gives the version and the default.
 
+{3:pointer_records Structs with strings and references}
+
+Some structs also hold strings, GObjects or other records, such as [Gtk.RecentData], [Gtk.PadActionEntry] and the [Pango.Attr*] types. They are immutable OCaml records as well:
+
+{@ocaml[
+let data =
+  Recent_data.make ~mime_type:"text/plain" ~app_name:"Editor"
+    ~app_exec:"editor %u" ~description:"Meeting notes" ()
+in
+manager#add_full "file:///home/me/notes.txt" data
+]}
+
+- A field that can be [NULL] in C is an [option], and you can leave it out of [make]. A [NULL] array is an empty one.
+- Strings are copied in both directions, and a GObject in a field is the same object, not a copy. It is a Layer 1 handle in both layers.
+- Fields that have no OCaml type, such as untyped pointers, are left out.
+
 {3:other_records Other records}
 
 The fields of other records can't be read or set from OCaml at the moment. In Layer 1 their [t] is a {!Ocglib.Gobject.record}, a different type from the {!Ocglib.Gobject.obj} of a GObject, so a record can't be passed to a function such as {!Ocglib.Gobject.same} that needs an object.
 
 A record you get from a function or a property is yours: if GTK keeps the original, you get a copy, so changing one doesn't affect the other. The exception is a reference-counted record (such as [Pango.AttrList] or [Gdk.ContentFormats]), where the copy is another reference to the same one. A record you pass to a function stays valid afterwards, even if GTK takes ownership of it, as GTK is given a copy.
 
-A few functions return a pointer into GTK's own memory that can't be copied safely. These aren't bound (e.g. [pango_attribute_as_color]).
+A few functions return a pointer into GTK's own memory that can't be copied safely. These aren't bound (e.g. [g_dbus_interface_skeleton_get_vtable]).
 
 {1 Version availability}
 

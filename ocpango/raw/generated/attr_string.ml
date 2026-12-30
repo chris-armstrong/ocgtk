@@ -6,6 +6,8 @@
 
     Layer 2 code can use {!Ocpango.Attr_string}, with the same [t]. *)
 
-type t = [ `pango_attr_string ] Gobject.record
+type t = { value : string }
+
+let make ~value = { value }
 
 (* Methods *)

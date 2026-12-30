@@ -6,6 +6,8 @@
 
     Layer 2 code can use {!Ocpango.Attr_shape}, with the same [t]. *)
 
-type t = [ `pango_attr_shape ] Gobject.record
+type t = { ink_rect : Rectangle.t; logical_rect : Rectangle.t }
+
+let make ~ink_rect ~logical_rect = { ink_rect; logical_rect }
 
 (* Methods *)

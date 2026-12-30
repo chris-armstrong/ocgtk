@@ -15,9 +15,24 @@
 /* Include library-specific type conversions and forward declarations */
 #include "pango_decls.h"
 
-value PangoAttrFontDesc_adopt_to_ml(const PangoAttrFontDesc *ptr) {
-  if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(0, ptr);
+value PangoAttrFontDesc_copy_to_ml(const PangoAttrFontDesc *ptr) {
+  if (ptr == NULL) ml_raise_null_record("Pango.AttrFontDesc");
+  CAMLparam0();
+  CAMLlocal1(result);
+  result = caml_alloc(1, 0);
+  ml_check_non_null(ptr->desc, "Pango.AttrFontDesc.desc");
+  Store_field(result, 0, PangoFontDescription_copy_to_ml(ptr->desc));
+  CAMLreturn(result);
+}
+
+PangoAttrFontDesc *PangoAttrFontDesc_from_ml(value val, PangoAttrFontDesc *out) {
+  *out = (PangoAttrFontDesc){
+    .desc = PangoFontDescription_val(Field(val, 0)),
+  };
+  return out;
+}
+
+void PangoAttrFontDesc_clear(PangoAttrFontDesc *ptr) {
 }
 
 

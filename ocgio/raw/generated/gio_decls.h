@@ -883,8 +883,9 @@ GDBusArgInfo *GDBusArgInfo_copy_from_ml(value val);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
-#define GDBusErrorEntry_val(val) ((GDBusErrorEntry*)ml_gir_record_ptr_val((val), "GDBusErrorEntry"))
-value GDBusErrorEntry_adopt_to_ml(const GDBusErrorEntry *ptr);
+GDBusErrorEntry *GDBusErrorEntry_from_ml(value val, GDBusErrorEntry *out);
+void GDBusErrorEntry_clear(GDBusErrorEntry *ptr);
+value GDBusErrorEntry_copy_to_ml(const GDBusErrorEntry *ptr);
 #endif
 
 #if GLIB_CHECK_VERSION(2,26,0)
@@ -932,8 +933,9 @@ GDBusSignalInfo *GDBusSignalInfo_copy_from_ml(value val);
 value GDBusSubtreeVTable_adopt_to_ml(const GDBusSubtreeVTable *ptr);
 #endif
 
-#define GFileAttributeInfo_val(val) ((GFileAttributeInfo*)ml_gir_record_ptr_val((val), "GFileAttributeInfo"))
-value GFileAttributeInfo_adopt_to_ml(const GFileAttributeInfo *ptr);
+GFileAttributeInfo *GFileAttributeInfo_from_ml(value val, GFileAttributeInfo *out);
+void GFileAttributeInfo_clear(GFileAttributeInfo *ptr);
+value GFileAttributeInfo_copy_to_ml(const GFileAttributeInfo *ptr);
 
 #define GFileAttributeInfoList_val(val) ((GFileAttributeInfoList*)ml_gir_record_ptr_val((val), "GFileAttributeInfoList"))
 value GFileAttributeInfoList_adopt_to_ml(const GFileAttributeInfoList *ptr);

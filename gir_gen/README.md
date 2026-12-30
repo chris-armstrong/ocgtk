@@ -48,10 +48,10 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `generate/c_stub_array_conv.ml` | Array conversion code generation |
 | `generate/layer1/layer1_main.ml` | OCaml interface generation (Layer 1) |
 | `generate/class_gen.ml` | High-level wrapper orchestration (Layer 2) |
-| `generate/value_record.ml` | The fields of a plain data record, as OCaml and C types |
+| `generate/value_record.ml` | The fields of a record that is an OCaml record, as OCaml and C types |
 | `generate/c_float_array.ml` | C access to the elements of an OCaml array, unboxed for floats |
-| `generate/c_stub_value_record.ml` | C converters and `GValue` stubs of a plain data record |
-| `generate/layer1/layer1_value_record.ml` | OCaml type, `make` and `GValue` functions of a plain data record |
+| `generate/c_stub_value_record.ml` | C converters and `GValue` stubs of such a record |
+| `generate/layer1/layer1_value_record.ml` | OCaml type, `make` and `GValue` functions of such a record |
 | `generate/layer2_record.ml` | Record modules (Layer 2) |
 | `generate/signal_gen.ml` / `signal_marshaller.ml` | Signal handler generation |
 | `generate/enum_code.ml` | Enum/bitfield type and converter generation |
@@ -577,8 +577,8 @@ signal coverage, supported/unsupported patterns, and the signal-corpus regressio
 
 **Impact:** Async APIs, custom sorting/filtering callbacks, iteration callbacks all unavailable.
 
-### 8. Record Field Accessors - Plain Data Only
-**Working:** A record that holds only plain data, such as `GdkRGBA`, is an OCaml record with the struct's fields and their GIR documentation.
+### 8. Record Field Accessors - OCaml Records Only
+**Working:** A record that holds only plain data, such as `GdkRGBA`, is an OCaml record with the struct's fields and their GIR documentation. So is an unregistered struct that points to strings, GObjects or boxed records, such as `GtkRecentData`.
 
 **Missing:** Field accessors for the other records.
 
@@ -731,7 +731,7 @@ The original design plan outlined a comprehensive multi-phase implementation. Th
 3. Make hierarchy detection dynamic (complete Phase 6)
 4. Add widget-specific patterns (complete Phase 7)
 5. Add callback type support
-6. Generate field accessors for records that hold more than plain data
+6. Generate field accessors for boxed and reference-counted records
 7. Add boxed record / `GArray` signal parameter support to close remaining signal gaps
 
 ---

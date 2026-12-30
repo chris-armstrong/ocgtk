@@ -79,7 +79,7 @@ CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name);
 CAMLexport GType ml_gir_record_gtype_val(value v);
 
 /* ==================================================================== */
-/* Value records: plain data structs that are OCaml records             */
+/* Value records: structs that are OCaml records                        */
 /* ==================================================================== */
 
 /* The greatest gulong an OCaml int can be compared with. */
@@ -95,6 +95,18 @@ CAMLexport gint64 ml_int_in_range(value v, gint64 min, gint64 max,
  * [length] elements. */
 CAMLexport void ml_check_array_length(value array, mlsize_t length,
                                       const char *field);
+
+/* Raises Failure, naming the field, when a pointer that C never sets to NULL
+ * is NULL. */
+CAMLexport void ml_check_non_null(const void *ptr, const char *field);
+
+/* A new OCaml array of the strings in a NULL-terminated array. NULL gives an
+ * empty one. */
+CAMLexport value ml_array_of_strv(char **strv);
+
+/* A copy of an OCaml array of strings, ending with NULL, for g_strfreev to
+ * free. An empty one gives NULL. */
+CAMLexport char **ml_strv_of_array(value array);
 
 /* Raises Failure: a NULL pointer has no fields to convert. */
 CAMLnoreturn_start
