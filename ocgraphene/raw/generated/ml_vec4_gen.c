@@ -362,6 +362,7 @@ CAMLexport CAMLprim value ml_graphene_vec4_init_from_float(value arg1)
 {
 CAMLparam1(arg1);
 graphene_vec4_t *instance = &(graphene_vec4_t){0};
+    ml_check_array_length(arg1, 4, "graphene_vec4_init_from_float.src");
     int arg1_length = Wosize_val(arg1);
     float* c_arg1 = (float*)g_malloc(sizeof(float) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {

@@ -33,6 +33,27 @@ let test_float_arrays () =
   Alcotest.check (Alcotest.array near) "built by C" components
     (Vec4.to_float vector)
 
+let test_fixed_size_arrays () =
+  let raises name message f =
+    Alcotest.check_raises name (Invalid_argument message) (fun () ->
+        ignore (f ()))
+  in
+  raises "too short"
+    "graphene_matrix_init_from_float.v: expected 16 elements, got 15" (fun () ->
+      Matrix.init_from_float (Array.make 15 0.0));
+  raises "too long"
+    "graphene_vec4_init_from_float.src: expected 4 elements, got 5" (fun () ->
+      Vec4.init_from_float (Array.make 5 0.0));
+  raises "empty" "graphene_vec4_init_from_float.src: expected 4 elements, got 0"
+    (fun () -> Vec4.init_from_float [||]);
+  let corner = [| 0.0; 0.0; 0.0 |] in
+  raises "last of three"
+    "graphene_triangle_init_from_float.c: expected 3 elements, got 2" (fun () ->
+      Triangle.init_from_float corner corner [| 0.0; 0.0 |]);
+  raises "records"
+    "graphene_quad_init_from_points.points: expected 4 elements, got 1"
+    (fun () -> Quad.init_from_points [| Point.make ~x:0.0 ~y:0.0 |])
+
 let test_nested_records () =
   let origin = Point.make ~x:1.0 ~y:2.0 in
   let size = Size.make ~width:10.0 ~height:20.0 in
@@ -90,6 +111,7 @@ let () =
           Alcotest.test_case "Box from Point3_ds, centre via Raw" `Quick
             test_box_from_points;
           Alcotest.test_case "Float arrays" `Quick test_float_arrays;
+          Alcotest.test_case "Fixed-size arrays" `Quick test_fixed_size_arrays;
           Alcotest.test_case "Nested records" `Quick test_nested_records;
           Alcotest.test_case "Enums and Ocgraphene_enums" `Quick
             test_enums_both_paths;

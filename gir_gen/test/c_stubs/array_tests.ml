@@ -224,6 +224,61 @@ let test_nullable_arrays_sharing_a_length_raise () =
              gint_param "n_values";
            ]))
 
+let gint_fixed_array_param ?nullable ~fixed_size param_name =
+  make_gir_param ~param_name
+    ~param_type:
+      (make_gir_type ~name:"gint" ~c_type:"const gint*" ?nullable
+         ~array:(make_gir_array ~fixed_size ~element_type:gint_element ())
+         ())
+    ~direction:In ()
+
+let check_fixed_size_checked func ~arg_name ~size =
+  match C_validation.arguments_of_call func "ml_check_array_length" with
+  | Some (C_ast.Var array :: C_ast.IntLiteral expected :: _) ->
+      Alcotest.(check (pair string int))
+        "array and its size" (arg_name, size) (array, expected)
+  | Some _ -> Alcotest.fail "unexpected arguments to ml_check_array_length"
+  | None -> Alcotest.fail "ml_check_array_length is not called"
+
+let test_method_fixed_size_array_is_checked () =
+  let func =
+    generate_set_items
+      [ gint_param "position"; gint_fixed_array_param ~fixed_size:4 "widths" ]
+  in
+  check_fixed_size_checked func ~arg_name:"arg2" ~size:4
+
+let test_constructor_fixed_size_array_is_checked () =
+  let ctor =
+    make_gir_constructor ~ctor_name:"new_from_widths"
+      ~c_identifier:"gtk_list_new_from_widths"
+      ~ctor_parameters:[ gint_fixed_array_param ~fixed_size:3 "widths" ]
+      ()
+  in
+  let c_code =
+    Gir_gen_lib.Generate.C_stub_constructor.generate_c_constructor
+      ~ctx:(create_test_context ()) ~c_type:"GtkList" ~class_name:"List" ctor
+  in
+  let func =
+    find_function (parse_c_string c_code) "ml_gtk_list_new_from_widths"
+    |> Helpers.assert_some_value "ml_gtk_list_new_from_widths"
+  in
+  check_fixed_size_checked func ~arg_name:"arg1" ~size:3
+
+let test_nullable_fixed_size_array_check () =
+  let checks =
+    Gir_gen_lib.Generate.C_stub_array_length.(
+      of_parameters
+        [ gint_fixed_array_param ~nullable:true ~fixed_size:4 "widths" ]
+      |> checks ~c_identifier:"gtk_list_set_items")
+  in
+  Alcotest.(check (list string))
+    "only an array that is there is checked"
+    [
+      "if (Is_some(arg1)) ml_check_array_length(Some_val(arg1), 4, \
+       \"gtk_list_set_items.widths\");";
+    ]
+    checks
+
 (* =================================================================== *)
 (* Out-Parameter Array Tests *)
 (* =================================================================== *)
@@ -649,6 +704,12 @@ let tests =
       test_arrays_sharing_a_length_are_checked;
     Alcotest.test_case "Nullable arrays that share a length raise" `Quick
       test_nullable_arrays_sharing_a_length_raise;
+    Alcotest.test_case "Fixed-size array of a method is checked" `Quick
+      test_method_fixed_size_array_is_checked;
+    Alcotest.test_case "Fixed-size array of a constructor is checked" `Quick
+      test_constructor_fixed_size_array_is_checked;
+    Alcotest.test_case "Nullable fixed-size array is checked if present" `Quick
+      test_nullable_fixed_size_array_check;
     Alcotest.test_case "Out-parameter array with length" `Quick
       test_out_parameter_array_with_length;
     Alcotest.test_case "Out-parameter string array" `Quick

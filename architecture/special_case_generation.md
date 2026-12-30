@@ -10,7 +10,7 @@ that are intentionally skipped.
 
 ## Arrays
 
-GIR describes arrays in several different ways. The generator handles four forms,
+GIR describes arrays in several different ways. The generator handles five forms,
 all via `c_stub_array_conv.ml`.
 
 ### Zero-terminated arrays
@@ -65,6 +65,25 @@ gtk_drop_target_set_gtypes(self, c_types, n_types);
 When several arrays share one, the stub raises `Invalid_argument` if their lengths
 differ. The OCaml signature still exposes the length parameter; hiding it is
 tracked in [ROADMAP.md](../ROADMAP.md) (Array length hiding).
+
+### Fixed-size arrays
+
+Arrays whose size is part of the C function's contract, with no length parameter:
+
+```xml
+<parameter name="border_width">
+  <array zero-terminated="0" c:type="const float*" fixed-size="4">
+    <type name="gfloat"/>
+  </array>
+</parameter>
+```
+
+C always reads that many elements, so the stub raises `Invalid_argument` for an
+array of any other length, before it allocates anything:
+
+```c
+ml_check_array_length(arg2, 4, "gtk_snapshot_append_border.border_width");
+```
 
 ### GPtrArray
 
