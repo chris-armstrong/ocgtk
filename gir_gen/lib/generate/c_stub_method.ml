@@ -677,8 +677,7 @@ let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args
    original. *)
 let instance_converter ~ctx ~c_type (meth : gir_method) =
   let is_copyable_record =
-    List.find_opt ctx.records ~f:(fun (r : gir_record) ->
-        String.equal r.c_type c_type)
+    Type_mappings.find_record_by_c_type ~ctx c_type
     |> Option.exists (fun r ->
         Record_ownership.(can_copy (strategy_of_record ~ctx r)))
   in

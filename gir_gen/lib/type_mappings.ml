@@ -497,6 +497,21 @@ let type_mappings : (string * Types.type_mapping) list =
       } );
   ]
 
+let int_range = function
+  | "gchar" -> Some ("G_MININT8", "G_MAXINT8")
+  | "gint" -> Some ("G_MININT", "G_MAXINT")
+  | "guint" -> Some ("0", "G_MAXUINT")
+  | "glong" -> Some ("G_MINLONG", "G_MAXLONG")
+  | "gulong" -> Some ("0", "ML_MAX_GULONG")
+  | "gssize" -> Some ("G_MINSSIZE", "G_MAXSSIZE")
+  | "gunichar" | "Glyph" | "PangoGlyph" -> Some ("0", "G_MAXUINT32")
+  | "GlyphUnit" -> Some ("G_MININT32", "G_MAXINT32")
+  | _ -> None
+
+let find_record_by_c_type ~ctx c_type =
+  List.find_opt ctx.records ~f:(fun (record : gir_record) ->
+      String.equal record.c_type c_type)
+
 let normalize_c_pointer_type lookup_str =
   let trimmed = String.trim lookup_str in
   let without_const =

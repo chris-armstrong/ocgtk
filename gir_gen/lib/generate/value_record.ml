@@ -22,23 +22,9 @@ type field = {
 }
 
 let find ~ctx ~c_type =
-  List.find_opt ctx.records ~f:(fun (record : gir_record) ->
-      String.equal record.c_type c_type
-      && Record_ownership.is_value_record ~ctx record)
-
-(* Every GIR type whose OCaml type is a plain [int] *)
-let int_ranges =
-  [
-    ("gchar", ("G_MININT8", "G_MAXINT8"));
-    ("gint", ("G_MININT", "G_MAXINT"));
-    ("guint", ("0", "G_MAXUINT"));
-    ("glong", ("G_MINLONG", "G_MAXLONG"));
-    ("gulong", ("0", "ML_MAX_GULONG"));
-    ("gssize", ("G_MINSSIZE", "G_MAXSSIZE"));
-    ("gunichar", ("0", "G_MAXUINT32"));
-    ("Glyph", ("0", "G_MAXUINT32"));
-    ("GlyphUnit", ("G_MININT32", "G_MAXINT32"));
-  ]
+  Type_mappings.find_record_by_c_type ~ctx c_type
+  |> Fun.flip Option.bind (fun record ->
+      if Record_ownership.is_value_record ~ctx record then Some record else None)
 
 let range ~bits (gir_type : gir_type) (mapping : type_mapping) =
   if not (String.equal mapping.ocaml_type "int") then None
@@ -46,7 +32,7 @@ let range ~bits (gir_type : gir_type) (mapping : type_mapping) =
     match bits with
     | Some bits -> Some ("0", Fmt.str "%d" ((1 lsl bits) - 1))
     | None -> (
-        match List.assoc_opt gir_type.name int_ranges with
+        match Type_mappings.int_range gir_type.name with
         | Some range -> Some range
         | None ->
             Fmt.failwith "no range known for the integer type %s" gir_type.name)

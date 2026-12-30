@@ -281,8 +281,21 @@ let test_array_unknown_element_returns_none () =
 (* Test list *)
 (* ===================================================================== *)
 
+(* A value record's field of such a type can't be generated without a range. *)
+let test_every_int_type_has_a_range () =
+  Gir_gen_lib.Type_mappings.type_mappings
+  |> List.filter_map (fun (name, (mapping : Gir_gen_lib.Types.type_mapping)) ->
+      if
+        String.equal mapping.ocaml_type "int"
+        && Option.is_none (Gir_gen_lib.Type_mappings.int_range name)
+      then Some name
+      else None)
+  |> Alcotest.(check (list string)) "types with no range" []
+
 let tests =
   [
+    Alcotest.test_case "every int type has a range" `Quick
+      test_every_int_type_has_a_range;
     Alcotest.test_case "same-ns enum" `Quick test_classify_same_ns_enum;
     Alcotest.test_case "same-ns bitfield" `Quick test_classify_same_ns_bitfield;
     Alcotest.test_case "same-ns class" `Quick test_classify_same_ns_class;
