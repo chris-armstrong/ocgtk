@@ -44,6 +44,17 @@ val is_list : Types.gir_type -> bool
 val is_hash_table : Types.gir_type -> bool
 (** [is_hash_table gt] is [true] if [gt] represents a [GLib.HashTable]. *)
 
+val is_boolean : Types.gir_type -> bool
+(** [is_boolean gt] is [true] if [gt] is a [gboolean]. *)
+
+val is_pointer : Types.gir_type -> bool
+(** [is_pointer gt] is [true] if the C type of [gt] is a pointer. A type with no
+    C type, such as a property's, is not one. *)
+
+val is_pointer_to_const : Types.gir_type -> bool
+(** [is_pointer_to_const gt] is [true] if [gt] points to something that must not
+    be changed. *)
+
 val is_hash_table_array : Types.gir_array -> bool
 (** [is_hash_table_array arr] is [true] if [arr.array_name] is
     [Some "GLib.HashTable"]. Use this for array-container checks (e.g. in

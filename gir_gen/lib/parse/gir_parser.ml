@@ -25,11 +25,6 @@ type instance = { transfer : transfer_ownership; is_const : bool }
 
 let no_instance = { transfer = TransferNone; is_const = false }
 
-let is_pointer_to_const (gir_type : gir_type) =
-  Option.fold gir_type.c_type ~none:false ~some:(fun c_type ->
-      String.starts_with c_type ~prefix:"const "
-      || String.equal c_type "gconstpointer")
-
 (* Namespace-resolution context. [ns] maps an XML namespace prefix (e.g. "c",
    "glib") to its URI. The mapping is built from the document's own xmlns
    declarations — which Xmlm surfaces as attributes on the root element — by
@@ -1240,7 +1235,11 @@ let parse_gir_input input filter_classes =
                 parse_parameter_type ~param_attrs:attrs
                   ~transfer_ownership:transfer ()
               in
-              ({ transfer; is_const = is_pointer_to_const instance_type }, acc))
+              ( {
+                  transfer;
+                  is_const = Gir_type_pred.is_pointer_to_const instance_type;
+                },
+                acc ))
       | _ -> None
     in
     Gir_xml_fold.fold_element ~input ~dispatch ~init:(no_instance, []) ()

@@ -58,155 +58,26 @@ let create_test_class_with_methods ~name ~c_type ~methods () =
 (* Test Method Creation *)
 (* ========================================================================= *)
 
-(* Create a simple test method with no parameters *)
-let create_test_method ~name ~c_identifier () =
-  {
-    method_name = name;
-    c_identifier;
-    instance_transfer = TransferNone;
-    instance_is_const = false;
-    instance_role = Instance_in;
-    parameters = [];
-    return_type =
-      {
-        name = "none";
-        c_type = Some "void";
-        nullable = false;
-        transfer_ownership = TransferNone;
-        array = None;
-      };
-    doc = None;
-    return_doc = None;
-    throws = false;
-    get_property = None;
-    set_property = None;
-    introspectable = true;
-    version = None;
-    version_namespace = None;
-    os = None;
-    deprecation = None;
-  }
+let create_test_method_with_return ~name ~c_identifier ~return_type () =
+  Type_factory.make_gir_method ~method_name:name ~c_identifier ~return_type ()
 
-(* Create a test method with a single parameter *)
+let create_test_method_with_params ~name ~c_identifier ~params () =
+  Type_factory.(
+    make_gir_method ~method_name:name ~c_identifier ~return_type:void_type
+      ~parameters:params ())
+
+let create_test_method = create_test_method_with_params ~params:[]
+
 let create_test_method_with_param ~name ~c_identifier ~param_name ~param_type ()
     =
-  let param =
-    {
-      param_name;
-      param_type;
-      direction = In;
-      nullable = false;
-      varargs = false;
-      caller_allocates = false;
-      param_doc = None;
-    }
-  in
-  {
-    method_name = name;
-    c_identifier;
-    instance_transfer = TransferNone;
-    instance_is_const = false;
-    instance_role = Instance_in;
-    parameters = [ param ];
-    return_type =
-      {
-        name = "none";
-        c_type = Some "void";
-        nullable = false;
-        transfer_ownership = TransferNone;
-        array = None;
-      };
-    doc = None;
-    return_doc = None;
-    throws = false;
-    get_property = None;
-    set_property = None;
-    introspectable = true;
-    version = None;
-    version_namespace = None;
-    os = None;
-    deprecation = None;
-  }
+  create_test_method_with_params ~name ~c_identifier
+    ~params:[ Type_factory.make_gir_param ~param_name ~param_type () ]
+    ()
 
-(* Create a test method with multiple parameters *)
-let create_test_method_with_params ~name ~c_identifier ~params () =
-  {
-    method_name = name;
-    c_identifier;
-    instance_transfer = TransferNone;
-    instance_is_const = false;
-    instance_role = Instance_in;
-    parameters = params;
-    return_type =
-      {
-        name = "none";
-        c_type = Some "void";
-        nullable = false;
-        transfer_ownership = TransferNone;
-        array = None;
-      };
-    doc = None;
-    return_doc = None;
-    throws = false;
-    get_property = None;
-    set_property = None;
-    introspectable = true;
-    version = None;
-    version_namespace = None;
-    os = None;
-    deprecation = None;
-  }
-
-(* Create a test method with a return type *)
-let create_test_method_with_return ~name ~c_identifier ~return_type () =
-  {
-    method_name = name;
-    c_identifier;
-    instance_transfer = TransferNone;
-    instance_is_const = false;
-    instance_role = Instance_in;
-    parameters = [];
-    return_type;
-    doc = None;
-    return_doc = None;
-    throws = false;
-    get_property = None;
-    set_property = None;
-    introspectable = true;
-    version = None;
-    version_namespace = None;
-    os = None;
-    deprecation = None;
-  }
-
-(* Create a test method that throws errors *)
 let create_test_method_throwing ~name ~c_identifier () =
-  {
-    method_name = name;
-    c_identifier;
-    instance_transfer = TransferNone;
-    instance_is_const = false;
-    instance_role = Instance_in;
-    parameters = [];
-    return_type =
-      {
-        name = "none";
-        c_type = Some "void";
-        nullable = false;
-        transfer_ownership = TransferNone;
-        array = None;
-      };
-    doc = None;
-    return_doc = None;
-    throws = true;
-    get_property = None;
-    set_property = None;
-    introspectable = true;
-    version = None;
-    version_namespace = None;
-    os = None;
-    deprecation = None;
-  }
+  Type_factory.(
+    make_gir_method ~method_name:name ~c_identifier ~return_type:void_type
+      ~throws:true ())
 
 (* ========================================================================= *)
 (* Layer 2 Output Validation - AST-based *)

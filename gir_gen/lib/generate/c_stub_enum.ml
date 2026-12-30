@@ -14,15 +14,6 @@ open Types
       The namespace prefix for the current library (e.g., "gtk_")
     @param gtk_enums List of local enums to generate declarations for
     @return String containing forward declarations for enum converters *)
-let emit_version_guard_open buf ~namespace version_str =
-  let ( let* ) = Result.bind in
-  match
-    let* version = Version_guard.parse_version version_str in
-    Version_guard.emit_c_guard namespace version ~is_opening:true
-  with
-  | Error msg -> failwith msg
-  | Ok guard -> Buffer.add_string buf (guard ^ "\n")
-
 let generate_forward_decls ~namespace_prefix ~gtk_enums =
   let buf = Buffer.create 1024 in
 
@@ -32,7 +23,8 @@ let generate_forward_decls ~namespace_prefix ~gtk_enums =
     List.iter
       ~f:(fun (enum : gir_enum) ->
         Option.iter
-          (emit_version_guard_open buf ~namespace:namespace_prefix)
+          (C_stub_helpers.emit_version_guard_open buf
+             ~namespace:namespace_prefix)
           enum.enum_version;
         bprintf buf "value Val_%s%s(%s val);\n" namespace_prefix enum.enum_name
           enum.enum_c_type;

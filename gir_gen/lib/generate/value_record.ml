@@ -113,6 +113,14 @@ let fields ~ctx (record : gir_record) = List.map record.fields ~f:(field ~ctx)
 let field_type field =
   if field.is_option then field.ocaml_type ^ " option" else field.ocaml_type
 
+let required_version ~ctx field =
+  Option.map
+    (fun version ->
+      ( Option.value field.gir.field_version_namespace
+          ~default:ctx.namespace.namespace_name,
+        version ))
+    field.gir.field_version
+
 let is_flat =
   List.for_all ~f:(fun field -> String.equal field.ocaml_type "float")
 

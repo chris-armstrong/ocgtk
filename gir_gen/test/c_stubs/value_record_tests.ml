@@ -12,7 +12,6 @@ let bool_ = Alcotest.bool
 let string_ = Alcotest.string
 let check = Alcotest.check
 let float_type = make_gir_type ~name:"gfloat" ~c_type:"float" ()
-let guint8_type = make_gir_type ~name:"guint" ~c_type:"guint" ()
 
 let field ?(field_type = gint_type) ?is_private ?field_bits ?field_default
     ?field_version name =
@@ -41,9 +40,9 @@ let mixed =
         field "count";
         field ~field_type:(embedded "Point") "origin";
         field ~field_type:axes_type "axes";
-        field ~field_type:guint8_type ~field_bits:1 "is_set";
-        field ~field_type:guint8_type ~field_bits:4 "level";
-        field ~field_type:guint8_type ~field_bits:1 ~field_version:"4.10"
+        field ~field_type:guint_type ~field_bits:1 "is_set";
+        field ~field_type:guint_type ~field_bits:4 "level";
+        field ~field_type:guint_type ~field_bits:1 ~field_version:"4.10"
           ~field_default:"true" "is_new";
       ]
     ()
@@ -184,10 +183,6 @@ let test_gvalue_stubs () =
   check Alcotest.int "none without a GType" 0 (List.length (stubs mixed))
 
 (* ---------- methods ------------------------------------------------ *)
-
-let pointer_to ?transfer_ownership (record : gir_record) =
-  make_gir_type ~name:record.record_name ~c_type:(record.c_type ^ "*")
-    ?transfer_ownership ()
 
 let meth ?(return_type = void_type) ?instance_is_const ?parameters name =
   make_gir_method ~method_name:name ~c_identifier:("gtk_point_" ^ name)

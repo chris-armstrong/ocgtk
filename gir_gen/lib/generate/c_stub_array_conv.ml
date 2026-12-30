@@ -19,13 +19,10 @@ module Array_conv = struct
       definition in [Filtering]. *)
   let is_string_array = Filtering.is_string_array
 
-  let is_float (element_tm : type_mapping) =
-    String.equal element_tm.ocaml_type "float"
-
-  (* Element [i] of an OCaml array. OCaml stores an array of floats unboxed. *)
-  let element_from_ml (element_tm : type_mapping) array =
-    if is_float element_tm then Fmt.str "Double_array_field(%s, i)" array
-    else Fmt.str "%s(Field(%s, i))" element_tm.ml_to_c array
+  let element_from_ml (element_tm : type_mapping) =
+    C_float_array.get
+      ~is_float:(C_float_array.is_float element_tm)
+      ~convert:(Fmt.str "%s(%s)" element_tm.ml_to_c)
 
   (* Sets element [i] of the C array. A struct that points to other memory is
      filled in where it is, to be cleared after the call. *)
@@ -399,22 +396,21 @@ module Array_conv = struct
           | Types.TransferFull | Types.TransferFloating -> true
           | Types.TransferNone | Types.TransferContainer -> false
         in
-        let is_float_array = is_float element_tm && not is_pointer_array in
-        let alloc, store =
-          if is_float_array then
-            ( Fmt.str "caml_alloc_float_array(%s)" length_var,
-              "Store_double_array_field" )
-          else (Fmt.str "caml_alloc(%s, 0)" length_var, "Store_field")
+        let is_float =
+          C_float_array.is_float element_tm && not is_pointer_array
         in
+        let alloc = C_float_array.alloc ~is_float length_var in
         let element_expr =
           (if is_gptr_array then Fmt.str "(%s)%s[i]" element_c_type data_var
            else Fmt.str "%s%s[i]" addr_prefix data_var)
           |> fun element ->
-          if is_float_array then element
+          if is_float then element
           else
             Record_ownership.element_to_ml ~owned:is_element_owned element_tm
               element
         in
+
+        let store = C_float_array.store ~is_float ml_array_var element_expr in
 
         (* Inner body: array alloc + loop, WITHOUT the CAMLlocal1 declaration.
            Used inside the nullable else-branch where ml_array_var is already
@@ -424,10 +420,9 @@ module Array_conv = struct
             "%s\n\
             \      %s = %s;\n\
             \      for (int i = 0; i < %s; i++) {\n\
-            \        %s(%s, i, %s);\n\
+            \        %s\n\
             \      }"
-            length_code ml_array_var alloc length_var store ml_array_var
-            element_expr
+            length_code ml_array_var alloc length_var store
         in
 
         (* Inner conversion WITH CAMLlocal1: used in the non-nullable path where
@@ -438,10 +433,9 @@ module Array_conv = struct
             \    CAMLlocal1(%s);\n\
             \    %s = %s;\n\
             \    for (int i = 0; i < %s; i++) {\n\
-            \      %s(%s, i, %s);\n\
+            \      %s\n\
             \    }"
             length_code ml_array_var ml_array_var alloc length_var store
-            ml_array_var element_expr
         in
 
         (* Cleanup expression for non-nullable path (appended after the call) *)

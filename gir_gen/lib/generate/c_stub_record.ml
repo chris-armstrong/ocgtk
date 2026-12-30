@@ -18,15 +18,6 @@ let get_type_expr (record : gir_record) =
     library-specific <ns>_decls.h files as part of cross-namespace header
     refactoring. *)
 
-let emit_version_guard_open buf ~namespace version_str =
-  let ( let* ) = Result.bind in
-  match
-    let* version = Version_guard.parse_version version_str in
-    Version_guard.emit_c_guard namespace version ~is_opening:true
-  with
-  | Error msg -> failwith msg
-  | Ok guard -> Buffer.add_string buf (guard ^ "\n")
-
 (* [with_guards ~ctx ~buf record emit] wraps what [emit] writes in the record's
    OS and version guards. *)
 let with_guards ~ctx ~buf (record : gir_record) emit =
@@ -34,19 +25,14 @@ let with_guards ~ctx ~buf (record : gir_record) emit =
     (fun os -> bprintf buf "%s\n" (C_stub_helpers.os_to_c_guard_open os))
     record.os;
   Option.iter
-    (emit_version_guard_open buf ~namespace:ctx.namespace.namespace_name)
+    (C_stub_helpers.emit_version_guard_open buf
+       ~namespace:ctx.namespace.namespace_name)
     record.version;
   emit ();
   Option.iter (fun _ -> Buffer.add_string buf "#endif\n") record.version;
   Option.iter
     (fun os -> bprintf buf "%s\n" (C_stub_helpers.os_to_c_guard_close os))
     record.os
-
-let is_value = function
-  | Ts_value _ | Ts_value_pointers -> true
-  | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_none
-  | Ts_gobject | Ts_gvariant ->
-      false
 
 let generate_forward_decls ~ctx ~records =
   let buf = Buffer.create 2048 in
@@ -59,7 +45,7 @@ let generate_forward_decls ~ctx ~records =
       let c_type = record.c_type in
       let strategy = Record_ownership.strategy_of_record ~ctx record in
       with_guards ~ctx ~buf record (fun () ->
-          if is_value strategy then
+          if Record_ownership.is_value strategy then
             C_stub_value_record.emit_declarations ~buf ~c_type strategy
           else
             bprintf buf
@@ -97,11 +83,12 @@ let emit_to_ml ~buf ~name ~c_type expr =
   bprintf buf "  return %s;\n" expr;
   bprintf buf "}\n\n"
 
-let emit_copy_from_ml ~buf ~c_type expr =
-  bprintf buf "%s *%s(value val) {\n" c_type
-    (Record_ownership.copy_from_ml c_type);
-  bprintf buf "  return %s;\n" expr;
-  bprintf buf "}\n\n"
+let emit_copy_from_ml ~buf (record : gir_record) =
+  let c_type = record.c_type in
+  bprintf buf "%s *%s(value val) {\n  return %s;\n}\n\n" c_type
+    (Record_ownership.copy_from_ml c_type)
+    (Record_ownership.copy_expr ~get_type_func:record.glib_get_type ~c_type
+       (c_type ^ "_val(val)"))
 
 let emit_pointer_converters ~buf ~strategy (record : gir_record) =
   let c_type = record.c_type in
@@ -113,20 +100,13 @@ let emit_pointer_converters ~buf ~strategy (record : gir_record) =
     ~name:(Record_ownership.adopt_to_ml c_type)
     ~c_type (adopt "ptr");
   match strategy with
-  | Ts_boxed get_type ->
+  | Ts_boxed _ | Ts_plain_data ->
       emit_to_ml ~buf
         ~name:(Record_ownership.copy_to_ml c_type)
         ~c_type
-        (adopt (Fmt.str "g_boxed_copy(%s(), ptr)" get_type));
-      emit_copy_from_ml ~buf ~c_type
-        (Fmt.str "g_boxed_copy(%s(), %s_val(val))" get_type c_type)
-  | Ts_plain_data ->
-      emit_to_ml ~buf
-        ~name:(Record_ownership.copy_to_ml c_type)
-        ~c_type
-        (adopt (Fmt.str "ml_gir_record_dup(ptr, sizeof(%s))" c_type));
-      emit_copy_from_ml ~buf ~c_type
-        (Fmt.str "ml_gir_record_dup(%s_val(val), sizeof(%s))" c_type c_type)
+        (adopt
+           (Record_ownership.copy_expr ~get_type_func:record.glib_get_type
+              ~c_type "ptr"))
   | Ts_c_owned ->
       emit_to_ml ~buf
         ~name:(Record_ownership.static_to_ml c_type)
@@ -138,9 +118,10 @@ let emit_pointer_converters ~buf ~strategy (record : gir_record) =
 let generate_record_converters ~ctx ~buf (record : gir_record) =
   let strategy = Record_ownership.strategy_of_record ~ctx record in
   with_guards ~ctx ~buf record (fun () ->
-      if is_value strategy then
+      if Record_ownership.is_value strategy then
         C_stub_value_record.emit_converters ~ctx ~buf record
-      else emit_pointer_converters ~buf ~strategy record);
+      else emit_pointer_converters ~buf ~strategy record;
+      if Record_ownership.can_copy strategy then emit_copy_from_ml ~buf record);
   bprintf buf "\n"
 
 let generate_record_c_code ~ctx (record : gir_record) =
@@ -150,15 +131,11 @@ let generate_record_c_code ~ctx (record : gir_record) =
     (C_stub_helpers.generate_c_file_header ~ctx ~class_name:record.record_name
        ());
 
-  let class_snake = Utils.to_snake_case record.record_name in
-
   generate_record_converters ~ctx ~buf record;
 
   C_stub_helpers.generate_constructors ~ctx ~c_type:record.c_type
     ~class_name:record.record_name ~buf
     ~generator:C_stub_constructor.generate_c_constructor record.constructors;
-
-  let namespace_snake = Utils.to_snake_case ctx.namespace.namespace_name in
 
   (* Generate methods with version guard wrapping *)
   let generate_record_method_with_guards ~ctx ~c_type meth class_name =
@@ -178,7 +155,10 @@ let generate_record_c_code ~ctx (record : gir_record) =
      This lets OCaml code pass the GType to APIs like GtkDropTarget.new_. *)
   (match record.glib_get_type with
   | Some get_type_func ->
-      let ml_name = Fmt.str "ml_%s_%s_get_type" namespace_snake class_snake in
+      let ml_name =
+        Utils.ml_type_function_name ~namespace_name:ctx.namespace.namespace_name
+          ~class_name:record.record_name "get_type"
+      in
       bprintf buf "\nCAMLprim value %s(value unit)\n{\n" ml_name;
       bprintf buf "  CAMLparam1(unit);\n";
       bprintf buf "  CAMLreturn(Val_long(%s()));\n" get_type_func;

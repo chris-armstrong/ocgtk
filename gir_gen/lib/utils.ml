@@ -329,6 +329,11 @@ let ml_constructor_name ~class_name:_
 let ml_method_name ~class_name:_ ({ c_identifier; _ } : Types.gir_method) =
   "ml_" ^ c_identifier
 
+let ml_type_function_name ~namespace_name ~class_name name =
+  Fmt.str "ml_%s_%s_%s"
+    (to_snake_case namespace_name)
+    (to_snake_case class_name) name
+
 let ml_property_name ~ctx ~class_name (prop : Types.gir_property) =
   let prop_name_cleaned =
     String.map ~f:(function '-' -> '_' | c -> c) prop.prop_name

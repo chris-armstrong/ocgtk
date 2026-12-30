@@ -37,15 +37,6 @@ let emit_bitfield_proto buf ~namespace (bitfield : gir_bitfield) =
       The namespace prefix for the current library (e.g., "Gtk")
     @param gtk_bitfields List of local bitfields to generate declarations for
     @return String containing forward declarations for bitfield converters *)
-let emit_version_guard_open buf ~namespace version_str =
-  let ( let* ) = Result.bind in
-  match
-    let* version = Version_guard.parse_version version_str in
-    Version_guard.emit_c_guard namespace version ~is_opening:true
-  with
-  | Error msg -> failwith msg
-  | Ok guard -> Buffer.add_string buf (guard ^ "\n")
-
 let generate_forward_decls ~namespace_prefix ~gtk_bitfields =
   let buf = Buffer.create 1024 in
 
@@ -54,7 +45,8 @@ let generate_forward_decls ~namespace_prefix ~gtk_bitfields =
     List.iter
       ~f:(fun (bitfield : gir_bitfield) ->
         Option.iter
-          (emit_version_guard_open buf ~namespace:namespace_prefix)
+          (C_stub_helpers.emit_version_guard_open buf
+             ~namespace:namespace_prefix)
           bitfield.bitfield_version;
         let is_pixbuf_format_flags =
           String.equal bitfield.bitfield_c_type "GdkPixbufFormatFlags"

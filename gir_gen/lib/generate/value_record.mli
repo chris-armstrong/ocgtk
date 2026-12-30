@@ -47,6 +47,10 @@ val fields : ctx:Types.generation_context -> Types.gir_record -> field list
 val field_type : field -> string
 (** The field's OCaml type, with the [option]. *)
 
+val required_version :
+  ctx:Types.generation_context -> field -> (string * string) option
+(** The library namespace and version that first has the field. *)
+
 val is_flat : field list -> bool
 (** Whether OCaml stores the record as a block of unboxed floats, as it does
     when every field is a [float]. *)

@@ -108,10 +108,7 @@ module Type_analysis = struct
     let record_info =
       Type_mappings.lookup_record ~records:ctx.records ~lookup_str:gir_type.name
     in
-    let is_value_record =
-      Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type
-      |> Option.exists Record_ownership.is_value_mapping
-    in
+    let is_value_record = Type_mappings.is_value_record_type ~ctx gir_type in
     let class_info =
       Type_mappings.lookup_class ~classes:ctx.classes ~lookup_str:gir_type.name
     in

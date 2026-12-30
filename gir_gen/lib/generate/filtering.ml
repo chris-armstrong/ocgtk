@@ -189,9 +189,7 @@ let returns_uncopyable_record ~ctx (meth : gir_method) =
   let element_type (gir_type : gir_type) =
     Option.map (fun (a : gir_array) -> a.element_type) gir_type.array
   in
-  let is_embedded (element : gir_type) =
-    not (Option.exists (String.ends_with ~suffix:"*") element.c_type)
-  in
+  let is_embedded element = not (Gir_type_pred.is_pointer element) in
   let gives_away_elements (gir_type : gir_type) =
     match gir_type.transfer_ownership with
     | TransferFull | TransferFloating -> true

@@ -164,7 +164,7 @@ let classify_filled_record ~ctx (signal : gir_signal) =
   let marshaller, passed =
     match List.rev signal.sig_parameters with
     | { direction = Out; caller_allocates = true; param_type; _ } :: passed
-      when String.equal signal.return_type.name "gboolean" ->
+      when Gir_type_pred.is_boolean signal.return_type ->
         (* Position 0 is the object that emits the signal. *)
         ( Signal_marshaller.classify_filled_record ~ctx ~gir_type:param_type
             ~pos:(List.length signal.sig_parameters),

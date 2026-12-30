@@ -96,8 +96,7 @@ let signature { name; has_self; params; results; throws; optional } =
   let result =
     List.map results ~f:(fun v -> v.ocaml_type)
     |> Layer1_helpers.combine_return_and_out_types "unit"
-    |> (fun result -> if optional then Fmt.str "(%s) option" result else result)
-    |> Layer1_helpers.result_type ~throws
+    |> Layer1_helpers.result_type ~optional ~throws
   in
   Fmt.str "val %s : %s\n" name
     (String.concat ~sep:" -> "

@@ -204,14 +204,22 @@ val format_version_for_message : Version_guard.version -> string
 val make_method_params : Types.gir_method -> string list * string list
 (** The C parameter declarations and names of a method's stub. *)
 
-val emit_failwith_stub_core :
+val emit_version_fallback_stub :
+  ctx:Types.generation_context ->
+  class_name:string ->
+  version:Version_guard.version ->
   ml_name:string ->
-  params:string list ->
   param_names:string list ->
-  param_count_for_caml:int ->
-  failwith_msg:string ->
   string
-(** A stub that raises [Failure]. *)
+(** A stub that raises [Failure], for a library older than [version]. *)
+
+val emit_version_guard_open : Buffer.t -> namespace:string -> string -> unit
+(** Writes the [#if] line for a version string.
+
+    @raise Failure for a namespace or version that is not recognised. *)
+
+val store_results : string list -> string list
+(** The C statements that set [ret] to a result, or to a tuple of several. *)
 
 val emit_fallback_constructor_stub :
   ctx:Types.generation_context ->
@@ -254,16 +262,6 @@ val emit_fallback_property_setter_stub :
   Types.gir_property ->
   string
 (** Emit a fallback stub for a property setter when class version check fails *)
-
-val emit_fallback_record_method_stub :
-  ctx:Types.generation_context ->
-  c_type:string ->
-  class_name:string ->
-  ml_name:string ->
-  version:Version_guard.version ->
-  Types.gir_method ->
-  string
-(** Emit a fallback stub for a record method when class version check fails *)
 
 val emit_fallback_get_type_stub :
   ctx:Types.generation_context ->

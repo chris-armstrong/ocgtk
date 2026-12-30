@@ -83,6 +83,10 @@ val find_type_mapping_for_gir_type :
   Types.gir_type ->
   Types.type_mapping Containers.Option.t
 
+val is_value_record_type :
+  ctx:Types.generation_context -> Types.gir_type -> bool
+(** Whether the type is a value record of any namespace. *)
+
 val list_c_type_of_gir_type : Types.gir_type -> string option -> string
 
 val build_container_mapping :
