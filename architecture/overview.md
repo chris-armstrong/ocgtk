@@ -162,9 +162,10 @@ Key design points:
   requiring `module rec`.
 
 - **Parent inheritance**: the class inherits parent methods via
-  `inherit parent_class (Obj.magic obj)`. The `Obj.magic` cast is safe — GObject
-  objects are a single C pointer regardless of their type in the hierarchy, so the
-  representation is identical at every level.
+  `inherit Widget.widget (obj :> Raw.Widget.t)`. The coercion is checked by the
+  compiler and costs nothing at runtime, because the `type t` tags encode the parent
+  chain. Interfaces are not in that chain, so they are inherited through a
+  conversion: `inherit Actionable.actionable (Raw.Actionable.from_gobject obj)`.
 
 - **Parameter types use class types**: methods that accept another GObject use
   `widget_t`, not `#widget_t`. The `#` prefix cannot appear in `class type`
