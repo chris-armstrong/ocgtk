@@ -18,8 +18,8 @@ let pointer_record =
   make_gir_record ~record_name:"Pointers" ~c_type:"GtkPointers"
     ~fields:
       [
-        make_gir_record_field ~field_name:"name"
-          ~field_type:(make_gir_type ~name:"utf8" ~c_type:"const char*" ())
+        make_gir_record_field ~field_name:"data"
+          ~field_type:(make_gir_type ~name:"gpointer" ~c_type:"gpointer" ())
           ();
       ]
     ()

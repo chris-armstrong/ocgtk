@@ -6,6 +6,8 @@
 
     Layer 2 code can use {!Ocpango.Attr_font_features}, with the same [t]. *)
 
-type t = [ `pango_attr_font_features ] Gobject.record
+type t = { features : string }
+
+let make ~features = { features }
 
 (* Methods *)

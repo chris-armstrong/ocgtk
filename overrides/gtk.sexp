@@ -25,6 +25,19 @@
   ;; PrintBackend is an internal GTK type not in public headers
   (record PrintBackend (ignore))
 
+  (record PadActionEntry
+    (field label (non_null))
+    (field action_name (non_null))
+  )
+  (record RecentData
+    (field mime_type (non_null))
+    (field app_name (non_null))
+    (field app_exec (non_null))
+    (field is_private (default false))
+  )
+  ;; [data] is a pointer for the caller's own use.
+  (record RequestedSize (field data (ignore)))
+
   ;; Migrated from filtering.ml property_exclude_list
   (class IconPaintable
     (property is-symbolic (ignore))

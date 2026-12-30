@@ -23,6 +23,9 @@ type component_override = {
       (** [(default v)], on record fields only: what the field reads as when the
           installed library lacks it, and what [make] uses when the caller
           leaves it out. *)
+  non_null : bool;
+      (** [(non_null)], on record fields only: a pointer that C never sets to
+          [NULL]. *)
 }
 [@@deriving sexp, eq]
 (** Override for a sub-component of an entity (method, property, etc.).

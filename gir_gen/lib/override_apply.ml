@@ -168,13 +168,10 @@ let apply_interface_components (ov : interface_override) (intf : gir_interface)
   in
   { intf with methods; properties; signals }
 
-let field_set_default ~overrides (field : gir_record_field) =
-  {
-    field with
-    field_default =
-      find_component_override ~overrides ~name:field.field_name
-      |> Fun.flip Option.bind (fun (c : component_override) -> c.default);
-  }
+let field_set_values ~overrides (field : gir_record_field) =
+  find_component_override ~overrides ~name:field.field_name
+  |> Option.fold ~none:field ~some:(fun (c : component_override) ->
+      { field with field_default = c.default; field_non_null = c.non_null })
 
 let apply_record_components (ov : record_override) (rec_ : gir_record) :
     gir_record =
@@ -183,7 +180,7 @@ let apply_record_components (ov : record_override) (rec_ : gir_record) :
       ~get_name:(fun (f : gir_record_field) -> f.field_name)
       ~set_version:field_set_version ~set_os:field_set_os ~overrides:ov.fields
       rec_.fields
-    |> List.map (field_set_default ~overrides:ov.fields)
+    |> List.map (field_set_values ~overrides:ov.fields)
   in
   let constructors =
     apply_components_by_name

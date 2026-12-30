@@ -6,6 +6,8 @@
 
     Layer 2 code can use {!Ocpango.Attr_language}, with the same [t]. *)
 
-type t = [ `pango_attr_language ] Gobject.record
+type t = { value : Language.t option }
+
+let make ?value () = { value }
 
 (* Methods *)

@@ -164,6 +164,24 @@ CAMLexport void ml_check_array_length(value array, mlsize_t length,
     }
 }
 
+CAMLexport void ml_check_non_null(const void *ptr, const char *field) {
+    if (ptr == NULL) ml_raise_null_record(field);
+}
+
+CAMLexport value ml_array_of_strv(char **strv) {
+    if (strv == NULL) return Atom(0);
+    return caml_copy_string_array((const char **)strv);
+}
+
+CAMLexport char **ml_strv_of_array(value array) {
+    mlsize_t length = Wosize_val(array);
+    if (length == 0) return NULL;
+    char **strv = g_new0(char *, length + 1);
+    for (mlsize_t i = 0; i < length; i++)
+        strv[i] = g_strdup(String_val(Field(array, i)));
+    return strv;
+}
+
 CAMLexport void ml_raise_null_record(const char *record) {
     char msg[256];
     g_snprintf(msg, sizeof(msg), "%s: unexpected NULL", record);

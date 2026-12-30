@@ -150,6 +150,8 @@ type gir_record_field = {
       (** From the override file: what [make] uses when the caller leaves the
           field out, and what the field reads as when the installed library
           lacks it. *)
+  field_non_null : bool;
+      (** From the override file: a pointer that C never sets to [NULL]. *)
   field_doc : string option;
   field_version : string option;
   field_version_namespace : string option;
@@ -475,13 +477,18 @@ and transfer_strategy =
           behind it in OCaml: it is an immutable OCaml record, converted at each
           call. The string is the C get-type function name of a registered type.
       *)
+  | Ts_value_pointers
+      (** Record with no registered type that is an immutable OCaml record like
+          [Ts_value], but whose struct points to other memory. A struct filled
+          in for a C call has to be cleared after it. *)
   | Ts_plain_data
       (** Record with no registered type whose struct holds no pointers: copied
           byte for byte, freed with [g_free]. *)
   | Ts_plain_pointers
-      (** Record with no registered type whose struct holds pointers. A byte
-          copy would share what they point to, so one that C only lends cannot
-          be wrapped, and members that return one are not generated. *)
+      (** Record with no registered type whose struct holds pointers that
+          [Ts_value_pointers] does not cover, such as [gpointer]. A byte copy
+          would share what they point to, so one that C only lends cannot be
+          wrapped, and members that return one are not generated. *)
   | Ts_c_owned
       (** Opaque record with no registered type, so no way to copy or free it. C
           owns it for the life of the program and OCaml never frees it. *)

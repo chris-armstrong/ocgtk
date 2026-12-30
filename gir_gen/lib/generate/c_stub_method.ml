@@ -241,6 +241,35 @@ let handle_in_list_param ~ctx ~acc ~arg_name (p : gir_param) =
       (c_var, acc.cleanups @ [ cleanup_code ])
   | None -> (arg_name, acc.cleanups)
 
+(* [handle_struct_param] passes a value record that points to other memory. The
+   struct is filled in for the call and cleared after it. *)
+let handle_struct_param ~ocaml_idx ~acc ~arg_name ~c_type (p : gir_param) =
+  (match p.param_type.transfer_ownership with
+  | TransferNone -> ()
+  | TransferFull | TransferContainer | TransferFloating ->
+      Fmt.failwith "%s takes over a %s, which holds pointers" p.param_name
+        c_type);
+  let fill value =
+    Fmt.str "%s(%s, &c_%s)"
+      (Record_ownership.fill_from_ml c_type)
+      value arg_name
+  in
+  let argument =
+    if p.nullable || p.param_type.nullable then
+      Fmt.str "Is_some(%s) ? %s : NULL" arg_name
+        (fill (Fmt.str "Some_val(%s)" arg_name))
+    else fill arg_name
+  in
+  bprintf acc.C_stub_helpers.decls "    %s c_%s = {0};\n" c_type arg_name;
+  {
+    acc with
+    C_stub_helpers.ocaml_idx;
+    args = acc.args @ [ argument ];
+    cleanups =
+      acc.cleanups
+      @ [ Fmt.str "%s(&c_%s);" (Record_ownership.clear c_type) arg_name ];
+  }
+
 (* [handle_in_param ~ctx ~acc ~length_param_map ~base_type ~tm p] processes an in-direction parameter.
    Handles both array and scalar types. For arrays, generates conversion code. For scalars,
    uses type mapping or substitutes length variable from length_param_map. Returns updated
@@ -258,8 +287,8 @@ let handle_in_param ~ctx ~acc ~length_param_map ~base_type ~tm (p : gir_param) =
       cleanups = new_cleanups;
     }
   else
-    match p.param_type.array with
-    | Some array_info ->
+    match (p.param_type.array, tm) with
+    | Some array_info, _ ->
         let arg_expr, new_cleanups =
           handle_in_array_param ~ctx ~acc ~arg_name ~base_type ~tm p array_info
         in
@@ -269,7 +298,9 @@ let handle_in_param ~ctx ~acc ~length_param_map ~base_type ~tm (p : gir_param) =
           args = acc.args @ [ arg_expr ];
           cleanups = new_cleanups;
         }
-    | None ->
+    | None, Some mapping when Record_ownership.needs_clearing mapping ->
+        handle_struct_param ~ocaml_idx ~acc ~arg_name ~c_type:mapping.c_type p
+    | None, _ ->
         let arg_expr =
           handle_scalar_param ~arg_name ~ocaml_idx ~length_param_map ~p ~tm
         in
@@ -298,8 +329,9 @@ let generate_ref_sink_stmt ~transfer_ownership (mapping : Types.type_mapping) =
       | Types.TransferNone -> "\nif (result) g_variant_ref(result);"
       | Types.TransferFull | Types.TransferContainer | Types.TransferFloating ->
           "")
-  | Types.Ts_none | Types.Ts_value _ | Types.Ts_boxed _ | Types.Ts_plain_data
-  | Types.Ts_plain_pointers | Types.Ts_c_owned ->
+  | Types.Ts_none | Types.Ts_value _ | Types.Ts_value_pointers
+  | Types.Ts_boxed _ | Types.Ts_plain_data | Types.Ts_plain_pointers
+  | Types.Ts_c_owned ->
       ""
 
 (* [handle_void_return ~c_name ~args ~out_array_conv_code ~out_array_cleanup_list]

@@ -177,6 +177,12 @@
     (field name_lost (version "2.60"))
   )
 
+  (record DBusErrorEntry
+    (field dbus_error_name (non_null))
+  )
+  (record FileAttributeInfo
+    (field name (non_null))
+  )
   (record DriveIface
     (field get_start_stop_type (version "2.22"))
     (field can_start (version "2.22"))

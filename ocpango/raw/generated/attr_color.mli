@@ -6,6 +6,11 @@
 
     Layer 2 code can use {!Ocpango.Attr_color}, with the same [t]. *)
 
-type t = [ `pango_attr_color ] Gobject.record
+type t = {
+  color : Color.t;  (** the [PangoColor] which is the value of the attribute *)
+}
+
+val make : color:Color.t -> t
+(** A record with these fields. *)
 
 (* Methods *)

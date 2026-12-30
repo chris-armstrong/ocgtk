@@ -42,10 +42,12 @@ CAMLreturn(PangoGlyphString_adopt_to_ml(obj));
 CAMLexport CAMLprim value ml_pango_glyph_string_x_to_index(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
+    PangoAnalysis c_arg3 = {0};
 int out5;
 int out6;
 
-pango_glyph_string_x_to_index(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_val(arg3), Int_val(arg4), &out5, &out6);
+pango_glyph_string_x_to_index(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_from_ml(arg3, &c_arg3), Int_val(arg4), &out5, &out6);
+    PangoAnalysis_clear(&c_arg3);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_int(out5));
@@ -67,9 +69,11 @@ CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_native(value sel
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 CAMLxparam2(arg5, arg6);
+    PangoAnalysis c_arg3 = {0};
 int out7;
 
-pango_glyph_string_index_to_x_full(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_val(arg3), Option_val(arg4, PangoLogAttr_val, NULL), Int_val(arg5), Bool_val(arg6), &out7);
+pango_glyph_string_index_to_x_full(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_from_ml(arg3, &c_arg3), Option_val(arg4, PangoLogAttr_val, NULL), Int_val(arg5), Bool_val(arg6), &out7);
+    PangoAnalysis_clear(&c_arg3);
 CAMLreturn(Val_int(out7));}
 
 CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_bytecode(value * argv, int argn)
@@ -104,9 +108,11 @@ CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_native(value self, va
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 CAMLxparam1(arg5);
+    PangoAnalysis c_arg3 = {0};
 int out6;
 
-pango_glyph_string_index_to_x(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_val(arg3), Int_val(arg4), Bool_val(arg5), &out6);
+pango_glyph_string_index_to_x(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_from_ml(arg3, &c_arg3), Int_val(arg4), Bool_val(arg5), &out6);
+    PangoAnalysis_clear(&c_arg3);
 CAMLreturn(Val_int(out6));}
 
 CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_bytecode(value * argv, int argn)

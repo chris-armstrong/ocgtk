@@ -43,7 +43,7 @@ let with_guards ~ctx ~buf (record : gir_record) emit =
     record.os
 
 let is_value = function
-  | Ts_value _ -> true
+  | Ts_value _ | Ts_value_pointers -> true
   | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_none
   | Ts_gobject | Ts_gvariant ->
       false
@@ -60,26 +60,30 @@ let generate_forward_decls ~ctx ~records =
       let strategy = Record_ownership.strategy_of_record ~ctx record in
       with_guards ~ctx ~buf record (fun () ->
           if is_value strategy then
-            C_stub_value_record.emit_declarations ~buf ~c_type
+            C_stub_value_record.emit_declarations ~buf ~c_type strategy
           else
             bprintf buf
               "#define %s_val(val) ((%s*)ml_gir_record_ptr_val((val), %S))\n"
               c_type c_type c_type;
-          bprintf buf "value %s(const %s *ptr);\n"
-            (Record_ownership.adopt_to_ml c_type)
-            c_type;
+          let declare_to_ml name =
+            bprintf buf "value %s(const %s *ptr);\n" (name c_type) c_type
+          in
+          let is_adoptable =
+            match strategy with
+            | Ts_value_pointers -> false
+            | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
+            | Ts_c_owned | Ts_none | Ts_gobject | Ts_gvariant ->
+                true
+          in
+          if is_adoptable then declare_to_ml Record_ownership.adopt_to_ml;
           if Record_ownership.can_copy strategy then begin
-            bprintf buf "value %s(const %s *ptr);\n"
-              (Record_ownership.copy_to_ml c_type)
-              c_type;
+            declare_to_ml Record_ownership.copy_to_ml;
             bprintf buf "%s *%s(value val);\n" c_type
               (Record_ownership.copy_from_ml c_type)
           end;
           match strategy with
-          | Ts_c_owned ->
-              bprintf buf "value %s(const %s *ptr);\n"
-                (Record_ownership.static_to_ml c_type)
-                c_type
+          | Ts_c_owned -> declare_to_ml Record_ownership.static_to_ml
+          | Ts_value_pointers -> declare_to_ml Record_ownership.copy_to_ml
           | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
           | Ts_none | Ts_gobject | Ts_gvariant ->
               ());
@@ -127,7 +131,9 @@ let emit_pointer_converters ~buf ~strategy (record : gir_record) =
       emit_to_ml ~buf
         ~name:(Record_ownership.static_to_ml c_type)
         ~c_type "ml_gir_record_val_static(ptr)"
-  | Ts_value _ | Ts_plain_pointers | Ts_none | Ts_gobject | Ts_gvariant -> ()
+  | Ts_value _ | Ts_value_pointers | Ts_plain_pointers | Ts_none | Ts_gobject
+  | Ts_gvariant ->
+      ()
 
 let generate_record_converters ~ctx ~buf (record : gir_record) =
   let strategy = Record_ownership.strategy_of_record ~ctx record in

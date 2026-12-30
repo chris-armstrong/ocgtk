@@ -47,6 +47,14 @@ GFileAttributeInfoList* result = g_file_attribute_info_list_ref(GFileAttributeIn
 CAMLreturn(GFileAttributeInfoList_adopt_to_ml(result));
 }
 
+CAMLexport CAMLprim value ml_g_file_attribute_info_list_lookup(value self, value arg1)
+{
+CAMLparam2(self, arg1);
+
+const GFileAttributeInfo* result = g_file_attribute_info_list_lookup(GFileAttributeInfoList_val(self), String_val(arg1));
+CAMLreturn(GFileAttributeInfo_copy_to_ml(result));
+}
+
 CAMLexport CAMLprim value ml_g_file_attribute_info_list_dup(value self)
 {
 CAMLparam1(self);

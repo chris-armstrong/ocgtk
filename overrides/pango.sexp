@@ -119,9 +119,42 @@
     (member variations (version "1.42"))
   )
 
+  ;; The two engines are unused and reserved. [extra_attrs] is a list of
+  ;; [gpointer] in the GIR, so its elements have no type to convert to.
   (record Analysis
-    (field flags (version "1.16"))
-    (field script (version "1.18"))
+    (field shape_engine (ignore))
+    (field lang_engine (ignore))
+    (field extra_attrs (ignore))
+    (field flags (version "1.16") (default 0))
+    (field script (version "1.18") (default 0))
+  )
+
+  ;; [attr] is the attribute's base type rather than a value of its own. A copy
+  ;; of it would lose the fields after it, and copying that one in turn would
+  ;; read past its end.
+  (record AttrColor (field attr (ignore)))
+  (record AttrFloat (field attr (ignore)))
+  (record AttrFontDesc
+    (field attr (ignore))
+    (field desc (non_null))
+  )
+  (record AttrFontFeatures
+    (field attr (ignore))
+    (field features (non_null))
+  )
+  (record AttrInt (field attr (ignore)))
+  (record AttrLanguage (field attr (ignore)))
+  ;; The data belongs to the C code that made the shape.
+  (record AttrShape
+    (field attr (ignore))
+    (field data (ignore))
+    (field copy_func (ignore))
+    (field destroy_func (ignore))
+  )
+  (record AttrSize (field attr (ignore)))
+  (record AttrString
+    (field attr (ignore))
+    (field value (non_null))
   )
 
   (record GlyphVisAttr

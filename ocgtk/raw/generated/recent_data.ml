@@ -7,6 +7,26 @@
 
     Layer 2 code can use {!Ocgtk.Recent_data}, with the same [t]. *)
 
-type t = [ `gtk_recent_data ] Gobject.record
+type t = {
+  display_name : string option;
+  description : string option;
+  mime_type : string;
+  app_name : string;
+  app_exec : string;
+  groups : string array;
+  is_private : bool;
+}
+
+let make ?display_name ?description ~mime_type ~app_name ~app_exec
+    ?(groups = [||]) ?(is_private = false) () =
+  {
+    display_name;
+    description;
+    mime_type;
+    app_name;
+    app_exec;
+    groups;
+    is_private;
+  }
 
 (* Methods *)

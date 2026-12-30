@@ -8,6 +8,14 @@
 
     Layer 2 code can use {!Ocgtk.Requested_size}, with the same [t]. *)
 
-type t = [ `gtk_requested_size ] Gobject.record
+type t = {
+  minimum_size : int;
+      (** The minimum size needed for allocation in a given orientation *)
+  natural_size : int;
+      (** The natural size for allocation in a given orientation *)
+}
+
+val make : minimum_size:int -> natural_size:int -> t
+(** A record with these fields. *)
 
 (* Methods *)

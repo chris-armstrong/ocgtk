@@ -269,3 +269,30 @@
   ocgdk
   alcotest
   gtk_test_helpers))
+
+(library
+ (name pointer_record_stubs)
+ (wrapped false)
+ (modules pointer_record_stubs)
+ (foreign_stubs
+  (language c)
+  (names test_pointer_records_stubs)
+  (flags
+   (:include %{project_root}/ocgtk/raw/cflag-gtk.sexp)))
+ (libraries ocgtk ocpango))
+
+(test
+ (name test_pointer_records)
+ (package ocgtk)
+ (modules test_pointer_records)
+ (flags
+  (:standard -open Ocglib))
+ (libraries
+  unix
+  ocglib
+  ocgtk
+  ocgio
+  ocpango
+  alcotest
+  gtk_test_helpers
+  pointer_record_stubs))
