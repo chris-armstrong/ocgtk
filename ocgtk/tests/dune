@@ -4,7 +4,7 @@
  (name gtk_test_helpers)
  (wrapped false)
  (modules gtk_test_helpers)
- (libraries ocgtk alcotest))
+ (libraries ocgtk ocpango alcotest))
 
 (test
  (name test_string_list)

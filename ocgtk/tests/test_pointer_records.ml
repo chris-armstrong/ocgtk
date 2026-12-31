@@ -18,10 +18,7 @@ module File_info_list = Ocgio.Raw.File_attribute_info_list
 open Pointer_record_stubs
 
 let require_gtk = Gtk_test_helpers.require_gtk
-
-let present label = function
-  | Some value -> value
-  | None -> failf "%s: expected Some, got None" label
+let present = Gtk_test_helpers.present
 
 let ok label = function
   | Ok value -> value

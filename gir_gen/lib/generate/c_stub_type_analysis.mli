@@ -20,10 +20,6 @@ module Type_analysis : sig
     value:StdLabels.String.t -> StdLabels.String.t list -> bool
 
   val ends_with : suffix:StdLabels.String.t -> string -> bool
-
-  val fold_mapi :
-    f:(int -> 'a -> 'b -> 'a * 'c) -> init:'a -> 'b list -> 'a * 'c list
-
   val string_base_types : string list
   val int32_types : string list
   val uint32_types : string list

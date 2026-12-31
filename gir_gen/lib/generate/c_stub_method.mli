@@ -1,69 +1,8 @@
 module Out_conv = C_stub_method_out
 
 val ( let* ) : 'a option -> ('a -> 'b option) -> 'b option
-val option_get_exn : message:string -> 'a option -> 'a
 
 module Log : Logs.LOG
-
-val var_name_for_direction : Types.gir_direction -> int -> string
-
-val declare_fixed_array :
-  base_type:string ->
-  var_name:string ->
-  fixed_size:int ->
-  acc:C_stub_helpers.param_acc ->
-  C_stub_helpers.param_acc
-
-val declare_array_out_param :
-  base_type:string ->
-  var_name:string ->
-  acc:C_stub_helpers.param_acc ->
-  C_stub_helpers.param_acc
-
-val handle_out_param :
-  param_index:int ->
-  base_type:string ->
-  acc:C_stub_helpers.param_acc ->
-  tm:Types.type_mapping option ->
-  Types.gir_param ->
-  C_stub_helpers.param_acc
-
-val handle_inout_param :
-  ctx:Types.generation_context ->
-  param_index:int ->
-  base_type:string ->
-  acc:C_stub_helpers.param_acc ->
-  tm:Types.type_mapping option ->
-  Types.gir_param ->
-  C_stub_helpers.param_acc
-
-val handle_in_array_param :
-  ctx:Types.generation_context ->
-  acc:C_stub_helpers.param_acc ->
-  arg_name:string ->
-  base_type:string ->
-  tm:Types.type_mapping option ->
-  Types.gir_param ->
-  Types.gir_array ->
-  string * string list
-
-val handle_scalar_param :
-  arg_name:string -> p:Types.gir_param -> tm:Types.type_mapping option -> string
-
-val handle_in_list_param :
-  ctx:Types.generation_context ->
-  acc:C_stub_helpers.param_acc ->
-  arg_name:string ->
-  Types.gir_param ->
-  string * string list
-
-val handle_in_param :
-  ctx:Types.generation_context ->
-  acc:C_stub_helpers.param_acc ->
-  base_type:string ->
-  tm:Types.type_mapping option ->
-  Types.gir_param ->
-  C_stub_helpers.param_acc
 
 val generate_ref_sink_stmt :
   transfer_ownership:Types.transfer_ownership -> Types.type_mapping -> string
@@ -130,11 +69,6 @@ val build_return_conversion :
   out_conversions:string list ->
   out_array_cleanup_list:string list ->
   string * string * string list
-
-val build_method_params :
-  ctx:Types.generation_context ->
-  meth:Types.gir_method ->
-  string * string list * string list
 
 val build_method_call :
   meth:Types.gir_method -> c_name:string -> c_args:string list -> string

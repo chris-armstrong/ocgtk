@@ -25,120 +25,6 @@ let generate_constructor_return_stmt ~throws ~val_macro ~var_name =
       val_macro var_name
   else Fmt.str "CAMLreturn(%s(%s));" val_macro var_name
 
-type argument = {
-  expression : string;  (** What the stub passes to C *)
-  declaration : string option;  (** C code that has to run before the call *)
-  cleanup : string option;  (** C code that has to run after the call *)
-}
-
-let plain_argument expression =
-  { expression; declaration = None; cleanup = None }
-
-let list_argument ~ctx ~arg_name (param_type : gir_type) =
-  match
-    ( C_stub_list_conv.list_kind_of_type param_type,
-      C_stub_list_conv.generate_param_list_conversion ~ctx ~ocaml_var:arg_name
-        ~gir_type:param_type )
-  with
-  | Some list_kind, Some (c_var, conversion) ->
-      {
-        expression = c_var;
-        declaration = Some conversion;
-        cleanup =
-          Some
-            (C_stub_list_conv.cleanup_for_in_param ~list_kind
-               ~element_unref_fn:"g_object_unref"
-               ~transfer:param_type.transfer_ownership c_var);
-      }
-  | None, _ | _, None -> plain_argument arg_name
-
-let array_argument ~ctx ~arg_name ~nullable (param_type : gir_type)
-    (array_info : gir_array) =
-  let element_type = array_info.element_type in
-  match Type_mappings.find_type_mapping_for_gir_type ~ctx element_type with
-  | None ->
-      Fmt.failwith "Array element type '%s' not supported in constructor"
-        element_type.name
-  | Some element_mapping ->
-      let element_c_type =
-        Option.value element_type.c_type ~default:element_mapping.c_type
-      in
-      let conversion, c_var, _length_var, cleanup =
-        C_stub_helpers.generate_array_ml_to_c ~ctx ~var:arg_name ~array_info
-          ~element_mapping ~element_c_type
-          ~transfer_ownership:param_type.transfer_ownership ~nullable
-      in
-      {
-        expression = c_var;
-        declaration = Some conversion;
-        cleanup = (if String.is_empty cleanup then None else Some cleanup);
-      }
-
-let single_argument ~ctx ~arg_name ~nullable (param_type : gir_type) =
-  Type_mappings.find_type_mapping_for_gir_type ~ctx param_type
-  |> Option.map (fun mapping ->
-      C_stub_helpers.nullable_ml_to_c_expr ~var:arg_name
-        ~gir_type:{ param_type with nullable }
-        ~mapping ())
-  |> Option.value ~default:arg_name
-  |> plain_argument
-
-(* Converts a parameter that OCaml passes to the stub as [arg_name]. *)
-let ocaml_argument ~ctx ~arg_name ({ param_type; _ } as p : gir_param) =
-  let nullable = p.nullable || param_type.nullable in
-  if Gir_type_pred.is_list param_type then
-    list_argument ~ctx ~arg_name param_type
-  else
-    match param_type.array with
-    | Some array_info ->
-        array_argument ~ctx ~arg_name ~nullable param_type array_info
-    | None -> single_argument ~ctx ~arg_name ~nullable param_type
-
-(* One argument for each C parameter. OCaml doesn't pass the lengths, so they
-   don't count towards the number in the stub's argument names. *)
-let constructor_arguments ~ctx ~lengths parameters =
-  List.mapi parameters ~f:(fun param_index p ->
-      (C_stub_lengths.expression lengths ~param_index, p))
-  |> List.fold_left_map ~init:1 ~f:(fun arg_number (length, p) ->
-      match length with
-      | Some length -> (arg_number, plain_argument length)
-      | None ->
-          let arg_name = Fmt.str "arg%d" arg_number in
-          (arg_number + 1, ocaml_argument ~ctx ~arg_name p))
-  |> snd
-
-(* [generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters] builds the
-   C call arguments. Returns tuple of (argument_expressions, cleanup_code_list,
-   declarations_buffer). *)
-let generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters =
-  let lengths = C_stub_lengths.of_parameters ctor_parameters in
-  let arguments = constructor_arguments ~ctx ~lengths ctor_parameters in
-  let declarations =
-    C_stub_lengths.checks ~c_identifier lengths
-    @ List.filter_map arguments ~f:(fun argument -> argument.declaration)
-  in
-  let decls = Buffer.create 1024 in
-  List.iter declarations ~f:(fun code ->
-      Buffer.add_string decls (Fmt.str "    %s\n" code));
-  ( List.map arguments ~f:(fun argument -> argument.expression),
-    List.filter_map arguments ~f:(fun argument -> argument.cleanup),
-    decls )
-
-(* [build_constructor_params parameters] builds C parameter declarations and names.
-   Returns tuple of (param_count, params_list, param_names_list).
-   Handles the zero-parameter case with a unit parameter. *)
-let build_constructor_params parameters =
-  match List.length parameters with
-  | 0 -> (1, [ "value unit" ], [ "unit" ])
-  | n ->
-      let params =
-        List.mapi ~f:(fun i _ -> Fmt.str "value arg%d" (i + 1)) parameters
-      in
-      let param_names =
-        List.mapi ~f:(fun i _ -> Fmt.str "arg%d" (i + 1)) parameters
-      in
-      (n, params, param_names)
-
 (* [build_constructor_call c_args throws] constructs the C function call argument string.
    Combines converted C arguments with optional error parameter for throwing constructors.
    Returns the complete argument list as a comma-separated string. *)
@@ -159,7 +45,6 @@ let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
   let return_stmt =
     generate_constructor_return_stmt ~throws ~val_macro ~var_name
   in
-  let array_decls_str = Buffer.contents array_decls in
   let cleanup_section =
     if List.length cleanup_code > 0 then
       Fmt.str "\n    %s" (String.concat ~sep:"\n    " cleanup_code)
@@ -168,9 +53,8 @@ let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
 
   if param_count > 5 then
     let body_code =
-      Fmt.str "%s%s\n%s *%s = %s(%s);%s\n%s\n%s" array_decls_str error_decl
-        c_type var_name c_name c_call_args ref_sink_stmt cleanup_section
-        return_stmt
+      Fmt.str "%s%s\n%s *%s = %s(%s);%s\n%s\n%s" array_decls error_decl c_type
+        var_name c_name c_call_args ref_sink_stmt cleanup_section return_stmt
     in
     C_stub_helpers.generate_multi_param_function
       ~ml_name:(Utils.ml_constructor_name ~class_name ~constructor:ctor)
@@ -190,8 +74,8 @@ let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
       (String.concat ~sep:", " params)
       param_count
       (String.concat ~sep:", " param_names)
-      array_decls_str error_decl c_type var_name c_name c_call_args
-      ref_sink_stmt cleanup_section return_stmt
+      array_decls error_decl c_type var_name c_name c_call_args ref_sink_stmt
+      cleanup_section return_stmt
 
 (* [generate_c_constructor ~ctx ~c_type ~class_name ctor] generates a C wrapper function
    for a GIR constructor. Handles parameter conversion from OCaml to C types, C constructor
@@ -228,26 +112,23 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
     | _ -> ""
   in
 
-  (* Build C parameter declarations and names *)
-  let param_count, params, param_names =
-    build_constructor_params
-      (Length_parameter.filtered_constructor_parameters ctor)
+  let params, param_names =
+    Length_parameter.filtered_constructor_parameters ctor
+    |> List.length |> C_stub_helpers.make_constructor_params
   in
-
-  (* Build C call arguments - handle nullable parameters and arrays *)
-  let c_args, cleanup_code, array_decls =
-    generate_constructor_c_call_args ~ctx ~c_identifier:ctor.c_identifier
-      ~ctor_parameters:ctor.ctor_parameters
+  let parameters =
+    C_stub_parameters.convert ~ctx ~c_identifier:ctor.c_identifier
+      ctor.ctor_parameters
   in
 
   (* Build constructor call string with error parameter if needed *)
-  let c_call_args = build_constructor_call c_args ctor.throws in
+  let c_call_args = build_constructor_call parameters.arguments ctor.throws in
 
   (* Build the complete constructor function with return handling *)
   let real_stub =
-    build_constructor_return ~c_type ~class_name ctor param_count params
-      param_names c_call_args ref_sink_stmt val_macro var_name ~array_decls
-      ~cleanup_code
+    build_constructor_return ~c_type ~class_name ctor (List.length params)
+      params param_names c_call_args ref_sink_stmt val_macro var_name
+      ~array_decls:parameters.declarations ~cleanup_code:parameters.cleanups
   in
 
   (* Note: Version guards should only be emitted at the class level in gir_gen.ml

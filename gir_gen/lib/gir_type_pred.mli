@@ -47,6 +47,10 @@ val is_hash_table : Types.gir_type -> bool
 val is_boolean : Types.gir_type -> bool
 (** [is_boolean gt] is [true] if [gt] is a [gboolean]. *)
 
+val is_string : Types.gir_type -> bool
+(** [is_string gt] is [true] if [gt] is a [utf8] or [filename] string, whatever
+    its C type. *)
+
 val is_pointer : Types.gir_type -> bool
 (** [is_pointer gt] is [true] if the C type of [gt] is a pointer. A type with no
     C type, such as a property's, is not one. *)
@@ -60,3 +64,9 @@ val is_hash_table_array : Types.gir_array -> bool
     [Some "GLib.HashTable"]. Use this for array-container checks (e.g. in
     array-support filtering); use [is_hash_table] for [gir_type]-level checks.
 *)
+
+val is_nullable_param : Types.gir_param -> bool
+(** [is_nullable_param p] is [true] if [p] or its type is marked as nullable. *)
+
+val type_of_param : Types.gir_param -> Types.gir_type
+(** [type_of_param p] is the type of [p], nullable if [is_nullable_param p]. *)

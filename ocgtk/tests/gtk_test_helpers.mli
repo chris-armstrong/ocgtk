@@ -14,3 +14,10 @@ val require_gtk_version : int -> int -> int -> (unit -> unit) -> unit -> unit
 (** [require_gtk_version major minor micro f ()] runs [f ()] only when the
     runtime GTK is at least [(major, minor, micro)]; otherwise skips the test.
 *)
+
+val present : string -> 'a option -> 'a
+(** [present label value] is what [value] holds. Fails the test if it is [None].
+*)
+
+val layout_of : string -> Ocpango.Raw.Layout.t
+(** A new layout with the given markup. *)
