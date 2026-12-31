@@ -18,8 +18,7 @@ let build_base_type ~is_nullable class_type =
 (* Helper: Build parameter type for hierarchy class parameter *)
 let build_param_type_with_hierarchy ~ctx ~same_cluster_classes:_
     ~current_layer2_module p =
-  let is_nullable = p.nullable || p.param_type.nullable in
-  let gir_type = { p.param_type with nullable = is_nullable } in
+  let gir_type = Gir_type_pred.type_of_param p in
   let type_opt =
     Class_gen_type_resolution.resolve_ocaml_type ~ctx ~current_layer2_module
       ~gir_type
@@ -50,13 +49,11 @@ let build_param_type ~ctx ~same_cluster_classes ~current_layer2_module
       let class_type =
         build_class_type ~ctx ~current_layer2_module ~same_cluster_classes p idx
       in
-      let is_nullable = p.nullable || p.param_type.nullable in
+      let is_nullable = Gir_type_pred.is_nullable_param p in
       let base_type = build_base_type ~is_nullable class_type in
       (types @ [ base_type ], idx)
   | _ ->
-      let gir_type =
-        { p.param_type with nullable = p.nullable || p.param_type.nullable }
-      in
+      let gir_type = Gir_type_pred.type_of_param p in
       let type_mapping =
         Class_gen_type_resolution.resolve_ocaml_type ~ctx ~current_layer2_module
           ~gir_type
@@ -189,7 +186,7 @@ let generate_method_wrappers ~ctx ~module_name ~class_name ~c_type
 
     List.iter param_info ~f:(fun (name, p) ->
         Class_gen_type_resolution.class_object_value ~ctx ~current_layer2_module
-          ~nullable:(p.nullable || p.param_type.nullable)
+          ~nullable:(Gir_type_pred.is_nullable_param p)
           p.param_type
         |> Option.iter (fun value ->
             bprintf buf "      let %s = %s in\n" name

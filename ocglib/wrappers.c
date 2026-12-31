@@ -94,51 +94,36 @@ CAMLexport value ml_gir_record_val_ptr(const void *src) {
     return ml_gir_record_val_ptr_with_type(0, src);
 }
 
+/* The box of a record. Raises Failure for anything else. A constructor that
+ * fails gives NULL, which is None to OCaml, but its type in OCaml is not an
+ * option. */
+static const gir_record_box *gir_record_box_val(value v, const char *function,
+                                                const char *type_name) {
+    if (Is_block(v) && Tag_val(v) == Custom_tag &&
+        Custom_ops_val(v) == &ocgtk_gir_record_ops)
+        return (const gir_record_box *)Data_custom_val(v);
+
+    const char *actual = "non-custom block";
+    if (Is_long(v)) actual = "None (C returned NULL)";
+    else if (Tag_val(v) == Custom_tag) actual = Custom_ops_val(v)->identifier;
+
+    char msg[256];
+    snprintf(msg, sizeof(msg),
+        "%s: expected gir_record custom block for %s, got %s",
+        function, type_name, actual);
+    caml_failwith(msg);
+}
+
 CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name) {
-    CAMLparam1(v);
-
-    /* A constructor that fails gives NULL, which is None to OCaml, but its type
-     * in OCaml is not an option. */
-    if (Is_long(v) || Tag_val(v) != Custom_tag ||
-        Custom_ops_val(v) != &ocgtk_gir_record_ops) {
-        char msg[256];
-        const char *actual =
-            Is_long(v) ? "None (C returned NULL)"
-            : (Tag_val(v) == Custom_tag)
-            ? Custom_ops_val(v)->identifier
-            : "non-custom block";
-        snprintf(msg, sizeof(msg),
-            "ml_gir_record_ptr_val: expected gir_record custom block for %s, got %s",
-            type_name, actual);
-        caml_failwith(msg);
-    }
-
-    const gir_record_box *box = (const gir_record_box*)Data_custom_val(v);
+    const gir_record_box *box =
+        gir_record_box_val(v, "ml_gir_record_ptr_val", type_name);
     if (box->ptr == NULL)
         caml_failwith("ml_gir_record_ptr_val: NULL record pointer");
-
-    CAMLreturnT(const void*, box->ptr);
+    return box->ptr;
 }
 
 CAMLexport GType ml_gir_record_gtype_val(value v) {
-    CAMLparam1(v);
-
-    if (Is_long(v) || Tag_val(v) != Custom_tag ||
-        Custom_ops_val(v) != &ocgtk_gir_record_ops) {
-        char msg[256];
-        const char *actual =
-            Is_long(v) ? "None (C returned NULL)"
-            : (Tag_val(v) == Custom_tag)
-                ? Custom_ops_val(v)->identifier
-                : "non-custom block";
-        snprintf(msg, sizeof(msg),
-            "ml_gir_record_gtype_val: expected gir_record custom block, got %s",
-            actual);
-        caml_failwith(msg);
-    }
-
-    const gir_record_box *box = (const gir_record_box*)Data_custom_val(v);
-    CAMLreturnT(GType, box->type);
+    return gir_record_box_val(v, "ml_gir_record_gtype_val", "any record")->type;
 }
 
 /* ==================================================================== */

@@ -115,12 +115,7 @@ let classify_param ~ctx (param : gir_param) :
   match param.direction with
   | Out | InOut -> Fmt.error "non-In direction parameter '%s'" param.param_name
   | In -> (
-      let gir_type =
-        {
-          param.param_type with
-          nullable = param.nullable || param.param_type.nullable;
-        }
-      in
+      let gir_type = Gir_type_pred.type_of_param param in
       match Signal_marshaller.classify ~ctx ~gir_type with
       | Signal_marshaller.Unsupported reason ->
           Fmt.error "unsupported parameter type for '%s': %s" param.param_name

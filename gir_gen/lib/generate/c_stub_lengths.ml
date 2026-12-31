@@ -4,6 +4,7 @@ open Containers
 open StdLabels
 open Types
 
+type source = Argument of string | Length of string
 type length = Parameter of int | Fixed of int
 
 type sized_array = {
@@ -36,7 +37,7 @@ let sized_array { stub_name; param = p; _ } =
             length;
             arg_name = stub_name;
             param_name = p.param_name;
-            nullable = p.nullable || p.param_type.nullable;
+            nullable = Gir_type_pred.is_nullable_param p;
           })
 
 (* The parameters that OCaml passes, with their names in the stub *)
@@ -71,26 +72,30 @@ let string_length_expr length_unit ~value =
   | Bytes -> bytes
   | Characters -> Fmt.str "g_utf8_strlen(String_val(%s), %s)" value bytes
 
-let string_length { arguments; string_lengths; _ } ~param_index =
+let argument_at { arguments; _ } index =
+  List.find_opt arguments ~f:(fun { param_index; _ } -> param_index = index)
+
+let string_length lengths ~param_index =
   let ( let* ) = Option.bind in
   let* { string_index; length_unit } =
-    List.nth_opt string_lengths param_index |> Option.flatten
+    List.nth_opt lengths.string_lengths param_index |> Option.flatten
   in
-  let* { stub_name = arg_name; param; _ } =
-    List.find_opt arguments ~f:(fun argument ->
-        argument.param_index = string_index)
-  in
-  if param.nullable || param.param_type.nullable then
+  let* { stub_name = arg_name; param; _ } = argument_at lengths string_index in
+  if Gir_type_pred.is_nullable_param param then
     let value = Fmt.str "Some_val(%s)" arg_name in
     Some
       (Fmt.str "(Is_some(%s) ? %s : 0)" arg_name
          (string_length_expr length_unit ~value))
   else Some (string_length_expr length_unit ~value:arg_name)
 
-let expression lengths ~param_index =
-  match array_length lengths ~param_index with
-  | Some _ as length -> length
-  | None -> string_length lengths ~param_index
+let source lengths ~param_index =
+  match argument_at lengths param_index with
+  | Some { stub_name; _ } -> Some (Argument stub_name)
+  | None ->
+      Option.or_lazy
+        ~else_:(fun () -> string_length lengths ~param_index)
+        (array_length lengths ~param_index)
+      |> Option.map (fun expression -> Length expression)
 
 let check ~c_identifier ~value ~expected array =
   Fmt.str "ml_check_array_length(%s, %s, \"%s.%s\");" value expected

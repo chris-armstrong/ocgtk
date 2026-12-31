@@ -97,8 +97,7 @@ let is_single_pointer (gir_type : gir_type) =
     gir_type.c_type
 
 let is_string (gir_type : gir_type) =
-  List.mem gir_type.name ~set:[ "utf8"; "filename" ]
-  && is_single_pointer gir_type
+  Gir_type_pred.is_string gir_type && is_single_pointer gir_type
 
 (* A pointer to a value record is not one of these, because there is no C
    struct to lend. *)

@@ -20,10 +20,7 @@ let nativeint =
   testable (fun ppf address -> Format.fprintf ppf "%nx" address) Nativeint.equal
 
 let addresses = list nativeint
-
-let present label = function
-  | Some value -> value
-  | None -> failf "%s: expected Some, got None" label
+let present = Gtk_test_helpers.present
 
 (* ========== The converters ========== *)
 
@@ -179,12 +176,7 @@ let test_accessibles () =
 
 (* ========== Lists of records ========== *)
 
-let layout_of markup =
-  let layout =
-    Raw.Widget.create_pango_layout (label "" :> Raw.Widget.t) (Some "")
-  in
-  Layout.set_markup layout markup;
-  layout
+let layout_of = Gtk_test_helpers.layout_of
 
 let attributes_of markup =
   present "attributes" (Layout.get_attributes (layout_of markup))

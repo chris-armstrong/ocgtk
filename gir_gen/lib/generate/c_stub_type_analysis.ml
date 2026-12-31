@@ -30,16 +30,6 @@ module Type_analysis = struct
   (* Predicates moved to Filtering. *)
 
   (* Fold with map and index - combines fold_left_map with index tracking *)
-  let fold_mapi ~f ~init list =
-    let rec aux idx acc = function
-      | [] -> (acc, [])
-      | x :: xs ->
-          let acc', y = f idx acc x in
-          let final_acc, ys = aux (idx + 1) acc' xs in
-          (final_acc, y :: ys)
-    in
-    aux 0 init list
-
   let string_base_types = [ "gchar"; "char"; "utf8"; "gchararray" ]
 
   let int32_types =

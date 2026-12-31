@@ -32,10 +32,6 @@ val is_copy_or_free : Types.gir_method -> bool
 (** Check if a method is a copy or free method that should be skipped in
     bindings *)
 
-val fold_mapi :
-  f:(int -> 'a -> 'b -> 'a * 'c) -> init:'a -> 'b list -> 'a * 'c list
-(** Fold with map and index - combines fold_left_map with index tracking *)
-
 val list_contains : value:string -> string list -> bool
 (** Check if list contains a value (case-insensitive comparison for type names)
 *)
@@ -139,15 +135,6 @@ val generate_methods :
 val default_type_mapping : Types.type_mapping
 (** Default type mapping for when no mapping is found *)
 
-type param_acc = {
-  ocaml_idx : int;
-  decls : Buffer.t;
-  args : string list;
-  cleanups : string list;
-}
-(** Accumulator for parameter processing - kept at top level for record field
-    access *)
-
 val nullable_c_to_ml_expr :
   ctx:Types.generation_context ->
   var:string ->
@@ -200,6 +187,10 @@ val namespace_display_name : string -> string
 
 val format_version_for_message : Version_guard.version -> string
 (** Format version string for failwith messages *)
+
+val make_constructor_params : int -> string list * string list
+(** The C parameter declarations and names of a constructor's stub with this
+    many OCaml arguments. *)
 
 val make_method_params : Types.gir_method -> string list * string list
 (** The C parameter declarations and names of a method's stub. *)

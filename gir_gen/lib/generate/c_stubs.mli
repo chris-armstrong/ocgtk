@@ -11,10 +11,6 @@ val analyze_property_type :
 val is_copy_method : Types.gir_method -> bool
 val is_free_method : Types.gir_method -> bool
 val is_copy_or_free : Types.gir_method -> bool
-
-val fold_mapi :
-  f:(int -> 'a -> 'b -> 'a * 'c) -> init:'a -> 'b list -> 'a * 'c list
-
 val list_contains : value:string -> string list -> bool
 val is_string_type : string option -> bool
 
@@ -89,13 +85,6 @@ val generate_methods :
   unit
 
 val default_type_mapping : Types.type_mapping
-
-type param_acc = C_stub_helpers.param_acc = {
-  ocaml_idx : int;
-  decls : Buffer.t;
-  args : string list;
-  cleanups : string list;
-}
 
 val nullable_c_to_ml_expr :
   ctx:Types.generation_context ->
