@@ -101,12 +101,10 @@ let test_line_and_its_layout =
 
 (* Only markup gives OCaml an attribute. *)
 let bold () =
-  let layout =
-    (new Label.label (Raw.Label.new_ None))#create_pango_layout (Some "")
-  in
-  layout#set_markup "<b>bold</b> text";
+  let layout = Gtk_test_helpers.layout_of "<b>bold</b> text" in
   match
-    Attr_list.get_attributes (present "list" (layout#get_attributes ()))
+    Attr_list.get_attributes
+      (present "list" (Ocpango.Raw.Layout.get_attributes layout))
   with
   | [ attribute ] -> attribute
   | attributes -> failf "expected one, got %d" (List.length attributes)
