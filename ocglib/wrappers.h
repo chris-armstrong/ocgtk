@@ -209,6 +209,29 @@ value copy_string_v(const gchar * const *v);
 /* List Conversions */
 /* ==================================================================== */
 
+/* Order: the head of the C list is the head of the OCaml list, for GList and
+ * GSList, in both directions, whatever the elements are.
+ *
+ * Both kinds of list are cheap to extend at the head only, and adding each
+ * element there while walking from the head gives the list reversed. Each
+ * converter avoids that in its own way:
+ *
+ *   GList  -> OCaml  walks from the tail (->prev), adding cells at the head.
+ *   GSList -> OCaml  has no ->prev, so it walks from the head and links each
+ *                    new cell after the last one.
+ *   OCaml  -> either adds nodes at the head, then calls g_(s)list_reverse once.
+ *                    g_(s)list_append would walk the whole list each time.
+ *
+ * So a loop that only prepends, or a reverse call, is right or wrong depending
+ * on the direction of the walk. Don't change one without the other.
+ *
+ * A result that looks backwards can be the order C uses:
+ * gtk_size_group_get_widgets gives the widget added last first. The converters
+ * must not hide that, as the order is part of what each C function documents.
+ *
+ * ocgtk/tests/test_list_order.ml checks every converter against C code that
+ * follows ->next. */
+
 /* GList conversions - function-based (existing) */
 CAMLprim value Val_GList(GList *list, value (*func)(gpointer));
 CAMLprim value Val_GList_free(GList *list, value (*func)(gpointer));
@@ -224,7 +247,9 @@ CAMLprim GSList *GSList_val(value list, gpointer (*func)(value));
 /* ==================================================================== */
 
 /**
- * GList: C -> OCaml
+ * GList: C -> OCaml, in the same order
+ *
+ * Walks from the tail, because each cell is added at the head of the result.
  *
  * REQUIRED: Function must declare CAMLlocal3(result, item, cell) before use
  *
@@ -253,10 +278,13 @@ CAMLprim GSList *GSList_val(value list, gpointer (*func)(value));
     } while(0)
 
 /**
- * GSList: C -> OCaml
+ * GSList: C -> OCaml, in the same order
  *
  * REQUIRED: Function must declare CAMLlocal3(result, item, cell) before use
- * GSList is singly-linked, so cells are appended: cell_var is the last one.
+ *
+ * A GSList can't be walked from its tail, so this walks from the head and links
+ * each new cell after cell_var, the last one so far. Adding cells at the head,
+ * as Val_GList_with does, would reverse the list.
  */
 #define Val_GSList_with(list, result_var, item_var, cell_var, elem_conv_expr) \
     do { \
@@ -275,7 +303,8 @@ CAMLprim GSList *GSList_val(value list, gpointer (*func)(value));
     } while(0)
 
 /**
- * OCaml list -> GList
+ * OCaml list -> GList, in the same order: g_list_reverse undoes the reversal
+ * that comes from prepending.
  * Returns GList* (caller must free if transfer-ownership="none")
  */
 #define GList_val_with(ml_list, result_var, elem_conv_expr) \
@@ -291,7 +320,7 @@ CAMLprim GSList *GSList_val(value list, gpointer (*func)(value));
     } while(0)
 
 /**
- * OCaml list -> GSList
+ * OCaml list -> GSList, in the same order, as for GList_val_with
  */
 #define GSList_val_with(ml_list, result_var, elem_conv_expr) \
     do { \

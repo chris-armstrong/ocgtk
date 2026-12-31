@@ -302,3 +302,31 @@
   alcotest
   gtk_test_helpers
   pointer_record_stubs))
+
+(library
+ (name list_order_stubs)
+ (wrapped false)
+ (modules list_order_stubs)
+ (foreign_stubs
+  (language c)
+  (names test_list_order_stubs)
+  (include_dirs %{project_root}/ocglib)
+  (flags
+   (:include %{project_root}/ocgtk/raw/cflag-gtk.sexp)
+   -Wno-deprecated-declarations))
+ (libraries ocglib ocgtk ocgio ocpango))
+
+(test
+ (name test_list_order)
+ (package ocgtk)
+ (modules test_list_order)
+ (libraries
+  ocglib
+  ocgtk
+  ocgio
+  ocgdk
+  ocpango
+  fmt
+  alcotest
+  gtk_test_helpers
+  list_order_stubs))

@@ -133,7 +133,8 @@ then reads back the result array using the companion length.
 
 ## GList and GSList
 
-GLib's singly-linked list types (`GList*`, `GSList*`) are represented in GIR as:
+GLib's list types, `GList*` (doubly linked) and `GSList*` (singly linked), are
+represented in GIR as:
 
 ```xml
 <type name="GLib.List">
@@ -141,21 +142,35 @@ GLib's singly-linked list types (`GList*`, `GSList*`) are represented in GIR as:
 </type>
 ```
 
-The generator calls `c_stub_list_conv.ml` which produces conversion code that
-walks the list and builds an OCaml list:
+`c_stub_list_conv.ml` generates a call to a macro from `ocglib/wrappers.h`, with
+an expression that converts one element:
 
 ```c
-GList *list = gtk_widget_list_mnemonic_labels(self);
-int n = g_list_length(list);
-CAMLlocal1(ml_result);
-ml_result = caml_alloc(n, 0);
-GList *cur = list;
-for (int i = 0; i < n; i++) {
-    Store_field(ml_result, i, Val_GtkWidget((GtkWidget*)cur->data));
-    cur = cur->next;
-}
-g_list_free(list);
+CAMLlocal3(result, item, cell);
+GList* c_result = gtk_widget_list_mnemonic_labels(GtkWidget_val(self));
+Val_GList_with(c_result, result, item, cell, Val_GtkWidget(g_object_ref((gpointer)_tmp->data)));
+g_list_free(c_result);
 ```
+
+### List order
+
+The head of the C list is the head of the OCaml list, for both types and in both
+directions. The element type makes no difference, because the macros do the
+walking.
+
+| Direction | How the order is kept |
+|-----------|-----------------------|
+| `GList` to OCaml | Walks from the tail through `->prev`, adding each cell at the head |
+| `GSList` to OCaml | Has no `->prev`, so it walks from the head and links each cell after the last one |
+| OCaml to `GList` or `GSList` | Prepends each element, then reverses once |
+
+`Val_GSList_with` used to add each cell at the head while it walked from the
+head, so every `GSList` result was reversed.
+
+A list that looks backwards isn't always a bug. `gtk_size_group_get_widgets`
+gives the widget added last first, and the binding keeps that order.
+`ocgtk/tests/test_list_order.ml` therefore compares the converters with C code
+that follows `->next`, not with the order in which the test added the elements.
 
 The element type must be resolvable via `type_mappings`. Lists whose element type
 is an interface are currently skipped (see [ROADMAP.md](../ROADMAP.md)).

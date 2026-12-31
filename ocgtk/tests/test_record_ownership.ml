@@ -130,17 +130,6 @@ let test_borrowed_list_elements () =
   check int "characters after GC" 11 (total_length ());
   check int "lines" 3 (Layout.get_line_count layout)
 
-let test_list_order () =
-  let lengths () =
-    Layout.get_lines (layout_of ~markup:"a\nbb\nccc")
-    |> List.map Layout_line.get_length
-  in
-  check (list int) "first line first" [ 1; 2; 3 ] (lengths ());
-  check (list int) "one element" [ 1 ]
-    (Layout.get_lines (layout_of ~markup:"a") |> List.map Layout_line.get_length);
-  stress lengths;
-  check (list int) "after GC" [ 1; 2; 3 ] (lengths ())
-
 let test_borrowed_object_elements () =
   let label = Raw.Label.new_ None in
   let context = Raw.Widget.get_pango_context (label :> Raw.Widget.t) in
@@ -239,7 +228,6 @@ let () =
       ( "borrowed results",
         [
           case "list of records" test_borrowed_list_elements;
-          case "list order" test_list_order;
           case "array of objects" test_borrowed_object_elements;
           case "object" test_borrowed_object_result;
         ] );

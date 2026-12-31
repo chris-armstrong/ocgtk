@@ -1,4 +1,5 @@
-(** Functions that take or return an array, or take a string, and its length.
+(** Tests of the functions that take or return an array, or take a string, along
+    with its length.
 
     OCaml sees only the array or string. The stub gives C its length, or uses
     the length it gets from C. An array that C expects to have a fixed size must
