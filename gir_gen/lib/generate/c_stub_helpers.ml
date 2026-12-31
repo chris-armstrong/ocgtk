@@ -466,6 +466,25 @@ let emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name ~param_names =
        (namespace_display_name ctx.namespace.namespace_name)
        (format_version_for_message version))
 
+type fixed_stub = {
+  ml_name : string;
+  params : string list;
+  body : string Lazy.t;
+}
+
+let emit_fixed_stub ~buf { ml_name; params; body } =
+  bprintf buf "\nCAMLprim value %s(%s)\n{\n  CAMLparam%d(%s);\n%s}\n" ml_name
+    (declare_params params |> String.concat ~sep:", ")
+    (List.length params)
+    (String.concat ~sep:", " params)
+    (Lazy.force body)
+
+let emit_fixed_fallback_stub ~ctx ~buf ~class_name ~version
+    { ml_name; params; body = _ } =
+  emit_version_fallback_stub ~ctx ~class_name ~version ~ml_name
+    ~param_names:params
+  |> Buffer.add_string buf
+
 (** Emit a class-level fallback stub for a constructor. The stub accepts the
     same parameters and raises caml_failwith with the appropriate message. *)
 let emit_fallback_constructor_stub ~ctx ~c_type:_ ~class_name ~ml_name

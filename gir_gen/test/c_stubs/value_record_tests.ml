@@ -532,14 +532,7 @@ let test_versioned_field_needs_a_default () =
           </field>
         </record>|}
   in
-  let file = Filename.temp_file "value_record" ".gir" in
-  Helpers.create_gir_file file gir;
-  let result =
-    Fun.protect
-      ~finally:(fun () -> Helpers.delete_if_exists file)
-      (fun () -> Gir_gen_lib.Namespace_loader.load ~reference_files:[] file)
-  in
-  match result with
+  match Helpers.load_namespace gir with
   | Error (Missing_field_default { record = "Late"; field = "x" }) -> ()
   | Error error ->
       Alcotest.fail (Gir_gen_lib.Namespace_loader.format_error error)

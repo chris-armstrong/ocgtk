@@ -1,7 +1,6 @@
 (* Layer 1 Method - Method generation for OCaml interfaces *)
 
 open StdLabels
-open Gen_buffer
 open Types
 
 (** Build the OCaml method signature type string *)
@@ -33,13 +32,6 @@ let build_method_signature ~ctx ~class_name (meth : gir_method) =
   String.concat ~sep:" -> "
     (Layer1_helpers.method_param_types meth param_types @ [ final_ret_type ])
 
-(** Format an external method declaration with bytecode/native support for >5
-    parameters *)
-let format_method_external ~buf ~ocaml_name ~ml_name ~param_count ~full_type =
-  bprintf buf "%s"
-    (Layer1_helpers.format_external ~ocaml_name ~signature:full_type ~ml_name
-       ~param_count)
-
 (** Generate a single method declaration and write it to the buffer. The caller
     selects the methods ({!Emitted_members.l1_methods}). *)
 let generate_method_decl ~ctx ~class_name ~c_type ~c_symbol_prefix ~buf
@@ -51,8 +43,7 @@ let generate_method_decl ~ctx ~class_name ~c_type ~c_symbol_prefix ~buf
   in
   let param_count = List.length (Method_instance.c_param_names meth) in
   let doc = Entity_doc.method_ ~refs:(Doc_resolve.env_of_ctx ctx) meth in
-  bprintf buf "%s" (Doc_emit.before_item doc);
-
-  let full_type = build_method_signature ~ctx ~class_name meth in
-  format_method_external ~buf ~ocaml_name ~ml_name ~param_count ~full_type;
-  bprintf buf "%s" (Doc_emit.after_item doc)
+  Layer1_helpers.documented_external ~doc ~ocaml_name
+    ~signature:(build_method_signature ~ctx ~class_name meth)
+    ~ml_name ~param_count
+  |> Buffer.add_string buf

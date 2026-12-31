@@ -210,10 +210,7 @@ let extract_record_dependencies (ctx : generation_context) (rec_ : gir_record) :
   in
 
   let field_deps =
-    (if Record_ownership.is_value_record ~ctx rec_ then rec_.fields
-     else
-       List.map (Record_fields.accessible ~ctx rec_)
-         ~f:(fun (field : Record_fields.t) -> field.gir))
+    Record_fields.converted ~ctx rec_
     |> List.filter_map ~f:(fun field -> field.field_type)
     |> List.map ~f:(fun gir_type ->
         Option.fold gir_type.array ~none:gir_type ~some:(fun array ->

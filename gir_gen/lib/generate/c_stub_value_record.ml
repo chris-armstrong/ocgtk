@@ -148,14 +148,15 @@ let element_from_ml ~label element expr =
   | Scalar { mapping; range = None } -> Fmt.str "%s(%s)" mapping.ml_to_c expr
   | Nested mapping -> Fmt.str "*%s(%s)" mapping.ml_to_c expr
 
-let pointer_from_ml (field : field) pointer source =
+let pointer_from_ml ~consumed (field : field) pointer source =
   match pointer with
   | String ->
       Fmt.str "g_strdup(%s(%s))"
         (if field.is_option then "String_option_val" else "String_val")
         source
   | String_array -> Fmt.str "ml_strv_of_array(%s)" source
-  | Reference { ml_to_c; _ } ->
+  | Reference mapping ->
+      let ml_to_c = Record_ownership.ml_to_c_converter ~consumed mapping in
       if field.is_option then Fmt.str "Option_val(%s, %s, NULL)" source ml_to_c
       else Fmt.str "%s(%s)" ml_to_c source
   | Reference_array _ | Counted_array _ ->
@@ -197,7 +198,7 @@ let read_field ~record_label ~is_flat index (field : field) =
         (fill_array ~label ~size:(string_of_int size) element ~source
            ("out->" ^ name))
   | Pointer pointer -> (
-      let value = pointer_from_ml field pointer source in
+      let value = pointer_from_ml ~consumed:false field pointer source in
       match free_function field with
       | None -> `Initializer (Fmt.str "    .%s = %s,\n" name value)
       | Some _ -> `Allocation (Fmt.str "  out->%s = %s;\n" name value))
@@ -283,64 +284,35 @@ let gvalue_stub_name ~ctx (record : gir_record) =
   Utils.ml_type_function_name ~namespace_name:ctx.namespace.namespace_name
     ~class_name:record.record_name
 
-type gvalue_stub = {
-  suffix : string;
-  params : string list;
-  body : get_type:string -> c_type:string -> string;
-}
+let gvalue_stubs ~ctx (record : gir_record) =
+  let c_type = record.c_type in
+  let stub name params body : C_stub_helpers.fixed_stub =
+    { ml_name = gvalue_stub_name ~ctx record name; params; body = lazy body }
+  in
+  let stubs get_type =
+    [
+      stub "of_value" [ "gvalue" ]
+        (Fmt.str "  CAMLreturn(%s(ml_gvalue_boxed_ptr(gvalue, %s())));\n"
+           (Record_ownership.copy_to_ml c_type)
+           get_type);
+      stub "to_value" [ "val" ]
+        (Fmt.str "  CAMLreturn(ml_gvalue_of_boxed_ptr(%s(), %s_val(val)));\n"
+           get_type c_type);
+      stub "set_closure_arg" [ "argv"; "pos"; "val" ]
+        (Fmt.str
+           "  %s *target = ml_closure_boxed_arg(argv, pos, %s());\n\
+           \  *target = *%s_val(val);\n\
+           \  CAMLreturn(Val_unit);\n"
+           c_type get_type c_type);
+    ]
+  in
+  Option.map stubs record.glib_get_type |> Option.value ~default:[]
 
-let gvalue_stubs =
-  [
-    {
-      suffix = "of_value";
-      params = [ "gvalue" ];
-      body =
-        (fun ~get_type ~c_type ->
-          Fmt.str "  CAMLreturn(%s(ml_gvalue_boxed_ptr(gvalue, %s())));\n"
-            (Record_ownership.copy_to_ml c_type)
-            get_type);
-    };
-    {
-      suffix = "to_value";
-      params = [ "val" ];
-      body =
-        (fun ~get_type ~c_type ->
-          Fmt.str "  CAMLreturn(ml_gvalue_of_boxed_ptr(%s(), %s_val(val)));\n"
-            get_type c_type);
-    };
-    {
-      suffix = "set_closure_arg";
-      params = [ "argv"; "pos"; "val" ];
-      body =
-        (fun ~get_type ~c_type ->
-          Fmt.str
-            "  %s *target = ml_closure_boxed_arg(argv, pos, %s());\n\
-            \  *target = *%s_val(val);\n\
-            \  CAMLreturn(Val_unit);\n"
-            c_type get_type c_type);
-    };
-  ]
-
-let emit_gvalue_stubs ~ctx ~buf (record : gir_record) =
-  Option.iter
-    (fun get_type ->
-      List.iter gvalue_stubs ~f:(fun { suffix; params; body } ->
-          bprintf buf "\nCAMLprim value %s(%s)\n{\n  CAMLparam%d(%s);\n%s}\n"
-            (gvalue_stub_name ~ctx record suffix)
-            (List.map params ~f:(fun p -> "value " ^ p)
-            |> String.concat ~sep:", ")
-            (List.length params)
-            (String.concat ~sep:", " params)
-            (body ~get_type ~c_type:record.c_type)))
-    record.glib_get_type
+let emit_gvalue_stubs ~ctx ~buf record =
+  List.iter (gvalue_stubs ~ctx record) ~f:(C_stub_helpers.emit_fixed_stub ~buf)
 
 let emit_fallback_gvalue_stubs ~buf ~ctx ~version (record : gir_record) =
-  Option.iter
-    (fun _ ->
-      List.iter gvalue_stubs ~f:(fun { suffix; params; _ } ->
-          C_stub_helpers.emit_version_fallback_stub ~ctx
-            ~class_name:record.record_name ~version
-            ~ml_name:(gvalue_stub_name ~ctx record suffix)
-            ~param_names:params
-          |> Buffer.add_string buf))
-    record.glib_get_type
+  List.iter (gvalue_stubs ~ctx record)
+    ~f:
+      (C_stub_helpers.emit_fixed_fallback_stub ~ctx ~buf
+         ~class_name:record.record_name ~version)

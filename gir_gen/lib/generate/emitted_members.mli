@@ -89,6 +89,10 @@ val l2 :
 val l2_getter_name : gir_property -> string
 val l2_setter_name : gir_property -> string
 
+val function_names : ctx:generation_context -> entity -> doc_member_names
+(** The functions of a layer 1 module, or of a record's module at either layer,
+    by GIR name. *)
+
 val names : ctx:generation_context -> entity -> doc_type_members
 (** What [entity] emits at each layer, by GIR name. A property maps to the
     accessor a reference to it links to: the method that claims it as getter,

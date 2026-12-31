@@ -536,3 +536,23 @@ let run_integration_test ~gir_content ~class_names ~test_name () =
   in
   assert_true "Generator should exit successfully" (exit_code = 0);
   output_dir
+
+let with_temp_file ~suffix content f =
+  let file = Filename.temp_file "gir_gen_test" suffix in
+  create_gir_file file content;
+  Fun.protect ~finally:(fun () -> delete_if_exists file) (fun () -> f file)
+
+let load_namespace ?overrides gir =
+  let load ?overrides_file () =
+    with_temp_file ~suffix:".gir" gir
+      (Gir_gen_lib.Namespace_loader.load ?overrides_file ~reference_files:[])
+  in
+  match overrides with
+  | None -> load ()
+  | Some overrides ->
+      with_temp_file ~suffix:".sexp" overrides (fun overrides_file ->
+          load ~overrides_file ())
+
+let check_contains code =
+  List.iter (fun line ->
+      Alcotest.(check bool) line true (string_contains code line))

@@ -28,15 +28,7 @@ let run_finalisers () =
     ignore (Sys.opaque_identity (Vec2.init 77.0 77.0))
   done
 
-(* Runs [f] many times, with the finalisers of each batch run in between. *)
-let stress f =
-  for _ = 1 to 20 do
-    for _ = 1 to 50 do
-      ignore (Sys.opaque_identity (f ()))
-    done;
-    run_finalisers ()
-  done
-
+let stress f = Gtk_test_helpers.stress ~after_batch:run_finalisers f
 let point x y = Point.make ~x ~y
 
 let rect x y width height =

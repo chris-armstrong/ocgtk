@@ -21,12 +21,12 @@ let getter_doc ~ctx (field : Value_record.field) =
     ?suffix:(getter_note ~ctx field) field.gir.field_doc
 
 let getter ~ctx ~class_name ~buf field name =
-  let doc = getter_doc ~ctx field in
-  bprintf buf "%s" (Doc_emit.before_item doc);
-  bprintf buf "external %s : t -> %s = %S\n%s\n" name
-    (field_type ~class_name field)
-    (C_stub_record_accessors.getter_stub_name ~ctx ~class_name field)
-    (Doc_emit.after_item doc)
+  Layer1_helpers.documented_external ~doc:(getter_doc ~ctx field)
+    ~ocaml_name:name
+    ~signature:(Fmt.str "t -> %s" (field_type ~class_name field))
+    ~ml_name:(C_stub_record_accessors.getter_stub_name ~ctx ~class_name field)
+    ~param_count:1
+  |> Buffer.add_string buf
 
 let setter_note (field : Value_record.field) =
   match field.shape with

@@ -1,7 +1,6 @@
 (* Layer 1 Constructor - Constructor generation for OCaml interfaces *)
 
 open StdLabels
-open Gen_buffer
 open Types
 
 (** Build constructor signature string from parameters *)
@@ -16,25 +15,17 @@ let build_constructor_signature ~ctx ~class_name ctor =
   if List.length param_types = 0 then Fmt.str "unit -> %s" return_type
   else String.concat ~sep:" -> " (param_types @ [ return_type ])
 
-(** Format constructor external declaration with bytecode/native support *)
-let format_constructor_external ~ocaml_ctor_name ~signature ~ml_name ctor =
-  let param_count =
-    max 1 (List.length (Length_parameter.filtered_constructor_parameters ctor))
-  in
-  Layer1_helpers.format_external ~ocaml_name:ocaml_ctor_name ~signature ~ml_name
-    ~param_count
-
 (** Generate a single constructor declaration and write it to the buffer *)
 let generate_constructor_decl ~ctx ~class_name ~buf (ctor : gir_constructor) =
   let doc =
     Entity_doc.constructor ~refs:(Doc_resolve.env_of_ctx ctx) ~class_name ctor
   in
-  bprintf buf "%s" (Doc_emit.before_item doc);
-  let ml_name = Utils.ml_constructor_name ~class_name ~constructor:ctor in
-  let ocaml_ctor_name = Utils.ocaml_constructor_name ~class_name ctor in
-
-  let signature = build_constructor_signature ~ctx ~class_name ctor in
-  let decl =
-    format_constructor_external ~ocaml_ctor_name ~signature ~ml_name ctor
+  let param_count =
+    max 1 (List.length (Length_parameter.filtered_constructor_parameters ctor))
   in
-  bprintf buf "%s%s" decl (Doc_emit.after_item doc)
+  Layer1_helpers.documented_external ~doc
+    ~ocaml_name:(Utils.ocaml_constructor_name ~class_name ctor)
+    ~signature:(build_constructor_signature ~ctx ~class_name ctor)
+    ~ml_name:(Utils.ml_constructor_name ~class_name ~constructor:ctor)
+    ~param_count
+  |> Buffer.add_string buf

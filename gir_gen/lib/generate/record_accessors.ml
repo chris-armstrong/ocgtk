@@ -17,19 +17,12 @@ type t = {
 let none =
   { accessors = []; has_update = false; has_copy = false; has_make = false }
 
-(* The names of the methods and constructors the module already has *)
-let taken_names ~ctx (record : gir_record) =
-  let methods =
-    Emitted_members.l1_methods ~ctx ~entity_kind:Filtering.Record record.methods
-    |> List.map ~f:(fun (meth : gir_method) ->
-        Utils.ocaml_function_name ~class_name:record.record_name
-          meth.method_name)
+let taken_names ~ctx record =
+  let { dm_methods; dm_constructors; _ } =
+    Emitted_members.function_names ~ctx (entity_of_record record)
   in
-  let constructors =
-    Emitted_members.constructors ~ctx record.constructors
-    |> List.map ~f:(Utils.ocaml_constructor_name ~class_name:record.record_name)
-  in
-  methods @ constructors
+  let names map = StringMap.bindings map |> List.map ~f:snd in
+  names dm_methods @ names dm_constructors
 
 let of_record ~ctx (record : gir_record) =
   let taken = taken_names ~ctx record in

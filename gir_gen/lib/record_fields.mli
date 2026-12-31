@@ -39,3 +39,10 @@ val is_mutable : ctx:Types.generation_context -> Types.gir_record -> bool
 val accessible : ctx:Types.generation_context -> Types.gir_record -> t list
 (** In declaration order. Leaves out private fields, reference counts, array
     lengths (the OCaml array has its own), and types that can't be converted. *)
+
+val converted :
+  ctx:Types.generation_context ->
+  Types.gir_record ->
+  Types.gir_record_field list
+(** The fields that have a value in OCaml: all of a value record's, or the
+    {!accessible} ones. *)

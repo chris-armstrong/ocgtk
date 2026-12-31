@@ -89,3 +89,18 @@ val run_integration_test :
   test_name:string ->
   unit ->
   string
+
+val with_temp_file : suffix:string -> string -> (string -> 'a) -> 'a
+(** [with_temp_file ~suffix content f] calls [f] with the path of a file holding
+    [content], and deletes the file afterwards. *)
+
+val load_namespace :
+  ?overrides:string ->
+  string ->
+  (Gir_gen_lib.Namespace_loader.t, Gir_gen_lib.Namespace_loader.error) result
+(** Loads the namespace in a GIR document, with the text of an overrides file.
+*)
+
+val check_contains : string -> string list -> unit
+(** Checks that generated code has each of the lines. For code that {!C_parser}
+    can't read, such as loops and conditional expressions. *)

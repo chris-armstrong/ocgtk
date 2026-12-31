@@ -21,3 +21,7 @@ val present : string -> 'a option -> 'a
 
 val layout_of : string -> Ocpango.Raw.Layout.t
 (** A new layout with the given markup. *)
+
+val stress : ?after_batch:(unit -> unit) -> (unit -> 'a) -> unit
+(** [stress f] runs [f] many times in batches, with [after_batch] in between: a
+    full collection unless another function is given. *)

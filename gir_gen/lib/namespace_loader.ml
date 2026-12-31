@@ -85,14 +85,9 @@ let refine_context (ctx : generation_context) =
   }
 
 let check_field_defaults (ctx : generation_context) =
-  let fields (record : gir_record) =
-    if Record_ownership.is_value_record ~ctx record then record.fields
-    else
-      List.map (Record_fields.accessible ~ctx record)
-        ~f:(fun (field : Record_fields.t) -> field.gir)
-  in
   let missing (record : gir_record) =
-    List.find_opt (fields record) ~f:(fun (field : gir_record_field) ->
+    List.find_opt (Record_fields.converted ~ctx record)
+      ~f:(fun (field : gir_record_field) ->
         Option.is_some field.field_version && Option.is_none field.field_default)
     |> Option.map (fun (field : gir_record_field) ->
         Missing_field_default

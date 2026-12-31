@@ -193,14 +193,8 @@ let test_argument_is_cleared_after_the_call () =
       ("GtkEntry_val", false);
     ]
 
-(* The C parser reads neither conditional expressions nor loops. *)
-let check_contains code lines =
-  List.iter
-    (fun line -> check bool_ line true (Helpers.string_contains code line))
-    lines
-
 let test_nullable_argument () =
-  check_contains
+  Helpers.check_contains
     (stub [ pointer_to ~nullable:true "Entry" ])
     [
       "Is_some(arg1) ? GtkEntry_from_ml(Some_val(arg1), &c_arg1) : NULL";
@@ -208,7 +202,7 @@ let test_nullable_argument () =
     ]
 
 let test_array_argument () =
-  check_contains
+  Helpers.check_contains
     (stub [ entries_type; gint_type ])
     [
       "GtkEntry_from_ml(Field(arg1, i), &c_arg1[i]);";

@@ -96,3 +96,7 @@ let accessible ~ctx (record : gir_record) =
         | Same_as_value_record | Reference_array _ -> false)
   in
   List.filter fields ~f:(fun field -> not (is_length field))
+
+let converted ~ctx (record : gir_record) =
+  if Record_ownership.is_value_record ~ctx record then record.fields
+  else List.map (accessible ~ctx record) ~f:(fun { gir; _ } -> gir)

@@ -22,18 +22,8 @@ module Glyph_item = Ocpango.Glyph_item
 module Item = Ocpango.Item
 module Layout_line = Ocpango.Layout_line
 
-let present label = function
-  | Some value -> value
-  | None -> failf "%s: expected Some, got None" label
-
-(* Runs [f] many times, with a collection between batches. *)
-let stress f =
-  for _ = 1 to 20 do
-    for _ = 1 to 50 do
-      ignore (Sys.opaque_identity (f ()))
-    done;
-    Gc.full_major ()
-  done
+let stress f = Gtk_test_helpers.stress f
+let present = Gtk_test_helpers.present
 
 (* ========== Reference counted ========== *)
 

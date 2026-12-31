@@ -1,6 +1,5 @@
 (* Layer 1 Property - Property generation for OCaml interfaces *)
 
-open Gen_buffer
 open Types
 
 (** Generate a property getter external declaration *)
@@ -16,10 +15,10 @@ let generate_property_getter ~ctx ~class_name ~buf (prop : gir_property)
       ~refs:(Doc_resolve.env_of_ctx ctx)
       ~class_name ~accessor:Entity_doc.Getter prop
   in
-  bprintf buf "%s" (Doc_emit.before_item doc);
-  bprintf buf "external %s : t -> %s = \"%s\"\n\n" getter_name prop_ocaml_type
-    c_getter;
-  bprintf buf "%s" (Doc_emit.after_item doc)
+  Layer1_helpers.documented_external ~doc ~ocaml_name:getter_name
+    ~signature:(Fmt.str "t -> %s" prop_ocaml_type)
+    ~ml_name:c_getter ~param_count:1
+  |> Buffer.add_string buf
 
 (** Generate a property setter external declaration *)
 let generate_property_setter ~ctx ~class_name ~buf (prop : gir_property)
@@ -34,10 +33,10 @@ let generate_property_setter ~ctx ~class_name ~buf (prop : gir_property)
       ~refs:(Doc_resolve.env_of_ctx ctx)
       ~class_name ~accessor:Entity_doc.Setter prop
   in
-  bprintf buf "%s" (Doc_emit.before_item doc);
-  bprintf buf "external %s : t -> %s -> unit = \"%s\"\n\n" setter_name
-    prop_ocaml_type c_setter;
-  bprintf buf "%s" (Doc_emit.after_item doc)
+  Layer1_helpers.documented_external ~doc ~ocaml_name:setter_name
+    ~signature:(Fmt.str "t -> %s -> unit" prop_ocaml_type)
+    ~ml_name:c_setter ~param_count:2
+  |> Buffer.add_string buf
 
 (** Generate a property's getter and/or setter declarations. The caller selects
     the properties and accessors ({!Emitted_members.l1_properties}), so that

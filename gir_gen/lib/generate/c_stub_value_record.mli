@@ -42,6 +42,16 @@ val element_from_ml : label:string -> Value_record.element -> string -> string
 (** The C expression for an OCaml value. It raises, naming [label], for an
     integer that doesn't fit. *)
 
+val pointer_from_ml :
+  consumed:bool ->
+  Value_record.field ->
+  Value_record.pointer ->
+  string ->
+  string
+(** The C expression for the pointer of a string, an array of strings or a
+    reference. A string is always a copy. A record is one if it is [~consumed]:
+    the struct will own it. *)
+
 val counted_length : length:string -> string -> string
 (** [counted_length ~length expr] declares [length], the number of elements in
     the array [expr], which the struct's field [~length] holds. *)

@@ -145,8 +145,6 @@ let lookup_accessor accessors ~emitted ~name (prop : gir_property) =
   |> Fun.flip Option.bind (fun a ->
       if emitted a then Some (name a.prop) else None)
 
-(* The names of the functions of a layer 1 module, or of a record's module at
-   either layer. *)
 let function_names ~ctx (entity : entity) =
   let entity_kind = Filtering.entity_kind_of_entity entity in
   let methods = l1_methods ~ctx ~entity_kind entity.methods in

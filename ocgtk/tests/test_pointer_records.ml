@@ -17,21 +17,13 @@ module Font_description = Ocpango.Raw.Font_description
 module File_info_list = Ocgio.Raw.File_attribute_info_list
 open Pointer_record_stubs
 
+let stress f = Gtk_test_helpers.stress f
 let require_gtk = Gtk_test_helpers.require_gtk
 let present = Gtk_test_helpers.present
 
 let ok label = function
   | Ok value -> value
   | Error error -> failf "%s: %s" label (GError.message error)
-
-(* Runs [f] many times, with a collection between batches. *)
-let stress f =
-  for _ = 1 to 20 do
-    for _ = 1 to 100 do
-      ignore (Sys.opaque_identity (f ()))
-    done;
-    Gc.full_major ()
-  done
 
 (* Built at run time, so that the collector can move and free them. *)
 let fresh text = String.concat "" [ text; "-"; string_of_int (Random.int 10) ]

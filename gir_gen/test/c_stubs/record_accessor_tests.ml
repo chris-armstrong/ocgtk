@@ -146,11 +146,6 @@ let stub_calls code name callees =
         (C_ast.function_calls_function stub callee))
     callees
 
-(* The C parser reads neither conditional expressions nor loops. *)
-let check_contains code =
-  List.iter (fun line ->
-      check bool_ line true (Helpers.string_contains code line))
-
 let test_stubs () =
   let code = stubs (run ~deep_copy:true ()) in
   stub_calls code "ml_gtk_run_field_get_name"
@@ -159,7 +154,7 @@ let test_stubs () =
   stub_calls code "ml_gtk_run_field_set_name" [ "g_strdup"; "g_free" ];
   stub_calls code "ml_gtk_run_field_set_points" [ "ml_check_array_length" ];
   stub_calls code "ml_gtk_run_field_copy" [ "GtkRun_copy_to_ml" ];
-  check_contains code
+  Helpers.check_contains code
     [
       "int length = ptr->points == NULL ? 0 : MAX(0, (int)ptr->n_points);";
       "Store_field(item, i, GtkPoint_copy_to_ml(&ptr->points[i]));";
@@ -173,7 +168,7 @@ let test_stubs () =
 let test_reference_array () =
   let fields = [ field "paths" (array (pointer "Path")) ] in
   let record = run ~methods:ref_methods ~fields () in
-  check_contains (stubs record)
+  Helpers.check_contains (stubs record)
     [
       "while (ptr->paths != NULL && ptr->paths[length] != NULL) length++;";
       "Store_field(item, i, GtkPath_copy_to_ml(ptr->paths[i]));";
@@ -253,13 +248,6 @@ let test_layer2_getter_returns_an_object () =
 
 (* ---------- loading ------------------------------------------------ *)
 
-let with_temp_file suffix content f =
-  let file = Filename.temp_file "record_accessors" suffix in
-  Helpers.create_gir_file file content;
-  Fun.protect
-    ~finally:(fun () -> Helpers.delete_if_exists file)
-    (fun () -> f file)
-
 let load ~overrides record_body =
   let gir =
     Helpers.wrap_namespace
@@ -268,10 +256,8 @@ let load ~overrides record_body =
                glib:get-type="gtk_run_get_type">%s</record>|}
          record_body)
   in
-  with_temp_file ".gir" gir @@ fun gir_file ->
-  with_temp_file ".sexp" (Fmt.str "(overrides (library \"Gtk\") %s)" overrides)
-  @@ fun overrides_file ->
-  Loader.load ~overrides_file ~reference_files:[] gir_file
+  Helpers.load_namespace gir
+    ~overrides:(Fmt.str "(overrides (library \"Gtk\") %s)" overrides)
 
 let counted_fields =
   {|<field name="skipped" writable="1">
