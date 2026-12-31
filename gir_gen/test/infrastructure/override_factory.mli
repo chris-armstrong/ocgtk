@@ -50,7 +50,7 @@ val make_interface_override :
 val make_record_override :
   ?action:Gir_gen_lib.Override_types.override_action option ->
   ?os:Gir_gen_lib.Os_filter.t option ->
-  ?deep_copy:bool ->
+  ?owns_pointers:bool ->
   ?fields:Gir_gen_lib.Override_types.component_override list ->
   ?constructors:Gir_gen_lib.Override_types.component_override list ->
   ?methods:Gir_gen_lib.Override_types.component_override list ->

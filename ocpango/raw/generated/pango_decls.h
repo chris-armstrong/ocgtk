@@ -172,13 +172,6 @@ value PangoGlyphItem_adopt_to_ml(const PangoGlyphItem *ptr);
 value PangoGlyphItem_copy_to_ml(const PangoGlyphItem *ptr);
 PangoGlyphItem *PangoGlyphItem_copy_from_ml(value val);
 
-#if PANGO_VERSION_CHECK(1,22,0)
-#define PangoGlyphItemIter_val(val) ((PangoGlyphItemIter*)ml_gir_record_ptr_val((val), "PangoGlyphItemIter"))
-value PangoGlyphItemIter_adopt_to_ml(const PangoGlyphItemIter *ptr);
-value PangoGlyphItemIter_copy_to_ml(const PangoGlyphItemIter *ptr);
-PangoGlyphItemIter *PangoGlyphItemIter_copy_from_ml(value val);
-#endif
-
 #define PangoGlyphString_val(val) ((PangoGlyphString*)ml_gir_record_ptr_val((val), "PangoGlyphString"))
 value PangoGlyphString_adopt_to_ml(const PangoGlyphString *ptr);
 value PangoGlyphString_copy_to_ml(const PangoGlyphString *ptr);

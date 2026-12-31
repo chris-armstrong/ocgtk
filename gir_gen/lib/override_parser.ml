@@ -441,7 +441,7 @@ let parse_record_override sexp =
       ~valid_kinds:[ "ownership"; "field"; "constructor"; "method"; "function" ]
       body
   in
-  let* deep_copy = parse_ownership ~entity_name:name body in
+  let* owns_pointers = parse_ownership ~entity_name:name body in
   let* fields = parse_components_of_kind ~entity_name:name ~kind:"field" body in
   let* constructors =
     parse_components_of_kind ~entity_name:name ~kind:"constructor" body
@@ -457,7 +457,7 @@ let parse_record_override sexp =
       record_name = name;
       record_action;
       record_os;
-      deep_copy;
+      owns_pointers;
       fields;
       constructors;
       methods;

@@ -57,14 +57,14 @@ let make_interface_override ?(action = None) ?(os = None) ?(methods = [])
     signals;
   }
 
-let make_record_override ?(action = None) ?(os = None) ?(deep_copy = false)
+let make_record_override ?(action = None) ?(os = None) ?(owns_pointers = false)
     ?(fields = []) ?(constructors = []) ?(methods = []) ?(functions = []) ~name
     () =
   {
     record_name = name;
     record_action = action;
     record_os = os;
-    deep_copy;
+    owns_pointers;
     fields;
     constructors;
     methods;

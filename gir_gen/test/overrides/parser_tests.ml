@@ -155,7 +155,7 @@ let accessors_text =
 let test_record_accessors () =
   let ov = parse_ok accessors_text in
   let r = hd_exn "Expected one record" ov.records in
-  Alcotest.(check bool) "deep_copy" true r.deep_copy;
+  Alcotest.(check bool) "owns_pointers" true r.owns_pointers;
   Alcotest.(check (list (triple string bool (option string))))
     "name, readonly, length"
     [ ("log_clusters", true, Some "num_glyphs") ]

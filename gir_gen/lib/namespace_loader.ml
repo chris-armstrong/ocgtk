@@ -97,7 +97,7 @@ let check_field_defaults (ctx : generation_context) =
   |> Option.fold ~none:(Ok ()) ~some:Result.error
 
 (* [(ownership deep)], [(readonly)] and [(length ...)] only mean something for
-   the accessors of a boxed record. *)
+   the accessors of a record that is a C pointer. *)
 let check_accessor_overrides (ctx : generation_context) =
   let error subject reason =
     Some (Override_without_effect { subject; reason })
@@ -117,9 +117,10 @@ let check_accessor_overrides (ctx : generation_context) =
       | Some _ | None -> None
   in
   let record_error (record : gir_record) =
-    if record.deep_copy && not (Record_fields.is_mutable ~ctx record) then
+    if record.owns_pointers && not (Record_fields.is_boxed_pointer ~ctx record)
+    then
       error record.record_name
-        "(ownership deep) is for boxed types that are not reference counted"
+        "(ownership deep) is for records that are a C pointer in OCaml"
     else List.find_map record.fields ~f:(field_error record)
   in
   List.find_map ctx.records ~f:record_error

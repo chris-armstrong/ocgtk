@@ -33,7 +33,8 @@ let setter_note (field : Value_record.field) =
   | Pointer (Counted_array _) ->
       "\n\n\
        @raise Invalid_argument if the array's length differs from the current \
-       one."
+       one, or if a number in it is out of range. The elements before that one \
+       are set."
   | Pointer (String | String_array | Reference _ | Reference_array _)
   | One _ | Fixed_array _ ->
       ""

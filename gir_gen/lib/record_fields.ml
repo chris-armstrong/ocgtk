@@ -23,7 +23,7 @@ let is_ref_counted (record : gir_record) =
   has_method "ref" && has_method "unref"
 
 let is_mutable ~ctx (record : gir_record) =
-  record.deep_copy
+  record.owns_pointers
   && is_boxed_pointer ~ctx record
   && not (is_ref_counted record)
 
@@ -70,8 +70,7 @@ let accessible ~ctx (record : gir_record) =
     | Some gir_type when not (field.is_private || is_count) ->
         if Record_ownership.is_plain_type ~ctx gir_type then
           Some Same_as_value_record
-        else if is_shared || record.deep_copy then
-          pointer_content ~ctx field gir_type
+        else if record.owns_pointers then pointer_content ~ctx field gir_type
         else None
     | Some _ | None -> None
   in

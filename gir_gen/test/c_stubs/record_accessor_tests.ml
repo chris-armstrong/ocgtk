@@ -52,9 +52,9 @@ let run_fields =
     field "secret" ~is_private:true gint_type;
   ]
 
-let run ?deep_copy ?methods ?(fields = run_fields) () =
+let run ?owns_pointers ?methods ?(fields = run_fields) () =
   make_gir_record ~record_name:"Run" ~c_type:"GtkRun"
-    ~glib_get_type:"gtk_run_get_type" ?deep_copy ?methods ~fields ()
+    ~glib_get_type:"gtk_run_get_type" ?owns_pointers ?methods ~fields ()
 
 let ctx_of record =
   {
@@ -90,7 +90,7 @@ let all_getters =
   [ "count"; "name"; "path"; "points"; "offsets"; "late"; "owner" ]
 
 let test_deep_copy () =
-  let record = run ~deep_copy:true () in
+  let record = run ~owns_pointers:true () in
   check names_ "all that can be converted, without the length" all_getters
     (getters record);
   check names_ "all but the readonly ones"
@@ -103,7 +103,7 @@ let test_deep_copy () =
 
 let test_make_needs_a_setter_for_every_field () =
   let has_make fields =
-    (accessors_of (run ~deep_copy:true ~fields ())).has_make
+    (accessors_of (run ~owns_pointers:true ~fields ())).has_make
   in
   let count = field "count" gint_type in
   check bool_ "all have one" true
@@ -113,7 +113,11 @@ let test_make_needs_a_setter_for_every_field () =
 
 let test_reference_counted () =
   let fields = field "ref_count" gint_type :: run_fields in
-  let record = run ~methods:ref_methods ~fields () in
+  let undeclared = run ~methods:ref_methods ~fields () in
+  check names_ "nothing that points elsewhere"
+    [ "count"; "n_points"; "late" ]
+    (getters undeclared);
+  let record = run ~owns_pointers:true ~methods:ref_methods ~fields () in
   check names_ "all but the count" all_getters (getters record);
   check names_ "shared, so no setter" [] (setters record)
 
@@ -147,7 +151,7 @@ let stub_calls code name callees =
     callees
 
 let test_stubs () =
-  let code = stubs (run ~deep_copy:true ()) in
+  let code = stubs (run ~owns_pointers:true ()) in
   stub_calls code "ml_gtk_run_field_get_name"
     [ "ml_check_non_null"; "caml_copy_string" ];
   stub_calls code "ml_gtk_run_field_set_count" [ "ml_int_in_range" ];
@@ -167,7 +171,7 @@ let test_stubs () =
 
 let test_reference_array () =
   let fields = [ field "paths" (array (pointer "Path")) ] in
-  let record = run ~methods:ref_methods ~fields () in
+  let record = run ~owns_pointers:true ~methods:ref_methods ~fields () in
   Helpers.check_contains (stubs record)
     [
       "while (ptr->paths != NULL && ptr->paths[length] != NULL) length++;";
@@ -176,7 +180,7 @@ let test_reference_array () =
 
 let test_unsupported_setter_is_refused () =
   let fields = [ field "owner" (pointer "Widget") ] in
-  match stubs (run ~deep_copy:true ~fields ()) with
+  match stubs (run ~owns_pointers:true ~fields ()) with
   | exception Failure _ -> ()
   | (_ : string) -> Alcotest.fail "a setter for a GObject was generated"
 
@@ -195,7 +199,7 @@ let types_of signature names =
 let types_ = Alcotest.(list (pair string string))
 
 let test_layer1 () =
-  let record = run ~deep_copy:true () in
+  let record = run ~owns_pointers:true () in
   let generate output_mode =
     Gir_gen_lib.Generate.Ml_interface.generate_ml_interface ~ctx:(ctx_of record)
       ~output_mode ~class_name:"Run" ~class_doc:None ~c_type:"GtkRun"
@@ -233,7 +237,7 @@ let test_layer1 () =
   ()
 
 let test_layer2_getter_returns_an_object () =
-  let record = run ~deep_copy:true () in
+  let record = run ~owns_pointers:true () in
   let signature =
     Gir_gen_lib.Generate.Layer2_record.generate_interface ~ctx:(ctx_of record)
       (entity_of_record record)
@@ -299,10 +303,10 @@ let test_overrides_without_effect () =
       | Error error -> Alcotest.fail (Loader.format_error error)
       | Ok _ -> Alcotest.failf "%s was accepted" reason)
     [
-      ( "deep on a reference counted record",
+      ( "readonly on a reference counted record",
         counted_fields ^ ref_method_elements,
-        "(record Run (ownership deep))",
-        "Run" );
+        "(record Run (ownership deep) (field items (readonly)))",
+        "Run.items" );
       ( "deep on plain data",
         {|<field name="x"><type name="gint" c:type="int"/></field>|},
         "(record Run (ownership deep))",

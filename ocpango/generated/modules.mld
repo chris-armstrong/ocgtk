@@ -40,7 +40,6 @@
   Ocpango.Glyph_geometry
   Ocpango.Glyph_info
   Ocpango.Glyph_item
-  Ocpango.Glyph_item_iter
   Ocpango.Glyph_string
   Ocpango.Glyph_vis_attr
   Ocpango.Item

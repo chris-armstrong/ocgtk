@@ -105,8 +105,9 @@ external set_glyphs : t -> Glyph_info.t array -> unit
   = "ml_pango_glyph_string_field_set_glyphs"
 (** Sets [glyphs], in this copy of the record only.
 
-    @raise Invalid_argument if the array's length differs from the current one.
-*)
+    @raise Invalid_argument
+      if the array's length differs from the current one, or if a number in it
+      is out of range. The elements before that one are set. *)
 
 val update : ?glyphs:Glyph_info.t array -> t -> unit
 (** Sets the fields that are given. *)

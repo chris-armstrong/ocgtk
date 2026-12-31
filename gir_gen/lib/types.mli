@@ -181,9 +181,9 @@ type gir_record = {
   c_symbol_prefix : string option;
   is_gtype_struct_for : string option;
       (* glib:is-gtype-struct-for attribute - class structs to skip *)
-  deep_copy : bool;
-      (** From the override file, for a boxed type: its copy function duplicates
-          everything the fields point to, and its free function frees it. *)
+  owns_pointers : bool;
+      (** From the override file: whatever the fields point to stays valid for
+          as long as a copy of the record or a reference to it. *)
   fields : gir_record_field list;
   constructors : gir_constructor list;
   methods : gir_method list;

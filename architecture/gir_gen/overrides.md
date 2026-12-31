@@ -109,15 +109,17 @@ Key parser decisions:
   say which pointers can be `NULL`. With `(non_null)` it isn't, `make` requires
   it, and a `NULL` from C raises `Failure`. Check the C source first:
   `(field mime_type (non_null))`.
-- **Records accept `(ownership deep)`** when they are boxed types whose copy
-  function duplicates everything the fields point to. Check the C source first:
-  `g_boxed_copy` doesn't say. Without it, the record only has getters for
-  numbers, enumerations and structs of them, because a pointer in a shallow copy
-  can outlive what it points to. With it, pointer fields have getters, and the
-  record has setters, `update` and `copy`, and `make` if the setters reach every
-  field. Loading fails if the record is plain data or reference counted. A
-  reference counted record owns what it points to, so it has all the getters, but
-  it is shared, so it never has setters.
+- **Records accept `(ownership deep)`** when they are C pointers in OCaml and
+  whatever their fields point to stays valid for as long as the OCaml value. The
+  GIR doesn't say, so read the C source first. The copy function of a boxed type
+  has to duplicate it, and a reference counted record has to keep it until the
+  last reference goes. A pointer that C sets to `NULL` when its target goes, such
+  as `PangoLayoutLine`'s `layout`, is fine too. Without the override, the record
+  only has getters for numbers, enumerations and structs of them. With it,
+  pointer fields have getters. A record that isn't reference counted also gets
+  setters, `update` and `copy`, and `make` if the setters reach every field. A
+  reference counted one is shared, so it never has setters. Loading fails if the
+  record is plain data.
 - **Record fields accept `(readonly)`** to leave out the setter. It is required
   for a pointer that a setter can't replace, such as a GObject.
 - **Record fields accept `(length f)`** when they point to an array whose number

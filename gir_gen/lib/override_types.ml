@@ -69,9 +69,9 @@ type record_override = {
   record_name : string;
   record_action : override_action option;
   record_os : Os_filter.t option;
-  deep_copy : bool;
-      (** [(ownership deep)]: the type's copy function duplicates everything its
-          fields point to. *)
+  owns_pointers : bool;
+      (** [(ownership deep)]: whatever the fields point to stays valid for as
+          long as a copy of the record or a reference to it. *)
   fields : component_override list;
   constructors : component_override list;
   methods : component_override list;

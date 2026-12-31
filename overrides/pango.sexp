@@ -181,6 +181,10 @@
     (field analysis (readonly))
   )
 
+  ;; It points to a glyph item and a text that the caller has to keep. Nothing
+  ;; returns one, so OCaml has no way to get one either.
+  (record GlyphItemIter (ignore))
+
   (record GlyphVisAttr
     (field is_color (version "1.50") (default false))
   )
@@ -204,7 +208,9 @@
   )
 
   ;; The length counts ranges, and the array has two numbers for each.
+  ;; Pango sets [layout] to NULL when it frees the layout.
   (record LayoutLine
+    (ownership deep)
     (method get_x_ranges (parameter ranges (elements_per_length 2)))
   )
 )

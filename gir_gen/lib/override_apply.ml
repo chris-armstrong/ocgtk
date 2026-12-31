@@ -292,7 +292,7 @@ let apply_record_components (ov : record_override) (rec_ : gir_record) :
   in
   {
     rec_ with
-    deep_copy = ov.deep_copy;
+    owns_pointers = ov.owns_pointers;
     fields;
     constructors;
     methods;

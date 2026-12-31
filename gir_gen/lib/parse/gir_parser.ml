@@ -1419,7 +1419,7 @@ let parse_gir_input input filter_classes =
           introspectable;
           c_symbol_prefix;
           is_gtype_struct_for;
-          deep_copy = false;
+          owns_pointers = false;
           fields = [];
           constructors = [];
           methods = [];
