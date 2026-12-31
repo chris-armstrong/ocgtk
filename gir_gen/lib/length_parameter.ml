@@ -26,8 +26,8 @@ let without_lengths ?return_type parameters =
   List.filteri parameters ~f:(fun param_index _ ->
       not (is_length ?return_type parameters ~param_index))
 
-let method_parameters (meth : gir_method) =
+let filtered_method_parameters (meth : gir_method) =
   without_lengths ~return_type:meth.return_type meth.parameters
 
-let constructor_parameters (ctor : gir_constructor) =
+let filtered_constructor_parameters (ctor : gir_constructor) =
   without_lengths ctor.ctor_parameters

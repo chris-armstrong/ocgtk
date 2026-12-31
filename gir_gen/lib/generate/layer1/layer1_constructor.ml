@@ -9,7 +9,7 @@ let build_constructor_signature ~ctx ~class_name ctor =
   let param_types =
     List.map
       ~f:(Layer1_helpers.map_constructor_param ~ctx ~class_name)
-      (Length_parameter.constructor_parameters ctor)
+      (Length_parameter.filtered_constructor_parameters ctor)
   in
   let return_type = Layer1_helpers.result_type ~throws:ctor.throws "t" in
   (* Generate signature: param1 -> param2 -> ... -> t *)
@@ -19,7 +19,7 @@ let build_constructor_signature ~ctx ~class_name ctor =
 (** Format constructor external declaration with bytecode/native support *)
 let format_constructor_external ~ocaml_ctor_name ~signature ~ml_name ctor =
   let param_count =
-    max 1 (List.length (Length_parameter.constructor_parameters ctor))
+    max 1 (List.length (Length_parameter.filtered_constructor_parameters ctor))
   in
   Layer1_helpers.format_external ~ocaml_name:ocaml_ctor_name ~signature ~ml_name
     ~param_count

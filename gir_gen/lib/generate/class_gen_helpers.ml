@@ -64,7 +64,7 @@ let resolve_parent_gir_type ~same_cluster_classes ~parent_name =
    filter is folded into the same answer. *)
 let should_skip_method ~ctx ~entity_kind (meth : gir_method) =
   let has_out_param =
-    List.exists (Length_parameter.method_parameters meth) ~f:(fun p ->
+    List.exists (Length_parameter.filtered_method_parameters meth) ~f:(fun p ->
         Gir_type_pred.Gir_direction.has_output p.direction)
   in
   let should_skip_binding =

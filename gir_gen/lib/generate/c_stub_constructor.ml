@@ -230,7 +230,8 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
 
   (* Build C parameter declarations and names *)
   let param_count, params, param_names =
-    build_constructor_params (Length_parameter.constructor_parameters ctor)
+    build_constructor_params
+      (Length_parameter.filtered_constructor_parameters ctor)
   in
 
   (* Build C call arguments - handle nullable parameters and arrays *)

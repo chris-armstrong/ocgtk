@@ -711,7 +711,7 @@ let apply_length_of ~string ~parameter_name =
   let meth = hd_exn "Expected one method" cls.methods in
   ( List.map
       (fun (p : Gir_gen_lib.Types.gir_param) -> p.param_name)
-      (Gir_gen_lib.Length_parameter.method_parameters meth),
+      (Gir_gen_lib.Length_parameter.filtered_method_parameters meth),
     List.length result.warnings )
 
 let test_parameter_length_of () =

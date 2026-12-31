@@ -31,7 +31,8 @@ type constructor_param_info = {
 (** Collect parameter info for a constructor *)
 let collect_constructor_params ~ctx ~current_layer2_module
     (ctor : gir_constructor) =
-  List.map (Length_parameter.constructor_parameters ctor) ~f:(fun param ->
+  List.map (Length_parameter.filtered_constructor_parameters ctor)
+    ~f:(fun param ->
       let cp_object =
         Class_gen_type_resolution.class_object_value ~ctx ~current_layer2_module
           ~nullable:(param.nullable || param.param_type.nullable)

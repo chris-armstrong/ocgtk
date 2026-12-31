@@ -2,9 +2,10 @@
     parameter, or of the result.
 
     C needs these parameters, but OCaml arrays and strings know their length.
-    The generators use {!method_parameters} and {!constructor_parameters} to
-    write OCaml signatures without them, and {!is_length} to recognise one while
-    they go through all the parameters that C takes.
+    The generators use {!filtered_method_parameters} and
+    {!filtered_constructor_parameters} to write OCaml signatures without them,
+    and {!is_length} to recognise one while they go through all the parameters
+    that C takes.
 
     The length of an array comes from the [length] attribute in the GIR file.
     GIR has nothing like it for strings, so the length of a string comes from a
@@ -23,8 +24,9 @@ val is_length :
     both out of it. The array that comes out can be a parameter or the result,
     [return_type]. A string can only go in. *)
 
-val method_parameters : Types.gir_method -> Types.gir_param list
+val filtered_method_parameters : Types.gir_method -> Types.gir_param list
 (** The parameters of a method, without the lengths. *)
 
-val constructor_parameters : Types.gir_constructor -> Types.gir_param list
+val filtered_constructor_parameters :
+  Types.gir_constructor -> Types.gir_param list
 (** The parameters of a constructor, without the lengths. *)

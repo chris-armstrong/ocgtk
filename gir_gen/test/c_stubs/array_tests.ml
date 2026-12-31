@@ -200,7 +200,7 @@ let test_constructor_length_is_array_length () =
 let parameter_names = List.map (fun (p : gir_param) -> p.param_name)
 
 let test_lengths_are_not_ocaml_parameters () =
-  let visible = Gir_gen_lib.Length_parameter.method_parameters in
+  let visible = Gir_gen_lib.Length_parameter.filtered_method_parameters in
   Alcotest.(check (list string))
     "in-array keeps the other parameters" [ "per_line"; "items" ]
     (make_set_items
@@ -254,7 +254,8 @@ let test_string_lengths () =
     let meth = set_text ?nullable length_unit in
     Alcotest.(check (list string))
       "parameters" [ "text"; "position" ]
-      (parameter_names (Gir_gen_lib.Length_parameter.method_parameters meth));
+      (parameter_names
+         (Gir_gen_lib.Length_parameter.filtered_method_parameters meth));
     let c_code =
       generate_c_method ~ctx:(create_test_context ()) ~c_type:"GtkList" meth
         "List"
