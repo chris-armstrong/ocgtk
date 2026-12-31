@@ -56,12 +56,12 @@ Features currently supported:
 * GObject interface implementation in the type hierarchy (`:>` coercions work)
 
 Currently unsupported:
-* Signals with boxed record parameters (e.g. `GtkTextIter`, `GdkRGBA`) or callback parameters
+* Signals with array or callback parameters, and some with boxed records (e.g. `GdkEventSequence`)
 * Standalone namespace-level functions (e.g. `gtk_show_uri`)
 * Accessing fields of non-opaque record types
 * Callbacks as method parameters
 
-^[1]: Signals with primitive, enum, bitfield, and GObject class/interface parameters are generated, including primitive/boolean return values. Signals with boxed record types (e.g. `GtkTextIter`, `GdkRGBA`), `GArray` parameters, callbacks, non-In direction parameters, or the generic `GObject.Object` meta-type are not yet generated. Detailed signals (`notify::property-name`) are deferred. Per-namespace counts are tracked in `gir_gen/test/corpus/signal_corpus_baseline.sexp`.
+^[1]: Signals with primitive, enum, bitfield, and GObject class/interface parameters are generated, including primitive/boolean return values. So are those with plain data records (e.g. `GdkRGBA`), `GtkTextIter`, `GtkTreeIter` and `GtkTreePath`. Signals with other boxed record types (e.g. `GdkEventSequence`), `GArray` parameters, callbacks, non-In direction parameters, or the generic `GObject.Object` meta-type are not yet generated. Detailed signals (`notify::property-name`) are deferred. Per-namespace counts are tracked in `gir_gen/test/corpus/signal_corpus_baseline.sexp`.
 
 ## Quick Start
 

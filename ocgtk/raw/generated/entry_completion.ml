@@ -20,9 +20,9 @@
     When the user selects a completion, the content of the entry is updated. By
     default, the content of the entry is replaced by the text column of the
     model, but this can be overridden by connecting to the
-    [Gtk.EntryCompletion::match-selected] signal and updating the entry in the
-    signal handler. Note that you should return [true] from the signal handler
-    to suppress the default behaviour.
+    {{!Ocgtk.Raw.Entry_completion.val-on_match_selected}[Gtk.EntryCompletion::match-selected]}
+    signal and updating the entry in the signal handler. Note that you should
+    return [true] from the signal handler to suppress the default behaviour.
 
     To add completion functionality to an entry, use
     {{!Ocgtk.Raw.Entry.val-set_completion}[Gtk.Entry.set_completion]}.
@@ -30,13 +30,16 @@
     [GtkEntryCompletion] uses a
     {{!Ocgtk.Raw.Tree_model_filter}[Gtk.TreeModelFilter]} model to represent the
     subset of the entire model that is currently matching. While the
-    [GtkEntryCompletion] signals [Gtk.EntryCompletion::match-selected] and
-    [Gtk.EntryCompletion::cursor-on-match] take the original model and an iter
-    pointing to that model as arguments, other callbacks and signals (such as
-    [GtkCellLayoutDataFunc] or [Gtk.CellArea::apply-attributes)] will generally
-    take the filter model as argument. As long as you are only calling
-    [Gtk.TreeModel.get], this will make no difference to you. If for some
-    reason, you need the original model, use
+    [GtkEntryCompletion] signals
+    {{!Ocgtk.Raw.Entry_completion.val-on_match_selected}[Gtk.EntryCompletion::match-selected]}
+    and
+    {{!Ocgtk.Raw.Entry_completion.val-on_cursor_on_match}[Gtk.EntryCompletion::cursor-on-match]}
+    take the original model and an iter pointing to that model as arguments,
+    other callbacks and signals (such as [GtkCellLayoutDataFunc] or
+    [Gtk.CellArea::apply-attributes)] will generally take the filter model as
+    argument. As long as you are only calling [Gtk.TreeModel.get], this will
+    make no difference to you. If for some reason, you need the original model,
+    use
     {{!Ocgtk.Raw.Tree_model_filter.val-get_model}[Gtk.TreeModelFilter.get_model]}.
     Don’t forget to use
     {{!Ocgtk.Raw.Tree_model_filter.val-convert_iter_to_child_iter}[Gtk.TreeModelFilter.convert_iter_to_child_iter]}
@@ -199,6 +202,22 @@ external get_cell_area :
     a horizontally oriented {{!Ocgtk.Raw.Cell_area_box}[Gtk.CellAreaBox]} will
     be used. *)
 
+let on_cursor_on_match ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let model =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Gobject.Value.get_object_exn v (Tree_model.gtype ())
+        in
+        let iter = Gobject.Closure.borrow_record argv ~pos:2 in
+        let result = callback ~model ~iter in
+        let v = Gobject.Closure.result argv in
+        let x = result in
+        Gobject.Value.set_boolean v x)
+  in
+  Gobject.Signal.connect obj ~name:"cursor-on-match" ~callback:closure
+    ~after:(Option.value after ~default:false)
+
 let on_insert_prefix ?after obj ~callback =
   let closure =
     Gobject.Closure.create (fun argv ->
@@ -212,6 +231,22 @@ let on_insert_prefix ?after obj ~callback =
         Gobject.Value.set_boolean v x)
   in
   Gobject.Signal.connect obj ~name:"insert-prefix" ~callback:closure
+    ~after:(Option.value after ~default:false)
+
+let on_match_selected ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let model =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Gobject.Value.get_object_exn v (Tree_model.gtype ())
+        in
+        let iter = Gobject.Closure.borrow_record argv ~pos:2 in
+        let result = callback ~model ~iter in
+        let v = Gobject.Closure.result argv in
+        let x = result in
+        Gobject.Value.set_boolean v x)
+  in
+  Gobject.Signal.connect obj ~name:"match-selected" ~callback:closure
     ~after:(Option.value after ~default:false)
 
 let on_no_matches ?after obj ~callback =

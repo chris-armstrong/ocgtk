@@ -160,8 +160,13 @@ CAMLexport value ml_gir_record_val_ptr(const void *src) {
 static const gir_record_box *gir_record_box_val(value v, const char *function,
                                                 const char *type_name) {
     if (Is_block(v) && Tag_val(v) == Custom_tag &&
-        Custom_ops_val(v) == &ocgtk_gir_record_ops)
-        return (const gir_record_box *)Data_custom_val(v);
+        Custom_ops_val(v) == &ocgtk_gir_record_ops) {
+        const gir_record_box *box = (const gir_record_box *)Data_custom_val(v);
+        if (box->ptr == NULL)
+            caml_failwith("this record was only valid until its signal handler "
+                          "returned; copy it to keep it");
+        return box;
+    }
 
     const char *actual = "non-custom block";
     if (Is_long(v)) actual = "None (C returned NULL)";
@@ -175,15 +180,19 @@ static const gir_record_box *gir_record_box_val(value v, const char *function,
 }
 
 CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name) {
-    const gir_record_box *box =
-        gir_record_box_val(v, "ml_gir_record_ptr_val", type_name);
-    if (box->ptr == NULL)
-        caml_failwith("ml_gir_record_ptr_val: NULL record pointer");
-    return box->ptr;
+    return gir_record_box_val(v, "ml_gir_record_ptr_val", type_name)->ptr;
 }
 
 CAMLexport GType ml_gir_record_gtype_val(value v) {
     return gir_record_box_val(v, "ml_gir_record_gtype_val", "any record")->type;
+}
+
+value ml_gir_record_val_borrowed(GType type, void *ptr) {
+    return alloc_gir_record(type, ptr, FALSE);
+}
+
+void ml_gir_record_expire(value v) {
+    ((gir_record_box *)Data_custom_val(v))->ptr = NULL;
 }
 
 /* ==================================================================== */
@@ -202,7 +211,7 @@ static ocgtk_owner *new_owner(GType type, void *ptr, ocgtk_owner *next) {
 static gir_record_box *boxed_record_box(value v, const char *function) {
     gir_record_box *box =
         (gir_record_box *)gir_record_box_val(v, function, "a boxed record");
-    if (box->ptr == NULL || !G_TYPE_IS_BOXED(box->type))
+    if (!G_TYPE_IS_BOXED(box->type))
         caml_failwith("expected a boxed record");
     return box;
 }
@@ -219,6 +228,9 @@ CAMLexport ocgtk_owner *ml_owner_of_value(value v) {
         box->owner = new_owner(box->type, box->ptr, box->owner);
         box->owned = FALSE;
     }
+    /* A borrowed record isn't in its owner, and can go before the result. */
+    if (box->owner == NULL || box->owner->ptr != box->ptr)
+        return ml_owner_of_copy(v);
     return owner_ref(box->owner);
 }
 
@@ -265,10 +277,17 @@ CAMLexport value ml_keep_object(value record, gpointer object) {
                          new_owner(G_TYPE_OBJECT, ml_object_ref(object), NULL));
 }
 
-CAMLexport void ml_share_kept_object(value record, value source) {
+CAMLexport void ml_share_kept_object(value record, value source,
+                                     gpointer (*kept_object)(gconstpointer)) {
     gir_record_box *box = boxed_record_box(record, "ml_share_kept_object");
-    ocgtk_owner *owner =
-        owner_ref(boxed_record_box(source, "ml_share_kept_object")->owner);
+    const gir_record_box *source_box =
+        boxed_record_box(source, "ml_share_kept_object");
+    ocgtk_owner *owner = owner_ref(source_box->owner);
+    if (owner == NULL) {
+        gpointer object = kept_object(source_box->ptr);
+        if (object != NULL)
+            owner = new_owner(G_TYPE_OBJECT, ml_object_ref(object), NULL);
+    }
     owner_unref(box->owner);
     box->owner = owner;
 }

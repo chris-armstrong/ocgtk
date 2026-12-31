@@ -146,6 +146,21 @@ class type text_view_t = object
       character, <kbd>Ctrl</kbd>+<kbd>Delete</kbd> for deleting a word and
       <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> for deleting a word backwards. *)
 
+  method on_extend_selection :
+    ?after:bool ->
+    callback:
+      (granularity:Enums.textextendselection ->
+      location:Raw.Text_iter.t ->
+      start:Raw.Text_iter.t ->
+      end_:Raw.Text_iter.t ->
+      bool) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted when the selection needs to be extended at [location].
+
+      The handler can use [location], [start] and [end_] until it returns. After
+      that, they raise [Failure]. Make a [copy] to keep one. *)
+
   method on_insert_at_cursor :
     ?after:bool ->
     callback:(string:string -> unit) ->

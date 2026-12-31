@@ -20,9 +20,9 @@
     When the user selects a completion, the content of the entry is updated. By
     default, the content of the entry is replaced by the text column of the
     model, but this can be overridden by connecting to the
-    [Gtk.EntryCompletion::match-selected] signal and updating the entry in the
-    signal handler. Note that you should return [true] from the signal handler
-    to suppress the default behaviour.
+    {{!Ocgtk.Raw.Entry_completion.val-on_match_selected}[Gtk.EntryCompletion::match-selected]}
+    signal and updating the entry in the signal handler. Note that you should
+    return [true] from the signal handler to suppress the default behaviour.
 
     To add completion functionality to an entry, use
     {{!Ocgtk.Raw.Entry.val-set_completion}[Gtk.Entry.set_completion]}.
@@ -30,13 +30,16 @@
     [GtkEntryCompletion] uses a
     {{!Ocgtk.Raw.Tree_model_filter}[Gtk.TreeModelFilter]} model to represent the
     subset of the entire model that is currently matching. While the
-    [GtkEntryCompletion] signals [Gtk.EntryCompletion::match-selected] and
-    [Gtk.EntryCompletion::cursor-on-match] take the original model and an iter
-    pointing to that model as arguments, other callbacks and signals (such as
-    [GtkCellLayoutDataFunc] or [Gtk.CellArea::apply-attributes)] will generally
-    take the filter model as argument. As long as you are only calling
-    [Gtk.TreeModel.get], this will make no difference to you. If for some
-    reason, you need the original model, use
+    [GtkEntryCompletion] signals
+    {{!Ocgtk.Raw.Entry_completion.val-on_match_selected}[Gtk.EntryCompletion::match-selected]}
+    and
+    {{!Ocgtk.Raw.Entry_completion.val-on_cursor_on_match}[Gtk.EntryCompletion::cursor-on-match]}
+    take the original model and an iter pointing to that model as arguments,
+    other callbacks and signals (such as [GtkCellLayoutDataFunc] or
+    [Gtk.CellArea::apply-attributes)] will generally take the filter model as
+    argument. As long as you are only calling [Gtk.TreeModel.get], this will
+    make no difference to you. If for some reason, you need the original model,
+    use
     {{!Ocgtk.Raw.Tree_model_filter.val-get_model}[Gtk.TreeModelFilter.get_model]}.
     Don’t forget to use
     {{!Ocgtk.Raw.Tree_model_filter.val-convert_iter_to_child_iter}[Gtk.TreeModelFilter.convert_iter_to_child_iter]}
@@ -199,6 +202,22 @@ external get_cell_area :
     a horizontally oriented {{!Ocgtk.Raw.Cell_area_box}[Gtk.CellAreaBox]} will
     be used. *)
 
+val on_cursor_on_match :
+  ?after:bool ->
+  t ->
+  callback:(model:Tree_model.t -> iter:Tree_iter.t -> bool) ->
+  Gobject.Signal.handler_id
+(** Emitted when a match from the cursor is on a match of the list.
+
+    The default behaviour is to replace the contents of the entry with the
+    contents of the text column in the row pointed to by [iter].
+
+    Note that [model] is the model that was passed to
+    {{!Ocgtk.Raw.Entry_completion.val-set_model}[Gtk.EntryCompletion.set_model]}.
+
+    The handler can use [iter] until it returns. After that, it raises
+    [Failure]. Make a [copy] to keep it. *)
+
 val on_insert_prefix :
   ?after:bool ->
   t ->
@@ -212,6 +231,22 @@ val on_insert_prefix :
     Applications may connect to this signal in order to insert only a smaller
     part of the [prefix] into the entry - e.g. the entry used in the
     [GtkFileChooser] inserts only the part of the prefix up to the next '/'. *)
+
+val on_match_selected :
+  ?after:bool ->
+  t ->
+  callback:(model:Tree_model.t -> iter:Tree_iter.t -> bool) ->
+  Gobject.Signal.handler_id
+(** Emitted when a match from the list is selected.
+
+    The default behaviour is to replace the contents of the entry with the
+    contents of the text column in the row pointed to by [iter].
+
+    Note that [model] is the model that was passed to
+    {{!Ocgtk.Raw.Entry_completion.val-set_model}[Gtk.EntryCompletion.set_model]}.
+
+    The handler can use [iter] until it returns. After that, it raises
+    [Failure]. Make a [copy] to keep it. *)
 
 val on_no_matches :
   ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id

@@ -113,5 +113,5 @@ val update : ?glyphs:Glyph_info.t array -> t -> unit
 (** Sets the fields that are given. *)
 
 external copy : t -> t = "ml_pango_glyph_string_field_copy"
-(** A new record with the same fields. Setting them doesn't change the original.
-*)
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)

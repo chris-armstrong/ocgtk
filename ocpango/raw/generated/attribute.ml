@@ -104,5 +104,5 @@ let update ?start_index ?end_index self =
   match end_index with None -> () | Some value -> set_end_index self value
 
 external copy : t -> t = "ml_pango_attribute_field_copy"
-(** A new record with the same fields. Setting them doesn't change the original.
-*)
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)

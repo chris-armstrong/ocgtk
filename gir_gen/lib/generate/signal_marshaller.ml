@@ -13,13 +13,14 @@ type marshaller = {
   is_same_ns_class : bool;
   nullable : bool;
   gtype_mod_path : string option;
+  is_lent : bool;
 }
 
 type result = Supported of marshaller | Unsupported of string
 
 let make_marshaller ?(l2_class = None) ?(is_same_ns_class = false)
-    ?(nullable = false) ?(gtype_mod_path = None) ~ocaml_type ~getter_expr
-    ~setter_expr () : marshaller =
+    ?(nullable = false) ?(gtype_mod_path = None) ?(is_lent = false) ~ocaml_type
+    ~getter_expr ~setter_expr () : marshaller =
   {
     ocaml_type;
     getter_expr;
@@ -28,6 +29,7 @@ let make_marshaller ?(l2_class = None) ?(is_same_ns_class = false)
     is_same_ns_class;
     nullable;
     gtype_mod_path;
+    is_lent;
   }
 
 (* ===================================================================== *)
@@ -229,9 +231,29 @@ let value_record_module ~ctx gir_type =
       String.chop_suffix ~suf:".t" ocaml_type
   | Some _ | None -> None
 
+(** How a handler gets a record that is a C pointer in OCaml, and the type it
+    has there. Only for the current namespace, because the references to others
+    don't list a record's methods. *)
+let passed_record ~ctx gir_type =
+  let ( let* ) = Option.bind in
+  let* mapping = Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type in
+  let* record = Type_mappings.find_record_by_c_type ~ctx mapping.c_type in
+  let* passing = Record_fields.passing ~ctx record in
+  Some (passing, mapping.ocaml_type)
+
 let classify_record ~ctx ~(gir_type : gir_type) ~namespace ~name =
-  match value_record_module ~ctx gir_type with
-  | Some module_path when not gir_type.nullable ->
+  let boxed ~is_lent ~getter_expr ocaml_type =
+    Supported
+      (make_marshaller ~is_lent ~ocaml_type ~getter_expr
+         ~setter_expr:"Gobject.Value.set_boxed v x" ())
+  in
+  match (value_record_module ~ctx gir_type, passed_record ~ctx gir_type) with
+  | None, Some (`Lent, ocaml_type) when not gir_type.nullable ->
+      boxed ~is_lent:true ocaml_type
+        ~getter_expr:"Gobject.Closure.borrow_record argv"
+  | None, Some (`Copied, ocaml_type) when not gir_type.nullable ->
+      boxed ~is_lent:false ocaml_type ~getter_expr:"Gobject.Value.get_boxed v"
+  | Some module_path, _ when not gir_type.nullable ->
       Supported
         (make_marshaller ~ocaml_type:(module_path ^ ".t")
            ~getter_expr:(module_path ^ ".of_value v")
@@ -239,7 +261,7 @@ let classify_record ~ctx ~(gir_type : gir_type) ~namespace ~name =
              (Fmt.str "Gobject.Closure.set_result argv (%s.to_value x)"
                 module_path)
            ())
-  | Some _ | None ->
+  | (Some _ | None), _ ->
       Fmt.kstr
         (fun s -> Unsupported s)
         "boxed type %s.%s not yet supported" namespace name

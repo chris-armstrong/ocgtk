@@ -113,8 +113,30 @@ let gtk_ctx_with_gio_file () =
   in
   { (gtk_ctx ()) with cross_references = cross_refs }
 
-(** Gtk context with a TextIter record (boxed). *)
-let gtk_ctx_with_textiter () =
+let boxed_record ?(opaque = false) ?(copy = true) name =
+  let method_ method_name =
+    Type_factory.make_gir_method ~method_name
+      ~c_identifier:("gtk_" ^ method_name)
+      ~return_type:(Type_factory.make_gir_type ~name:"none" ~c_type:"void" ())
+      ()
+  in
+  Type_factory.make_gir_record ~record_name:name ~c_type:("Gtk" ^ name) ~opaque
+    ~glib_get_type:"gtk_record_get_type"
+    ~fields:
+      (if opaque then []
+       else
+         [
+           Type_factory.make_gir_record_field ~field_name:"data"
+             ~field_type:
+               (Type_factory.make_gir_type ~name:"gpointer" ~c_type:"gpointer"
+                  ())
+             ();
+         ])
+    ~methods:(if copy then [ method_ "copy" ] else [ method_ "ref" ])
+    ()
+
+(** Gtk context with boxed records of every kind. *)
+let gtk_ctx_with_records () =
   Type_factory.make_generation_context
     ~namespace:
       (Type_factory.make_gir_namespace ~namespace_name:"Gtk"
@@ -123,8 +145,9 @@ let gtk_ctx_with_textiter () =
          ~namespace_c_symbol_prefixes:"gtk" ())
     ~records:
       [
-        Type_factory.make_gir_record ~record_name:"TextIter"
-          ~c_type:"GtkTextIter" ();
+        boxed_record "TextIter";
+        boxed_record ~opaque:true "TreePath";
+        boxed_record ~opaque:true ~copy:false "CssSection";
       ]
     ()
 
@@ -372,13 +395,76 @@ let test_garray_is_unsupported () =
   let result = classify ~ctx ~gir_type in
   assert_unsupported ~label:"GLib.Array" result "GArray not yet supported"
 
-let test_boxed_textiter_is_unsupported () =
-  let ctx = gtk_ctx_with_textiter () in
-  let gir_type =
-    Type_factory.make_gir_type ~name:"TextIter" ~c_type:"GtkTextIter*" ()
+let classify_boxed ?nullable name =
+  classify ~ctx:(gtk_ctx_with_records ())
+    ~gir_type:
+      (Type_factory.make_gir_type ~name
+         ~c_type:("Gtk" ^ name ^ "*")
+         ?nullable ())
+
+let test_record_with_fields_is_lent () =
+  assert_supported ~label:"TextIter" (classify_boxed "TextIter") @@ fun m ->
+  Alcotest.(check string) "ocaml_type" "Text_iter.t" m.ocaml_type;
+  Alcotest.(check bool) "is_lent" true m.is_lent;
+  Alcotest.(check string)
+    "getter_expr" "Gobject.Closure.borrow_record argv" m.getter_expr
+
+let test_opaque_record_is_copied () =
+  assert_supported ~label:"TreePath" (classify_boxed "TreePath") @@ fun m ->
+  Alcotest.(check string) "ocaml_type" "Tree_path.t" m.ocaml_type;
+  Alcotest.(check bool) "is_lent" false m.is_lent;
+  Alcotest.(check string)
+    "getter_expr" "Gobject.Value.get_boxed v" m.getter_expr
+
+let test_unsupported_records () =
+  assert_unsupported ~label:"no copy method"
+    (classify_boxed "CssSection")
+    "CssSection";
+  assert_unsupported ~label:"nullable"
+    (classify_boxed ~nullable:true "TextIter")
+    "TextIter"
+
+let test_handler_of_lent_records () =
+  let iter param_name =
+    Type_factory.make_gir_param ~param_name
+      ~param_type:
+        (Type_factory.make_gir_type ~name:"TextIter" ~c_type:"GtkTextIter*" ())
+      ()
   in
-  let result = classify ~ctx ~gir_type in
-  assert_unsupported ~label:"Gtk.TextIter boxed" result "TextIter"
+  let signal =
+    Type_factory.make_gir_signal ~signal_name:"delete-range"
+      ~return_type:(Type_factory.make_gir_type ~name:"none" ~c_type:"void" ())
+      ~sig_parameters:[ iter "start"; iter "end" ]
+      ()
+  in
+  let module Signal_gen = Gir_gen_lib.Generate.Signal_gen in
+  match Signal_gen.classify ~ctx:(gtk_ctx_with_records ()) signal with
+  | Error reason -> Alcotest.fail reason
+  | Ok emission ->
+      let binding =
+        Signal_gen.emit_l1_let ~current_class:"TextBuffer" emission
+        |> Ml_ast_helpers.parse_implementation
+        |> Fun.flip Ml_ast_helpers.find_let_binding "on_delete_range"
+        |> Helpers.assert_some_value "on_delete_range"
+      in
+      let code = Fmt.str "%a" Ppxlib.Pprintast.expression binding.pvb_expr in
+      Helpers.check_contains code
+        [
+          "let start = Gobject.Closure.borrow_record argv ~pos:1 in";
+          "let end_ = Gobject.Closure.borrow_record argv ~pos:2 in";
+        ];
+      let doc =
+        Signal_gen.emit_l1_val
+          ~refs:(Gir_gen_lib.Generate.Doc_resolve.no_links ~namespace:"Gtk")
+          ~current_class:"TextBuffer" emission
+        |> Ml_ast_helpers.parse_interface
+        |> Fun.flip Ml_ast_helpers.find_value_declaration_sig "on_delete_range"
+        |> Helpers.assert_some_value "on_delete_range"
+        |> fun (value : Ppxlib.value_description) ->
+        Ml_ast_helpers.doc_of_attributes value.pval_attributes
+        |> Helpers.assert_some_value "doc"
+      in
+      Helpers.check_contains doc [ "[start] and [end_]"; "[Failure]" ]
 
 let test_callback_type_is_unsupported () =
   let ctx = gtk_ctx () in
@@ -436,8 +522,14 @@ let tests =
       test_cross_ns_gobject_gio_file_nullable;
     Alcotest.test_case "GLib.Array is Unsupported" `Quick
       test_garray_is_unsupported;
-    Alcotest.test_case "Gtk.TextIter boxed is Unsupported" `Quick
-      test_boxed_textiter_is_unsupported;
+    Alcotest.test_case "Record with fields is lent" `Quick
+      test_record_with_fields_is_lent;
+    Alcotest.test_case "Opaque record is copied" `Quick
+      test_opaque_record_is_copied;
+    Alcotest.test_case "Records that can't be passed" `Quick
+      test_unsupported_records;
+    Alcotest.test_case "Handler of lent records" `Quick
+      test_handler_of_lent_records;
     Alcotest.test_case "callback type is Unsupported" `Quick
       test_callback_type_is_unsupported;
     Alcotest.test_case "void/none return maps to unit" `Quick

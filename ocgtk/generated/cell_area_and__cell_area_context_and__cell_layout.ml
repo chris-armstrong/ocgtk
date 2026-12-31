@@ -19,6 +19,21 @@ class type cell_area_t = object
   (** Indicates that editing has started on [renderer] and that [editable]
       should be added to the owning cell-layouting widget at [cell_area]. *)
 
+  method on_apply_attributes :
+    ?after:bool ->
+    callback:
+      (model:Tree_model.tree_model_t ->
+      iter:Raw.Tree_iter.t ->
+      is_expander:bool ->
+      is_expanded:bool ->
+      unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** This signal is emitted whenever applying attributes to [area] from [model]
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
+
   method on_focus_changed :
     ?after:bool ->
     callback:(renderer:Cell_renderer.cell_renderer_t -> path:string -> unit) ->
@@ -381,6 +396,13 @@ class cell_area (obj : Raw.Cell_area.t) : cell_area_t =
             ~renderer:(new Cell_renderer.cell_renderer renderer)
             ~editable:(new Cell_editable.cell_editable editable)
             ~cell_area ~path)
+
+    method on_apply_attributes ?(after = false) ~callback () =
+      Raw.Cell_area.on_apply_attributes ~after self#as_cell_area
+        ~callback:(fun ~model ~iter ~is_expander ~is_expanded ->
+          callback
+            ~model:(new Tree_model.tree_model model)
+            ~iter ~is_expander ~is_expanded)
 
     method on_focus_changed ?(after = false) ~callback () =
       Raw.Cell_area.on_focus_changed ~after self#as_cell_area

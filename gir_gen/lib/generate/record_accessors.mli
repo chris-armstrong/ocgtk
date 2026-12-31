@@ -20,6 +20,8 @@ type t = {
   accessors : accessor list;
   has_update : bool;
   has_copy : bool;
+      (** For a record that OCaml code can change, or that a signal handler can
+          only use until it returns. *)
   has_make : bool;
       (** Only when the setters reach every field of the struct: one that they
           miss, such as the class of a [PangoAttribute], would be left [NULL].

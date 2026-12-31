@@ -38,6 +38,11 @@ val keeping : Types.gir_record -> string -> string
 val kept_object_function : Types.gir_record -> string
 (** The C function that {!keeping} needs. Empty without the override. *)
 
+val copy_body : Types.gir_record -> string
+(** The body of the stub that copies the record [self]. The copy keeps what
+    [self] does, even if C no longer accepts [self] and can't say what that is,
+    as with an iterator whose buffer has changed. *)
+
 val share_kept :
   ctx:Types.generation_context -> c_type:string -> Types.gir_method -> string
 (** For a method that overwrites the record with another one of its type: makes

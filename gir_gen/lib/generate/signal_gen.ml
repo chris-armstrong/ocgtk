@@ -244,10 +244,41 @@ let filled_record_note (e : signal_emission) =
          returns [FALSE]."
         (Utils.ocaml_parameter_name p.param_name))
 
+let lent_records_note (e : signal_emission) =
+  let lent =
+    List.filter_map e.param_marshallers
+      ~f:(fun ((p : gir_param), (m : Signal_marshaller.marshaller)) ->
+        if m.is_lent then
+          Some (Fmt.str "[%s]" (Utils.ocaml_parameter_name p.param_name))
+        else None)
+  in
+  match List.rev lent with
+  | [] -> None
+  | [ name ] ->
+      Some
+        (Fmt.str
+           "The handler can use %s until it returns. After that, it raises \
+            [Failure]. Make a [copy] to keep it."
+           name)
+  | last :: others ->
+      Some
+        (Fmt.str
+           "The handler can use %s and %s until it returns. After that, they \
+            raise [Failure]. Make a [copy] to keep one."
+           (String.concat ~sep:", " (List.rev others))
+           last)
+
+let handler_note e =
+  match
+    List.filter_map ~f:Fun.id [ filled_record_note e; lent_records_note e ]
+  with
+  | [] -> None
+  | notes -> Some (String.concat ~sep:" " notes)
+
 let with_signal_doc ~refs ~indent (e : signal_emission) declaration =
   Doc_emit.around
     (Doc_emit.item_doc ~indent ~refs ~context:Doc_translate.Member
-       ?suffix:(filled_record_note e) e.signal.doc)
+       ?suffix:(handler_note e) e.signal.doc)
     declaration
 
 let emit_l1_val ~refs ~current_class (e : signal_emission) : string =
@@ -267,11 +298,13 @@ let emit_l1_val ~refs ~current_class (e : signal_emission) : string =
     class whose module will contain the emitted closure. *)
 let substitute_getter_expr ~current_class (m : Signal_marshaller.marshaller)
     (getter_expr : string) (pos : int) : string =
-  let nth_expr = Fmt.str "(Gobject.Closure.nth argv ~pos:%d)" pos in
-  let getter_expr =
-    Signal_marshaller.substitute_gtype ~current_class m getter_expr
-  in
-  Fmt.str "(let v = %s in %s)" nth_expr getter_expr
+  if m.is_lent then Fmt.str "%s ~pos:%d" getter_expr pos
+  else
+    let nth_expr = Fmt.str "(Gobject.Closure.nth argv ~pos:%d)" pos in
+    let getter_expr =
+      Signal_marshaller.substitute_gtype ~current_class m getter_expr
+    in
+    Fmt.str "(let v = %s in %s)" nth_expr getter_expr
 
 (** Emit the closure body for signals with parameters and/or a return value. *)
 let emit_closure_body ~current_class (e : signal_emission) : string =

@@ -34,6 +34,18 @@ val is_boxed_pointer : ctx:Types.generation_context -> Types.gir_record -> bool
 
 val is_ref_counted : Types.gir_record -> bool
 
+val passing :
+  ctx:Types.generation_context -> Types.gir_record -> [ `Copied | `Lent ] option
+(** How a signal handler gets the record.
+
+    - [`Lent]: the struct's fields are in the C header, so the emitter usually
+      has it on its stack, and may read back what the handler changes. The
+      handler gets the original, until it returns.
+    - [`Copied]: the struct is opaque, so handlers have nothing to change.
+    - [None]: a value record, or one that the GIR gives no [copy] method.
+      Reference counted types are among these, and types such as
+      [GdkToplevelSize], whose GType is registered but not boxed. *)
+
 val is_mutable : ctx:Types.generation_context -> Types.gir_record -> bool
 (** Whether the record's fields can have setters. *)
 

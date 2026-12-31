@@ -12,7 +12,7 @@ This roadmap tracks the path from current state to a usable OCaml GTK 4 binding 
 - GList/GSList support for class element types
 - Throwing constructors (Result-returning)
 - Signals with primitive, enum, bitfield, and GObject class/interface parameters generated; bool return values supported; ~225 GTK signals of 346 covered
-- Signals skipped: boxed record params (TextIter, TreeIter, etc.), GArray, callbacks (~121 GTK signals)
+- Signals skipped: some boxed record params (EventSequence, CssSection), GArray, callbacks (see the signal corpus baseline)
 - No callback parameter marshalling
 - No generated documentation
 - Calculator example and form-example apps demonstrating signals and cross-namespace usage
@@ -74,9 +74,9 @@ GList/GSList containing interface types (e.g. `GSList<Gio.File>`) generate broke
 6. **Unit tests** for signal parameter marshalling (25 test cases in `gir_gen/test/class_generation/signal_wrapper_tests.ml`).
 
 **What remains unsupported** (deferred):
-- Signals with boxed record params (TextIter, TreeIter, EventSequence, etc.)
+- Signals with some boxed record params (EventSequence, CssSection, etc.)
 - Signals with GArray or callback parameters
-- ~121 GTK signals are skipped for these reasons
+- The signal corpus baseline lists the skipped signals
 
 ---
 

@@ -367,3 +367,11 @@
   alcotest
   gtk_test_helpers
   list_order_stubs))
+
+(test
+ (name test_lent_records)
+ (package ocgtk)
+ (modules test_lent_records)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgtk alcotest gtk_test_helpers))

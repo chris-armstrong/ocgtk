@@ -273,9 +273,9 @@ module Closure : sig
   (** Closure invocation context. Fully self-contained: every GValue it carries
       is an OCaml-owned deep copy of the invocation's parameters, so reading the
       fields is safe at any time — including after the callback has returned, if
-      argv is retained. Only the [set_closure_arg] of a record module writes to
-      an original parameter, and it raises [Failure] once the callback has
-      returned. *)
+      argv is retained. Only {!borrow_record} and the [set_closure_arg] of a
+      record module reach an original parameter, and they raise [Failure] once
+      the callback has returned. *)
 
   val create : (argv -> unit) -> t
   (** Create a closure from an OCaml callback. The callback receives an argv
@@ -297,6 +297,18 @@ module Closure : sig
 
   val set_result : argv -> g_value -> unit
   (** Set the result value *)
+
+  val borrow_record : argv -> pos:int -> 'a record
+  (** The boxed record that the emitter passed as the nth argument, rather than
+      a copy, so that the emitter sees what the callback changes. Once the
+      callback has returned, every use of the record raises [Failure], because C
+      may have freed it. To keep the record, use the [copy] function of its
+      module.
+
+      As with {!Value.get_boxed}, nothing checks the record type that the result
+      is given. Raises [Invalid_argument] if the argument is not a boxed value
+      or [pos] is out of bounds, and [Failure] if it is NULL or the callback has
+      returned. *)
 end
 
 (** {2 Signals} *)

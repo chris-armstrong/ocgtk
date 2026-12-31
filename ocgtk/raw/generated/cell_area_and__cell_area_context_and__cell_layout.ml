@@ -398,6 +398,21 @@ module rec Cell_area : sig
   (** Indicates that editing has started on [renderer] and that [editable]
       should be added to the owning cell-layouting widget at [cell_area]. *)
 
+  val on_apply_attributes :
+    ?after:bool ->
+    t ->
+    callback:
+      (model:Tree_model.t ->
+      iter:Tree_iter.t ->
+      is_expander:bool ->
+      is_expanded:bool ->
+      unit) ->
+    Gobject.Signal.handler_id
+  (** This signal is emitted whenever applying attributes to [area] from [model]
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
+
   val on_focus_changed :
     ?after:bool ->
     t ->
@@ -823,6 +838,27 @@ end = struct
           callback ~renderer ~editable ~cell_area ~path)
     in
     Gobject.Signal.connect obj ~name:"add-editable" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
+  let on_apply_attributes ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let model =
+            let v = Gobject.Closure.nth argv ~pos:1 in
+            Gobject.Value.get_object_exn v (Tree_model.gtype ())
+          in
+          let iter = Gobject.Closure.borrow_record argv ~pos:2 in
+          let is_expander =
+            let v = Gobject.Closure.nth argv ~pos:3 in
+            Gobject.Value.get_boolean v
+          in
+          let is_expanded =
+            let v = Gobject.Closure.nth argv ~pos:4 in
+            Gobject.Value.get_boolean v
+          in
+          callback ~model ~iter ~is_expander ~is_expanded)
+    in
+    Gobject.Signal.connect obj ~name:"apply-attributes" ~callback:closure
       ~after:(Option.value after ~default:false)
 
   let on_focus_changed ?after obj ~callback =

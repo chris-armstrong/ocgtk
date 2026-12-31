@@ -146,6 +146,17 @@ usable OCaml GTK 4 binding library.
   function of six or more arguments that the installed library lacks, such as
   `Gsk.Transform.matrix_2d` before GTK 4.20.
 
+### Added: signals that pass iterators
+
+- **Signals with a `Gtk.TextIter`, `Gtk.TreeIter` or `Gtk.TreePath`** have their
+  `on_` functions, such as `Text_buffer.on_insert_text`,
+  `Text_view.on_extend_selection` and `Tree_model.on_row_changed`.
+- **The handler gets GTK's own iterator, not a copy**, so it can revalidate or
+  change it as a C handler does. Any use after the handler has returned raises
+  `Failure`. Keep a copy instead, with the new `Text_iter.copy` and
+  `Tree_iter.copy`.
+- **`Gobject.Closure.borrow_record`** does the same in a closure of your own.
+
 ### Fixed: Pango iterators and lines
 
 - **`Pango.Attr_iterator` and `Pango.Script_iter` have their own copy of what

@@ -89,6 +89,13 @@ each kind:
     function that hands one over would use `<X>_adopt_to_ml`, whose finaliser
     calls `g_free`; no bound function does at present.
 
+### Records that C lends to a callback
+
+`ml_gir_record_val_borrowed(type, ptr)` wraps a boxed record that is only valid
+for a while, such as the `GtkTextIter` that a signal handler gets. Its finaliser
+does nothing. Call `ml_gir_record_expire(v)` before C can free the record, also
+when the callback raises. Any use after that raises `Failure`.
+
 ### Records that point into another value
 
 Some records are only valid while the value they came from is, such as a

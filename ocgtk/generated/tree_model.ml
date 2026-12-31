@@ -1,4 +1,55 @@
 class type tree_model_t = object
+  (** {2:signals Signals} *)
+
+  method on_row_changed :
+    ?after:bool ->
+    callback:(path:Raw.Tree_path.t -> iter:Raw.Tree_iter.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** This signal is emitted when a row in the model has changed.
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
+
+  method on_row_deleted :
+    ?after:bool ->
+    callback:(path:Raw.Tree_path.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** This signal is emitted when a row has been deleted.
+
+      Note that no iterator is passed to the signal handler, since the row is
+      already deleted.
+
+      This should be called by models after a row has been removed. The location
+      pointed to by [path] should be the location that the row previously was
+      at. It may not be a valid location anymore. *)
+
+  method on_row_has_child_toggled :
+    ?after:bool ->
+    callback:(path:Raw.Tree_path.t -> iter:Raw.Tree_iter.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** This signal is emitted when a row has gotten the first child row or lost
+      its last child row.
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
+
+  method on_row_inserted :
+    ?after:bool ->
+    callback:(path:Raw.Tree_path.t -> iter:Raw.Tree_iter.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** This signal is emitted when a new row has been inserted in the model.
+
+      Note that the row may still be empty at this point, since it is a common
+      pattern to first insert an empty row, and then fill it with the desired
+      values.
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
+
   (** {2:methods Methods} *)
 
   method filter_new : Raw.Tree_path.t option -> tree_model_t
@@ -123,6 +174,19 @@ end
 (* High-level class for TreeModel *)
 class tree_model (obj : Raw.Tree_model.t) : tree_model_t =
   object (self)
+    method on_row_changed ?(after = false) ~callback () =
+      Raw.Tree_model.on_row_changed ~after self#as_tree_model ~callback
+
+    method on_row_deleted ?(after = false) ~callback () =
+      Raw.Tree_model.on_row_deleted ~after self#as_tree_model ~callback
+
+    method on_row_has_child_toggled ?(after = false) ~callback () =
+      Raw.Tree_model.on_row_has_child_toggled ~after self#as_tree_model
+        ~callback
+
+    method on_row_inserted ?(after = false) ~callback () =
+      Raw.Tree_model.on_row_inserted ~after self#as_tree_model ~callback
+
     method filter_new : Raw.Tree_path.t option -> tree_model_t =
       fun root -> new tree_model (Raw.Tree_model.filter_new obj root)
 

@@ -4,6 +4,22 @@ class type entry_completion_t = object
 
   (** {2:signals Signals} *)
 
+  method on_cursor_on_match :
+    ?after:bool ->
+    callback:(model:Tree_model.tree_model_t -> iter:Raw.Tree_iter.t -> bool) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted when a match from the cursor is on a match of the list.
+
+      The default behaviour is to replace the contents of the entry with the
+      contents of the text column in the row pointed to by [iter].
+
+      Note that [model] is the model that was passed to
+      [Gtk.EntryCompletion.set_model].
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
+
   method on_insert_prefix :
     ?after:bool ->
     callback:(prefix:string -> bool) ->
@@ -18,6 +34,22 @@ class type entry_completion_t = object
       part of the [prefix] into the entry - e.g. the entry used in the
       [GtkFileChooser] inserts only the part of the prefix up to the next '/'.
   *)
+
+  method on_match_selected :
+    ?after:bool ->
+    callback:(model:Tree_model.tree_model_t -> iter:Raw.Tree_iter.t -> bool) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted when a match from the list is selected.
+
+      The default behaviour is to replace the contents of the entry with the
+      contents of the text column in the row pointed to by [iter].
+
+      Note that [model] is the model that was passed to
+      [Gtk.EntryCompletion.set_model].
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
 
   method on_no_matches :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
@@ -150,9 +182,19 @@ class entry_completion (obj : Raw.Entry_completion.t) : entry_completion_t =
     inherit Buildable.buildable (Raw.Buildable.from_gobject obj)
     inherit Cell_layout.cell_layout (Raw.Cell_layout.from_gobject obj)
 
+    method on_cursor_on_match ?(after = false) ~callback () =
+      Raw.Entry_completion.on_cursor_on_match ~after self#as_entry_completion
+        ~callback:(fun ~model ~iter ->
+          callback ~model:(new Tree_model.tree_model model) ~iter)
+
     method on_insert_prefix ?(after = false) ~callback () =
       Raw.Entry_completion.on_insert_prefix ~after self#as_entry_completion
         ~callback
+
+    method on_match_selected ?(after = false) ~callback () =
+      Raw.Entry_completion.on_match_selected ~after self#as_entry_completion
+        ~callback:(fun ~model ~iter ->
+          callback ~model:(new Tree_model.tree_model model) ~iter)
 
     method on_no_matches ?(after = false) ~callback () =
       Raw.Entry_completion.on_no_matches ~after self#as_entry_completion

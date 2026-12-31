@@ -8,13 +8,14 @@ The bindings are under active development. Supported so far:
 
 * Classes, interfaces, records, enumerations and bitfields
 * Constructors, methods, properties and signals (primitive, enum, bitfield,
-  and GObject class/interface parameters; boolean return values)
+  GObject class/interface, plain data record and text or tree iterator
+  parameters; boolean return values)
 * GObject interface implementation in the type hierarchy (`:>` coercions work)
 * Bindings for GTK and its dependencies (GLib, GObject, Pango, Gdk,
   GdkPixbuf, GIO)
 
-Not yet supported: signals with boxed record parameters (e.g. `GtkTextIter`,
-`GdkRGBA`) or callback parameters, standalone namespace-level functions (e.g.
+Not yet supported: signals with array or callback parameters or some boxed
+records (e.g. `GdkEventSequence`), standalone namespace-level functions (e.g.
 `gtk_show_uri`), fields of non-opaque record types, and callbacks as method
 parameters.
 

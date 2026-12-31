@@ -817,6 +817,21 @@ val on_delete_from_cursor :
     character, <kbd>Ctrl</kbd>+<kbd>Delete</kbd> for deleting a word and
     <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> for deleting a word backwards. *)
 
+val on_extend_selection :
+  ?after:bool ->
+  t ->
+  callback:
+    (granularity:Ocgtk_enums.textextendselection ->
+    location:Text_buffer_and__text_iter_and__text_mark.Text_iter.t ->
+    start:Text_buffer_and__text_iter_and__text_mark.Text_iter.t ->
+    end_:Text_buffer_and__text_iter_and__text_mark.Text_iter.t ->
+    bool) ->
+  Gobject.Signal.handler_id
+(** Emitted when the selection needs to be extended at [location].
+
+    The handler can use [location], [start] and [end_] until it returns. After
+    that, they raise [Failure]. Make a [copy] to keep one. *)
+
 val on_insert_at_cursor :
   ?after:bool ->
   t ->

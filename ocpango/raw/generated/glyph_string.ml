@@ -113,5 +113,5 @@ let update ?glyphs self =
   match glyphs with None -> () | Some value -> set_glyphs self value
 
 external copy : t -> t = "ml_pango_glyph_string_field_copy"
-(** A new record with the same fields. Setting them doesn't change the original.
-*)
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)

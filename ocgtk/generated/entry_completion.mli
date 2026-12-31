@@ -34,7 +34,8 @@
     When the user selects a completion, the content of the entry is updated. By
     default, the content of the entry is replaced by the text column of the
     model, but this can be overridden by connecting to the
-    [Gtk.EntryCompletion::match-selected] signal and updating the entry in the
+    {{!Ocgtk.Entry_completion.class-type-entry_completion_t.method-on_match_selected}
+     [Gtk.EntryCompletion::match-selected]} signal and updating the entry in the
     signal handler. Note that you should return [true] from the signal handler
     to suppress the default behaviour.
 
@@ -45,8 +46,10 @@
     {{!Ocgtk.Tree_model_filter.class-type-tree_model_filter_t}[Gtk.TreeModelFilter]}
     model to represent the subset of the entire model that is currently
     matching. While the [GtkEntryCompletion] signals
-    [Gtk.EntryCompletion::match-selected] and
-    [Gtk.EntryCompletion::cursor-on-match] take the original model and an iter
+    {{!Ocgtk.Entry_completion.class-type-entry_completion_t.method-on_match_selected}
+     [Gtk.EntryCompletion::match-selected]} and
+    {{!Ocgtk.Entry_completion.class-type-entry_completion_t.method-on_cursor_on_match}
+     [Gtk.EntryCompletion::cursor-on-match]} take the original model and an iter
     pointing to that model as arguments, other callbacks and signals (such as
     [GtkCellLayoutDataFunc] or [Gtk.CellArea::apply-attributes)] will generally
     take the filter model as argument. As long as you are only calling
@@ -60,6 +63,22 @@ class type entry_completion_t = object
   inherit Cell_layout.cell_layout_t
 
   (** {2:signals Signals} *)
+
+  method on_cursor_on_match :
+    ?after:bool ->
+    callback:(model:Tree_model.tree_model_t -> iter:Raw.Tree_iter.t -> bool) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted when a match from the cursor is on a match of the list.
+
+      The default behaviour is to replace the contents of the entry with the
+      contents of the text column in the row pointed to by [iter].
+
+      Note that [model] is the model that was passed to
+      [Gtk.EntryCompletion.set_model].
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
 
   method on_insert_prefix :
     ?after:bool ->
@@ -75,6 +94,22 @@ class type entry_completion_t = object
       part of the [prefix] into the entry - e.g. the entry used in the
       [GtkFileChooser] inserts only the part of the prefix up to the next '/'.
   *)
+
+  method on_match_selected :
+    ?after:bool ->
+    callback:(model:Tree_model.tree_model_t -> iter:Raw.Tree_iter.t -> bool) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted when a match from the list is selected.
+
+      The default behaviour is to replace the contents of the entry with the
+      contents of the text column in the row pointed to by [iter].
+
+      Note that [model] is the model that was passed to
+      [Gtk.EntryCompletion.set_model].
+
+      The handler can use [iter] until it returns. After that, it raises
+      [Failure]. Make a [copy] to keep it. *)
 
   method on_no_matches :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
@@ -226,7 +261,8 @@ class entry_completion : Raw.Entry_completion.t -> entry_completion_t
     When the user selects a completion, the content of the entry is updated. By
     default, the content of the entry is replaced by the text column of the
     model, but this can be overridden by connecting to the
-    [Gtk.EntryCompletion::match-selected] signal and updating the entry in the
+    {{!Ocgtk.Entry_completion.class-type-entry_completion_t.method-on_match_selected}
+     [Gtk.EntryCompletion::match-selected]} signal and updating the entry in the
     signal handler. Note that you should return [true] from the signal handler
     to suppress the default behaviour.
 
@@ -237,8 +273,10 @@ class entry_completion : Raw.Entry_completion.t -> entry_completion_t
     {{!Ocgtk.Tree_model_filter.class-type-tree_model_filter_t}[Gtk.TreeModelFilter]}
     model to represent the subset of the entire model that is currently
     matching. While the [GtkEntryCompletion] signals
-    [Gtk.EntryCompletion::match-selected] and
-    [Gtk.EntryCompletion::cursor-on-match] take the original model and an iter
+    {{!Ocgtk.Entry_completion.class-type-entry_completion_t.method-on_match_selected}
+     [Gtk.EntryCompletion::match-selected]} and
+    {{!Ocgtk.Entry_completion.class-type-entry_completion_t.method-on_cursor_on_match}
+     [Gtk.EntryCompletion::cursor-on-match]} take the original model and an iter
     pointing to that model as arguments, other callbacks and signals (such as
     [GtkCellLayoutDataFunc] or [Gtk.CellArea::apply-attributes)] will generally
     take the filter model as argument. As long as you are only calling

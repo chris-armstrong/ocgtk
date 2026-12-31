@@ -206,13 +206,16 @@ external row_inserted : t -> Tree_path.t -> Tree_iter.t -> unit
   = "ml_gtk_tree_model_row_inserted"
 (** Emits the ::row-inserted signal on [tree_model].
 
-    See [Gtk.TreeModel::row-inserted]. *)
+    See
+    {{!Ocgtk.Raw.Tree_model.val-on_row_inserted}[Gtk.TreeModel::row-inserted]}.
+*)
 
 external row_has_child_toggled : t -> Tree_path.t -> Tree_iter.t -> unit
   = "ml_gtk_tree_model_row_has_child_toggled"
 (** Emits the ::row-has-child-toggled signal on [tree_model].
 
-    See [Gtk.TreeModel::row-has-child-toggled].
+    See
+    {{!Ocgtk.Raw.Tree_model.val-on_row_has_child_toggled}[Gtk.TreeModel::row-has-child-toggled]}.
 
     This should be called by models after the child state of a node changes. *)
 
@@ -220,7 +223,8 @@ external row_deleted : t -> Tree_path.t -> unit
   = "ml_gtk_tree_model_row_deleted"
 (** Emits the ::row-deleted signal on [tree_model].
 
-    See [Gtk.TreeModel::row-deleted].
+    See
+    {{!Ocgtk.Raw.Tree_model.val-on_row_deleted}[Gtk.TreeModel::row-deleted]}.
 
     This should be called by models after a row has been removed. The location
     pointed to by [path] should be the location that the row previously was at.
@@ -233,7 +237,8 @@ external row_changed : t -> Tree_path.t -> Tree_iter.t -> unit
   = "ml_gtk_tree_model_row_changed"
 (** Emits the ::row-changed signal on [tree_model].
 
-    See [Gtk.TreeModel::row-changed]. *)
+    See
+    {{!Ocgtk.Raw.Tree_model.val-on_row_changed}[Gtk.TreeModel::row-changed]}. *)
 
 external ref_node : t -> Tree_iter.t -> unit = "ml_gtk_tree_model_ref_node"
 (** Lets the tree ref the node.
@@ -365,3 +370,54 @@ external filter_new : t -> Tree_path.t option -> t
   = "ml_gtk_tree_model_filter_new"
 (** Creates a new [GtkTreeModel], with [child_model] as the child_model and
     [root] as the virtual root. *)
+
+let on_row_changed ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let path =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Gobject.Value.get_boxed v
+        in
+        let iter = Gobject.Closure.borrow_record argv ~pos:2 in
+        callback ~path ~iter)
+  in
+  Gobject.Signal.connect obj ~name:"row-changed" ~callback:closure
+    ~after:(Option.value after ~default:false)
+
+let on_row_deleted ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let path =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Gobject.Value.get_boxed v
+        in
+        callback ~path)
+  in
+  Gobject.Signal.connect obj ~name:"row-deleted" ~callback:closure
+    ~after:(Option.value after ~default:false)
+
+let on_row_has_child_toggled ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let path =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Gobject.Value.get_boxed v
+        in
+        let iter = Gobject.Closure.borrow_record argv ~pos:2 in
+        callback ~path ~iter)
+  in
+  Gobject.Signal.connect obj ~name:"row-has-child-toggled" ~callback:closure
+    ~after:(Option.value after ~default:false)
+
+let on_row_inserted ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let path =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Gobject.Value.get_boxed v
+        in
+        let iter = Gobject.Closure.borrow_record argv ~pos:2 in
+        callback ~path ~iter)
+  in
+  Gobject.Signal.connect obj ~name:"row-inserted" ~callback:closure
+    ~after:(Option.value after ~default:false)
