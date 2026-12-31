@@ -1,7 +1,9 @@
-(** Who keeps an object alive: OCaml, C, or both.
+(** Tests that objects are freed when nothing uses them any more, and not
+    before.
 
-    An OCaml value holds one reference, and drops it when the collector frees
-    the value. C holds its own references, also to an argument it takes over. *)
+    An OCaml value owns one reference to its object, and releases it when the
+    value is garbage collected. A C function that takes ownership of an argument
+    needs a second reference, so that both sides can release their own. *)
 
 open Alcotest
 module Raw = Ocgtk.Raw
@@ -22,7 +24,9 @@ let collect () =
   Gc.full_major ();
   Gobject.release_collected ()
 
-(* Collects what is unreachable, then reuses the memory it had. *)
+(* Runs a collection, then allocates objects that are likely to reuse any memory
+   it freed. Reading a freed object then gives wrong results instead of its old
+   contents. *)
 let collect_and_reuse make =
   collect ();
   ignore (Sys.opaque_identity (List.init 50 (fun _ -> make ())))
@@ -41,19 +45,20 @@ let test_new_objects () =
   one "Gesture_click" (references (Raw.Gesture_click.new_ ()));
   one "Label" (references (Raw.Label.new_ None))
 
-(* ========== Arguments that C takes over ========== *)
+(* ========== Arguments that C takes ownership of ========== *)
 
-(* [use argument] gives [argument] to a C object, and returns that object. It is
-   collected once [use] returns, unless something else holds it. *)
+(* [use argument] passes [argument] to a C object that takes ownership of it, and
+   returns the C object. [argument] must then have two references: one owned by
+   the OCaml value and one owned by the C object. *)
 let check_consumed ~argument ~use =
   let owner = use argument in
   collect ();
-  check int "while C has it" 2 (references argument);
+  check int "while C owns a reference" 2 (references argument);
   ignore (Sys.opaque_identity owner)
 
 let check_released argument =
   collect ();
-  check int "once C is done" 1 (references argument)
+  check int "after C has released its reference" 1 (references argument)
 
 let test_constructor_argument () =
   let strings = Raw.String_list.new_ (Some [| "a"; "b" |]) in
@@ -115,7 +120,7 @@ let test_argument_only_c_has () =
     (Raw.Shortcut.get_trigger shortcut
     |> present "trigger" |> Raw.Shortcut_trigger.to_string)
 
-(* ========== Objects that C calls gpointer ========== *)
+(* ========== Objects with the C type gpointer ========== *)
 
 let test_untyped_object () =
   let model strings =
@@ -132,7 +137,7 @@ let test_untyped_object () =
   check string "type" "GtkStringObject"
     (Gobject.Type.name (Gobject.get_type item))
 
-(* ========== Classes outside GObject ========== *)
+(* ========== Classes that do not inherit from GObject ========== *)
 
 let expression_of tag =
   let value = Gobject.Value.create (Raw.Text_tag.gtype ()) in
@@ -176,7 +181,7 @@ let test_render_node () =
   let[@inline never] nest () =
     let nested = Ocgsk.Raw.Opacity_node.new_ (texture_node ()) 0.5 in
     collect ();
-    check int "while a node has it" 2 (references texture);
+    check int "while a render node owns a reference" 2 (references texture);
     let child = Ocgsk.Raw.Opacity_node.get_child nested in
     check bool "child" true
       (match Render_node.get_node_type child with
@@ -191,8 +196,8 @@ let test_render_node () =
 let text = "some text\nand more"
 let reuse () = collect_and_reuse (fun () -> new_buffer "other")
 
-(* Each function returns an iterator at offset 10, the start of the second line,
-   whose buffer nothing else holds. *)
+(* Each function below returns an iterator at offset 10, which is the start of the
+   second line. Only the iterator keeps the buffer alive. *)
 
 let[@inline never] of_buffer () =
   Text_buffer.get_iter_at_offset (new_buffer text) 10
@@ -248,24 +253,25 @@ let () =
   run "Object ownership"
     [
       ("Constructors", [ case "one reference" test_new_objects ]);
-      ( "Arguments C takes over",
+      ( "Arguments that C takes ownership of",
         [
           case "of a constructor" test_constructor_argument;
           case "of a method" test_method_argument;
           case "event controller" test_controller;
           case "in an array" test_array_argument;
-          case "with no other owner" test_argument_only_c_has;
+          case "that only C still references" test_argument_only_c_has;
         ] );
-      ("Untyped object", [ case "that may be NULL" test_untyped_object ]);
-      ( "Classes outside GObject",
+      ( "Objects with the C type gpointer",
+        [ case "nullable" test_untyped_object ] );
+      ( "Classes that do not inherit from GObject",
         [
           case "expression" test_expression; case "render node" test_render_node;
         ] );
-      ( "Text_iter outlives",
+      ( "Text_iter stays valid after collecting",
         [
           case "its buffer" (test_iterator of_buffer);
           case "its view" (test_iterator of_view);
-          case "a search" (test_iterator of_search);
+          case "the buffer it was found in" (test_iterator of_search);
           case "the iterator it was assigned" (test_iterator of_assign);
         ] );
       ( "Text_iter",

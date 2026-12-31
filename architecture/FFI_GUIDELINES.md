@@ -357,28 +357,38 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
   intentional leaks, use stack buffers, or use static strings.
 - **Validate GList/GSList structure during conversion**: check `Is_block` and
   `Wosize_val >= 2` for each cell; free allocated GList on error before raising.
-- **Reference counting**: an OCaml value holds one reference, and its finalizer
-  drops it. The GIR's `transfer-ownership` says who has to take it:
+- **Reference counting**: every OCaml value that wraps an object owns one
+  reference to it, and the value's finalizer releases that reference. Whether a
+  stub has to add a reference depends on `transfer-ownership` in the GIR:
 
-  | Value | `none` or `floating` | `full` |
+  | Object | `none` or `floating` | `full` |
   | --- | --- | --- |
-  | Result or new object | `ml_object_ref_sink(obj)` before wrapping it | wrap it as it is; another reference would leak it |
-  | Argument or instance | `X_val(v)` | `ml_object_ref_of_val(v)`, because C drops a reference that OCaml still needs |
+  | Returned by C, including from a constructor | C doesn't give the caller a reference, so call `ml_object_ref_sink(obj)` before wrapping it | C gives the caller a reference, so wrap `obj` directly. Adding another reference leaks the object |
+  | Passed to C, as an argument or as the instance | C only uses the object during the call or adds its own reference, so pass `X_val(v)` | C takes ownership of a reference, so pass `ml_object_ref_of_val(v)`, which adds one for C. Without it, C would release the reference that the OCaml value owns |
 
-  Use the `ml_object_*` functions instead of `g_object_ref`. They also work for
-  `GtkExpression`, `GskRenderNode` and `GdkEvent`, which aren't GObjects.
+  Use the `ml_object_*` functions instead of `g_object_ref` and
+  `g_object_ref_sink`. They also work for `GtkExpression`, `GskRenderNode` and
+  `GdkEvent`, which are reference counted but aren't GObjects.
 
 ### Finalizers
 
-- **A finalizer never drops a reference to an object itself.** The last one can
-  run signal handlers, and a finalizer runs inside the collector, where OCaml
-  code crashes the program, and on any domain. Move the value into a `GValue` and
-  pass it to `ml_release_later`, as the finalizers in `wrappers.c` do. The same
-  goes for boxed records, which can hold objects.
-- `ml_release_later` keeps a queue. The main loop empties it when it is idle, on
-  its own thread, and so does the end of a later major collection, for programs
-  without a main loop. Tests that count references call
-  `Gobject.release_collected ()` after `Gc.full_major ()`.
+- **A finalizer must not call `g_object_unref` or `g_boxed_free`.** If that
+  releases the last reference to an object, GTK runs the object's signal
+  handlers, which can be OCaml code. This isn't safe in a finalizer, for two
+  reasons:
+  - Finalizers run during garbage collection, and running OCaml code then crashes
+    the program.
+  - Finalizers can run on any domain, but GTK only works on one thread.
+- **Pass the value to `ml_release_later` instead**, wrapped in a `GValue`, as the
+  finalizers in `wrappers.c` do. This applies to boxed records too, because a
+  record can contain references to objects.
+- `ml_release_later` adds the value to a queue. The values in the queue are
+  released on the main loop's thread, the next time the main loop is idle. In a
+  program without a main loop, they are released at the end of a later major
+  collection.
+- A test that checks whether an object was freed has to call
+  `Gobject.release_collected ()` after `Gc.full_major ()`. This empties the queue
+  immediately.
 
 ### Callback Safety
 
@@ -415,4 +425,4 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
 - [ ] Integer ranges validated
 - [ ] caml_callback_exn used and results checked
 - [ ] Temporary C pointers not stored in OCaml values
-- [ ] Reference counting follows `transfer-ownership`, for arguments too
+- [ ] Reference counting follows `transfer-ownership`, for results and for arguments

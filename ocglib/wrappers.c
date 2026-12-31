@@ -25,15 +25,16 @@
 #include "value_kinds.h"
 
 /* ==================================================================== */
-/* Releasing what the collector found                                   */
+/* Releasing objects after garbage collection                           */
 /* ==================================================================== */
 
-/* Dropping the last reference to an object can run OCaml signal handlers, and
- * OCaml code must not run inside the collector, where finalizers do. A
- * finalizer can also run on another thread than GTK's. So a finalizer only puts
- * the value in this queue. */
+/* Releasing the last reference to an object runs its signal handlers, which can
+ * be OCaml code. A finalizer can't do that, for two reasons. It runs during
+ * garbage collection, when OCaml code must not run. It can also run on any
+ * domain, but GTK only works on one thread. So finalizers add the value to this
+ * queue, and it is released later on the right thread. */
 typedef struct pending_release {
-    GValue value; /* owns the reference or the boxed record */
+    GValue value; /* owns the object reference or the boxed record */
     struct pending_release *next;
 } pending_release;
 
@@ -43,8 +44,9 @@ static pending_release *pending_last = NULL;
 static gboolean pending_scheduled = FALSE;
 static GThread *alarm_thread = NULL;
 
-/* In the order of the finalizers, because a record goes before the object it
- * points into. What the handlers queue in turn is left for the next time. */
+/* Releases values in the order they were queued, because a record has to be freed
+ * before the object it points into. Signal handlers that run here can cause more
+ * values to be queued. Those are released by the next call. */
 static void release_pending(void) {
     g_mutex_lock(&pending_lock);
     pending_release *pending = pending_first;
@@ -68,7 +70,9 @@ static gboolean release_when_idle(gpointer data) {
     return G_SOURCE_REMOVE;
 }
 
-/* Whether nothing but memory goes when a value of the type is unset. */
+/* True for types such as numbers, strings and variants. Unsetting a GValue of
+ * such a type can't release an object, so no signal handler can run, and a
+ * finalizer can do it directly. */
 static gboolean is_plain_value(GType type) {
     GType fundamental = G_TYPE_FUNDAMENTAL(type);
     return type == 0 || fundamental == G_TYPE_PARAM ||
@@ -119,8 +123,9 @@ CAMLprim value ml_release_alarm_init(value unit) {
     return unit;
 }
 
-/* For a program that runs no main loop. Leaves the queue alone on any thread
- * but the one the program started on, or while another one runs the loop. */
+/* Called at the end of every major collection, for programs that don't run a main
+ * loop. It only releases values on the thread that the program started on, and
+ * only if no other thread is running the main loop. */
 CAMLprim value ml_release_alarm(value unit) {
     CAMLparam1(unit);
     if (g_thread_self() == alarm_thread && g_main_context_acquire(NULL)) {
@@ -149,20 +154,24 @@ typedef struct {
 
 struct ocgtk_owner {
     gint ref_count;
-    /* G_TYPE_OBJECT for any object, a boxed type, or 0 for g_malloc'd memory */
+    /* How to free [ptr]: G_TYPE_OBJECT for an instance of any class, the GType
+     * of a boxed record, or 0 for memory from g_malloc. */
     GType type;
     void *ptr;
     ocgtk_owner *next; /* what [ptr] itself points into, or NULL */
 };
 
-/* GtkExpression, GskRenderNode and GdkEvent have a type hierarchy of their own,
- * outside GObject. GLib knows how to count their references through a GValue. */
+/* GtkExpression, GskRenderNode and GdkEvent are reference counted, but they
+ * don't inherit from GObject, so g_object_ref doesn't work on them. Each has its
+ * own ref function in a library that ocglib doesn't link to. Storing an instance
+ * in a GValue calls the right one, and unsetting the GValue calls the matching
+ * unref function. */
 CAMLexport gpointer ml_object_ref(gpointer object) {
     if (G_IS_OBJECT(object)) return g_object_ref(object);
     GValue reference = G_VALUE_INIT;
     g_value_init(&reference, G_TYPE_FROM_INSTANCE(object));
     g_value_set_instance(&reference, object);
-    /* Not unset, which would drop the reference it now holds. */
+    /* [reference] isn't unset, because that would release the new reference. */
     return object;
 }
 

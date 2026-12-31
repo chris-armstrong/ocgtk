@@ -208,7 +208,8 @@ let test_consumed_instance_is_referenced () =
   Helpers.check_contains (stub TransferNone)
     [ "gtk_boxed_act(GtkWidget_val(self))" ]
 
-(* An object is an option in OCaml whatever C calls its type. *)
+(* A nullable object becomes an option even if its C type is [gpointer], which
+   doesn't look like a pointer to the generator. *)
 let test_untyped_object_may_be_null () =
   Helpers.check_contains
     (consuming

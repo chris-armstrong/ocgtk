@@ -60,7 +60,8 @@ let kept_object_function (record : gir_record) =
   Option.map_or ~default:""
     (fun (getter : gir_method) ->
       Fmt.str
-        "/* A record that C left unset is all zeros, and points to nothing. */\n\
+        "/* If every byte is zero, C never filled in the record, and it has no \
+         object. */\n\
          static gpointer %s(const %s *ptr) {\n\
         \  static const %s unset = {0};\n\
         \  if (memcmp(ptr, &unset, sizeof unset) == 0) return NULL;\n\

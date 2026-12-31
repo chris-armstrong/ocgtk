@@ -160,34 +160,44 @@ usable OCaml GTK 4 binding library.
 
 ### Fixed: object lifetimes
 
-- **New objects that aren't widgets are freed.** Their constructors took a
-  reference too many, so buffers, models, filters, controllers and every other
-  object without a floating reference leaked. An object now goes when OCaml and
-  C have both dropped it, and its signal handlers go with it. Keep a value for
-  as long as you need the object if nothing in GTK holds it, such as a
-  `Gio.Settings` you listen to or an open `File_chooser_native`.
-- **Functions that take over an object get their own reference**, such as
-  `Widget.add_controller`, `Single_selection.new_` and `Multi_filter.append`.
-  They used the one that belongs to OCaml, which only worked because of the
-  leak.
-- **A `Gtk.Text_iter` keeps its buffer alive.** Using one after its `Text_view`
-  or `Text_buffer` was collected read freed memory.
-- **`Gtk.Expression`, `Gsk.Render_node` and `Gdk.Event` are reference counted.**
-  They aren't GObjects, but were treated as such, which logged a critical
-  warning for each one and never freed them.
-- **Objects that C passes as `gpointer` are read as the options they are.**
-  `List_item.get_item`, `Single_selection.get_selected_item`,
-  `Drop_down.get_selected_item` and similar functions returned something other
-  than an option, and `Expression.evaluate`, `Expression.bind` and
-  `Constraint.new_` crashed.
+- **Objects that aren't widgets no longer leak.** Constructors of buffers,
+  models, filters, controllers and other objects without a floating reference
+  took one reference too many, so these objects were never freed. An object is
+  now freed once neither OCaml nor C has a reference to it, and its signal
+  handlers are disconnected at that point. If GTK doesn't keep a reference to an
+  object, your program must keep the OCaml value for as long as it needs the
+  object. Examples are a `Gio.Settings` whose signals you handle, and an open
+  `File_chooser_native`.
+- **Passing an object to a C function that takes ownership of it is safe.**
+  Examples are `Widget.add_controller`, `Single_selection.new_` and
+  `Multi_filter.append`. The stubs gave C the reference that belonged to the
+  OCaml value, so the object could be freed while OCaml still used it. The leak
+  above hid this. C now gets a new reference.
+- **A `Gtk.Text_iter` keeps its buffer alive.** Using an iterator after its
+  `Text_view` or `Text_buffer` was garbage collected used to read freed memory.
+- **`Gtk.Expression`, `Gsk.Render_node` and `Gdk.Event` values are freed.** These
+  types aren't GObjects, but the stubs called GObject functions on them. Each
+  value logged a critical warning and was never freed.
+- **Functions that return an optional object as a `gpointer` now return an OCaml
+  option**, as their type says. `List_item.get_item`,
+  `Single_selection.get_selected_item`, `Drop_down.get_selected_item` and similar
+  functions returned the object without `Some`. `Expression.evaluate`,
+  `Expression.bind` and `Constraint.new_`, which take such an object as an
+  argument, crashed.
 
 ### Fixed: signal handlers during garbage collection
 
-- **A program no longer crashes when the collector frees an object that has a
-  handler**, such as a widget with `on_destroy`. The handler ran inside the
-  collector. Collected objects are now released when the main loop is idle, or
-  after a later collection in a program without one, and always on the thread
-  that runs the main loop. `Gobject.release_collected` releases them at once.
+- **Garbage collecting an object that has a signal handler no longer crashes the
+  program.** An example is a widget with an `on_destroy` handler. The object was
+  freed during the collection, so its handler ran at a point where OCaml code
+  isn't allowed to run. The object is now freed shortly after the collection, the
+  next time the main loop is idle. A program without a main loop frees it at the
+  end of a later major collection.
+- **Objects are always freed on the thread that uses GTK.** In a program with
+  several domains, any domain could free an object while GTK was using it, which
+  corrupted memory.
+- **`Gobject.release_collected` is new.** It immediately frees the objects that
+  are waiting to be freed.
 
 ### Removed
 
