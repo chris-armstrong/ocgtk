@@ -149,20 +149,24 @@ typedef struct {
 
 struct ocgtk_owner {
     gint ref_count;
-    /* G_TYPE_OBJECT for any object, a boxed type, or 0 for g_malloc'd memory */
+    /* How to free [ptr]: G_TYPE_OBJECT for an instance of any class, the GType
+     * of a boxed record, or 0 for memory from g_malloc. */
     GType type;
     void *ptr;
     ocgtk_owner *next; /* what [ptr] itself points into, or NULL */
 };
 
-/* GtkExpression, GskRenderNode and GdkEvent have a type hierarchy of their own,
- * outside GObject. GLib knows how to count their references through a GValue. */
+/* GtkExpression, GskRenderNode and GdkEvent are reference counted, but they
+ * don't inherit from GObject, so g_object_ref doesn't work on them. Each has its
+ * own ref function in a library that ocglib doesn't link to. Storing an instance
+ * in a GValue calls the right one, and unsetting the GValue calls the matching
+ * unref function. */
 CAMLexport gpointer ml_object_ref(gpointer object) {
     if (G_IS_OBJECT(object)) return g_object_ref(object);
     GValue reference = G_VALUE_INIT;
     g_value_init(&reference, G_TYPE_FROM_INSTANCE(object));
     g_value_set_instance(&reference, object);
-    /* Not unset, which would drop the reference it now holds. */
+    /* [reference] isn't unset, because that would release the new reference. */
     return object;
 }
 

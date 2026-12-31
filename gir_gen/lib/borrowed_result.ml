@@ -111,7 +111,11 @@ let kept_object_error ~ctx ~is_boxed (record : gir_record) =
   in
   if not is_boxed then Some "only a boxed record can keep an object alive"
   else if List.exists record.methods ~f:returns_borrowed_object then None
-  else Some (Fmt.str "%s doesn't return an object that C keeps" name)
+  else
+    Some
+      (Fmt.str
+         "%s isn't a method without parameters that returns a borrowed object"
+         name)
 
 let find_error ~entity_name ~name ~error members =
   List.find_map members ~f:(fun member ->

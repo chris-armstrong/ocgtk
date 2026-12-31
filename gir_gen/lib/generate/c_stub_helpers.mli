@@ -152,9 +152,11 @@ val ref_statement :
   transfer:Types.transfer_ownership ->
   Types.type_mapping ->
   string
-(** The statement that takes the reference OCaml gives up when it collects the
-    result [var]. Empty when the caller already owns one, and for a record,
-    whose converter copies or adopts it. *)
+(** The C statement that adds a reference to the object in [var] before it is
+    converted to OCaml. The OCaml value needs a reference of its own, because
+    its finalizer releases one. Empty if C already gave the caller a reference,
+    and for a record, because its converter copies it or takes ownership of it.
+*)
 
 val nullable_ml_to_c_expr :
   ?consumed:bool ->

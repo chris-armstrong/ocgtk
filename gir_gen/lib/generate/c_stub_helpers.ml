@@ -268,8 +268,11 @@ let generate_constructors = Code_gen.generate_constructors
 let generate_methods = Code_gen.generate_methods
 let default_type_mapping = Code_gen.default_type_mapping
 
-(* A property's type has no C type, but a value record is always passed by
-   pointer. So is an object, whose C type can be [gpointer]. *)
+(* Usually the C type shows whether a value is a pointer, and so whether it can be
+   NULL. Two kinds of type have to be recognised by their mapping instead. A value
+   record is always passed by pointer, but the type of a property has no C type.
+   An object is always a pointer, but its C type can be [gpointer], which has no
+   [*]. *)
 let may_be_null ~(mapping : type_mapping) gir_type =
   Record_ownership.is_value mapping.transfer_strategy
   || Gir_type_pred.is_pointer gir_type
