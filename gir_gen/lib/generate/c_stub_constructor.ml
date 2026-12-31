@@ -17,13 +17,16 @@ let generate_constructor_error_decl ~throws =
 (* [generate_constructor_return_stmt ~throws ~val_macro ~var_name] generates return statement
    based on throws flag. If throws=true, generates conditional return handling error.
    Otherwise generates simple CAMLreturn with converted value. *)
-let generate_constructor_return_stmt ~throws ~val_macro ~var_name =
+let generate_constructor_return_stmt ~throws ~borrows_from ~val_macro ~var_name
+    =
   if throws then
     Fmt.str
       "if (error == NULL) CAMLreturn(Res_Ok(%s(%s))); else \
        CAMLreturn(Res_Error(Val_GError(error)));"
       val_macro var_name
-  else Fmt.str "CAMLreturn(%s(%s));" val_macro var_name
+  else
+    Fmt.str "CAMLreturn(%s);"
+      (C_stub_borrow.hold borrows_from (Fmt.str "%s(%s)" val_macro var_name))
 
 (* [build_constructor_call c_args throws] constructs the C function call argument string.
    Combines converted C arguments with optional error parameter for throwing constructors.
@@ -43,7 +46,8 @@ let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
   let throws = ctor.throws in
   let error_decl = generate_constructor_error_decl ~throws in
   let return_stmt =
-    generate_constructor_return_stmt ~throws ~val_macro ~var_name
+    generate_constructor_return_stmt ~throws ~borrows_from:ctor.borrows_from
+      ~val_macro ~var_name
   in
   let cleanup_section =
     if List.length cleanup_code > 0 then
@@ -122,13 +126,22 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
   in
 
   (* Build constructor call string with error parameter if needed *)
-  let c_call_args = build_constructor_call parameters.arguments ctor.throws in
+  let c_call_args =
+    build_constructor_call
+      (C_stub_borrow.arguments ~parameters:ctor.ctor_parameters
+         ctor.borrows_from parameters.arguments)
+      ctor.throws
+  in
 
   (* Build the complete constructor function with return handling *)
   let real_stub =
     build_constructor_return ~c_type ~class_name ctor (List.length params)
       params param_names c_call_args ref_sink_stmt val_macro var_name
-      ~array_decls:parameters.declarations ~cleanup_code:parameters.cleanups
+      ~array_decls:
+        (parameters.declarations
+        ^ C_stub_borrow.declaration ~parameters:ctor.ctor_parameters
+            ctor.borrows_from)
+      ~cleanup_code:parameters.cleanups
   in
 
   (* Note: Version guards should only be emitted at the class level in gir_gen.ml

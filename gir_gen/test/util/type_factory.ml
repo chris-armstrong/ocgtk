@@ -47,7 +47,7 @@ let make_gir_param ~param_name ~param_type ?direction ?nullable ?varargs
 let make_gir_method ~method_name ~c_identifier ~return_type ?parameters ?doc
     ?throws ?introspectable ?get_property ?set_property ?version
     ?(instance_transfer = TransferNone) ?(instance_is_const = false)
-    ?(instance_role = Instance_in) () =
+    ?(instance_role = Instance_in) ?borrows_from ?requires () =
   {
     method_name;
     c_identifier;
@@ -55,6 +55,8 @@ let make_gir_method ~method_name ~c_identifier ~return_type ?parameters ?doc
     instance_transfer;
     instance_is_const;
     instance_role;
+    borrows_from;
+    requires;
     parameters = Option.value parameters ~default:[];
     doc;
     return_doc = None;
@@ -105,11 +107,12 @@ let make_gir_signal ~signal_name ~return_type ?(sig_parameters = []) ?doc
   }
 
 let make_gir_constructor ~ctor_name ~c_identifier ?(ctor_parameters = [])
-    ?ctor_doc ?throws ?ctor_introspectable ?version () =
+    ?ctor_doc ?throws ?ctor_introspectable ?version ?borrows_from () =
   {
     ctor_name;
     c_identifier;
     ctor_parameters;
+    borrows_from;
     ctor_doc;
     throws = Option.value throws ~default:false;
     ctor_introspectable = Option.value ctor_introspectable ~default:true;

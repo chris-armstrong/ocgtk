@@ -312,6 +312,12 @@
   pointer_record_stubs))
 
 (test
+ (name test_borrowed_records)
+ (package ocgtk)
+ (modules test_borrowed_records)
+ (libraries ocgtk ocpango alcotest gtk_test_helpers))
+
+(test
  (name test_record_accessors)
  (package ocgtk)
  (modules test_record_accessors)

@@ -3,7 +3,11 @@ module Log : Logs.LOG
 val generate_constructor_error_decl : throws:bool -> string
 
 val generate_constructor_return_stmt :
-  throws:bool -> val_macro:string -> var_name:string -> string
+  throws:bool ->
+  borrows_from:Types.borrow option ->
+  val_macro:string ->
+  var_name:string ->
+  string
 
 val build_constructor_call : string list -> bool -> string
 

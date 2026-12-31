@@ -78,6 +78,28 @@ CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name);
  * plain records allocated without a registered GType. */
 CAMLexport GType ml_gir_record_gtype_val(value v);
 
+/* Some records point into the value they came from, and C leaves it to the
+ * caller to keep that value alive. An owner does that. A stub makes one, passes
+ * C the pointer inside it, and hands it to the records that C returned. It is
+ * freed with the last of them. */
+typedef struct ocgtk_owner ocgtk_owner;
+
+/* Keeps [v] itself, which is a GObject or a boxed record. The owner of a record
+ * that has an owner itself holds on to that one too. */
+CAMLexport ocgtk_owner *ml_owner_of_value(value v);
+
+/* Keeps a private copy of [v], which is a boxed record or a string. For values
+ * that must not change, or that the collector can move, while C uses them. */
+CAMLexport ocgtk_owner *ml_owner_of_copy(value v);
+
+/* The pointer to give to C, in place of the one in [v]. */
+CAMLexport void *ml_owner_ptr(const ocgtk_owner *owner);
+
+/* Gives [owner] to every record in [result], which is a new record or an
+ * option, a list, an array or a tuple of them. Takes over the caller's
+ * reference to [owner], allocates nothing, and returns [result]. */
+CAMLexport value ml_hold_owner(value result, ocgtk_owner *owner);
+
 /* ==================================================================== */
 /* Value records: structs that are OCaml records                        */
 /* ==================================================================== */

@@ -30,7 +30,7 @@ val generate_list_c_to_ml :
   elem_type:Types.gir_type ->
   kind:list_kind ->
   xfer:Types.transfer_ownership ->
-  string * string * string
+  string * string
 
 val generate_list_ml_to_c :
   ctx:Types.generation_context ->
@@ -44,7 +44,7 @@ val generate_return_list_conversion :
   ctx:Types.generation_context ->
   c_var:string ->
   gir_type:Types.gir_type ->
-  (string * string * string) option
+  (string * string) option
 
 val generate_param_list_conversion :
   ctx:Types.generation_context ->

@@ -45,6 +45,14 @@ type component_override = {
           the field [f] holds the number of elements. *)
   parameters : parameter_override list;
       (** [(parameter p ...)], on methods and constructors only. *)
+  borrows_from : Types.borrow option;
+      (** [(borrows_from self)] or [(borrows_from p)], on methods and
+          constructors only: the result points into the value the method is
+          called on, or into the parameter [p]. [copy] after the name gives the
+          result a copy of it. *)
+  requires : string option;
+      (** [(requires f)], on methods only: the function follows the record's
+          field [f] without checking it for [NULL]. *)
 }
 [@@deriving sexp, eq]
 (** Override for a sub-component of an entity (method, property, etc.).

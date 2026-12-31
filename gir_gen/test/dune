@@ -52,6 +52,7 @@
   record_ownership_tests
   value_record_tests
   pointer_record_tests
+  borrowed_result_tests
   record_accessor_tests
   list_conv_tests
   type_conversion_tests

@@ -139,7 +139,8 @@ let handle_scalar_return ~ctx ~(meth : gir_method) ~c_name ~args
     else c_call_base
   in
   ( c_call,
-    C_stub_helpers.build_return_statement ~throws:meth.throws (Some ml_result)
+    C_stub_helpers.build_return_statement ~throws:meth.throws
+      (Some (C_stub_borrow.hold meth.borrows_from ml_result))
       out_conversions,
     out_array_cleanup_list )
 
@@ -156,7 +157,7 @@ let handle_list_return ~ctx ~(meth : gir_method) ~c_name ~args
       failwith
         "handle_list_return: generate_return_list_conversion returned None - \
          this is a bug"
-  | Some (decls, conv_code, ret_code) ->
+  | Some (decls, conv_code) ->
       (* Always use GList* for the variable; cast away const when the GIR
          c:type says const GList*.  Val_GList_with uses g_list_last and the
          cleanup uses g_list_free, neither of which accept const GList*. *)
@@ -178,7 +179,9 @@ let handle_list_return ~ctx ~(meth : gir_method) ~c_name ~args
             \        CAMLreturn(Res_Ok(result));\n\
             \    } else CAMLreturn(Res_Error(Val_GError(error)));"
             conv_code
-        else Fmt.str "%s\n    %s" conv_code ret_code
+        else
+          Fmt.str "%s\n    CAMLreturn(%s);" conv_code
+            (C_stub_borrow.hold meth.borrows_from "result")
       in
       (c_call, ret_conv, out_array_cleanup_list)
 
@@ -349,13 +352,20 @@ let generate_c_method ~ctx ~c_type (meth : gir_method) class_name =
     C_stub_parameters.convert ~ctx ~c_identifier:meth.c_identifier
       meth.parameters
   in
-  let c_args = instance.argument :: parameters.arguments in
+  let c_args =
+    C_stub_borrow.instance_argument meth.borrows_from instance.argument
+    :: C_stub_borrow.arguments ~parameters:meth.parameters meth.borrows_from
+         parameters.arguments
+  in
 
   (* Build return conversion *)
   let locals = Buffer.create 256 in
   if meth.throws then Buffer.add_string locals "GError *error = NULL;\n";
   Buffer.add_string locals instance.declaration;
   Buffer.add_string locals parameters.declarations;
+  Buffer.add_string locals (C_stub_borrow.check_required ~c_type meth);
+  Buffer.add_string locals
+    (C_stub_borrow.declaration ~parameters:meth.parameters meth.borrows_from);
   let locals = Buffer.contents locals in
   let c_call, ret_conv, return_cleanups =
     build_method_return ~ctx ~meth ~c_name ~c_args

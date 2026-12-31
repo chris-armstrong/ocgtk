@@ -112,7 +112,10 @@ class type layout_t = object
   (** Retrieves a particular line from a [PangoLayout].
 
       Use the faster [Pango.Layout.get_line_readonly] if you do not plan to
-      modify the contents of the line (glyphs, glyph widths, etc.). *)
+      modify the contents of the line (glyphs, glyph widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   method get_line_count : unit -> int
   (** Retrieves the count of lines for the [layout]. *)
@@ -122,7 +125,10 @@ class type layout_t = object
 
       This is a faster alternative to [Pango.Layout.get_line], but the user is
       not expected to modify the contents of the line (glyphs, glyph widths,
-      etc.). *)
+      etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   method get_line_spacing : unit -> float
   (** Gets the line spacing factor of [layout].
@@ -133,14 +139,20 @@ class type layout_t = object
   (** Returns the lines of the [layout] as a list.
 
       Use the faster [Pango.Layout.get_lines_readonly] if you do not plan to
-      modify the contents of the lines (glyphs, glyph widths, etc.). *)
+      modify the contents of the lines (glyphs, glyph widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   method get_lines_readonly : unit -> Raw.Layout_line.t list
   (** Returns the lines of the [layout] as a list.
 
       This is a faster alternative to [Pango.Layout.get_lines], but the user is
       not expected to modify the contents of the lines (glyphs, glyph widths,
-      etc.). *)
+      etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   method get_log_attrs_readonly : unit -> Raw.Log_attr.t array
   (** Retrieves an array of logical attributes for each character in the

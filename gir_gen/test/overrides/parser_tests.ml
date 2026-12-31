@@ -208,6 +208,28 @@ let test_parameters () =
        ]
        (changes c.methods))
 
+let test_borrows () =
+  let ov =
+    parse_ok
+      "(overrides (library \"Pango\") (record ScriptIter (constructor new \
+       (borrows_from text copy)) (method next (borrows_from self) (requires \
+       layout))))"
+  in
+  let r = hd_exn "Expected one record" ov.records in
+  let borrows source copied (c : component_override) =
+    Option.equal Gir_gen_lib.Types.equal_borrow c.borrows_from
+      (Some { source; copied })
+  in
+  Alcotest.(check bool)
+    "constructor" true
+    (List.for_all (borrows (Parameter "text") true) r.constructors);
+  Alcotest.(check bool)
+    "method" true
+    (List.for_all (borrows Self false) r.methods);
+  Alcotest.(check (list (option string)))
+    "requires" [ Some "layout" ]
+    (List.map (fun (c : component_override) -> c.requires) r.methods)
+
 let test_invalid_parameters () =
   List.iter
     (fun component ->
@@ -225,6 +247,10 @@ let test_invalid_parameters () =
       "(method f (parameter n (size_of text)))";
       "(method f (parameter n (elements_per_length 0)))";
       "(property f (parameter n (length_of text)))";
+      "(method f (borrows_from))";
+      "(method f (borrows_from self twice))";
+      "(property f (borrows_from self))";
+      "(constructor f (requires layout))";
     ]
 
 let test_default_only_on_fields () =
@@ -763,6 +789,7 @@ let test_suite =
     ("record_accessors", `Quick, test_record_accessors);
     ("unknown_ownership", `Quick, test_unknown_ownership);
     ("parameters", `Quick, test_parameters);
+    ("borrows_from and requires", `Quick, test_borrows);
     ("invalid_parameters", `Quick, test_invalid_parameters);
     ("default_only_on_fields", `Quick, test_default_only_on_fields);
     ("enum_override", `Quick, test_enum_override);

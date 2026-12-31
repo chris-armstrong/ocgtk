@@ -146,6 +146,18 @@ usable OCaml GTK 4 binding library.
   function of six or more arguments that the installed library lacks, such as
   `Gsk.Transform.matrix_2d` before GTK 4.20.
 
+### Fixed: Pango iterators and lines
+
+- **`Pango.Attr_iterator` and `Pango.Script_iter` have their own copy of what
+  they iterate over.** They used to crash or give wrong results once the
+  attribute list or the string was collected, and an attribute iterator also when
+  its list was changed.
+- **A `Pango.Layout_line` keeps its layout alive.** `index_to_x` crashed if the
+  layout had been collected.
+- **`Pango.Layout_line` functions that need the layout raise `Invalid_argument`
+  once the layout has changed**, for example after `Layout.set_text`. They used
+  to crash or return garbage. Get the line again after a change.
+
 ### Removed
 
 - `Gio.DBusInterfaceSkeleton.get_vtable`, which returns a pointer into another

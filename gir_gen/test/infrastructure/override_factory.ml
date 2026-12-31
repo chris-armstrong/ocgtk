@@ -11,7 +11,8 @@ let make_version_spec ?(namespace = None) ~version () =
   { vs_version = version; vs_namespace = namespace }
 
 let make_component ?(action = None) ?(os = None) ?default ?(non_null = false)
-    ?(readonly = false) ?length ?(parameters = []) ~name () =
+    ?(readonly = false) ?length ?(parameters = []) ?borrows_from ?requires ~name
+    () =
   {
     component_name = name;
     action;
@@ -21,6 +22,8 @@ let make_component ?(action = None) ?(os = None) ?default ?(non_null = false)
     readonly;
     length;
     parameters;
+    borrows_from;
+    requires;
   }
 
 (** [ignore_component ~name] is the single most common [component_override] in

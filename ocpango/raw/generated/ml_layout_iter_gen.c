@@ -117,9 +117,10 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_pango_layout_iter_get_line_readonly(value self)
 {
 CAMLparam1(self);
+ocgtk_owner *owner = ml_owner_of_value(self);
 
-PangoLayoutLine* result = pango_layout_iter_get_line_readonly(PangoLayoutIter_val(self));
-CAMLreturn(Val_option(result, PangoLayoutLine_copy_to_ml));
+PangoLayoutLine* result = pango_layout_iter_get_line_readonly(ml_owner_ptr(owner));
+CAMLreturn(ml_hold_owner(Val_option(result, PangoLayoutLine_copy_to_ml), owner));
 }
 
 #else
@@ -150,9 +151,10 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_pango_layout_iter_get_line(value self)
 {
 CAMLparam1(self);
+ocgtk_owner *owner = ml_owner_of_value(self);
 
-PangoLayoutLine* result = pango_layout_iter_get_line(PangoLayoutIter_val(self));
-CAMLreturn(Val_option(result, PangoLayoutLine_copy_to_ml));
+PangoLayoutLine* result = pango_layout_iter_get_line(ml_owner_ptr(owner));
+CAMLreturn(ml_hold_owner(Val_option(result, PangoLayoutLine_copy_to_ml), owner));
 }
 
 CAMLexport CAMLprim value ml_pango_layout_iter_get_layout_extents(value self)

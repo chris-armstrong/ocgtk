@@ -859,6 +859,8 @@ let parse_gir_input input filter_classes =
       instance_transfer = instance.transfer;
       instance_is_const = instance.is_const;
       instance_role = Instance_in;
+      borrows_from = None;
+      requires = None;
       parameters = params;
       doc;
       return_doc;
@@ -889,6 +891,7 @@ let parse_gir_input input filter_classes =
       ctor_name;
       c_identifier = c_id;
       ctor_parameters = params;
+      borrows_from = None;
       ctor_doc = doc;
       throws;
       ctor_introspectable;

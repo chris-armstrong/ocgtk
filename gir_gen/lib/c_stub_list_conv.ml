@@ -120,8 +120,7 @@ let generate_list_c_to_ml ~(ctx : generation_context) ~var
           "/* TODO: Unknown element type '%s' for GList */\n\
           \    %s\n\
           \    result = Val_emptylist;"
-          elem_type.name cleanup,
-        "CAMLreturn(result);" )
+          elem_type.name cleanup )
   | Some elem_conv ->
       let cleanup = generate_list_cleanup ~ctx ~kind ~var ~xfer ~elem_type in
       let conv_body =
@@ -130,7 +129,7 @@ let generate_list_c_to_ml ~(ctx : generation_context) ~var
             elem_conv cleanup
         else Fmt.str "%s(%s, result, item, cell, %s);" macro_name var elem_conv
       in
-      ("CAMLlocal3(result, item, cell);", conv_body, "CAMLreturn(result);")
+      ("CAMLlocal3(result, item, cell);", conv_body)
 
 (** Generate C code for converting an OCaml list parameter to GList/GSList.
 
@@ -164,10 +163,11 @@ let generate_list_ml_to_c ~(ctx : generation_context) ~var
   Fmt.str "%s %s = NULL;\n    %s(%s, %s, %s);" c_list_type result_var macro_name
     var result_var elem_conv
 
-(** Generate the full return statement for a method returning a GList/GSList.
+(** Generate the declarations and the conversion for a method returning a
+    GList/GSList.
 
-    This is the main entry point called from c_stub_method.ml. It generates the
-    complete C code block for converting the C list to OCaml. *)
+    This is the main entry point called from c_stub_method.ml. The conversion
+    leaves the OCaml list in the C variable [result]. *)
 let generate_return_list_conversion ~(ctx : generation_context) ~c_var
     ~(gir_type : gir_type) =
   match list_kind_of_type gir_type with
