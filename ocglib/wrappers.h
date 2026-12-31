@@ -93,8 +93,8 @@ CAMLexport GType ml_gir_record_gtype_val(value v);
  * freed with the last of them. */
 typedef struct ocgtk_owner ocgtk_owner;
 
-/* Keeps [v] itself, which is a GObject or a boxed record. The owner of a record
- * that has an owner itself holds on to that one too. For a
+/* Keeps [v] itself, which is a GObject or a boxed record. If [v] is a record
+ * that has an owner itself, the new owner keeps that one alive too. If [v] is a
  * borrowed record, the owner keeps a copy, because C can free the original. */
 CAMLexport ocgtk_owner *ml_owner_of_value(value v);
 
@@ -110,15 +110,17 @@ CAMLexport void *ml_owner_ptr(const ocgtk_owner *owner);
  * reference to [owner], allocates nothing, and returns [result]. */
 CAMLexport value ml_hold_owner(value result, ocgtk_owner *owner);
 
-/* Makes the new boxed record [record] keep [object], unless that is NULL. C
- * keeps its own reference. Allocates nothing, and returns [record]. */
+/* Keeps [object] alive for as long as the OCaml value [record], by adding a
+ * reference to it. [record] must be a new boxed record that doesn't have an owner
+ * yet. Does nothing if [object] is NULL. Doesn't allocate on the OCaml heap.
+ * Returns [record]. */
 CAMLexport value ml_keep_object(value record, gpointer object);
 
-/* Makes [record] keep what [source] does, in place of what it kept. For a
- * function that overwrites one record with the other. If [source]
- * keeps nothing, as when it is a borrowed record, [kept_object] is called with
- * its C pointer. [record] then keeps the object that this returns, or nothing if
- * it returns NULL. */
+/* For a C function that copies the contents of [source] into [record]. Makes
+ * [record] keep the same object alive as [source], and no longer the one it had
+ * before. If [source] has no owner, as when it is a borrowed record, the object is
+ * the one that [kept_object] returns for its C pointer, or none if that returns
+ * NULL. */
 CAMLexport void ml_share_kept_object(value record, value source,
                                      gpointer (*kept_object)(gconstpointer));
 
@@ -161,15 +163,18 @@ CAMLnoreturn_end;
 /* GObject helpers with automatic reference counting                   */
 /* ==================================================================== */
 
-/* References to an instance of any class, also one that isn't a GObject, such as
- * a GtkExpression, a GskRenderNode or a GdkEvent. */
+/* Like g_object_ref and g_object_ref_sink, but these also accept instances of
+ * classes that don't inherit from GObject: GtkExpression, GskRenderNode and
+ * GdkEvent. */
 CAMLexport gpointer ml_object_ref(gpointer object);
 CAMLexport gpointer ml_object_ref_sink(gpointer object);
 
-/* A new reference to the object in [v], for a C function that takes it over. */
+/* Adds a reference to the object in [v] and returns the object. Use it to pass
+ * [v] to a C function that takes ownership of its argument (transfer full). The
+ * OCaml value keeps its own reference. */
 CAMLexport gpointer ml_object_ref_of_val(value v);
 
-/* Wrap an object in a custom block whose finalizer drops a reference.
+/* Wrap an object in a custom block whose finalizer releases one reference.
  * IMPORTANT: This function does NOT modify refcount - caller must handle
  * refcounting based on transfer-ownership attribute:
  *   - transfer-ownership="none": call ml_object_ref_sink() before wrapping

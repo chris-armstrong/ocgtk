@@ -31,12 +31,14 @@ val check_required : c_type:string -> Types.gir_method -> string
     Empty if it requires none. *)
 
 val keeping : Types.gir_record -> string -> string
-(** [keeping record result] is the expression that makes the OCaml record
-    [result], converted from [ptr], hold on to the object that its
-    [(keeps_alive ...)] override names. *)
+(** [keeping record result] is the C expression for a new OCaml value that keeps
+    alive the object named by the record's [(keeps_alive ...)] override.
+    [result] is the expression that converts the C variable [ptr] to OCaml.
+    Returns [result] unchanged if the record doesn't have the override. *)
 
 val kept_object_function : Types.gir_record -> string
-(** The C function that {!keeping} needs. Empty without the override. *)
+(** The definition of the C helper that the code from {!keeping} calls to get
+    the object from a record. Empty if the record doesn't have the override. *)
 
 val copy_body : Types.gir_record -> string
 (** The C body of the stub behind a record's [copy] function.
@@ -48,5 +50,7 @@ val copy_body : Types.gir_record -> string
 
 val share_kept :
   ctx:Types.generation_context -> c_type:string -> Types.gir_method -> string
-(** For a method that overwrites the record with another one of its type: makes
-    it hold on to what the other does. Empty for any other method. *)
+(** The extra statement in the stub of a method that copies another record of
+    the same type into [self], such as [gtk_text_iter_assign]. It makes [self]
+    keep the other record's object alive. Empty for any other method, and for a
+    record without a [(keeps_alive ...)] override. *)

@@ -157,7 +157,7 @@ let test_closure_arguments () =
     (Failure "closure argument: the signal handler has returned") (fun () ->
       ignore (borrow argv 1))
 
-(* ========== What the handler keeps ========== *)
+(* ========== Copies and assigned iterators ========== *)
 
 let[@inline never] copied () = from_handler (new_buffer "abcd") Text_iter.copy
 
@@ -167,7 +167,7 @@ let[@inline never] assigned () =
       Text_iter.assign iter location;
       iter)
 
-(* [make] returns an iterator whose buffer nothing else holds. The text inserted
+(* [make] returns an iterator that is the only thing keeping its buffer alive. The text inserted
    after the handler returned has made it invalid, so its position can't be
    checked. Instead, check that it can still be assigned a new one. *)
 let test_keeps_buffer make () =

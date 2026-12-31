@@ -83,8 +83,8 @@ let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
 
 (* [generate_c_constructor ~ctx ~c_type ~class_name ctor] generates a C wrapper function
    for a GIR constructor. Handles parameter conversion from OCaml to C types, C constructor
-   invocation, a reference to an object that the caller doesn't own yet, and
-   conversion of result to OCaml. Supports error handling if constructor throws. Generates
+   invocation, and conversion of result to OCaml. Adds a reference to a new object if
+   the constructor doesn't give the caller one. Supports error handling if constructor throws. Generates
    both native and bytecode (multi-arg) variants when parameter count exceeds 5. Wraps with
    version guards if the class or constructor has a version. Returns the complete C function
    code as a string. *)

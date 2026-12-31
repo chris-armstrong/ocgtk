@@ -16,7 +16,7 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
-/* A record that C left unset is all zeros, and points to nothing. */
+/* If every byte is zero, C never filled in the record, and it has no object. */
 static gpointer GtkTextIter_kept_object(gconstpointer record) {
   const GtkTextIter *ptr = record;
   static const GtkTextIter unset = {0};
