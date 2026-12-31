@@ -16,7 +16,9 @@ module Attr_list = Ocpango.Raw.Attr_list
 module Attr_iterator = Ocpango.Raw.Attr_iterator
 module Glyph_item = Ocpango.Raw.Glyph_item
 
-let nativeint = testable (Fmt.of_to_string Nativeint.to_string) Nativeint.equal
+let nativeint =
+  testable (fun ppf address -> Format.fprintf ppf "%nx" address) Nativeint.equal
+
 let addresses = list nativeint
 
 let present label = function
@@ -268,7 +270,8 @@ let () =
         [
           case "TreeView.get_columns" test_tree_view_columns;
           test_case "AccessibleList, both directions" `Quick
-            (Gtk_test_helpers.require_gtk_version 4 14 0 test_accessibles);
+            (Gtk_test_helpers.require_gtk
+               (Gtk_test_helpers.require_gtk_version 4 14 0 test_accessibles));
           case "IconView.get_selected_items" test_tree_paths;
         ] );
     ]

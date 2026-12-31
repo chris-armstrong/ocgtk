@@ -326,7 +326,6 @@
   ocgio
   ocgdk
   ocpango
-  fmt
   alcotest
   gtk_test_helpers
   list_order_stubs))
