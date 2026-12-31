@@ -22,7 +22,6 @@ CAMLparam5(arg1, arg2, arg3, arg4, arg5);
 CAMLxparam1(arg6);
 
 GskInsetShadowNode *obj = gsk_inset_shadow_node_new(GskRoundedRect_val(arg1), GdkRGBA_val(arg2), Double_val(arg3), Double_val(arg4), Double_val(arg5), Double_val(arg6));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskInsetShadowNode(obj));}
 

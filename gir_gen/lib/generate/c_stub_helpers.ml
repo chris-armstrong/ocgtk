@@ -269,10 +269,16 @@ let generate_methods = Code_gen.generate_methods
 let default_type_mapping = Code_gen.default_type_mapping
 
 (* A property's type has no C type, but a value record is always passed by
-   pointer. *)
+   pointer. So is an object, whose C type can be [gpointer]. *)
 let may_be_null ~(mapping : type_mapping) gir_type =
   Record_ownership.is_value mapping.transfer_strategy
   || Gir_type_pred.is_pointer gir_type
+  ||
+  match mapping.transfer_strategy with
+  | Ts_gobject -> true
+  | Ts_none | Ts_value _ | Ts_value_pointers | Ts_boxed _ | Ts_plain_data
+  | Ts_plain_pointers | Ts_c_owned | Ts_gvariant ->
+      false
 
 (* Nullable conversion expressions - these depend on Type_analysis.analyze_property_type *)
 let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
@@ -308,6 +314,18 @@ let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
     | _ when may_be_null ~mapping gir_type ->
         Fmt.str "Val_option(%s, %s)" var_expr converter
     | _ -> Fmt.str "%s(%s)" converter var_expr
+
+let ref_statement ~var ~transfer (mapping : type_mapping) =
+  let call name = Fmt.str "\nif (%s) %s(%s);" var name var in
+  match (mapping.transfer_strategy, transfer) with
+  | Ts_gobject, (TransferNone | TransferFloating) -> call "ml_object_ref_sink"
+  | Ts_gvariant, TransferNone -> call "g_variant_ref"
+  | Ts_gobject, (TransferFull | TransferContainer)
+  | Ts_gvariant, (TransferFull | TransferContainer | TransferFloating)
+  | ( ( Ts_none | Ts_value _ | Ts_value_pointers | Ts_boxed _ | Ts_plain_data
+      | Ts_plain_pointers | Ts_c_owned ),
+      _ ) ->
+      ""
 
 let nullable_ml_to_c_expr ?consumed ~var ~(gir_type : gir_type)
     ~(mapping : type_mapping) () =

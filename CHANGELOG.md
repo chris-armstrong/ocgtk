@@ -158,6 +158,29 @@ usable OCaml GTK 4 binding library.
   once the layout has changed**, for example after `Layout.set_text`. They used
   to crash or return garbage. Get the line again after a change.
 
+### Fixed: object lifetimes
+
+- **New objects that aren't widgets are freed.** Their constructors took a
+  reference too many, so buffers, models, filters, controllers and every other
+  object without a floating reference leaked. An object now goes when OCaml and
+  C have both dropped it, and its signal handlers go with it. Keep a value for
+  as long as you need the object if nothing in GTK holds it, such as a
+  `Gio.Settings` you listen to or an open `File_chooser_native`.
+- **Functions that take over an object get their own reference**, such as
+  `Widget.add_controller`, `Single_selection.new_` and `Multi_filter.append`.
+  They used the one that belongs to OCaml, which only worked because of the
+  leak.
+- **A `Gtk.Text_iter` keeps its buffer alive.** Using one after its `Text_view`
+  or `Text_buffer` was collected read freed memory.
+- **`Gtk.Expression`, `Gsk.Render_node` and `Gdk.Event` are reference counted.**
+  They aren't GObjects, but were treated as such, which logged a critical
+  warning for each one and never freed them.
+- **Objects that C passes as `gpointer` are read as the options they are.**
+  `List_item.get_item`, `Single_selection.get_selected_item`,
+  `Drop_down.get_selected_item` and similar functions returned something other
+  than an option, and `Expression.evaluate`, `Expression.bind` and
+  `Constraint.new_` crashed.
+
 ### Removed
 
 - `Gio.DBusInterfaceSkeleton.get_vtable`, which returns a pointer into another

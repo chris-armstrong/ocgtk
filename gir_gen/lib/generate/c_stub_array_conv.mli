@@ -8,6 +8,7 @@ module Array_conv : sig
     var:string ->
     elem_type_alloc:string ->
     element_tm:Types.type_mapping ->
+    consumed:bool ->
     is_pointer_array:bool ->
     deref_prefix:string ->
     string
@@ -18,6 +19,7 @@ module Array_conv : sig
     var:string ->
     elem_type_alloc:string ->
     element_tm:Types.type_mapping ->
+    consumed:bool ->
     deref_prefix:string ->
     string
 

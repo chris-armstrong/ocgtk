@@ -92,6 +92,7 @@ val make_gir_constructor :
   ?ctor_introspectable:bool ->
   ?version:string ->
   ?borrows_from:Gir_gen_lib.Types.borrow ->
+  ?ctor_transfer:Gir_gen_lib.Types.transfer_ownership ->
   unit ->
   Gir_gen_lib.Types.gir_constructor
 

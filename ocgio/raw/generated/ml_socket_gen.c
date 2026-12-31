@@ -24,7 +24,6 @@ CAMLparam3(arg1, arg2, arg3);
 GError *error = NULL;
     
 GSocket *obj = g_socket_new(GioSocketFamily_val(arg1), GioSocketType_val(arg2), GioSocketProtocol_val(arg3), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GSocket(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -34,7 +33,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GSocket *obj = g_socket_new_from_fd(Int_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GSocket(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }

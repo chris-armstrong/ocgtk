@@ -164,6 +164,18 @@ let test_record_accessors () =
          (c.component_name, c.readonly, c.length))
        r.fields)
 
+let test_keeps_alive () =
+  let keeps_alive body =
+    let ov = parse_ok (Fmt.str "(overrides (library \"Gtk\") %s)" body) in
+    (hd_exn "Expected one record" ov.records).keeps_alive
+  in
+  Alcotest.(check (option string))
+    "keeps_alive" (Some "get_buffer")
+    (keeps_alive "(record TextIter (keeps_alive get_buffer))");
+  Alcotest.(check (option string))
+    "without it" None
+    (keeps_alive "(record TextIter (ownership deep))")
+
 let test_unknown_ownership () =
   match
     parse_err
@@ -787,6 +799,7 @@ let test_suite =
     ("field_default", `Quick, test_field_default);
     ("field_non_null", `Quick, test_field_non_null);
     ("record_accessors", `Quick, test_record_accessors);
+    ("keeps_alive", `Quick, test_keeps_alive);
     ("unknown_ownership", `Quick, test_unknown_ownership);
     ("parameters", `Quick, test_parameters);
     ("borrows_from and requires", `Quick, test_borrows);

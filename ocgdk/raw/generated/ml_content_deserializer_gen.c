@@ -61,7 +61,7 @@ CAMLexport CAMLprim value ml_gdk_content_deserializer_get_input_stream(value sel
 CAMLparam1(self);
 
 GInputStream* result = gdk_content_deserializer_get_input_stream(GdkContentDeserializer_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GInputStream(result));
 }
 
@@ -78,7 +78,7 @@ CAMLexport CAMLprim value ml_gdk_content_deserializer_get_cancellable(value self
 CAMLparam1(self);
 
 GCancellable* result = gdk_content_deserializer_get_cancellable(GdkContentDeserializer_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GCancellable));
 }
 

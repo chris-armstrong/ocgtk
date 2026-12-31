@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_tree_view_new(value unit)
 CAMLparam1(unit);
 
 GtkTreeView *obj = gtk_tree_view_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkTreeView(obj));
 }
@@ -31,7 +31,7 @@ CAMLexport CAMLprim value ml_gtk_tree_view_new_with_model(value arg1)
 CAMLparam1(arg1);
 
 GtkTreeView *obj = gtk_tree_view_new_with_model(GtkTreeModel_val(arg1));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkTreeView(obj));
 }
@@ -334,7 +334,7 @@ CAMLexport CAMLprim value ml_gtk_tree_view_get_selection(value self)
 CAMLparam1(self);
 
 GtkTreeSelection* result = gtk_tree_view_get_selection(GtkTreeView_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GtkTreeSelection(result));
 }
 
@@ -343,7 +343,7 @@ CAMLexport CAMLprim value ml_gtk_tree_view_get_search_entry(value self)
 CAMLparam1(self);
 
 GtkEditable* result = gtk_tree_view_get_search_entry(GtkTreeView_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkEditable));
 }
 
@@ -384,7 +384,7 @@ CAMLexport CAMLprim value ml_gtk_tree_view_get_model(value self)
 CAMLparam1(self);
 
 GtkTreeModel* result = gtk_tree_view_get_model(GtkTreeView_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkTreeModel));
 }
 
@@ -449,7 +449,7 @@ CAMLexport CAMLprim value ml_gtk_tree_view_get_expander_column(value self)
 CAMLparam1(self);
 
 GtkTreeViewColumn* result = gtk_tree_view_get_expander_column(GtkTreeView_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkTreeViewColumn));
 }
 
@@ -475,7 +475,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_tree_view_get_columns(GtkTreeView_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkTreeViewColumn(g_object_ref((gpointer)_tmp->data)));
+Val_GList_with(c_result, result, item, cell, Val_GtkTreeViewColumn(ml_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -485,7 +485,7 @@ CAMLexport CAMLprim value ml_gtk_tree_view_get_column(value self, value arg1)
 CAMLparam2(self, arg1);
 
 GtkTreeViewColumn* result = gtk_tree_view_get_column(GtkTreeView_val(self), Int_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkTreeViewColumn));
 }
 

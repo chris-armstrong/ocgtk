@@ -24,7 +24,6 @@ CAMLparam2(arg1, arg2);
 GError *error = NULL;
     
 GInetAddressMask *obj = g_inet_address_mask_new(GInetAddress_val(arg1), Int_val(arg2), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GInetAddressMask(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -34,7 +33,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GInetAddressMask *obj = g_inet_address_mask_new_from_string(String_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GInetAddressMask(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -75,7 +73,7 @@ CAMLexport CAMLprim value ml_g_inet_address_mask_get_address(value self)
 CAMLparam1(self);
 
 GInetAddress* result = g_inet_address_mask_get_address(GInetAddressMask_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GInetAddress(result));
 }
 

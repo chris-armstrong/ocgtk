@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_g_themed_icon_new(value arg1)
 CAMLparam1(arg1);
 
 GThemedIcon *obj = g_themed_icon_new(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GThemedIcon(obj));
 }
@@ -35,7 +34,6 @@ CAMLparam1(arg1);
     }
 
 GThemedIcon *obj = g_themed_icon_new_from_names(c_arg1, arg1_length);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
 CAMLreturn(Val_GThemedIcon(obj));
@@ -45,7 +43,6 @@ CAMLexport CAMLprim value ml_g_themed_icon_new_with_default_fallbacks(value arg1
 CAMLparam1(arg1);
 
 GThemedIcon *obj = g_themed_icon_new_with_default_fallbacks(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GThemedIcon(obj));
 }

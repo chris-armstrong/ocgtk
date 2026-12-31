@@ -21,6 +21,7 @@
 #include <caml/fail.h>
 #include <caml/custom.h>
 
+#include <string.h>
 #include <glib.h>
 #include <glib-object.h>
 
@@ -100,6 +101,14 @@ CAMLexport void *ml_owner_ptr(const ocgtk_owner *owner);
  * reference to [owner], allocates nothing, and returns [result]. */
 CAMLexport value ml_hold_owner(value result, ocgtk_owner *owner);
 
+/* Makes the new boxed record [record] keep [object], unless that is NULL. C
+ * keeps its own reference. Allocates nothing, and returns [record]. */
+CAMLexport value ml_keep_object(value record, gpointer object);
+
+/* Makes [record] keep what [source] does, in place of what it kept. For a
+ * function that overwrites one record with the other. */
+CAMLexport void ml_share_kept_object(value record, value source);
+
 /* ==================================================================== */
 /* Value records: structs that are OCaml records                        */
 /* ==================================================================== */
@@ -139,11 +148,19 @@ CAMLnoreturn_end;
 /* GObject helpers with automatic reference counting                   */
 /* ==================================================================== */
 
-/* Wrap a GObject in a custom block with automatic g_object_unref finalizer.
+/* References to an instance of any class, also one that isn't a GObject, such as
+ * a GtkExpression, a GskRenderNode or a GdkEvent. */
+CAMLexport gpointer ml_object_ref(gpointer object);
+CAMLexport gpointer ml_object_ref_sink(gpointer object);
+
+/* A new reference to the object in [v], for a C function that takes it over. */
+CAMLexport gpointer ml_object_ref_of_val(value v);
+
+/* Wrap an object in a custom block whose finalizer drops a reference.
  * IMPORTANT: This function does NOT modify refcount - caller must handle
  * refcounting based on transfer-ownership attribute:
- *   - transfer-ownership="none": call g_object_ref_sink() before wrapping
- *   - transfer-ownership="floating": call g_object_ref_sink() before wrapping
+ *   - transfer-ownership="none": call ml_object_ref_sink() before wrapping
+ *   - transfer-ownership="floating": call ml_object_ref_sink() before wrapping
  *   - transfer-ownership="full": pass directly (we already own the reference)
  */
 CAMLexport value ml_gobject_val_of_ext(const void *gobject);

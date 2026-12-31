@@ -23,7 +23,6 @@ CAMLexport CAMLprim value ml_gsk_texture_scale_node_new(value arg1, value arg2, 
 CAMLparam3(arg1, arg2, arg3);
 
 GskTextureScaleNode *obj = gsk_texture_scale_node_new(GdkTexture_val(arg1), graphene_rect_t_val(arg2), GskScalingFilter_val(arg3));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskTextureScaleNode(obj));
 }
@@ -32,7 +31,7 @@ CAMLexport CAMLprim value ml_gsk_texture_scale_node_get_texture(value self)
 CAMLparam1(self);
 
 GdkTexture* result = gsk_texture_scale_node_get_texture(GskTextureScaleNode_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkTexture(result));
 }
 

@@ -16,14 +16,21 @@
 /* Include library-specific type conversions and forward declarations */
 #include "gtk_decls.h"
 
+/* A record that C left unset is all zeros, and points to nothing. */
+static gpointer GtkTextIter_kept_object(const GtkTextIter *ptr) {
+  static const GtkTextIter unset = {0};
+  if (memcmp(ptr, &unset, sizeof unset) == 0) return NULL;
+  return gtk_text_iter_get_buffer(ptr);
+}
+
 value GtkTextIter_adopt_to_ml(const GtkTextIter *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(gtk_text_iter_get_type(), ptr);
+  return ml_keep_object(ml_gir_record_val_ptr_with_type(gtk_text_iter_get_type(), ptr), GtkTextIter_kept_object(ptr));
 }
 
 value GtkTextIter_copy_to_ml(const GtkTextIter *ptr) {
   if (ptr == NULL) return Val_none;
-  return ml_gir_record_val_ptr_with_type(gtk_text_iter_get_type(), g_boxed_copy(gtk_text_iter_get_type(), ptr));
+  return ml_keep_object(ml_gir_record_val_ptr_with_type(gtk_text_iter_get_type(), g_boxed_copy(gtk_text_iter_get_type(), ptr)), GtkTextIter_kept_object(ptr));
 }
 
 GtkTextIter *GtkTextIter_copy_from_ml(value val) {
@@ -222,7 +229,7 @@ CAMLparam2(self, arg1);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_text_iter_get_toggled_tags(GtkTextIter_val(self), Bool_val(arg1));
-Val_GSList_with(c_result, result, item, cell, Val_GtkTextTag(g_object_ref((gpointer)_tmp->data)));
+Val_GSList_with(c_result, result, item, cell, Val_GtkTextTag(ml_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -241,7 +248,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_text_iter_get_tags(GtkTextIter_val(self));
-Val_GSList_with(c_result, result, item, cell, Val_GtkTextTag(g_object_ref((gpointer)_tmp->data)));
+Val_GSList_with(c_result, result, item, cell, Val_GtkTextTag(ml_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -259,7 +266,7 @@ CAMLexport CAMLprim value ml_gtk_text_iter_get_paintable(value self)
 CAMLparam1(self);
 
 GdkPaintable* result = gtk_text_iter_get_paintable(GtkTextIter_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkPaintable));
 }
 
@@ -277,7 +284,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_text_iter_get_marks(GtkTextIter_val(self));
-Val_GSList_with(c_result, result, item, cell, Val_GtkTextMark(g_object_ref((gpointer)_tmp->data)));
+Val_GSList_with(c_result, result, item, cell, Val_GtkTextMark(ml_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -319,7 +326,7 @@ CAMLexport CAMLprim value ml_gtk_text_iter_get_child_anchor(value self)
 CAMLparam1(self);
 
 GtkTextChildAnchor* result = gtk_text_iter_get_child_anchor(GtkTextIter_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkTextChildAnchor));
 }
 
@@ -352,7 +359,7 @@ CAMLexport CAMLprim value ml_gtk_text_iter_get_buffer(value self)
 CAMLparam1(self);
 
 GtkTextBuffer* result = gtk_text_iter_get_buffer(GtkTextIter_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GtkTextBuffer(result));
 }
 
@@ -741,6 +748,7 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_iter_assign(value self, value arg1)
 {
 CAMLparam2(self, arg1);
+ml_share_kept_object(self, arg1);
 
 gtk_text_iter_assign(GtkTextIter_val(self), GtkTextIter_val(arg1));
 CAMLreturn(Val_unit);

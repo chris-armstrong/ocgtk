@@ -304,6 +304,7 @@ let apply_record_components (ov : record_override) (rec_ : gir_record) :
   {
     rec_ with
     owns_pointers = ov.owns_pointers;
+    keeps_alive = ov.keeps_alive;
     fields;
     constructors;
     methods;

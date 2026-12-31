@@ -46,7 +46,25 @@ let gir =
                 <constructor name="new" c:identifier="gtk_cursor_new">
                   <return-value transfer-ownership="full">%s</return-value>
                   <parameters>%s%s</parameters>
-                </constructor>|}
+                </constructor>
+                <method name="get_page" c:identifier="gtk_cursor_get_page">
+                  <return-value transfer-ownership="none">
+                    <type name="Page" c:type="GtkPage*"/>
+                  </return-value>
+                </method>
+                <method name="assign" c:identifier="gtk_cursor_assign">
+                  <return-value transfer-ownership="none">
+                    <type name="none" c:type="void"/>
+                  </return-value>
+                  <parameters>
+                    <instance-parameter name="cursor" transfer-ownership="none">
+                      <type name="Cursor" c:type="GtkCursor*"/>
+                    </instance-parameter>
+                    <parameter name="other" transfer-ownership="none">
+                      <type name="Cursor" c:type="const GtkCursor*"/>
+                    </parameter>
+                  </parameters>
+                </method>|}
               number cursor (parameter "start" number) (parameter "text" text)
            ^ method_ "advance" number);
          boxed "Book"
@@ -156,6 +174,26 @@ let test_requires () =
        NULL\");";
     ]
 
+let test_kept_object () =
+  let overrides = "(record Cursor (keeps_alive get_page))" in
+  let ctx = load_ok overrides in
+  Helpers.check_contains
+    (Gir_gen_lib.Generate.C_stub_record.generate_record_c_code ~ctx
+       (record ctx "Cursor"))
+    [
+      "return gtk_cursor_get_page(ptr);";
+      "return \
+       ml_keep_object(ml_gir_record_val_ptr_with_type(gtk_cursor_get_type(), \
+       ptr), GtkCursor_kept_object(ptr));";
+      "g_boxed_copy(gtk_cursor_get_type(), ptr)), GtkCursor_kept_object(ptr));";
+    ];
+  let stub name =
+    record_stub "(keeps_alive get_page)" "Cursor" name |> fun code ->
+    Helpers.string_contains code "ml_share_kept_object(self, arg1)"
+  in
+  check Alcotest.bool "assign" true (stub "assign");
+  check Alcotest.bool "advance" false (stub "advance")
+
 let test_no_override () =
   let code = page_stub "(method find (version \"4.2\"))" "cursor" in
   check Alcotest.bool "no owner" false (Helpers.string_contains code "owner")
@@ -190,6 +228,12 @@ let test_refused () =
       ( "self in a constructor",
         "(record Cursor (constructor new (borrows_from self)))",
         "Cursor.new" );
+      ( "a kept object that is a number",
+        "(record Cursor (keeps_alive advance))",
+        "Cursor" );
+      ( "a kept object without a method",
+        "(record Cursor (keeps_alive nothing))",
+        "Cursor" );
       ( "a required field that isn't a pointer",
         "(record Cursor (method advance (requires index)))",
         "Cursor.advance" );
@@ -207,6 +251,7 @@ let tests =
     case "Copy of a string" test_copied_string;
     case "Constructor" test_constructor;
     case "Required field" test_requires;
+    case "Kept object" test_kept_object;
     case "No override" test_no_override;
     case "Overrides that don't fit" test_refused;
   ]

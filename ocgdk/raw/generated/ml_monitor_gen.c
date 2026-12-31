@@ -115,7 +115,7 @@ CAMLexport CAMLprim value ml_gdk_monitor_get_display(value self)
 CAMLparam1(self);
 
 GdkDisplay* result = gdk_monitor_get_display(GdkMonitor_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkDisplay(result));
 }
 

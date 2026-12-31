@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gsk_gl_shader_new_from_bytes(value arg1)
 CAMLparam1(arg1);
 
 GskGLShader *obj = gsk_gl_shader_new_from_bytes(GBytes_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskGLShader(obj));
 }
@@ -30,7 +29,6 @@ CAMLexport CAMLprim value ml_gsk_gl_shader_new_from_resource(value arg1)
 CAMLparam1(arg1);
 
 GskGLShader *obj = gsk_gl_shader_new_from_resource(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskGLShader(obj));
 }

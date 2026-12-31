@@ -57,6 +57,8 @@
   ;; Migrated from exclude_list.ml variadic_function_exclude_list
   ;; These are class methods (matched by GIR method name, not c_identifier)
   ;; GIR does not say that [len] is the length of a string.
+  ;; An iterator points into the B-tree of its buffer, which goes with the buffer.
+  (record TextIter (keeps_alive get_buffer))
   (class TextBuffer
     (method insert (parameter len (length_of text)))
     (method insert_at_cursor (parameter len (length_of text)))

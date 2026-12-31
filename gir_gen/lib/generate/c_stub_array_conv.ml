@@ -19,21 +19,23 @@ module Array_conv = struct
       definition in [Filtering]. *)
   let is_string_array = Filtering.is_string_array
 
-  let element_from_ml (element_tm : type_mapping) =
+  let element_from_ml ~consumed (element_tm : type_mapping) =
+    let converter = Record_ownership.ml_to_c_converter ~consumed element_tm in
     C_float_array.get
       ~is_float:(C_float_array.is_float element_tm)
-      ~convert:(Fmt.str "%s(%s)" element_tm.ml_to_c)
+      ~convert:(Fmt.str "%s(%s)" converter)
 
   (* Sets element [i] of the C array. A struct that points to other memory is
      filled in where it is, to be cleared after the call. *)
-  let set_element (element_tm : type_mapping) ~c_array ~deref_prefix array =
+  let set_element ~consumed (element_tm : type_mapping) ~c_array ~deref_prefix
+      array =
     if Record_ownership.needs_clearing element_tm then
       Fmt.str "%s(Field(%s, i), &%s[i])"
         (Record_ownership.fill_from_ml element_tm.c_type)
         array c_array
     else
       Fmt.str "%s[i] = %s%s" c_array deref_prefix
-        (element_from_ml element_tm array)
+        (element_from_ml ~consumed element_tm array)
 
   (** Generate conversion code for zero-terminated arrays. Handles both pointer
       arrays (NULL-terminated) and non-pointer arrays (structs).
@@ -41,7 +43,7 @@ module Array_conv = struct
       callers are responsible for preserving or stripping const as appropriate.
   *)
   let zero_terminated_conversion ~length_var ~c_array_var ~var ~elem_type_alloc
-      ~element_tm ~is_pointer_array ~deref_prefix =
+      ~element_tm ~consumed ~is_pointer_array ~deref_prefix =
     if is_pointer_array then
       Fmt.str
         "int %s = Wosize_val(%s);\n\
@@ -52,7 +54,8 @@ module Array_conv = struct
         \    %s[%s] = NULL;"
         length_var var elem_type_alloc c_array_var elem_type_alloc
         elem_type_alloc length_var length_var
-        (set_element element_tm ~c_array:c_array_var ~deref_prefix:"" var)
+        (set_element ~consumed element_tm ~c_array:c_array_var ~deref_prefix:""
+           var)
         c_array_var length_var
     else
       Fmt.str
@@ -64,14 +67,14 @@ module Array_conv = struct
         \    %s[%s] = (%s){0};"
         length_var var elem_type_alloc c_array_var elem_type_alloc
         elem_type_alloc length_var length_var
-        (set_element element_tm ~c_array:c_array_var ~deref_prefix var)
+        (set_element ~consumed element_tm ~c_array:c_array_var ~deref_prefix var)
         c_array_var length_var elem_type_alloc
 
   (** Generate conversion code for non-zero-terminated arrays. Allocates memory
       without extra slot for NULL terminator. [elem_type_alloc] is the
       pre-computed element type for allocation. *)
   let non_zero_terminated_conversion ~length_var ~c_array_var ~var
-      ~elem_type_alloc ~element_tm ~deref_prefix =
+      ~elem_type_alloc ~element_tm ~consumed ~deref_prefix =
     Fmt.str
       "int %s = Wosize_val(%s);\n\
       \    %s* %s = (%s*)g_malloc(sizeof(%s) * %s);\n\
@@ -80,7 +83,7 @@ module Array_conv = struct
       \    }"
       length_var var elem_type_alloc c_array_var elem_type_alloc elem_type_alloc
       length_var length_var
-      (set_element element_tm ~c_array:c_array_var ~deref_prefix var)
+      (set_element ~consumed element_tm ~c_array:c_array_var ~deref_prefix var)
 
   (** Generate length code when length is explicitly provided. *)
   let length_code_explicit ~length_var ~expr =
@@ -191,6 +194,14 @@ module Array_conv = struct
         in
         let is_pointer_array = String.contains elem_type_alloc '*' in
 
+        let consumed =
+          is_pointer_array
+          &&
+          match transfer_ownership with
+          | TransferFull -> true
+          | TransferNone | TransferContainer | TransferFloating -> false
+        in
+
         (* Determine if this array should be zero-terminated *)
         let should_zero_terminate =
           array_info.zero_terminated
@@ -241,8 +252,8 @@ module Array_conv = struct
                   \        %s[%s] = %s;"
                   var length_var c_array_var elem_type_alloc elem_type_alloc
                   length_var length_var
-                  (set_element element_tm ~c_array:c_array_var ~deref_prefix
-                     "array")
+                  (set_element ~consumed element_tm ~c_array:c_array_var
+                     ~deref_prefix "array")
                   c_array_var length_var
                   (if is_pointer_array then "NULL"
                    else Fmt.str "(%s){0}" elem_type_alloc)
@@ -256,8 +267,8 @@ module Array_conv = struct
                   \        }"
                   var length_var c_array_var elem_type_alloc elem_type_alloc
                   length_var length_var
-                  (set_element element_tm ~c_array:c_array_var ~deref_prefix
-                     "array")
+                  (set_element ~consumed element_tm ~c_array:c_array_var
+                     ~deref_prefix "array")
             in
             Fmt.str
               "int %s = 0;\n\
@@ -272,10 +283,11 @@ module Array_conv = struct
             should_zero_terminate
           then
             zero_terminated_conversion ~length_var ~c_array_var ~var
-              ~elem_type_alloc ~element_tm ~is_pointer_array ~deref_prefix
+              ~elem_type_alloc ~element_tm ~consumed ~is_pointer_array
+              ~deref_prefix
           else
             non_zero_terminated_conversion ~length_var ~c_array_var ~var
-              ~elem_type_alloc ~element_tm ~deref_prefix
+              ~elem_type_alloc ~element_tm ~consumed ~deref_prefix
         in
 
         (* Generate cleanup code if needed (TransferNone means we still own the memory) *)

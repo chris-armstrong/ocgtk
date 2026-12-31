@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_shortcut_controller_new(value unit)
 CAMLparam1(unit);
 
 GtkShortcutController *obj = gtk_shortcut_controller_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkShortcutController(obj));
 }
@@ -31,7 +30,6 @@ CAMLexport CAMLprim value ml_gtk_shortcut_controller_new_for_model(value arg1)
 CAMLparam1(arg1);
 
 GtkShortcutController *obj = gtk_shortcut_controller_new_for_model(GListModel_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkShortcutController(obj));
 }
@@ -79,7 +77,7 @@ CAMLexport CAMLprim value ml_gtk_shortcut_controller_add_shortcut(value self, va
 {
 CAMLparam2(self, arg1);
 
-gtk_shortcut_controller_add_shortcut(GtkShortcutController_val(self), GtkShortcut_val(arg1));
+gtk_shortcut_controller_add_shortcut(GtkShortcutController_val(self), ml_object_ref_of_val(arg1));
 CAMLreturn(Val_unit);
 }
 

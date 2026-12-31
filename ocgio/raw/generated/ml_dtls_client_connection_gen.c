@@ -47,7 +47,7 @@ CAMLexport CAMLprim value ml_g_dtls_client_connection_get_server_identity(value 
 CAMLparam1(self);
 
 GSocketConnectable* result = g_dtls_client_connection_get_server_identity(GDtlsClientConnection_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GSocketConnectable(result));
 }
 CAMLexport CAMLprim value ml_gio_dtls_client_connection_from_gobject(value obj)

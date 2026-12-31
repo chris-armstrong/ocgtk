@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_pango_layout_new(value arg1)
 CAMLparam1(arg1);
 
 PangoLayout *obj = pango_layout_new(PangoContext_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_PangoLayout(obj));
 }
@@ -817,7 +816,7 @@ CAMLexport CAMLprim value ml_pango_layout_get_context(value self)
 CAMLparam1(self);
 
 PangoContext* result = pango_layout_get_context(PangoLayout_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_PangoContext(result));
 }
 

@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_password_entry_new(value unit)
 CAMLparam1(unit);
 
 GtkPasswordEntry *obj = gtk_password_entry_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPasswordEntry(obj));
 }
@@ -55,7 +55,7 @@ CAMLexport CAMLprim value ml_gtk_password_entry_get_extra_menu(value self)
 CAMLparam1(self);
 
 GMenuModel* result = gtk_password_entry_get_extra_menu(GtkPasswordEntry_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GMenuModel));
 }
 

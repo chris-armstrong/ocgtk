@@ -150,6 +150,13 @@ Key parser decisions:
   `Pango.LayoutLine.ref`. Loading fails if the function has other results, can
   fail, or returns something else. A record that goes through a `GValue` comes
   back without what it held on to.
+- **Boxed records accept `(keeps_alive m)`** when the record points into the
+  object that its method `m` returns, whichever function the record came from.
+  Every OCaml value of the record then keeps that object, and a method that
+  overwrites the record with another one, such as `Gtk.TextIter.assign`, takes
+  over what the other one keeps: `(record TextIter (keeps_alive get_buffer))`.
+  A record that is all zeros counts as unset, and `m` isn't called for it.
+  Loading fails unless `m` takes no parameters and returns a borrowed object.
 - **Methods of a boxed record accept `(requires f)`** when C sets the pointer
   field `f` to `NULL` once the record goes out of date, but the function uses it
   unchecked. The method then raises `Invalid_argument`:

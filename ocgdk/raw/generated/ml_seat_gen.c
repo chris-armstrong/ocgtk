@@ -22,7 +22,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gdk_seat_get_tools(GdkSeat_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GdkDeviceTool(g_object_ref((gpointer)_tmp->data)));
+Val_GList_with(c_result, result, item, cell, Val_GdkDeviceTool(ml_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -32,7 +32,7 @@ CAMLexport CAMLprim value ml_gdk_seat_get_pointer(value self)
 CAMLparam1(self);
 
 GdkDevice* result = gdk_seat_get_pointer(GdkSeat_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkDevice));
 }
 
@@ -41,7 +41,7 @@ CAMLexport CAMLprim value ml_gdk_seat_get_keyboard(value self)
 CAMLparam1(self);
 
 GdkDevice* result = gdk_seat_get_keyboard(GdkSeat_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkDevice));
 }
 
@@ -50,7 +50,7 @@ CAMLexport CAMLprim value ml_gdk_seat_get_display(value self)
 CAMLparam1(self);
 
 GdkDisplay* result = gdk_seat_get_display(GdkSeat_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkDisplay(result));
 }
 
@@ -60,7 +60,7 @@ CAMLparam2(self, arg1);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gdk_seat_get_devices(GdkSeat_val(self), GdkSeatCapabilities_val(arg1));
-Val_GList_with(c_result, result, item, cell, Val_GdkDevice(g_object_ref((gpointer)_tmp->data)));
+Val_GList_with(c_result, result, item, cell, Val_GdkDevice(ml_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }

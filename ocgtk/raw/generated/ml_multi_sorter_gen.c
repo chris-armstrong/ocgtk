@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_multi_sorter_new(value unit)
 CAMLparam1(unit);
 
 GtkMultiSorter *obj = gtk_multi_sorter_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkMultiSorter(obj));
 }
@@ -38,7 +37,7 @@ CAMLexport CAMLprim value ml_gtk_multi_sorter_append(value self, value arg1)
 {
 CAMLparam2(self, arg1);
 
-gtk_multi_sorter_append(GtkMultiSorter_val(self), GtkSorter_val(arg1));
+gtk_multi_sorter_append(GtkMultiSorter_val(self), ml_object_ref_of_val(arg1));
 CAMLreturn(Val_unit);
 }
 

@@ -26,7 +26,6 @@ CAMLparam1(arg1);
     }
 
 GskContainerNode *obj = gsk_container_node_new(c_arg1, arg1_length);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
 CAMLreturn(Val_GskContainerNode(obj));
@@ -44,7 +43,7 @@ CAMLexport CAMLprim value ml_gsk_container_node_get_child(value self, value arg1
 CAMLparam2(self, arg1);
 
 GskRenderNode* result = gsk_container_node_get_child(GskContainerNode_val(self), Int_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GskRenderNode(result));
 }
 

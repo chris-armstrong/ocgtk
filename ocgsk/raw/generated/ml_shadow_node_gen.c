@@ -26,7 +26,6 @@ CAMLparam2(arg1, arg2);
     }
 
 GskShadowNode *obj = gsk_shadow_node_new(GskRenderNode_val(arg1), c_arg2, arg2_length);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg2);
 CAMLreturn(Val_GskShadowNode(obj));
@@ -52,7 +51,7 @@ CAMLexport CAMLprim value ml_gsk_shadow_node_get_child(value self)
 CAMLparam1(self);
 
 GskRenderNode* result = gsk_shadow_node_get_child(GskShadowNode_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GskRenderNode(result));
 }
 

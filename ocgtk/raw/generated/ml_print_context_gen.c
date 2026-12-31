@@ -38,7 +38,7 @@ CAMLexport CAMLprim value ml_gtk_print_context_get_pango_fontmap(value self)
 CAMLparam1(self);
 
 PangoFontMap* result = gtk_print_context_get_pango_fontmap(GtkPrintContext_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_PangoFontMap(result));
 }
 
@@ -47,7 +47,7 @@ CAMLexport CAMLprim value ml_gtk_print_context_get_page_setup(value self)
 CAMLparam1(self);
 
 GtkPageSetup* result = gtk_print_context_get_page_setup(GtkPrintContext_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GtkPageSetup(result));
 }
 

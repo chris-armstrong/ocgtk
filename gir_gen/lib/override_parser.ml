@@ -451,24 +451,37 @@ let parse_interface_override sexp =
       signals;
     }
 
-let parse_ownership ~entity_name body =
+let parse_marker ~kind ~entity_name ~expected ~parse body =
   let markers =
     List.filter
       (function
-        | Sexp.List (Sexp.Atom "ownership" :: _) -> true
+        | Sexp.List (Sexp.Atom atom :: _) -> String.equal atom kind
         | Sexp.List _ | Sexp.Atom _ -> false)
       body
   in
+  let error =
+    Error
+      (Invalid_format
+         {
+           location = entity_name;
+           message = Fmt.str "Expected at most one %s" expected;
+         })
+  in
   match markers with
-  | [] -> Ok false
-  | [ Sexp.List [ _; Sexp.Atom "deep" ] ] -> Ok true
-  | _ ->
-      Error
-        (Invalid_format
-           {
-             location = entity_name;
-             message = "Expected at most one (ownership deep)";
-           })
+  | [] -> Ok None
+  | [ Sexp.List [ _; Sexp.Atom argument ] ] ->
+      Option.fold ~none:error ~some:(fun v -> Ok (Some v)) (parse argument)
+  | _ :: _ -> error
+
+let parse_ownership ~entity_name body =
+  parse_marker ~kind:"ownership" ~entity_name ~expected:"(ownership deep)" body
+    ~parse:(fun argument ->
+      if String.equal argument "deep" then Some () else None)
+  |> Result.map Option.is_some
+
+let parse_keeps_alive =
+  parse_marker ~kind:"keeps_alive" ~expected:"(keeps_alive METHOD)"
+    ~parse:Option.some
 
 let parse_record_override sexp =
   let* name, record_action, record_os, body =
@@ -476,10 +489,19 @@ let parse_record_override sexp =
   in
   let* () =
     validate_body_elements ~entity_name:name
-      ~valid_kinds:[ "ownership"; "field"; "constructor"; "method"; "function" ]
+      ~valid_kinds:
+        [
+          "ownership";
+          "keeps_alive";
+          "field";
+          "constructor";
+          "method";
+          "function";
+        ]
       body
   in
   let* owns_pointers = parse_ownership ~entity_name:name body in
+  let* keeps_alive = parse_keeps_alive ~entity_name:name body in
   let* fields = parse_components_of_kind ~entity_name:name ~kind:"field" body in
   let* constructors =
     parse_components_of_kind ~entity_name:name ~kind:"constructor" body
@@ -496,6 +518,7 @@ let parse_record_override sexp =
       record_action;
       record_os;
       owns_pointers;
+      keeps_alive;
       fields;
       constructors;
       methods;

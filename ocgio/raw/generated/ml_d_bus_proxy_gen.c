@@ -24,7 +24,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GDBusProxy *obj = g_dbus_proxy_new_finish(GAsyncResult_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -34,7 +33,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GDBusProxy *obj = g_dbus_proxy_new_for_bus_finish(GAsyncResult_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -45,7 +43,6 @@ CAMLxparam2(arg6, arg7);
 GError *error = NULL;
     
 GDBusProxy *obj = g_dbus_proxy_new_for_bus_sync(GioBusType_val(arg1), GioDBusProxyFlags_val(arg2), Option_val(arg3, GDBusInterfaceInfo_val, NULL), String_val(arg4), String_val(arg5), String_val(arg6), Option_val(arg7, GCancellable_val, NULL), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(Val_GError(error)));}
 
@@ -61,7 +58,6 @@ CAMLxparam2(arg6, arg7);
 GError *error = NULL;
     
 GDBusProxy *obj = g_dbus_proxy_new_sync(GDBusConnection_val(arg1), GioDBusProxyFlags_val(arg2), Option_val(arg3, GDBusInterfaceInfo_val, NULL), String_option_val(arg4), String_val(arg5), String_val(arg6), Option_val(arg7, GCancellable_val, NULL), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(Val_GError(error)));}
 
@@ -155,7 +151,7 @@ CAMLexport CAMLprim value ml_g_dbus_proxy_get_connection(value self)
 CAMLparam1(self);
 
 GDBusConnection* result = g_dbus_proxy_get_connection(GDBusProxy_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GDBusConnection(result));
 }
 

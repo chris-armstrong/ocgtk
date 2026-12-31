@@ -29,7 +29,7 @@ CAMLexport CAMLprim value ml_gdk_display_manager_open_display(value self, value 
 CAMLparam2(self, arg1);
 
 GdkDisplay* result = gdk_display_manager_open_display(GdkDisplayManager_val(self), String_option_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkDisplay));
 }
 
@@ -39,7 +39,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gdk_display_manager_list_displays(GdkDisplayManager_val(self));
-Val_GSList_with(c_result, result, item, cell, Val_GdkDisplay(g_object_ref((gpointer)_tmp->data)));
+Val_GSList_with(c_result, result, item, cell, Val_GdkDisplay(ml_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -49,7 +49,7 @@ CAMLexport CAMLprim value ml_gdk_display_manager_get_default_display(value self)
 CAMLparam1(self);
 
 GdkDisplay* result = gdk_display_manager_get_default_display(GdkDisplayManager_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkDisplay));
 }
 

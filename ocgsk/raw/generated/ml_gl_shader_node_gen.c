@@ -32,7 +32,6 @@ CAMLparam4(arg1, arg2, arg3, arg4);
     }
 
 GskGLShaderNode *obj = gsk_gl_shader_node_new(GskGLShader_val(arg1), graphene_rect_t_val(arg2), GBytes_val(arg3), c_arg4, arg4_length);
-if (obj) g_object_ref_sink(obj);
 
     if (c_arg4) g_free(c_arg4);
 CAMLreturn(Val_GskGLShaderNode(obj));
@@ -42,7 +41,7 @@ CAMLexport CAMLprim value ml_gsk_gl_shader_node_get_shader(value self)
 CAMLparam1(self);
 
 GskGLShader* result = gsk_gl_shader_node_get_shader(GskGLShaderNode_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GskGLShader(result));
 }
 
@@ -59,7 +58,7 @@ CAMLexport CAMLprim value ml_gsk_gl_shader_node_get_child(value self, value arg1
 CAMLparam2(self, arg1);
 
 GskRenderNode* result = gsk_gl_shader_node_get_child(GskGLShaderNode_val(self), Int_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GskRenderNode(result));
 }
 

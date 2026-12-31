@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gsk_text_node_new(value arg1, value arg2, value arg
 CAMLparam4(arg1, arg2, arg3, arg4);
 
 GskTextNode *obj = gsk_text_node_new(PangoFont_val(arg1), PangoGlyphString_val(arg2), GdkRGBA_val(arg3), graphene_point_t_val(arg4));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskTextNode(obj));
 }
@@ -82,7 +81,7 @@ CAMLexport CAMLprim value ml_gsk_text_node_get_font(value self)
 CAMLparam1(self);
 
 PangoFont* result = gsk_text_node_get_font(GskTextNode_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_PangoFont(result));
 }
 

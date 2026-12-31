@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gsk_cairo_node_new(value arg1)
 CAMLparam1(arg1);
 
 GskCairoNode *obj = gsk_cairo_node_new(graphene_rect_t_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskCairoNode(obj));
 }

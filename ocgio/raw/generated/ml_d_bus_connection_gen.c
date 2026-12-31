@@ -24,7 +24,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GDBusConnection *obj = g_dbus_connection_new_finish(GAsyncResult_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -34,7 +33,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GDBusConnection *obj = g_dbus_connection_new_for_address_finish(GAsyncResult_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -44,7 +42,6 @@ CAMLparam4(arg1, arg2, arg3, arg4);
 GError *error = NULL;
     
 GDBusConnection *obj = g_dbus_connection_new_for_address_sync(String_val(arg1), GioDBusConnectionFlags_val(arg2), Option_val(arg3, GDBusAuthObserver_val, NULL), Option_val(arg4, GCancellable_val, NULL), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -54,7 +51,6 @@ CAMLparam5(arg1, arg2, arg3, arg4, arg5);
 GError *error = NULL;
     
 GDBusConnection *obj = g_dbus_connection_new_sync(GIOStream_val(arg1), String_option_val(arg2), GioDBusConnectionFlags_val(arg3), Option_val(arg4, GDBusAuthObserver_val, NULL), Option_val(arg5, GCancellable_val, NULL), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -208,7 +204,7 @@ CAMLexport CAMLprim value ml_g_dbus_connection_get_stream(value self)
 CAMLparam1(self);
 
 GIOStream* result = g_dbus_connection_get_stream(GDBusConnection_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GIOStream(result));
 }
 
@@ -217,7 +213,7 @@ CAMLexport CAMLprim value ml_g_dbus_connection_get_peer_credentials(value self)
 CAMLparam1(self);
 
 GCredentials* result = g_dbus_connection_get_peer_credentials(GDBusConnection_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GCredentials));
 }
 

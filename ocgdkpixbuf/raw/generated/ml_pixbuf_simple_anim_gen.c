@@ -23,7 +23,6 @@ CAMLexport CAMLprim value ml_gdk_pixbuf_simple_anim_new(value arg1, value arg2, 
 CAMLparam3(arg1, arg2, arg3);
 
 GdkPixbufSimpleAnim *obj = gdk_pixbuf_simple_anim_new(Int_val(arg1), Int_val(arg2), Double_val(arg3));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GdkPixbufSimpleAnim(obj));
 }

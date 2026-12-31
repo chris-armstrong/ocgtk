@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_gl_area_new(value unit)
 CAMLparam1(unit);
 
 GtkGLArea *obj = gtk_gl_area_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkGLArea(obj));
 }
@@ -163,7 +163,7 @@ CAMLexport CAMLprim value ml_gtk_gl_area_get_context(value self)
 CAMLparam1(self);
 
 GdkGLContext* result = gtk_gl_area_get_context(GtkGLArea_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkGLContext));
 }
 

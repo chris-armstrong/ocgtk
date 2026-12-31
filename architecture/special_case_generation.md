@@ -148,7 +148,7 @@ an expression that converts one element:
 ```c
 CAMLlocal3(result, item, cell);
 GList* c_result = gtk_widget_list_mnemonic_labels(GtkWidget_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkWidget(g_object_ref((gpointer)_tmp->data)));
+Val_GList_with(c_result, result, item, cell, Val_GtkWidget(ml_object_ref((gpointer)_tmp->data)));
 g_list_free(c_result);
 ```
 

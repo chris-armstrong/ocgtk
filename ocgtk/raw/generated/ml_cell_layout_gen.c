@@ -47,7 +47,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_cell_layout_get_cells(GtkCellLayout_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkCellRenderer(g_object_ref((gpointer)_tmp->data)));
+Val_GList_with(c_result, result, item, cell, Val_GtkCellRenderer(ml_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -57,7 +57,7 @@ CAMLexport CAMLprim value ml_gtk_cell_layout_get_area(value self)
 CAMLparam1(self);
 
 GtkCellArea* result = gtk_cell_layout_get_area(GtkCellLayout_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkCellArea));
 }
 

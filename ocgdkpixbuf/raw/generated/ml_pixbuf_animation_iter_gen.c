@@ -29,7 +29,7 @@ CAMLexport CAMLprim value ml_gdk_pixbuf_animation_iter_get_pixbuf(value self)
 CAMLparam1(self);
 
 GdkPixbuf* result = gdk_pixbuf_animation_iter_get_pixbuf(GdkPixbufAnimationIter_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkPixbuf(result));
 }
 

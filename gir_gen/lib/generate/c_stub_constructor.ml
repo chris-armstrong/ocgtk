@@ -83,7 +83,7 @@ let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
 
 (* [generate_c_constructor ~ctx ~c_type ~class_name ctor] generates a C wrapper function
    for a GIR constructor. Handles parameter conversion from OCaml to C types, C constructor
-   invocation, ref_sink for GObject types (to handle Floating transfer semantics), and
+   invocation, a reference to an object that the caller doesn't own yet, and
    conversion of result to OCaml. Supports error handling if constructor throws. Generates
    both native and bytecode (multi-arg) variants when parameter count exceeds 5. Wraps with
    version guards if the class or constructor has a version. Returns the complete C function
@@ -97,23 +97,20 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
   in
   let var_name = "obj" in
 
-  (* Check if this is a GObject constructor - for GObjects, always ref_sink *)
   let ref_sink_stmt =
-    (* Try to look up the type mapping for the constructor's return type *)
-    let dummy_gir_type =
+    let result_type =
       {
         name = c_type;
         c_type = Some (c_type ^ "*");
         nullable = false;
-        transfer_ownership = Types.TransferNone;
+        transfer_ownership = ctor.ctor_transfer;
         array = None;
       }
     in
-    match Type_mappings.find_type_mapping_for_gir_type ~ctx dummy_gir_type with
-    | Some { transfer_strategy = Types.Ts_gobject; _ } ->
-        (* GObject constructors always need ref_sink regardless of transfer annotation *)
-        Fmt.str "\nif (%s) g_object_ref_sink(%s);" var_name var_name
-    | _ -> ""
+    Type_mappings.find_type_mapping_for_gir_type ~ctx result_type
+    |> Option.map_or ~default:""
+         (C_stub_helpers.ref_statement ~var:var_name
+            ~transfer:ctor.ctor_transfer)
   in
 
   let params, param_names =

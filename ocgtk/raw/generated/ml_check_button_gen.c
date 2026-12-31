@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_check_button_new(value unit)
 CAMLparam1(unit);
 
 GtkCheckButton *obj = gtk_check_button_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkCheckButton(obj));
 }
@@ -31,7 +31,7 @@ CAMLexport CAMLprim value ml_gtk_check_button_new_with_label(value arg1)
 CAMLparam1(arg1);
 
 GtkCheckButton *obj = gtk_check_button_new_with_label(String_option_val(arg1));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkCheckButton(obj));
 }
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_gtk_check_button_new_with_mnemonic(value arg1)
 CAMLparam1(arg1);
 
 GtkCheckButton *obj = gtk_check_button_new_with_mnemonic(String_option_val(arg1));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkCheckButton(obj));
 }
@@ -137,7 +137,7 @@ CAMLexport CAMLprim value ml_gtk_check_button_get_child(value self)
 CAMLparam1(self);
 
 GtkWidget* result = gtk_check_button_get_child(GtkCheckButton_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkWidget));
 }
 

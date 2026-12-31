@@ -85,6 +85,34 @@ let requires_error ~is_pointer_field (meth : gir_method) =
   if is_pointer_field field then None
   else Some (Fmt.str "there is no pointer field %s" field)
 
+let kept_object_error ~ctx ~is_boxed (record : gir_record) =
+  let* name = record.keeps_alive in
+  let returns_borrowed_object (meth : gir_method) =
+    String.equal meth.method_name name
+    && List.is_empty meth.parameters
+    && (not meth.throws)
+    && (match meth.return_type.transfer_ownership with
+      | TransferNone -> true
+      | TransferFull | TransferContainer | TransferFloating -> false)
+    &&
+    match
+      Type_mappings.find_type_mapping_for_gir_type ~ctx meth.return_type
+    with
+    | Some { transfer_strategy = Ts_gobject; _ } -> true
+    | Some
+        {
+          transfer_strategy =
+            ( Ts_boxed _ | Ts_value _ | Ts_value_pointers | Ts_plain_data
+            | Ts_plain_pointers | Ts_c_owned | Ts_none | Ts_gvariant );
+          _;
+        }
+    | None ->
+        false
+  in
+  if not is_boxed then Some "only a boxed record can keep an object alive"
+  else if List.exists record.methods ~f:returns_borrowed_object then None
+  else Some (Fmt.str "%s doesn't return an object that C keeps" name)
+
 let find_error ~entity_name ~name ~error members =
   List.find_map members ~f:(fun member ->
       error member
@@ -132,6 +160,9 @@ let record_error ~ctx (record : gir_record) =
   let entity_name = record.record_name in
   first_some
     [
+      (fun () ->
+        kept_object_error ~ctx ~is_boxed record
+        |> Option.map (fun reason -> (entity_name, reason)));
       (fun () ->
         find_error ~entity_name ~name:constructor_name record.constructors
           ~error:(constructor_borrow_error ~is_boxed));

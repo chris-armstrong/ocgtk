@@ -30,7 +30,7 @@ CAMLexport CAMLprim value ml_gtk_root_get_focus(value self)
 CAMLparam1(self);
 
 GtkWidget* result = gtk_root_get_focus(GtkRoot_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkWidget));
 }
 
@@ -39,7 +39,7 @@ CAMLexport CAMLprim value ml_gtk_root_get_display(value self)
 CAMLparam1(self);
 
 GdkDisplay* result = gtk_root_get_display(GtkRoot_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkDisplay(result));
 }
 CAMLexport CAMLprim value ml_gtk_root_from_gobject(value obj)

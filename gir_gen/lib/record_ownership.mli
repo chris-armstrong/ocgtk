@@ -103,5 +103,9 @@ val element_to_ml : owned:bool -> Types.type_mapping -> string -> string
     gets its own. *)
 
 val ml_to_c_converter : consumed:bool -> Types.type_mapping -> string
-(** The converter for an argument. When the C function consumes a record it is
-    given a copy, because OCaml still frees its own. *)
+(** The converter for an argument. When the C function consumes it, C gets a
+    copy of a record and a reference of its own to an object, because OCaml
+    still frees or releases what it has. *)
+
+val ref_from_ml : string
+(** The converter that takes a reference to a GObject for C to keep. *)

@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_builder_new(value unit)
 CAMLparam1(unit);
 
 GtkBuilder *obj = gtk_builder_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkBuilder(obj));
 }
@@ -31,7 +30,6 @@ CAMLexport CAMLprim value ml_gtk_builder_new_from_file(value arg1)
 CAMLparam1(arg1);
 
 GtkBuilder *obj = gtk_builder_new_from_file(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkBuilder(obj));
 }
@@ -40,7 +38,6 @@ CAMLexport CAMLprim value ml_gtk_builder_new_from_resource(value arg1)
 CAMLparam1(arg1);
 
 GtkBuilder *obj = gtk_builder_new_from_resource(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkBuilder(obj));
 }
@@ -49,7 +46,6 @@ CAMLexport CAMLprim value ml_gtk_builder_new_from_string(value arg1)
 CAMLparam1(arg1);
 
 GtkBuilder *obj = gtk_builder_new_from_string(String_val(arg1), caml_string_length(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkBuilder(obj));
 }
@@ -112,7 +108,7 @@ CAMLexport CAMLprim value ml_gtk_builder_get_scope(value self)
 CAMLparam1(self);
 
 GtkBuilderScope* result = gtk_builder_get_scope(GtkBuilder_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GtkBuilderScope(result));
 }
 
@@ -122,7 +118,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_builder_get_objects(GtkBuilder_val(self));
-Val_GSList_with(c_result, result, item, cell, ml_gobject_val_of_ext(g_object_ref((gpointer)_tmp->data)));
+Val_GSList_with(c_result, result, item, cell, ml_gobject_val_of_ext(ml_object_ref((gpointer)_tmp->data)));
     g_slist_free(c_result);
     CAMLreturn(result);
 }
@@ -132,7 +128,7 @@ CAMLexport CAMLprim value ml_gtk_builder_get_object(value self, value arg1)
 CAMLparam2(self, arg1);
 
 GObject* result = gtk_builder_get_object(GtkBuilder_val(self), String_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
@@ -141,7 +137,7 @@ CAMLexport CAMLprim value ml_gtk_builder_get_current_object(value self)
 CAMLparam1(self);
 
 GObject* result = gtk_builder_get_current_object(GtkBuilder_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 

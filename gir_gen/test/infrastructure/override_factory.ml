@@ -68,6 +68,7 @@ let make_record_override ?(action = None) ?(os = None) ?(owns_pointers = false)
     record_action = action;
     record_os = os;
     owns_pointers;
+    keeps_alive = None;
     fields;
     constructors;
     methods;

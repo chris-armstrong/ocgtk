@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_app_chooser_dialog_new(value arg1, value arg2, 
 CAMLparam3(arg1, arg2, arg3);
 
 GtkAppChooserDialog *obj = gtk_app_chooser_dialog_new(Option_val(arg1, GtkWindow_val, NULL), GtkDialogFlags_val(arg2), GFile_val(arg3));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkAppChooserDialog(obj));
 }
@@ -31,7 +31,7 @@ CAMLexport CAMLprim value ml_gtk_app_chooser_dialog_new_for_content_type(value a
 CAMLparam3(arg1, arg2, arg3);
 
 GtkAppChooserDialog *obj = gtk_app_chooser_dialog_new_for_content_type(Option_val(arg1, GtkWindow_val, NULL), GtkDialogFlags_val(arg2), String_val(arg3));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkAppChooserDialog(obj));
 }
@@ -48,7 +48,7 @@ CAMLexport CAMLprim value ml_gtk_app_chooser_dialog_get_widget(value self)
 CAMLparam1(self);
 
 GtkWidget* result = gtk_app_chooser_dialog_get_widget(GtkAppChooserDialog_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GtkWidget(result));
 }
 

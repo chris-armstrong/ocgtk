@@ -27,7 +27,6 @@ CAMLxparam2(arg6, arg7);
     }
 
 GskRepeatingRadialGradientNode *obj = gsk_repeating_radial_gradient_node_new(graphene_rect_t_val(arg1), graphene_point_t_val(arg2), Double_val(arg3), Double_val(arg4), Double_val(arg5), Double_val(arg6), c_arg7, arg7_length);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg7);
 CAMLreturn(Val_GskRepeatingRadialGradientNode(obj));}

@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gsk_cairo_renderer_new(value unit)
 CAMLparam1(unit);
 
 GskCairoRenderer *obj = gsk_cairo_renderer_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskCairoRenderer(obj));
 }

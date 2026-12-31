@@ -127,7 +127,7 @@ let test_converters () =
       ("ml_check_non_null", true);
       ("caml_copy_string", true);
       ("ml_array_of_strv", true);
-      ("g_object_ref", true);
+      ("ml_object_ref", true);
       ("GtkPath_copy_to_ml", true);
     ];
   check_calls

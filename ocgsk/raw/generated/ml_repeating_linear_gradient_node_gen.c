@@ -26,7 +26,6 @@ CAMLparam4(arg1, arg2, arg3, arg4);
     }
 
 GskRepeatingLinearGradientNode *obj = gsk_repeating_linear_gradient_node_new(graphene_rect_t_val(arg1), graphene_point_t_val(arg2), graphene_point_t_val(arg3), c_arg4, arg4_length);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg4);
 CAMLreturn(Val_GskRepeatingLinearGradientNode(obj));

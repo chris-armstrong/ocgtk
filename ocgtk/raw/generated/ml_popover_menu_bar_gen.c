@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_popover_menu_bar_new_from_model(value arg1)
 CAMLparam1(arg1);
 
 GtkPopoverMenuBar *obj = gtk_popover_menu_bar_new_from_model(Option_val(arg1, GMenuModel_val, NULL));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPopoverMenuBar(obj));
 }
@@ -47,7 +47,7 @@ CAMLexport CAMLprim value ml_gtk_popover_menu_bar_get_menu_model(value self)
 CAMLparam1(self);
 
 GMenuModel* result = gtk_popover_menu_bar_get_menu_model(GtkPopoverMenuBar_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GMenuModel));
 }
 

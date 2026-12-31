@@ -88,7 +88,7 @@ CAMLexport CAMLprim value ml_pango_font_get_font_map(value self)
 CAMLparam1(self);
 
 PangoFontMap* result = pango_font_get_font_map(PangoFont_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_PangoFontMap));
 }
 
@@ -110,7 +110,7 @@ CAMLexport CAMLprim value ml_pango_font_get_face(value self)
 CAMLparam1(self);
 
 PangoFontFace* result = pango_font_get_face(PangoFont_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_PangoFontFace));
 }
 

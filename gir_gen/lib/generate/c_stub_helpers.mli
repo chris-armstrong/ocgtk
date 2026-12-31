@@ -147,6 +147,15 @@ val nullable_c_to_ml_expr :
     copied or adopted according to [gir_type]'s transfer; one filled in by an
     out or inout parameter is a struct on the C stack and is always copied. *)
 
+val ref_statement :
+  var:string ->
+  transfer:Types.transfer_ownership ->
+  Types.type_mapping ->
+  string
+(** The statement that takes the reference OCaml gives up when it collects the
+    result [var]. Empty when the caller already owns one, and for a record,
+    whose converter copies or adopts it. *)
+
 val nullable_ml_to_c_expr :
   ?consumed:bool ->
   var:string ->

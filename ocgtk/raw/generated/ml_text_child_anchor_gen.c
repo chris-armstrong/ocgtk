@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_text_child_anchor_new(value unit)
 CAMLparam1(unit);
 
 GtkTextChildAnchor *obj = gtk_text_child_anchor_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkTextChildAnchor(obj));
 }
@@ -33,7 +32,6 @@ CAMLexport CAMLprim value ml_gtk_text_child_anchor_new_with_replacement(value ar
 CAMLparam1(arg1);
 
 GtkTextChildAnchor *obj = gtk_text_child_anchor_new_with_replacement(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkTextChildAnchor(obj));
 }
@@ -58,7 +56,7 @@ GtkWidget** result = gtk_text_child_anchor_get_widgets(GtkTextChildAnchor_val(se
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
-      Store_field(ml_result, i, Val_GtkWidget(g_object_ref(result[i])));
+      Store_field(ml_result, i, Val_GtkWidget(ml_object_ref(result[i])));
     }
     g_free(result);
 CAMLreturn(ml_result);

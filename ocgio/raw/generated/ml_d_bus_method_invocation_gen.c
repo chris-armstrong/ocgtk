@@ -26,7 +26,7 @@ CAMLexport CAMLprim value ml_g_dbus_method_invocation_return_value_with_unix_fd_
 {
 CAMLparam3(self, arg1, arg2);
 
-g_dbus_method_invocation_return_value_with_unix_fd_list(GDBusMethodInvocation_val(self), Option_val(arg1, GVariant_val, NULL), Option_val(arg2, GUnixFDList_val, NULL));
+g_dbus_method_invocation_return_value_with_unix_fd_list(ml_object_ref_of_val(self), Option_val(arg1, GVariant_val, NULL), Option_val(arg2, GUnixFDList_val, NULL));
 CAMLreturn(Val_unit);
 }
 
@@ -61,7 +61,7 @@ CAMLexport CAMLprim value ml_g_dbus_method_invocation_return_value(value self, v
 {
 CAMLparam2(self, arg1);
 
-g_dbus_method_invocation_return_value(GDBusMethodInvocation_val(self), Option_val(arg1, GVariant_val, NULL));
+g_dbus_method_invocation_return_value(ml_object_ref_of_val(self), Option_val(arg1, GVariant_val, NULL));
 CAMLreturn(Val_unit);
 }
 
@@ -69,7 +69,7 @@ CAMLexport CAMLprim value ml_g_dbus_method_invocation_return_gerror(value self, 
 {
 CAMLparam2(self, arg1);
 
-g_dbus_method_invocation_return_gerror(GDBusMethodInvocation_val(self), GError_val(arg1));
+g_dbus_method_invocation_return_gerror(ml_object_ref_of_val(self), GError_val(arg1));
 CAMLreturn(Val_unit);
 }
 
@@ -77,7 +77,7 @@ CAMLexport CAMLprim value ml_g_dbus_method_invocation_return_dbus_error(value se
 {
 CAMLparam3(self, arg1, arg2);
 
-g_dbus_method_invocation_return_dbus_error(GDBusMethodInvocation_val(self), String_val(arg1), String_val(arg2));
+g_dbus_method_invocation_return_dbus_error(ml_object_ref_of_val(self), String_val(arg1), String_val(arg2));
 CAMLreturn(Val_unit);
 }
 
@@ -148,7 +148,7 @@ CAMLexport CAMLprim value ml_g_dbus_method_invocation_get_message(value self)
 CAMLparam1(self);
 
 GDBusMessage* result = g_dbus_method_invocation_get_message(GDBusMethodInvocation_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GDBusMessage(result));
 }
 
@@ -165,7 +165,7 @@ CAMLexport CAMLprim value ml_g_dbus_method_invocation_get_connection(value self)
 CAMLparam1(self);
 
 GDBusConnection* result = g_dbus_method_invocation_get_connection(GDBusMethodInvocation_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GDBusConnection(result));
 }
 

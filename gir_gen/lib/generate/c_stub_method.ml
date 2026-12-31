@@ -15,27 +15,6 @@ module Log =
          (Logs.Src.create "gir_gen.c_stub_method"
             ~doc:"C stub code generation for method support"))
 
-(* [generate_ref_sink_stmt ~transfer_ownership mapping] generates a ref_sink statement
-   for GObject types. Records need none: their converter copies or adopts. Returns a newline + g_object_ref_sink call for TransferNone/Floating
-   transfer modes (to ensure proper reference counting). Returns empty string for
-   TransferFull/TransferContainer (already owned) or if not a GObject type. *)
-let generate_ref_sink_stmt ~transfer_ownership (mapping : Types.type_mapping) =
-  match mapping.transfer_strategy with
-  | Types.Ts_gobject -> (
-      match transfer_ownership with
-      | Types.TransferNone | Types.TransferFloating ->
-          "\nif (result) g_object_ref_sink(result);"
-      | Types.TransferFull | Types.TransferContainer -> "")
-  | Types.Ts_gvariant -> (
-      match transfer_ownership with
-      | Types.TransferNone -> "\nif (result) g_variant_ref(result);"
-      | Types.TransferFull | Types.TransferContainer | Types.TransferFloating ->
-          "")
-  | Types.Ts_none | Types.Ts_value _ | Types.Ts_value_pointers
-  | Types.Ts_boxed _ | Types.Ts_plain_data | Types.Ts_plain_pointers
-  | Types.Ts_c_owned ->
-      ""
-
 (* [handle_void_return ~c_name ~args ~out_array_conv_code ~out_array_cleanup_list]
    generates the C call, return statement, and cleanup list for void return functions.
    If out_array_conv_code is non-empty, inserts it after the C call. Returns a tuple of
@@ -127,8 +106,8 @@ let handle_scalar_return ~ctx ~(meth : gir_method) ~c_name ~args
       ~gir_type:meth.return_type ~mapping ()
   in
   let ref_sink_stmt =
-    generate_ref_sink_stmt
-      ~transfer_ownership:meth.return_type.transfer_ownership mapping
+    C_stub_helpers.ref_statement ~var:"result"
+      ~transfer:meth.return_type.transfer_ownership mapping
   in
   let c_call_base =
     Fmt.str "%s result = %s(%s);%s" ret_type c_name args ref_sink_stmt
@@ -288,19 +267,20 @@ let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args
   in
   (c_call_code, ret_conv, return_cleanups)
 
-(* [instance_converter ~ctx ~c_type meth] is the converter for [self]. A record
-   method that consumes its instance gets a copy, since OCaml still frees the
-   original. *)
+(* [instance_converter ~ctx ~c_type meth] is the converter for [self]. A method
+   that consumes its instance gets a copy of a record or a reference to an
+   object, since OCaml still has the original to free. *)
 let instance_converter ~ctx ~c_type (meth : gir_method) =
-  let is_copyable_record =
-    Type_mappings.find_record_by_c_type ~ctx c_type
-    |> Option.exists (fun r ->
-        Record_ownership.(can_copy (strategy_of_record ~ctx r)))
-  in
+  let lent = c_type ^ "_val" in
   match meth.instance_transfer with
-  | TransferFull when is_copyable_record -> Record_ownership.copy_from_ml c_type
-  | TransferFull | TransferNone | TransferContainer | TransferFloating ->
-      c_type ^ "_val"
+  | TransferNone | TransferContainer | TransferFloating -> lent
+  | TransferFull -> (
+      match Type_mappings.find_record_by_c_type ~ctx c_type with
+      | None -> Record_ownership.ref_from_ml
+      | Some record ->
+          if Record_ownership.(can_copy (strategy_of_record ~ctx record)) then
+            Record_ownership.copy_from_ml c_type
+          else lent)
 
 type instance_code = {
   declaration : string;
@@ -364,6 +344,7 @@ let generate_c_method ~ctx ~c_type (meth : gir_method) class_name =
   Buffer.add_string locals instance.declaration;
   Buffer.add_string locals parameters.declarations;
   Buffer.add_string locals (C_stub_borrow.check_required ~c_type meth);
+  Buffer.add_string locals (C_stub_borrow.share_kept ~ctx ~c_type meth);
   Buffer.add_string locals
     (C_stub_borrow.declaration ~parameters:meth.parameters meth.borrows_from);
   let locals = Buffer.contents locals in

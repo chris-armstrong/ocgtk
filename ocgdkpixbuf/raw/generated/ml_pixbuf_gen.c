@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gdk_pixbuf_new(value arg1, value arg2, value arg3, 
 CAMLparam5(arg1, arg2, arg3, arg4, arg5);
 
 GdkPixbuf *obj = gdk_pixbuf_new(GdkPixbufColorspace_val(arg1), Bool_val(arg2), Int_val(arg3), Int_val(arg4), Int_val(arg5));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GdkPixbuf(obj));
 }
@@ -33,7 +32,6 @@ CAMLparam5(arg1, arg2, arg3, arg4, arg5);
 CAMLxparam2(arg6, arg7);
 
 GdkPixbuf *obj = gdk_pixbuf_new_from_bytes(GBytes_val(arg1), GdkPixbufColorspace_val(arg2), Bool_val(arg3), Int_val(arg4), Int_val(arg5), Int_val(arg6), Int_val(arg7));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GdkPixbuf(obj));}
 
@@ -71,7 +69,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_file(String_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -83,7 +80,6 @@ CAMLparam4(arg1, arg2, arg3, arg4);
 GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_file_at_scale(String_val(arg1), Int_val(arg2), Int_val(arg3), Bool_val(arg4), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -109,7 +105,6 @@ CAMLparam3(arg1, arg2, arg3);
 GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_file_at_size(String_val(arg1), Int_val(arg2), Int_val(arg3), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -134,7 +129,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_resource(String_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -157,7 +151,6 @@ CAMLparam4(arg1, arg2, arg3, arg4);
 GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_resource_at_scale(String_val(arg1), Int_val(arg2), Int_val(arg3), Bool_val(arg4), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -183,7 +176,6 @@ CAMLparam2(arg1, arg2);
 GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_stream(GInputStream_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -207,7 +199,6 @@ CAMLparam5(arg1, arg2, arg3, arg4, arg5);
 GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_stream_at_scale(GInputStream_val(arg1), Int_val(arg2), Int_val(arg3), Bool_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -234,7 +225,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_stream_finish(GAsyncResult_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -260,7 +250,6 @@ CAMLparam1(arg1);
     c_arg1[arg1_length] = NULL;
 
 GdkPixbuf *obj = gdk_pixbuf_new_from_xpm_data(c_arg1);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
 CAMLreturn(Val_GdkPixbuf(obj));

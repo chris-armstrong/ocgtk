@@ -89,6 +89,9 @@ type record_override = {
   owns_pointers : bool;
       (** [(ownership deep)]: whatever the fields point to stays valid for as
           long as a copy of the record or a reference to it. *)
+  keeps_alive : string option;
+      (** [(keeps_alive m)]: the record points into the object that its method
+          [m] returns, so OCaml's records hold on to that object. *)
   fields : component_override list;
   constructors : component_override list;
   methods : component_override list;

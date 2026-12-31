@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_drag_source_new(value unit)
 CAMLparam1(unit);
 
 GtkDragSource *obj = gtk_drag_source_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkDragSource(obj));
 }
@@ -55,7 +54,7 @@ CAMLexport CAMLprim value ml_gtk_drag_source_get_drag(value self)
 CAMLparam1(self);
 
 GdkDrag* result = gtk_drag_source_get_drag(GtkDragSource_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkDrag));
 }
 
@@ -64,7 +63,7 @@ CAMLexport CAMLprim value ml_gtk_drag_source_get_content(value self)
 CAMLparam1(self);
 
 GdkContentProvider* result = gtk_drag_source_get_content(GtkDragSource_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkContentProvider));
 }
 

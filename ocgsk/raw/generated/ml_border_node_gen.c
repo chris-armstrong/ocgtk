@@ -33,7 +33,6 @@ CAMLparam3(arg1, arg2, arg3);
     }
 
 GskBorderNode *obj = gsk_border_node_new(GskRoundedRect_val(arg1), c_arg2, c_arg3);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg2);
     g_free(c_arg3);

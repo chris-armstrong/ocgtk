@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gdk_cursor_new_from_name(value arg1, value arg2)
 CAMLparam2(arg1, arg2);
 
 GdkCursor *obj = gdk_cursor_new_from_name(String_val(arg1), Option_val(arg2, GdkCursor_val, NULL));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GdkCursor(obj));
 }
@@ -30,7 +29,6 @@ CAMLexport CAMLprim value ml_gdk_cursor_new_from_texture(value arg1, value arg2,
 CAMLparam4(arg1, arg2, arg3, arg4);
 
 GdkCursor *obj = gdk_cursor_new_from_texture(GdkTexture_val(arg1), Int_val(arg2), Int_val(arg3), Option_val(arg4, GdkCursor_val, NULL));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GdkCursor(obj));
 }
@@ -39,7 +37,7 @@ CAMLexport CAMLprim value ml_gdk_cursor_get_texture(value self)
 CAMLparam1(self);
 
 GdkTexture* result = gdk_cursor_get_texture(GdkCursor_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkTexture));
 }
 
@@ -72,7 +70,7 @@ CAMLexport CAMLprim value ml_gdk_cursor_get_fallback(value self)
 CAMLparam1(self);
 
 GdkCursor* result = gdk_cursor_get_fallback(GdkCursor_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkCursor));
 }
 

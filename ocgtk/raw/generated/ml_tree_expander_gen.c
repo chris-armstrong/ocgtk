@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_tree_expander_new(value unit)
 CAMLparam1(unit);
 
 GtkTreeExpander *obj = gtk_tree_expander_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkTreeExpander(obj));
 }
@@ -113,7 +113,7 @@ CAMLexport CAMLprim value ml_gtk_tree_expander_get_list_row(value self)
 CAMLparam1(self);
 
 GtkTreeListRow* result = gtk_tree_expander_get_list_row(GtkTreeExpander_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkTreeListRow));
 }
 
@@ -122,7 +122,7 @@ CAMLexport CAMLprim value ml_gtk_tree_expander_get_item(value self)
 CAMLparam1(self);
 
 gpointer result = gtk_tree_expander_get_item(GtkTreeExpander_val(self));
-CAMLreturn(ml_gobject_val_of_ext(result));
+CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
 #if GTK_CHECK_VERSION(4,6,0)
@@ -193,7 +193,7 @@ CAMLexport CAMLprim value ml_gtk_tree_expander_get_child(value self)
 CAMLparam1(self);
 
 GtkWidget* result = gtk_tree_expander_get_child(GtkTreeExpander_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkWidget));
 }
 

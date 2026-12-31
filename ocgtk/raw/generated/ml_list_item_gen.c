@@ -136,8 +136,8 @@ CAMLexport CAMLprim value ml_gtk_list_item_get_item(value self)
 CAMLparam1(self);
 
 gpointer result = gtk_list_item_get_item(GtkListItem_val(self));
-if (result) g_object_ref_sink(result);
-CAMLreturn(ml_gobject_val_of_ext(result));
+if (result) ml_object_ref_sink(result);
+CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
 #if GTK_CHECK_VERSION(4,12,0)
@@ -166,7 +166,7 @@ CAMLexport CAMLprim value ml_gtk_list_item_get_child(value self)
 CAMLparam1(self);
 
 GtkWidget* result = gtk_list_item_get_child(GtkListItem_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkWidget));
 }
 

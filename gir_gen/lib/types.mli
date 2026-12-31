@@ -139,6 +139,9 @@ type gir_constructor = {
   ctor_name : string;
   c_identifier : string;
   ctor_parameters : gir_param list;
+  ctor_transfer : transfer_ownership;
+      (** [TransferNone] when the caller has to take a reference, as it does for
+          an object that starts out with a floating one. *)
   borrows_from : borrow option;
       (** From the override file: the result points into another value. *)
   ctor_doc : string option;
@@ -203,6 +206,9 @@ type gir_record = {
   owns_pointers : bool;
       (** From the override file: whatever the fields point to stays valid for
           as long as a copy of the record or a reference to it. *)
+  keeps_alive : string option;
+      (** From the override file: the method that returns the object the record
+          points into. *)
   fields : gir_record_field list;
   constructors : gir_constructor list;
   methods : gir_method list;

@@ -23,7 +23,6 @@ CAMLexport CAMLprim value ml_g_settings_new(value arg1)
 CAMLparam1(arg1);
 
 GSettings *obj = g_settings_new(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GSettings(obj));
 }
@@ -45,7 +44,6 @@ CAMLexport CAMLprim value ml_g_settings_new_with_path(value arg1, value arg2)
 CAMLparam2(arg1, arg2);
 
 GSettings *obj = g_settings_new_with_path(String_val(arg1), String_val(arg2));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GSettings(obj));
 }

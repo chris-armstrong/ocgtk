@@ -29,3 +29,16 @@ val hold : Types.borrow option -> string -> string
 val check_required : c_type:string -> Types.gir_method -> string
 (** Raises [Invalid_argument] if the field that the method requires is [NULL].
     Empty if it requires none. *)
+
+val keeping : Types.gir_record -> string -> string
+(** [keeping record result] is the expression that makes the OCaml record
+    [result], converted from [ptr], hold on to the object that its
+    [(keeps_alive ...)] override names. *)
+
+val kept_object_function : Types.gir_record -> string
+(** The C function that {!keeping} needs. Empty without the override. *)
+
+val share_kept :
+  ctx:Types.generation_context -> c_type:string -> Types.gir_method -> string
+(** For a method that overwrites the record with another one of its type: makes
+    it hold on to what the other does. Empty for any other method. *)

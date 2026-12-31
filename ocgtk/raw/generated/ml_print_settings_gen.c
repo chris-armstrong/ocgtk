@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_print_settings_new(value unit)
 CAMLparam1(unit);
 
 GtkPrintSettings *obj = gtk_print_settings_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPrintSettings(obj));
 }
@@ -32,7 +31,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GtkPrintSettings *obj = gtk_print_settings_new_from_file(String_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GtkPrintSettings(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -41,7 +39,6 @@ CAMLexport CAMLprim value ml_gtk_print_settings_new_from_gvariant(value arg1)
 CAMLparam1(arg1);
 
 GtkPrintSettings *obj = gtk_print_settings_new_from_gvariant(GVariant_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPrintSettings(obj));
 }

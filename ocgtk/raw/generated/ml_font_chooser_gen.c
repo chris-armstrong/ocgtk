@@ -134,7 +134,7 @@ CAMLexport CAMLprim value ml_gtk_font_chooser_get_font_family(value self)
 CAMLparam1(self);
 
 PangoFontFamily* result = gtk_font_chooser_get_font_family(GtkFontChooser_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_PangoFontFamily));
 }
 
@@ -143,7 +143,7 @@ CAMLexport CAMLprim value ml_gtk_font_chooser_get_font_face(value self)
 CAMLparam1(self);
 
 PangoFontFace* result = gtk_font_chooser_get_font_face(GtkFontChooser_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_PangoFontFace));
 }
 

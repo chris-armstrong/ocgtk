@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gsk_repeat_node_new(value arg1, value arg2, value a
 CAMLparam3(arg1, arg2, arg3);
 
 GskRepeatNode *obj = gsk_repeat_node_new(graphene_rect_t_val(arg1), GskRenderNode_val(arg2), Option_val(arg3, graphene_rect_t_val, NULL));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskRepeatNode(obj));
 }
@@ -38,7 +37,7 @@ CAMLexport CAMLprim value ml_gsk_repeat_node_get_child(value self)
 CAMLparam1(self);
 
 GskRenderNode* result = gsk_repeat_node_get_child(GskRepeatNode_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GskRenderNode(result));
 }
 

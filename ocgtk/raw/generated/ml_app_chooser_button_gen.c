@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_app_chooser_button_new(value arg1)
 CAMLparam1(arg1);
 
 GtkAppChooserButton *obj = gtk_app_chooser_button_new(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkAppChooserButton(obj));
 }

@@ -29,7 +29,7 @@ CAMLexport CAMLprim value ml_gdk_grab_broken_event_get_grab_surface(value self)
 CAMLparam1(self);
 
 GdkSurface* result = gdk_grab_broken_event_get_grab_surface(GdkGrabBrokenEvent_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkSurface(result));
 }
 

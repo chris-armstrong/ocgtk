@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_directory_list_new(value arg1, value arg2)
 CAMLparam2(arg1, arg2);
 
 GtkDirectoryList *obj = gtk_directory_list_new(String_option_val(arg1), Option_val(arg2, GFile_val, NULL));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkDirectoryList(obj));
 }
@@ -87,7 +86,7 @@ CAMLexport CAMLprim value ml_gtk_directory_list_get_file(value self)
 CAMLparam1(self);
 
 GFile* result = gtk_directory_list_get_file(GtkDirectoryList_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GFile));
 }
 
