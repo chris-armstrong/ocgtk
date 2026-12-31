@@ -39,8 +39,10 @@ type marshaller = {
   getter_expr : string;
       (** OCaml expression that extracts the typed value from a
           [Gobject.Value.t]. Context-independent: references the placeholder
-          [v]. When [is_lent], a function of the argument's [~pos] instead,
-          which references [argv]. *)
+          [v].
+
+          If [is_lent] is [true], this is instead a function that still needs
+          the argument's position, [~pos], and it references [argv]. *)
   setter_expr : string;
       (** OCaml expression that stores a typed value into a [Gobject.Value.t].
           Context-independent: references placeholders [v] and [x]. *)
@@ -68,8 +70,9 @@ type marshaller = {
           [%GTYPE%] placeholder in the getter/setter expressions, collapsing a
           self-reference to the bare local [gtype]. *)
   is_lent : bool;
-      (** [true] when the handler gets the emitter's own record instead of a
-          copy, and can use it until it returns. *)
+      (** [true] when the handler gets the original record that C passed, which
+          is only valid until the handler returns. [false] when it gets a copy,
+          or when the type is not a boxed record. *)
 }
 (** A resolved marshalling specification for a single signal parameter or return
     type. *)
@@ -111,8 +114,8 @@ val classify : ctx:generation_context -> gir_type:gir_type -> result
     Returns [Supported m] when marshalling is possible, [Unsupported reason]
     otherwise. Currently unsupported cases include:
     - Array types ([GLib.Array])
-    - Boxed record types that are nullable, from another namespace, or that
-      {!Record_fields.passing} is [None] for (e.g. [Gdk.EventSequence])
+    - Boxed records that are nullable, come from another namespace, or have no
+      [copy] method (e.g. [Gdk.EventSequence]); see {!Record_fields.passing}
     - Callback parameter types *)
 
 val render_l1_type : current_class:string -> marshaller -> string

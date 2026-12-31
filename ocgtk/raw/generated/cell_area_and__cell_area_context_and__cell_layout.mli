@@ -415,8 +415,8 @@ module rec Cell_area : sig
     Gobject.Signal.handler_id
   (** This signal is emitted whenever applying attributes to [area] from [model]
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_focus_changed :
     ?after:bool ->

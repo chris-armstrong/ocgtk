@@ -181,7 +181,7 @@ The `classify` function returns `Supported marshaller | Unsupported reason`:
 
 - **GLib.Variant**: `get_variant` / `set_variant`.
 
-- **Boxed records**: lent or copied, see
+- **Boxed records**: passed as the original or as a copy. See
   [Handlers that Get a Boxed Record](#handlers-that-get-a-boxed-record).
 
 - **Unsupported** (signal is skipped): arrays, other boxed records, callback types,
@@ -334,28 +334,36 @@ Later writes raise `Failure`.
 
 ## Handlers that Get a Boxed Record
 
-`GtkTextBuffer::insert-text` passes a `GtkTextIter` from the emitter's stack. A
-handler that changes the buffer has to leave that iterator valid, because the
-default handler uses it next. So the OCaml handler gets the original:
+`GtkTextBuffer::insert-text` passes a pointer to a `GtkTextIter`, usually on the C
+stack. GTK's default handler inserts the text, and uses the same iterator. A handler that
+changes the buffer makes the iterator invalid, so it must update the iterator
+before it returns. Updating a copy would have no effect. The generated closure
+therefore gives the OCaml handler the original iterator:
 
 ```ocaml
 let location = Gobject.Closure.borrow_record argv ~pos:1 in
 ```
 
-The result is an ordinary record block, but its finaliser doesn't free the
-struct. `ml_closure_marshal` keeps a list of these blocks in `argv`. When the
-callback returns or raises, it clears the pointer in each of them, and any later
-use raises `Failure`. The record's `copy` function makes one that lasts.
+`borrow_record` returns an OCaml value that points to GTK's struct. The value
+doesn't own the struct, so its finaliser doesn't free it.
 
-`Record_fields.passing` decides which records are passed, and how:
+The struct may be gone once the handler has returned, so the value must not be
+used after that. `borrow_record` adds each value it creates to a list in `argv`.
+When the handler returns or raises, `ml_closure_marshal` clears the pointer in
+every value on the list. Any later use raises `Failure`. A handler that needs the
+record for longer calls the `copy` function of the record's module.
+
+`Record_fields.passing` decides whether a handler gets the original, a copy, or
+no record at all, in which case the signal is skipped:
 
 | Record | Example | Passed as |
 |--------|---------|-----------|
-| Boxed, fields in the C header, has a `copy` method | `GtkTextIter` | The original (`borrow_record`) |
-| Boxed, opaque, has a `copy` method | `GtkTreePath` | A copy (`Gobject.Value.get_boxed`) |
+| Boxed, has a `copy` method, and the GIR lists its fields | `GtkTextIter` | The original (`borrow_record`) |
+| Boxed, has a `copy` method, and is opaque | `GtkTreePath` | A copy (`Gobject.Value.get_boxed`) |
 | No `copy` method | `GdkEventSequence`, `GdkToplevelSize` | Not supported |
 
-A nullable record or one from another namespace isn't supported either.
+Signals are also skipped if the record is nullable or comes from another
+namespace.
 
 ---
 

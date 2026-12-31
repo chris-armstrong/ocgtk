@@ -65,9 +65,11 @@ CAMLexport value ml_gir_record_val_ptr(const void *src);
  * finalizer leaves it alone. */
 CAMLexport value ml_gir_record_val_static(const void *src);
 
-/* Wrap a boxed record that C only lends for a while. The finalizer leaves it
- * alone. ml_gir_record_expire has to be called before the record goes; using
- * the value after that raises Failure. */
+/* Wrap a boxed record that C still owns and will free later, such as one on the
+ * C stack. This is called a borrowed record. The finalizer does not free it.
+ *
+ * The caller must call ml_gir_record_expire while the struct still exists. That
+ * clears the pointer in the OCaml value, and any later use raises Failure. */
 value ml_gir_record_val_borrowed(GType type, void *ptr);
 void ml_gir_record_expire(value v);
 
@@ -92,8 +94,8 @@ CAMLexport GType ml_gir_record_gtype_val(value v);
 typedef struct ocgtk_owner ocgtk_owner;
 
 /* Keeps [v] itself, which is a GObject or a boxed record. The owner of a record
- * that has an owner itself holds on to that one too. A borrowed record is
- * copied, because C can free it before the owner. */
+ * that has an owner itself holds on to that one too. For a
+ * borrowed record, the owner keeps a copy, because C can free the original. */
 CAMLexport ocgtk_owner *ml_owner_of_value(value v);
 
 /* Keeps a private copy of [v], which is a boxed record or a string. For values
@@ -113,8 +115,10 @@ CAMLexport value ml_hold_owner(value result, ocgtk_owner *owner);
 CAMLexport value ml_keep_object(value record, gpointer object);
 
 /* Makes [record] keep what [source] does, in place of what it kept. For a
- * function that overwrites one record with the other. A borrowed [source] keeps
- * nothing, so then it is the object that [kept_object] finds in it, if any. */
+ * function that overwrites one record with the other. If [source]
+ * keeps nothing, as when it is a borrowed record, [kept_object] is called with
+ * its C pointer. [record] then keeps the object that this returns, or nothing if
+ * it returns NULL. */
 CAMLexport void ml_share_kept_object(value record, value source,
                                      gpointer (*kept_object)(gconstpointer));
 

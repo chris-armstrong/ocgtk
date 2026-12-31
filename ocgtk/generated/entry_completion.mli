@@ -77,8 +77,8 @@ class type entry_completion_t = object
       Note that [model] is the model that was passed to
       [Gtk.EntryCompletion.set_model].
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_insert_prefix :
     ?after:bool ->
@@ -108,8 +108,8 @@ class type entry_completion_t = object
       Note that [model] is the model that was passed to
       [Gtk.EntryCompletion.set_model].
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_no_matches :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id

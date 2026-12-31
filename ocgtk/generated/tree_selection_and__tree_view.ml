@@ -135,8 +135,8 @@ and tree_view_t = object
     Gobject.Signal.handler_id
   (** The given row has been collapsed (child nodes are hidden).
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_row_expanded :
     ?after:bool ->
@@ -145,8 +145,8 @@ and tree_view_t = object
     Gobject.Signal.handler_id
   (** The given row has been expanded (child nodes are shown).
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_select_all :
     ?after:bool -> callback:(unit -> bool) -> unit -> Gobject.Signal.handler_id
@@ -171,8 +171,8 @@ and tree_view_t = object
   (** The given row is about to be collapsed (hide its children nodes). Use this
       signal if you need to control the collapsibility of individual rows.
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_test_expand_row :
     ?after:bool ->
@@ -182,8 +182,8 @@ and tree_view_t = object
   (** The given row is about to be expanded (show its children nodes). Use this
       signal if you need to control the expandability of individual rows.
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_toggle_cursor_row :
     ?after:bool -> callback:(unit -> bool) -> unit -> Gobject.Signal.handler_id

@@ -47,8 +47,8 @@ class type cell_renderer_combo_t = object
       you most probably want to refrain from changing the model until the combo
       cell renderer emits the edited or editing_canceled signal.
 
-      The handler can use [new_iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [new_iter] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   (** {2:properties Properties} *)
 

@@ -215,8 +215,8 @@ val on_cursor_on_match :
     Note that [model] is the model that was passed to
     {{!Ocgtk.Raw.Entry_completion.val-set_model}[Gtk.EntryCompletion.set_model]}.
 
-    The handler can use [iter] until it returns. After that, it raises
-    [Failure]. Make a [copy] to keep it. *)
+    [iter] is only valid until the handler returns. Using it after that raises
+    [Failure]. To keep it, use the [copy] function of its module. *)
 
 val on_insert_prefix :
   ?after:bool ->
@@ -245,8 +245,8 @@ val on_match_selected :
     Note that [model] is the model that was passed to
     {{!Ocgtk.Raw.Entry_completion.val-set_model}[Gtk.EntryCompletion.set_model]}.
 
-    The handler can use [iter] until it returns. After that, it raises
-    [Failure]. Make a [copy] to keep it. *)
+    [iter] is only valid until the handler returns. Using it after that raises
+    [Failure]. To keep it, use the [copy] function of its module. *)
 
 val on_no_matches :
   ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id

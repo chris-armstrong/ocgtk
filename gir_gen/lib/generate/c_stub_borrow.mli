@@ -39,9 +39,12 @@ val kept_object_function : Types.gir_record -> string
 (** The C function that {!keeping} needs. Empty without the override. *)
 
 val copy_body : Types.gir_record -> string
-(** The body of the stub that copies the record [self]. The copy keeps what
-    [self] does, even if C no longer accepts [self] and can't say what that is,
-    as with an iterator whose buffer has changed. *)
+(** The C body of the stub behind a record's [copy] function.
+
+    With a [(keeps_alive ...)] override, the copy keeps the same object alive as
+    the original. The stub takes that object from the original OCaml value where
+    it can, rather than asking C for it. C can't always tell: once a buffer has
+    changed, [gtk_text_iter_get_buffer] returns [NULL] for its old iterators. *)
 
 val share_kept :
   ctx:Types.generation_context -> c_type:string -> Types.gir_method -> string

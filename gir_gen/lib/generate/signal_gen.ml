@@ -257,14 +257,16 @@ let lent_records_note (e : signal_emission) =
   | [ name ] ->
       Some
         (Fmt.str
-           "The handler can use %s until it returns. After that, it raises \
-            [Failure]. Make a [copy] to keep it."
+           "%s is only valid until the handler returns. Using it after that \
+            raises [Failure]. To keep it, use the [copy] function of its \
+            module."
            name)
   | last :: others ->
       Some
         (Fmt.str
-           "The handler can use %s and %s until it returns. After that, they \
-            raise [Failure]. Make a [copy] to keep one."
+           "%s and %s are only valid until the handler returns. Using them \
+            after that raises [Failure]. To keep one, use the [copy] function \
+            of its module."
            (String.concat ~sep:", " (List.rev others))
            last)
 

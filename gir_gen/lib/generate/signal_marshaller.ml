@@ -231,9 +231,12 @@ let value_record_module ~ctx gir_type =
       String.chop_suffix ~suf:".t" ocaml_type
   | Some _ | None -> None
 
-(** How a handler gets a record that is a C pointer in OCaml, and the type it
-    has there. Only for the current namespace, because the references to others
-    don't list a record's methods. *)
+(** Whether a handler gets the original record or a copy, and the record's OCaml
+    type. [None] if the record can't be passed.
+
+    {!Record_fields.passing} looks at the record's methods. The reference files
+    of other namespaces don't list those, so this only finds records of the
+    current namespace. *)
 let passed_record ~ctx gir_type =
   let ( let* ) = Option.bind in
   let* mapping = Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type in

@@ -852,12 +852,15 @@ static void ml_closure_invalidate(gpointer data, GClosure *closure)
  * returns, even though the marshaller's borrowed param_values array is dead
  * by then, so callbacks may retain it freely.
  *
- * The args array ends with two more elements:
- * - The emission, a block the GC does not scan. It points to param_values while
- *   the callback runs, and is cleared when the callback returns.
- *   ml_closure_boxed_arg uses it to reach a struct that the emitter reads back.
- * - A list of the records that ml_g_closure_borrow_record made. They point to
- *   such structs, so they expire when the callback returns. */
+ * Two extra elements follow the parameters in the args array:
+ * - The emission: a block that the GC does not scan, which points to the original
+ *   param_values. Through it, ml_closure_boxed_arg finds the original struct, so
+ *   that the callback can change it. The pointer is cleared when the callback
+ *   returns.
+ * - The borrowed records: an OCaml list of the values that
+ *   ml_g_closure_borrow_record created. They point to original structs too, and
+ *   the callback may have stored them somewhere, so the pointer in each of them
+ *   is cleared when the callback returns. */
 #define EXTRA_ARGS 2
 
 typedef struct {
@@ -950,7 +953,8 @@ static void ml_closure_marshal(GClosure *closure,
     /* Check for exceptions */
     if (Is_exception_result(result)) {
         exn = Extract_exception(result);
-        /* Not a value that the GC can scan while the code below calls OCaml */
+        /* result is a GC root, but an encoded exception is not a valid OCaml
+           value. Replace it before calling OCaml, which can run the GC. */
         result = Val_unit;
         ml_closure_exception_flag = 1;
         /* Format and log the exception so closure failures are visible */
@@ -1016,7 +1020,8 @@ CAMLprim value ml_g_closure_get_arg(value argv_val, value pos)
     CAMLreturn(Field(args_val, index));
 }
 
-/* The GValue that the emitter passed, not OCaml's copy of it */
+/* The original GValue of a parameter, not the copy in the args array. Raises
+ * Failure once the callback has returned. */
 static const GValue *emitted_arg(value argv, value pos)
 {
     value args = Field(argv, 2);

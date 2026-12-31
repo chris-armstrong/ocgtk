@@ -1,8 +1,9 @@
-(** Records that GTK lends to a signal handler.
+(** Iterators that GTK passes to a signal handler.
 
-    A [Text_iter] or a [Tree_iter] in a handler is the one the emitter uses, so
-    that the emitter sees what the handler does with it. It expires when the
-    handler returns. *)
+    The handler works on GTK's own [Text_iter] or [Tree_iter], not on a copy.
+    These tests check that GTK sees the handler's changes, that using the
+    iterator raises [Failure] once the handler has returned, and that a copy of
+    it stays usable. *)
 
 open Alcotest
 module Raw = Ocgtk.Raw
@@ -40,8 +41,8 @@ let check_expired name use =
   | exception Failure message ->
       check bool name true (String.starts_with ~prefix:"this record" message)
 
-(* What [make] returns for the iterator that a handler of [insert-text] gets,
-   when "new" is inserted at offset 2 of [buffer]. *)
+(* Inserts "new" at offset 2 of [buffer]. An [insert-text] handler calls [make]
+   with the iterator it gets, and the result of [make] is returned. *)
 let from_handler buffer make =
   let made = ref None in
   let id =
@@ -69,8 +70,10 @@ let test_arguments () =
     [ (2, "new", 3); (5, "new", 3) ]
     (List.rev !seen)
 
-(* Inserting text invalidates every iterator but the one it was given. The
-   default handler still needs [location], so this fails with a copy. *)
+(* The handler inserts "<" at [location], which updates [location] and
+   invalidates every other iterator of the buffer. The default handler then
+   inserts "new" at GTK's own iterator. If [location] were a copy, GTK's iterator
+   would be invalid by then. *)
 let test_emitter_sees_changes () =
   let buffer = new_buffer "abcd" in
   let nested = ref false in
@@ -126,8 +129,8 @@ let test_expires_after_an_exception () =
   let iter = Gtk_test_helpers.present "iterator" !kept in
   check_expired "iterator" (fun () -> Text_iter.get_offset iter)
 
-(* A failed check in a handler would only be logged, so handlers hand over what
-   they saw. *)
+(* An exception in a handler is only logged, so a failed check there wouldn't fail
+   the test. The handler stores what it saw, and the checks run afterwards. *)
 let test_closure_arguments () =
   let buffer = new_buffer "abcd" in
   let kept = ref None in
@@ -164,8 +167,9 @@ let[@inline never] assigned () =
       Text_iter.assign iter location;
       iter)
 
-(* The insertion that follows makes these iterators invalid, so a new position is
-   all they can be given. *)
+(* [make] returns an iterator whose buffer nothing else holds. The text inserted
+   after the handler returned has made it invalid, so its position can't be
+   checked. Instead, check that it can still be assigned a new one. *)
 let test_keeps_buffer make () =
   let iters = List.init 20 (fun _ -> make ()) in
   collect ();

@@ -20,8 +20,9 @@ type t = {
   accessors : accessor list;
   has_update : bool;
   has_copy : bool;
-      (** For a record that OCaml code can change, or that a signal handler can
-          only use until it returns. *)
+      (** Whether the module has a [copy] function. It has one if the record has
+          setters, or if a signal passes the original record to its handler. The
+          handler then needs [copy] to keep the record after it returns. *)
   has_make : bool;
       (** Only when the setters reach every field of the struct: one that they
           miss, such as the class of a [PangoAttribute], would be left [NULL].

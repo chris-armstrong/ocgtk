@@ -228,7 +228,8 @@ CAMLexport ocgtk_owner *ml_owner_of_value(value v) {
         box->owner = new_owner(box->type, box->ptr, box->owner);
         box->owned = FALSE;
     }
-    /* A borrowed record isn't in its owner, and can go before the result. */
+    /* This is a borrowed record: C owns the struct, and can free it while the
+       result is still in use. */
     if (box->owner == NULL || box->owner->ptr != box->ptr)
         return ml_owner_of_copy(v);
     return owner_ref(box->owner);

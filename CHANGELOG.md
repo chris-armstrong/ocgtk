@@ -148,14 +148,17 @@ usable OCaml GTK 4 binding library.
 
 ### Added: signals that pass iterators
 
-- **Signals with a `Gtk.TextIter`, `Gtk.TreeIter` or `Gtk.TreePath`** have their
-  `on_` functions, such as `Text_buffer.on_insert_text`,
+- **Signals that pass a `Gtk.TextIter`, `Gtk.TreeIter` or `Gtk.TreePath` are now
+  available**, such as `Text_buffer.on_insert_text`,
   `Text_view.on_extend_selection` and `Tree_model.on_row_changed`.
-- **The handler gets GTK's own iterator, not a copy**, so it can revalidate or
-  change it as a C handler does. Any use after the handler has returned raises
-  `Failure`. Keep a copy instead, with the new `Text_iter.copy` and
-  `Tree_iter.copy`.
-- **`Gobject.Closure.borrow_record`** does the same in a closure of your own.
+- **Iterators in a handler are only valid until the handler returns.** The
+  handler works on GTK's own iterator rather than a copy, so GTK sees any change
+  the handler makes to it. Using the iterator after the handler has returned
+  raises `Failure`.
+- **`Text_iter.copy` and `Tree_iter.copy`** make a copy that can be used after
+  the handler has returned.
+- **`Gobject.Closure.borrow_record`** gives access to GTK's own record in a
+  handler that you write with `Gobject.Closure.create`.
 
 ### Fixed: Pango iterators and lines
 

@@ -378,8 +378,8 @@ val on_row_changed :
   Gobject.Signal.handler_id
 (** This signal is emitted when a row in the model has changed.
 
-    The handler can use [iter] until it returns. After that, it raises
-    [Failure]. Make a [copy] to keep it. *)
+    [iter] is only valid until the handler returns. Using it after that raises
+    [Failure]. To keep it, use the [copy] function of its module. *)
 
 val on_row_deleted :
   ?after:bool ->
@@ -403,8 +403,8 @@ val on_row_has_child_toggled :
 (** This signal is emitted when a row has gotten the first child row or lost its
     last child row.
 
-    The handler can use [iter] until it returns. After that, it raises
-    [Failure]. Make a [copy] to keep it. *)
+    [iter] is only valid until the handler returns. Using it after that raises
+    [Failure]. To keep it, use the [copy] function of its module. *)
 
 val on_row_inserted :
   ?after:bool ->
@@ -417,5 +417,5 @@ val on_row_inserted :
     pattern to first insert an empty row, and then fill it with the desired
     values.
 
-    The handler can use [iter] until it returns. After that, it raises
-    [Failure]. Make a [copy] to keep it. *)
+    [iter] is only valid until the handler returns. Using it after that raises
+    [Failure]. To keep it, use the [copy] function of its module. *)

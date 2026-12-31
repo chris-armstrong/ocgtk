@@ -35,8 +35,9 @@ class type text_buffer_t = object
       See also: [Gtk.TextBuffer.apply_tag], [Gtk.TextBuffer.insert_with_tags],
       [Gtk.TextBuffer.insert_range].
 
-      The handler can use [start] and [end_] until it returns. After that, they
-      raise [Failure]. Make a [copy] to keep one. *)
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   method on_begin_user_action :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
@@ -69,8 +70,9 @@ class type text_buffer_t = object
 
       See also: [Gtk.TextBuffer.delete].
 
-      The handler can use [start] and [end_] until it returns. After that, they
-      raise [Failure]. Make a [copy] to keep one. *)
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   method on_end_user_action :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
@@ -101,8 +103,8 @@ class type text_buffer_t = object
 
       See also: [Gtk.TextBuffer.insert_child_anchor].
 
-      The handler can use [location] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_insert_paintable :
     ?after:bool ->
@@ -122,8 +124,8 @@ class type text_buffer_t = object
 
       See also: [Gtk.TextBuffer.insert_paintable].
 
-      The handler can use [location] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_insert_text :
     ?after:bool ->
@@ -140,8 +142,8 @@ class type text_buffer_t = object
 
       See also: [Gtk.TextBuffer.insert], [Gtk.TextBuffer.insert_range].
 
-      The handler can use [location] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_mark_deleted :
     ?after:bool ->
@@ -161,8 +163,8 @@ class type text_buffer_t = object
 
       See also: [Gtk.TextBuffer.create_mark], [Gtk.TextBuffer.move_mark].
 
-      The handler can use [location] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_modified_changed :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
@@ -204,8 +206,9 @@ class type text_buffer_t = object
 
       See also: [Gtk.TextBuffer.remove_tag].
 
-      The handler can use [start] and [end_] until it returns. After that, they
-      raise [Failure]. Make a [copy] to keep one. *)
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   method on_undo :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id

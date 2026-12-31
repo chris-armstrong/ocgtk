@@ -17,8 +17,8 @@ class type tree_model_t = object
     Gobject.Signal.handler_id
   (** This signal is emitted when a row in the model has changed.
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_row_deleted :
     ?after:bool ->
@@ -42,8 +42,8 @@ class type tree_model_t = object
   (** This signal is emitted when a row has gotten the first child row or lost
       its last child row.
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_row_inserted :
     ?after:bool ->
@@ -56,8 +56,8 @@ class type tree_model_t = object
       pattern to first insert an empty row, and then fill it with the desired
       values.
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   (** {2:methods Methods} *)
 

@@ -703,8 +703,9 @@ module rec Text_buffer : sig
       [Gtk.TextBuffer.insert_with_tags],
       {{!Ocgtk.Raw.Text_buffer.val-insert_range}[Gtk.TextBuffer.insert_range]}.
 
-      The handler can use [start] and [end_] until it returns. After that, they
-      raise [Failure]. Make a [copy] to keep one. *)
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   val on_begin_user_action :
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
@@ -740,8 +741,9 @@ module rec Text_buffer : sig
 
       See also: {{!Ocgtk.Raw.Text_buffer.val-delete}[Gtk.TextBuffer.delete]}.
 
-      The handler can use [start] and [end_] until it returns. After that, they
-      raise [Failure]. Make a [copy] to keep one. *)
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   val on_end_user_action :
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
@@ -773,8 +775,8 @@ module rec Text_buffer : sig
       See also:
       {{!Ocgtk.Raw.Text_buffer.val-insert_child_anchor}[Gtk.TextBuffer.insert_child_anchor]}.
 
-      The handler can use [location] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_insert_paintable :
     ?after:bool ->
@@ -792,8 +794,8 @@ module rec Text_buffer : sig
       See also:
       {{!Ocgtk.Raw.Text_buffer.val-insert_paintable}[Gtk.TextBuffer.insert_paintable]}.
 
-      The handler can use [location] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_insert_text :
     ?after:bool ->
@@ -811,8 +813,8 @@ module rec Text_buffer : sig
       See also: {{!Ocgtk.Raw.Text_buffer.val-insert}[Gtk.TextBuffer.insert]},
       {{!Ocgtk.Raw.Text_buffer.val-insert_range}[Gtk.TextBuffer.insert_range]}.
 
-      The handler can use [location] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_mark_deleted :
     ?after:bool ->
@@ -835,8 +837,8 @@ module rec Text_buffer : sig
       {{!Ocgtk.Raw.Text_buffer.val-create_mark}[Gtk.TextBuffer.create_mark]},
       {{!Ocgtk.Raw.Text_buffer.val-move_mark}[Gtk.TextBuffer.move_mark]}.
 
-      The handler can use [location] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_modified_changed :
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
@@ -879,8 +881,9 @@ module rec Text_buffer : sig
       See also:
       {{!Ocgtk.Raw.Text_buffer.val-remove_tag}[Gtk.TextBuffer.remove_tag]}.
 
-      The handler can use [start] and [end_] until it returns. After that, they
-      raise [Failure]. Make a [copy] to keep one. *)
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   val on_undo :
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id

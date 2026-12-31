@@ -14,8 +14,8 @@ The bindings are under active development. Supported so far:
 * Bindings for GTK and its dependencies (GLib, GObject, Pango, Gdk,
   GdkPixbuf, GIO)
 
-Not yet supported: signals with array or callback parameters or some boxed
-records (e.g. `GdkEventSequence`), standalone namespace-level functions (e.g.
+Not yet supported: signals with array or callback parameters, signals with
+certain boxed records (e.g. `GdkEventSequence`), standalone namespace-level functions (e.g.
 `gtk_show_uri`), fields of non-opaque record types, and callbacks as method
 parameters.
 

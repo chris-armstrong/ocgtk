@@ -60,8 +60,9 @@ class type text_view_t = object
     Gobject.Signal.handler_id
   (** Emitted when the selection needs to be extended at [location].
 
-      The handler can use [location], [start] and [end_] until it returns. After
-      that, they raise [Failure]. Make a [copy] to keep one. *)
+      [location], [start] and [end_] are only valid until the handler returns.
+      Using them after that raises [Failure]. To keep one, use the [copy]
+      function of its module. *)
 
   method on_insert_at_cursor :
     ?after:bool ->

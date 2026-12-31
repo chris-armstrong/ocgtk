@@ -738,8 +738,8 @@ and Tree_view : sig
     Gobject.Signal.handler_id
   (** The given row has been collapsed (child nodes are hidden).
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_row_expanded :
     ?after:bool ->
@@ -748,8 +748,8 @@ and Tree_view : sig
     Gobject.Signal.handler_id
   (** The given row has been expanded (child nodes are shown).
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_select_all :
     ?after:bool -> t -> callback:(unit -> bool) -> Gobject.Signal.handler_id
@@ -774,8 +774,8 @@ and Tree_view : sig
   (** The given row is about to be collapsed (hide its children nodes). Use this
       signal if you need to control the collapsibility of individual rows.
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_test_expand_row :
     ?after:bool ->
@@ -785,8 +785,8 @@ and Tree_view : sig
   (** The given row is about to be expanded (show its children nodes). Use this
       signal if you need to control the expandability of individual rows.
 
-      The handler can use [iter] until it returns. After that, it raises
-      [Failure]. Make a [copy] to keep it. *)
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_toggle_cursor_row :
     ?after:bool -> t -> callback:(unit -> bool) -> Gobject.Signal.handler_id

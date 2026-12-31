@@ -36,15 +36,18 @@ val is_ref_counted : Types.gir_record -> bool
 
 val passing :
   ctx:Types.generation_context -> Types.gir_record -> [ `Copied | `Lent ] option
-(** How a signal handler gets the record.
+(** Whether a signal handler gets the original record or a copy.
 
-    - [`Lent]: the struct's fields are in the C header, so the emitter usually
-      has it on its stack, and may read back what the handler changes. The
-      handler gets the original, until it returns.
-    - [`Copied]: the struct is opaque, so handlers have nothing to change.
-    - [None]: a value record, or one that the GIR gives no [copy] method.
-      Reference counted types are among these, and types such as
-      [GdkToplevelSize], whose GType is registered but not boxed. *)
+    - [`Lent]: the original, which is only valid until the handler returns. This
+      is for boxed records whose fields the GIR lists, such as [GtkTextIter]. C
+      code can declare such a struct on its stack, pass it to the handlers, and
+      then read the changes they made to it.
+    - [`Copied]: a copy, which the handler can keep. This is for opaque boxed
+      records, such as [GtkTreePath].
+    - [None]: this function doesn't cover the record. It is a value record,
+      which is converted instead, or it has no [copy] method in the GIR. Without
+      that method, it may not be safe to copy: [GdkToplevelSize] has a GType,
+      but not a boxed one. *)
 
 val is_mutable : ctx:Types.generation_context -> Types.gir_record -> bool
 (** Whether the record's fields can have setters. *)
