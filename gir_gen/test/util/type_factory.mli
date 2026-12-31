@@ -53,6 +53,8 @@ val make_gir_method :
   ?instance_transfer:Gir_gen_lib.Types.transfer_ownership ->
   ?instance_is_const:bool ->
   ?instance_role:Gir_gen_lib.Types.instance_role ->
+  ?borrows_from:Gir_gen_lib.Types.borrow ->
+  ?requires:string ->
   unit ->
   Gir_gen_lib.Types.gir_method
 
@@ -89,6 +91,7 @@ val make_gir_constructor :
   ?throws:bool ->
   ?ctor_introspectable:bool ->
   ?version:string ->
+  ?borrows_from:Gir_gen_lib.Types.borrow ->
   unit ->
   Gir_gen_lib.Types.gir_constructor
 

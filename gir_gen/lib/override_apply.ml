@@ -184,6 +184,14 @@ let bitfield_member_set_os o (f : gir_bitfield_member) =
 let method_name (m : gir_method) = m.method_name
 let constructor_name (c : gir_constructor) = c.ctor_name
 
+let borrows_from ~overrides ~name =
+  Option.bind (find_component_override ~overrides ~name)
+    (fun (c : component_override) -> c.borrows_from)
+
+let requires ~overrides ~name =
+  Option.bind (find_component_override ~overrides ~name)
+    (fun (c : component_override) -> c.requires)
+
 let apply_methods ~overrides methods =
   apply_components_by_name ~get_name:method_name ~set_version:method_set_version
     ~set_os:method_set_os ~overrides methods
@@ -192,6 +200,8 @@ let apply_methods ~overrides methods =
         m with
         parameters =
           apply_parameters ~overrides ~name:m.method_name m.parameters;
+        borrows_from = borrows_from ~overrides ~name:m.method_name;
+        requires = requires ~overrides ~name:m.method_name;
       })
 
 let apply_constructors ~overrides constructors =
@@ -203,6 +213,7 @@ let apply_constructors ~overrides constructors =
         c with
         ctor_parameters =
           apply_parameters ~overrides ~name:c.ctor_name c.ctor_parameters;
+        borrows_from = borrows_from ~overrides ~name:c.ctor_name;
       })
 
 let check_methods ~entity_name ~entity_kind ~components ~overrides ~warnings =

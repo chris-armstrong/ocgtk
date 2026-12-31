@@ -28,10 +28,15 @@ external x_to_index : t -> int -> bool * int * int
     position to the left of the line results in [index_] pointing to the
     (logical) last grapheme in the line and [trailing] being set to the number
     of characters in that grapheme. The reverse is true for a left-to-right
-    line. *)
+    line.
+
+    @raise Invalid_argument if the record's [layout] is gone. *)
 
 external ref : t -> t option = "ml_pango_layout_line_ref"
-(** Increase the reference count of a [PangoLayoutLine] by one. *)
+(** Increase the reference count of a [PangoLayoutLine] by one.
+
+    The result holds on to what it needs, so OCaml code doesn't have to keep the
+    value it came from. *)
 
 external is_paragraph_start : t -> bool
   = "ml_pango_layout_line_is_paragraph_start"
@@ -39,7 +44,9 @@ external is_paragraph_start : t -> bool
 
 external index_to_x : t -> int -> bool -> int
   = "ml_pango_layout_line_index_to_x"
-(** Converts an index within a line to a X position. *)
+(** Converts an index within a line to a X position.
+
+    @raise Invalid_argument if the record's [layout] is gone. *)
 
 external get_x_ranges : t -> int -> int -> int array
   = "ml_pango_layout_line_get_x_ranges"
@@ -48,7 +55,9 @@ external get_x_ranges : t -> int -> int -> int array
     This list is not necessarily minimal - there may be consecutive ranges which
     are adjacent. The ranges will be sorted from left to right. The ranges are
     with respect to the left edge of the entire layout, not with respect to the
-    line. *)
+    line.
+
+    @raise Invalid_argument if the record's [layout] is gone. *)
 
 external get_start_index : t -> int = "ml_pango_layout_line_get_start_index"
 (** Returns the start index of the line, as byte index into the text of the
@@ -66,7 +75,9 @@ external get_pixel_extents : t -> Raw.Rectangle.t * Raw.Rectangle.t
     {{!Ocpango.Layout_line.val-get_extents}[Pango.LayoutLine.get_extents]}
     followed by two [extents_to_pixels] calls, rounding [ink_rect] and
     [logical_rect] such that the rounded rectangles fully contain the unrounded
-    one (that is, passes them as first argument to [extents_to_pixels]). *)
+    one (that is, passes them as first argument to [extents_to_pixels]).
+
+    @raise Invalid_argument if the record's [layout] is gone. *)
 
 external get_length : t -> int = "ml_pango_layout_line_get_length"
 (** Returns the length of the line, in bytes. *)
@@ -80,14 +91,17 @@ external get_height : t -> int = "ml_pango_layout_line_get_height"
     {{!Ocpango.Layout.class-type-layout_t.method-set_spacing}[Pango.Layout.set_spacing]}
     and
     {{!Ocpango.Layout.class-type-layout_t.method-set_line_spacing}[Pango.Layout.set_line_spacing]}.
-*)
+
+    @raise Invalid_argument if the record's [layout] is gone. *)
 
 external get_extents : t -> Raw.Rectangle.t * Raw.Rectangle.t
   = "ml_pango_layout_line_get_extents"
 (** Computes the logical and ink extents of a layout line.
 
     See [Pango.Font.get_glyph_extents] for details about the interpretation of
-    the rectangles. *)
+    the rectangles.
+
+    @raise Invalid_argument if the record's [layout] is gone. *)
 
 val layout : t -> Layout.layout_t option
 (** the layout this line belongs to, might be [None] *)

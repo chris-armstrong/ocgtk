@@ -202,15 +202,44 @@
     (method set_markup (parameter length (length_of markup)))
     (method set_markup_with_accel (parameter length (length_of markup)))
     (method set_text (parameter length (length_of text)))
+    (method get_line (borrows_from self))
+    (method get_line_readonly (borrows_from self))
+    (method get_lines (borrows_from self))
+    (method get_lines_readonly (borrows_from self))
   )
+  (record LayoutIter
+    (method get_line (borrows_from self))
+    (method get_line_readonly (borrows_from self))
+  )
+
+  ;; The iterator points to the attributes of the list, and [change] and
+  ;; [splice] can free those. Copying the list copies its attributes.
+  (record AttrList
+    (method get_iterator (borrows_from self copy))
+  )
+  ;; The iterator points into the text, which the collector can move.
   (record ScriptIter
-    (constructor new (parameter length (length_of text)))
+    (constructor new
+      (parameter length (length_of text))
+      (borrows_from text copy)
+    )
   )
 
   ;; The length counts ranges, and the array has two numbers for each.
-  ;; Pango sets [layout] to NULL when it frees the layout.
+  ;; Pango sets [layout] to NULL when it frees the layout, and also when the
+  ;; layout changes. The methods that need it either crash then or leave their
+  ;; results unset.
   (record LayoutLine
     (ownership deep)
-    (method get_x_ranges (parameter ranges (elements_per_length 2)))
+    (method ref (borrows_from self))
+    (method index_to_x (requires layout))
+    (method x_to_index (requires layout))
+    (method get_x_ranges
+      (parameter ranges (elements_per_length 2))
+      (requires layout)
+    )
+    (method get_extents (requires layout))
+    (method get_pixel_extents (requires layout))
+    (method get_height (requires layout))
   )
 )

@@ -108,7 +108,10 @@ external insert : t -> Attribute.t -> unit = "ml_pango_attr_list_insert"
 external get_iterator : t -> Attr_iterator.t = "ml_pango_attr_list_get_iterator"
 (** Create a iterator initialized to the beginning of the list.
 
-    [list] must not be modified until this iterator is freed. *)
+    [list] must not be modified until this iterator is freed.
+
+    The result has its own copy of the value it came from, so OCaml code is free
+    to change or drop that. *)
 
 external get_attributes : t -> Attribute.t list
   = "ml_pango_attr_list_get_attributes"

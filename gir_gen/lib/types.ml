@@ -55,6 +55,18 @@ type gir_param = {
   param_doc : string option; (* <doc> child of the <parameter> element *)
 }
 
+type borrow_source = Self | Parameter of string [@@deriving sexp, eq]
+
+type borrow = {
+  source : borrow_source;
+      (** What the result points into: the value the method is called on, or an
+          argument. *)
+  copied : bool;
+      (** The result needs a copy of its own, because the source can change or
+          move. *)
+}
+[@@deriving sexp, eq]
+
 (** What a method does with the record it is called on. *)
 type instance_role =
   | Instance_in  (** Reads it. *)
@@ -76,6 +88,11 @@ type gir_method = {
       (* Whether the instance parameter's C type is a pointer to const *)
   instance_role : instance_role;
       (* [Instance_in] until [Method_instance] works it out from the record *)
+  borrows_from : borrow option;
+      (** From the override file: the result points into another value. *)
+  requires : string option;
+      (** From the override file: a pointer field of the record that the
+          function follows without checking it for [NULL]. *)
   parameters : gir_param list;
   doc : string option;
   return_doc : string option; (* <doc> child of the <return-value> element *)
@@ -126,6 +143,8 @@ type gir_constructor = {
   ctor_name : string;
   c_identifier : string;
   ctor_parameters : gir_param list;
+  borrows_from : borrow option;
+      (** From the override file: the result points into another value. *)
   ctor_doc : string option;
   throws : bool;
   ctor_introspectable : bool;

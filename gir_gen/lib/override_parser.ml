@@ -92,6 +92,8 @@ type qualifiers = {
   readonly : bool;
   length : string option;
   parameters : parameter_override list;  (** In reverse order. *)
+  borrows_from : Types.borrow option;
+  requires : string option;
 }
 
 let no_qualifiers =
@@ -104,6 +106,8 @@ let no_qualifiers =
     readonly = false;
     length = None;
     parameters = [];
+    borrows_from = None;
+    requires = None;
   }
 
 let unknown_qualifier ~comp_name name =
@@ -115,7 +119,8 @@ let unknown_qualifier ~comp_name name =
            Fmt.str
              "Unknown qualifier '%s'; expected ignore, version, os, not_os, on \
               a record field, default, non_null, readonly or length, or, on a \
-              method or constructor, parameter"
+              method or constructor, parameter or borrows_from, or, on a \
+              method, requires"
              name;
        })
 
@@ -148,10 +153,30 @@ let parse_parameter ~comp_name body =
       | Some _ | None -> invalid ())
   | _ -> invalid ()
 
+let parse_borrow ~comp_name args : (Types.borrow, parse_error) result =
+  let borrow ~copied name : (Types.borrow, parse_error) result =
+    let source : Types.borrow_source =
+      if String.equal name "self" then Self else Parameter name
+    in
+    Ok { source; copied }
+  in
+  match args with
+  | [ Sexp.Atom name ] -> borrow ~copied:false name
+  | [ Sexp.Atom name; Sexp.Atom "copy" ] -> borrow ~copied:true name
+  | _ ->
+      Error
+        (Invalid_format
+           {
+             location = Fmt.str "%s (borrows_from)" comp_name;
+             message =
+               "Expected (borrows_from SOURCE) or (borrows_from SOURCE copy), \
+                where SOURCE is self or a parameter";
+           })
+
 (** Parse optional qualifiers from a component body: (ignore), (version ...),
     (os "..."), (not_os "..."), on a record field, (default ...), (non_null),
-    (readonly) and (length ...), and on a method or constructor, (parameter
-    ...). *)
+    (readonly) and (length ...), on a method or constructor, (parameter ...) and
+    (borrows_from ...), and on a method, (requires ...). *)
 let parse_component_qualifiers ~comp_kind ~comp_name body =
   let add acc = function
     | Sexp.Atom "ignore" | Sexp.List [ Sexp.Atom "ignore" ] ->
@@ -177,6 +202,13 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
       when List.mem comp_kind [ "method"; "constructor" ] ->
         let* parameter = parse_parameter ~comp_name args in
         Ok { acc with parameters = parameter :: acc.parameters }
+    | Sexp.List (Sexp.Atom "borrows_from" :: args)
+      when List.mem comp_kind [ "method"; "constructor" ] ->
+        let* borrow = parse_borrow ~comp_name args in
+        Ok { acc with borrows_from = Some borrow }
+    | Sexp.List [ Sexp.Atom "requires"; Sexp.Atom field ]
+      when String.equal comp_kind "method" ->
+        Ok { acc with requires = Some field }
     | Sexp.List (Sexp.Atom name :: _) -> unknown_qualifier ~comp_name name
     | Sexp.Atom _ | Sexp.List _ -> Ok acc
   in
@@ -202,6 +234,8 @@ let parse_component ~entity_name sexp =
        readonly = false;
        length = None;
        parameters = [];
+       borrows_from = None;
+       requires = None;
       } ->
           Error
             (Invalid_format
@@ -220,6 +254,8 @@ let parse_component ~entity_name sexp =
        readonly;
        length;
        parameters;
+       borrows_from;
+       requires;
       } ->
           let* os =
             build_os_filter ~context:comp_name (List.rev os_names)
@@ -235,6 +271,8 @@ let parse_component ~entity_name sexp =
                readonly;
                length;
                parameters = List.rev parameters;
+               borrows_from;
+               requires;
              }
               : component_override))
   | _ ->

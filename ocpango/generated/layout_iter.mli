@@ -71,7 +71,10 @@ external get_line_readonly : t -> Raw.Layout_line.t option
     This is a faster alternative to
     {{!Ocpango.Layout_iter.val-get_line}[Pango.LayoutIter.get_line]}, but the
     user is not expected to modify the contents of the line (glyphs, glyph
-    widths, etc.). *)
+    widths, etc.).
+
+    The result holds on to what it needs, so OCaml code doesn't have to keep the
+    value it came from. *)
 
 external get_line_extents : t -> Raw.Rectangle.t * Raw.Rectangle.t
   = "ml_pango_layout_iter_get_line_extents"
@@ -89,7 +92,10 @@ external get_line : t -> Raw.Layout_line.t option
     Use the faster
     {{!Ocpango.Layout_iter.val-get_line_readonly}[Pango.LayoutIter.get_line_readonly]}
     if you do not plan to modify the contents of the line (glyphs, glyph widths,
-    etc.). *)
+    etc.).
+
+    The result holds on to what it needs, so OCaml code doesn't have to keep the
+    value it came from. *)
 
 external get_layout_extents : t -> Raw.Rectangle.t * Raw.Rectangle.t
   = "ml_pango_layout_iter_get_layout_extents"

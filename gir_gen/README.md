@@ -46,6 +46,8 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `generate/c_stubs.ml` | C FFI code orchestration (Layer 0) |
 | `generate/c_stub_method.ml` | C method stub generation |
 | `generate/c_stub_parameters.ml` | Argument conversion for method and constructor stubs |
+| `borrowed_result.ml` | Which `(borrows_from ...)` and `(requires ...)` overrides fit their function |
+| `generate/c_stub_borrow.ml` | C code that keeps what a result points into |
 | `generate/c_stub_property.ml` | C property getter/setter generation |
 | `generate/c_stub_array_conv.ml` | Array conversion code generation |
 | `generate/layer1/layer1_main.ml` | OCaml interface generation (Layer 1) |

@@ -132,6 +132,28 @@ Key parser decisions:
   out of the OCaml signature. `(elements_per_length n)` says that the array `p`,
   which C fills in, has `n` elements for each one its length counts. A change that
   doesn't fit the parameter gives a warning.
+- **Methods and constructors accept `(borrows_from SOURCE)`** when C returns a
+  boxed record, or a list of them, that points into another value without keeping
+  it alive. The GIR only says who frees the result, so look for "must not be
+  modified until" or "no copy is made" in the documentation, and read the C
+  source. `SOURCE` is `self` or a string parameter:
+  - `(borrows_from self)` keeps the object or the boxed record that the method is
+    called on for as long as the result. `Pango.Layout.get_line` has it.
+  - `(borrows_from self copy)` gives the result a private copy of the record. Use
+    it when a change to the record would break the result, and `g_boxed_copy`
+    copies what the result points to. `Pango.AttrList.get_iterator` has it.
+  - `(borrows_from text copy)` does the same for a string. The collector can move
+    a string, so `copy` is required. `Pango.ScriptIter.new` has it.
+
+  A method that returns a copy of a record, or a reference to it, needs
+  `(borrows_from self)` if the record itself borrows, as in
+  `Pango.LayoutLine.ref`. Loading fails if the function has other results, can
+  fail, or returns something else. A record that goes through a `GValue` comes
+  back without what it held on to.
+- **Methods of a boxed record accept `(requires f)`** when C sets the pointer
+  field `f` to `NULL` once the record goes out of date, but the function uses it
+  unchecked. The method then raises `Invalid_argument`:
+  `(method index_to_x (requires layout))`.
 - **`(ignore)` on a record field** also decides whether the record is an OCaml
   record, because it needs a type for every field that is left. An ignored field
   is zero in the struct that C gets.

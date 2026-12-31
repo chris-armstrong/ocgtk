@@ -66,7 +66,7 @@ each kind:
   - Converters: `<X>_adopt_to_ml`, `<X>_copy_to_ml`, `<X>_copy_from_ml` and
     `<X>_val`.
   - Copies are made with `g_boxed_copy`, and the finaliser calls
-    `g_boxed_free`. For a reference-counted record, such as `PangoAttrList`,
+    `g_boxed_free`. For most reference-counted records, such as `PangoLayoutLine`,
     the copy is a new reference to the same record.
 - **Plain data records** have no GType, and their fields are only numbers,
   enums, and fixed-size arrays or structs of these. They have a private field,
@@ -88,6 +88,29 @@ each kind:
     because C keeps the record for the life of the program. A
     function that hands one over would use `<X>_adopt_to_ml`, whose finaliser
     calls `g_free`; no bound function does at present.
+
+### Records that point into another value
+
+Some records are only valid while the value they came from is, such as a
+`PangoAttrIterator` and its `PangoAttrList`. Owning the record is not enough,
+because the collector can free the other value first. Such a stub also needs an
+owner, from `ocglib/wrappers.h`:
+
+```c
+ocgtk_owner *owner = ml_owner_of_copy(self);
+PangoAttrIterator *result = pango_attr_list_get_iterator(ml_owner_ptr(owner));
+CAMLreturn(ml_hold_owner(PangoAttrIterator_adopt_to_ml(result), owner));
+```
+
+- `ml_owner_of_value(v)` keeps the GObject or the boxed record in `v`.
+- `ml_owner_of_copy(v)` keeps a private copy of a boxed record or a string, for a
+  value that must not change or move.
+- `ml_hold_owner(result, owner)` attaches the owner to the records in `result`.
+  The owner is freed with the last of them.
+
+Create the owner right before the C call, because nothing frees it if a
+conversion raises. Generated stubs do this for the
+[`(borrows_from ...)` override](./gir_gen/overrides.md).
 
 ## The Registry and `ocgtk_classify`
 

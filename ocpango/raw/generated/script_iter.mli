@@ -15,7 +15,10 @@ external new_ : string -> t = "ml_pango_script_iter_new"
     runs by Unicode script.
 
     No copy is made of [text], so the caller needs to make sure it remains valid
-    until the iterator is freed with [Pango.ScriptIter.free]. *)
+    until the iterator is freed with [Pango.ScriptIter.free].
+
+    The result has its own copy of [text], so OCaml code doesn't have to keep
+    it. *)
 
 (* Methods *)
 

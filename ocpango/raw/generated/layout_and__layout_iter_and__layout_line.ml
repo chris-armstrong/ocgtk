@@ -468,7 +468,10 @@ module rec Layout : sig
       This is a faster alternative to
       {{!Ocpango.Raw.Layout.val-get_lines}[Pango.Layout.get_lines]}, but the
       user is not expected to modify the contents of the lines (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_lines : t -> Layout_line.t list = "ml_pango_layout_get_lines"
   (** Returns the lines of the [layout] as a list.
@@ -476,7 +479,10 @@ module rec Layout : sig
       Use the faster
       {{!Ocpango.Raw.Layout.val-get_lines_readonly}[Pango.Layout.get_lines_readonly]}
       if you do not plan to modify the contents of the lines (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_line_spacing : t -> float = "ml_pango_layout_get_line_spacing"
   (** Gets the line spacing factor of [layout].
@@ -492,7 +498,10 @@ module rec Layout : sig
       This is a faster alternative to
       {{!Ocpango.Raw.Layout.val-get_line}[Pango.Layout.get_line]}, but the user
       is not expected to modify the contents of the line (glyphs, glyph widths,
-      etc.). *)
+      etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_line_count : t -> int = "ml_pango_layout_get_line_count"
   (** Retrieves the count of lines for the [layout]. *)
@@ -504,7 +513,10 @@ module rec Layout : sig
       Use the faster
       {{!Ocpango.Raw.Layout.val-get_line_readonly}[Pango.Layout.get_line_readonly]}
       if you do not plan to modify the contents of the line (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_justify_last_line : t -> bool
     = "ml_pango_layout_get_justify_last_line"
@@ -1102,7 +1114,10 @@ end = struct
       This is a faster alternative to
       {{!Ocpango.Raw.Layout.val-get_lines}[Pango.Layout.get_lines]}, but the
       user is not expected to modify the contents of the lines (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_lines : t -> Layout_line.t list = "ml_pango_layout_get_lines"
   (** Returns the lines of the [layout] as a list.
@@ -1110,7 +1125,10 @@ end = struct
       Use the faster
       {{!Ocpango.Raw.Layout.val-get_lines_readonly}[Pango.Layout.get_lines_readonly]}
       if you do not plan to modify the contents of the lines (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_line_spacing : t -> float = "ml_pango_layout_get_line_spacing"
   (** Gets the line spacing factor of [layout].
@@ -1126,7 +1144,10 @@ end = struct
       This is a faster alternative to
       {{!Ocpango.Raw.Layout.val-get_line}[Pango.Layout.get_line]}, but the user
       is not expected to modify the contents of the line (glyphs, glyph widths,
-      etc.). *)
+      etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_line_count : t -> int = "ml_pango_layout_get_line_count"
   (** Retrieves the count of lines for the [layout]. *)
@@ -1138,7 +1159,10 @@ end = struct
       Use the faster
       {{!Ocpango.Raw.Layout.val-get_line_readonly}[Pango.Layout.get_line_readonly]}
       if you do not plan to modify the contents of the line (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_justify_last_line : t -> bool
     = "ml_pango_layout_get_justify_last_line"
@@ -1335,7 +1359,10 @@ and Layout_iter : sig
       This is a faster alternative to
       {{!Ocpango.Raw.Layout_iter.val-get_line}[Pango.LayoutIter.get_line]}, but
       the user is not expected to modify the contents of the line (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_line_extents : t -> Rectangle.t * Rectangle.t
     = "ml_pango_layout_iter_get_line_extents"
@@ -1354,7 +1381,10 @@ and Layout_iter : sig
       Use the faster
       {{!Ocpango.Raw.Layout_iter.val-get_line_readonly}[Pango.LayoutIter.get_line_readonly]}
       if you do not plan to modify the contents of the line (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_layout_extents : t -> Rectangle.t * Rectangle.t
     = "ml_pango_layout_iter_get_layout_extents"
@@ -1459,7 +1489,10 @@ end = struct
       This is a faster alternative to
       {{!Ocpango.Raw.Layout_iter.val-get_line}[Pango.LayoutIter.get_line]}, but
       the user is not expected to modify the contents of the line (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_line_extents : t -> Rectangle.t * Rectangle.t
     = "ml_pango_layout_iter_get_line_extents"
@@ -1478,7 +1511,10 @@ end = struct
       Use the faster
       {{!Ocpango.Raw.Layout_iter.val-get_line_readonly}[Pango.LayoutIter.get_line_readonly]}
       if you do not plan to modify the contents of the line (glyphs, glyph
-      widths, etc.). *)
+      widths, etc.).
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external get_layout_extents : t -> Rectangle.t * Rectangle.t
     = "ml_pango_layout_iter_get_layout_extents"
@@ -1541,10 +1577,15 @@ and Layout_line : sig
       position to the left of the line results in [index_] pointing to the
       (logical) last grapheme in the line and [trailing] being set to the number
       of characters in that grapheme. The reverse is true for a left-to-right
-      line. *)
+      line.
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external ref : t -> t option = "ml_pango_layout_line_ref"
-  (** Increase the reference count of a [PangoLayoutLine] by one. *)
+  (** Increase the reference count of a [PangoLayoutLine] by one.
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external is_paragraph_start : t -> bool
     = "ml_pango_layout_line_is_paragraph_start"
@@ -1552,7 +1593,9 @@ and Layout_line : sig
 
   external index_to_x : t -> int -> bool -> int
     = "ml_pango_layout_line_index_to_x"
-  (** Converts an index within a line to a X position. *)
+  (** Converts an index within a line to a X position.
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external get_x_ranges : t -> int -> int -> int array
     = "ml_pango_layout_line_get_x_ranges"
@@ -1561,7 +1604,9 @@ and Layout_line : sig
       This list is not necessarily minimal - there may be consecutive ranges
       which are adjacent. The ranges will be sorted from left to right. The
       ranges are with respect to the left edge of the entire layout, not with
-      respect to the line. *)
+      respect to the line.
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external get_start_index : t -> int = "ml_pango_layout_line_get_start_index"
   (** Returns the start index of the line, as byte index into the text of the
@@ -1580,7 +1625,9 @@ and Layout_line : sig
       followed by two [extents_to_pixels] calls, rounding [ink_rect] and
       [logical_rect] such that the rounded rectangles fully contain the
       unrounded one (that is, passes them as first argument to
-      [extents_to_pixels]). *)
+      [extents_to_pixels]).
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external get_length : t -> int = "ml_pango_layout_line_get_length"
   (** Returns the length of the line, in bytes. *)
@@ -1593,7 +1640,8 @@ and Layout_line : sig
       is influenced by other factors, such as
       {{!Ocpango.Raw.Layout.val-set_spacing}[Pango.Layout.set_spacing]} and
       {{!Ocpango.Raw.Layout.val-set_line_spacing}[Pango.Layout.set_line_spacing]}.
-  *)
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external get_extents : t -> Rectangle.t * Rectangle.t
     = "ml_pango_layout_line_get_extents"
@@ -1601,7 +1649,9 @@ and Layout_line : sig
 
       See
       {{!Ocpango.Raw.Font.val-get_glyph_extents}[Pango.Font.get_glyph_extents]}
-      for details about the interpretation of the rectangles. *)
+      for details about the interpretation of the rectangles.
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   (* Fields *)
 
@@ -1638,10 +1688,15 @@ end = struct
       position to the left of the line results in [index_] pointing to the
       (logical) last grapheme in the line and [trailing] being set to the number
       of characters in that grapheme. The reverse is true for a left-to-right
-      line. *)
+      line.
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external ref : t -> t option = "ml_pango_layout_line_ref"
-  (** Increase the reference count of a [PangoLayoutLine] by one. *)
+  (** Increase the reference count of a [PangoLayoutLine] by one.
+
+      The result holds on to what it needs, so OCaml code doesn't have to keep
+      the value it came from. *)
 
   external is_paragraph_start : t -> bool
     = "ml_pango_layout_line_is_paragraph_start"
@@ -1649,7 +1704,9 @@ end = struct
 
   external index_to_x : t -> int -> bool -> int
     = "ml_pango_layout_line_index_to_x"
-  (** Converts an index within a line to a X position. *)
+  (** Converts an index within a line to a X position.
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external get_x_ranges : t -> int -> int -> int array
     = "ml_pango_layout_line_get_x_ranges"
@@ -1658,7 +1715,9 @@ end = struct
       This list is not necessarily minimal - there may be consecutive ranges
       which are adjacent. The ranges will be sorted from left to right. The
       ranges are with respect to the left edge of the entire layout, not with
-      respect to the line. *)
+      respect to the line.
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external get_start_index : t -> int = "ml_pango_layout_line_get_start_index"
   (** Returns the start index of the line, as byte index into the text of the
@@ -1677,7 +1736,9 @@ end = struct
       followed by two [extents_to_pixels] calls, rounding [ink_rect] and
       [logical_rect] such that the rounded rectangles fully contain the
       unrounded one (that is, passes them as first argument to
-      [extents_to_pixels]). *)
+      [extents_to_pixels]).
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external get_length : t -> int = "ml_pango_layout_line_get_length"
   (** Returns the length of the line, in bytes. *)
@@ -1690,7 +1751,8 @@ end = struct
       is influenced by other factors, such as
       {{!Ocpango.Raw.Layout.val-set_spacing}[Pango.Layout.set_spacing]} and
       {{!Ocpango.Raw.Layout.val-set_line_spacing}[Pango.Layout.set_line_spacing]}.
-  *)
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   external get_extents : t -> Rectangle.t * Rectangle.t
     = "ml_pango_layout_line_get_extents"
@@ -1698,7 +1760,9 @@ end = struct
 
       See
       {{!Ocpango.Raw.Font.val-get_glyph_extents}[Pango.Font.get_glyph_extents]}
-      for details about the interpretation of the rectangles. *)
+      for details about the interpretation of the rectangles.
+
+      @raise Invalid_argument if the record's [layout] is gone. *)
 
   (* Fields *)
 

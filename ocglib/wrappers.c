@@ -37,17 +37,44 @@
 typedef struct {
     GType type;
     void *ptr;
-    gboolean owned; /* FALSE when C keeps the record and OCaml must not free it */
+    gboolean owned; /* FALSE when C or [owner] keeps the record */
+    ocgtk_owner *owner; /* what has to outlive the record, or NULL */
 } gir_record_box;
+
+struct ocgtk_owner {
+    gint ref_count;
+    GType type;  /* a GObject type, a boxed type, or 0 for g_malloc'd memory */
+    void *ptr;
+    ocgtk_owner *next; /* what [ptr] itself points into, or NULL */
+};
+
+static ocgtk_owner *owner_ref(ocgtk_owner *owner) {
+    if (owner != NULL) g_atomic_int_inc(&owner->ref_count);
+    return owner;
+}
+
+static void owner_unref(ocgtk_owner *owner) {
+    while (owner != NULL && g_atomic_int_dec_and_test(&owner->ref_count)) {
+        ocgtk_owner *next = owner->next;
+        if (owner->type == 0) g_free(owner->ptr);
+        else if (G_TYPE_IS_BOXED(owner->type))
+            g_boxed_free(owner->type, owner->ptr);
+        else g_object_unref(owner->ptr);
+        g_free(owner);
+        owner = next;
+    }
+}
 
 static void finalize_gir_record(value v) {
     gir_record_box *box = (gir_record_box*)Data_custom_val(v);
-    if (box->ptr == NULL || !box->owned) return;
-    if (box->type != 0 && G_TYPE_IS_BOXED(box->type)) {
-        g_boxed_free(box->type, box->ptr);
-    } else {
-        g_free(box->ptr);
+    if (box->ptr != NULL && box->owned) {
+        if (box->type != 0 && G_TYPE_IS_BOXED(box->type)) {
+            g_boxed_free(box->type, box->ptr);
+        } else {
+            g_free(box->ptr);
+        }
     }
+    owner_unref(box->owner);
 }
 
 struct custom_operations ocgtk_gir_record_ops = {
@@ -71,6 +98,7 @@ static value alloc_gir_record(GType type, const void *src, gboolean owned) {
     box->type = type;
     box->ptr = (void*)src;
     box->owned = owned;
+    box->owner = NULL;
 
     CAMLreturn(v);
 }
@@ -124,6 +152,80 @@ CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name) {
 
 CAMLexport GType ml_gir_record_gtype_val(value v) {
     return gir_record_box_val(v, "ml_gir_record_gtype_val", "any record")->type;
+}
+
+/* ==================================================================== */
+/* Records that point into another value                                */
+/* ==================================================================== */
+
+static ocgtk_owner *new_owner(GType type, void *ptr, ocgtk_owner *next) {
+    ocgtk_owner *owner = g_new(ocgtk_owner, 1);
+    owner->ref_count = 1;
+    owner->type = type;
+    owner->ptr = ptr;
+    owner->next = next;
+    return owner;
+}
+
+static gir_record_box *boxed_record_box(value v, const char *function) {
+    gir_record_box *box =
+        (gir_record_box *)gir_record_box_val(v, function, "a boxed record");
+    if (box->ptr == NULL || !G_TYPE_IS_BOXED(box->type))
+        caml_failwith("expected a boxed record");
+    return box;
+}
+
+CAMLexport ocgtk_owner *ml_owner_of_value(value v) {
+    if (Is_block(v) && Tag_val(v) == Custom_tag &&
+        Custom_ops_val(v) == &ocgtk_gobject_ops)
+        return new_owner(G_TYPE_OBJECT,
+                         g_object_ref((gpointer)ml_gobject_ext_of_val(v)), NULL);
+
+    /* The first time, the block hands its record over to an owner, and only
+     * holds on to that from then on. */
+    gir_record_box *box = boxed_record_box(v, "ml_owner_of_value");
+    if (box->owned) {
+        box->owner = new_owner(box->type, box->ptr, box->owner);
+        box->owned = FALSE;
+    }
+    return owner_ref(box->owner);
+}
+
+CAMLexport ocgtk_owner *ml_owner_of_copy(value v) {
+    if (Is_block(v) && Tag_val(v) == String_tag)
+        return new_owner(0,
+            ml_gir_record_dup(String_val(v), caml_string_length(v) + 1), NULL);
+
+    gir_record_box *box = boxed_record_box(v, "ml_owner_of_copy");
+    return new_owner(box->type, g_boxed_copy(box->type, box->ptr),
+                     owner_ref(box->owner));
+}
+
+CAMLexport void *ml_owner_ptr(const ocgtk_owner *owner) {
+    return owner->ptr;
+}
+
+static void set_owner(value v, ocgtk_owner *owner) {
+    while (Is_block(v)) {
+        if (Tag_val(v) == Custom_tag) {
+            if (Custom_ops_val(v) != &ocgtk_gir_record_ops) return;
+            gir_record_box *box = (gir_record_box *)Data_custom_val(v);
+            if (box->owner == NULL) box->owner = owner_ref(owner);
+            return;
+        }
+        /* An option, a list, an array or a tuple. The loop follows the last
+         * field, so that a long list needs no stack. */
+        mlsize_t size = Wosize_val(v);
+        if (Tag_val(v) != 0 || size == 0) return;
+        for (mlsize_t i = 0; i < size - 1; i++) set_owner(Field(v, i), owner);
+        v = Field(v, size - 1);
+    }
+}
+
+CAMLexport value ml_hold_owner(value result, ocgtk_owner *owner) {
+    set_owner(result, owner);
+    owner_unref(owner);
+    return result;
 }
 
 /* ==================================================================== */

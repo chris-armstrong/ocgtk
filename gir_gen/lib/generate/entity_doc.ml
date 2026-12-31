@@ -227,6 +227,21 @@ let no_constructors instantiation =
         "This class is not instantiated directly - it is used as a return \
          value by methods on other classes.")
 
+(* C's documentation tells the caller to do this. *)
+let borrow_note ({ source; copied } : Types.borrow) =
+  match (source, copied) with
+  | Self, true ->
+      "The result has its own copy of the value it came from, so OCaml code is \
+       free to change or drop that."
+  | Self, false ->
+      "The result holds on to what it needs, so OCaml code doesn't have to \
+       keep the value it came from."
+  | Parameter name, _ ->
+      Fmt.str
+        "The result has its own copy of [%s], so OCaml code doesn't have to \
+         keep it."
+        name
+
 let constructor ~(refs : Doc_resolve.env) ~class_name
     (ctor : Types.gir_constructor) =
   let c_function = Fmt.str "[%s]" ctor.c_identifier in
@@ -238,11 +253,24 @@ let constructor ~(refs : Doc_resolve.env) ~class_name
   in
   Doc_emit.item_doc ~indent:""
     ~ret_shape:(Doc_translate.ret_shape_of_throws ctor.throws)
+    ?suffix:(Option.map borrow_note ctor.borrows_from)
     ~fallback:(Fmt.str "Create a new [%s]. Wraps %s." class_name wrapped)
     ~refs ~context:Doc_translate.Member ctor.ctor_doc
 
 let method_ ~refs (meth : Types.gir_method) =
-  Doc_emit.item_doc ~indent:""
+  let notes =
+    List.filter_map ~f:Fun.id
+      [
+        Option.map borrow_note meth.borrows_from;
+        Option.map
+          (Fmt.str "@raise Invalid_argument if the record's [%s] is gone.")
+          meth.requires;
+      ]
+  in
+  let suffix =
+    if List.is_empty notes then None else Some (String.concat ~sep:"\n\n" notes)
+  in
+  Doc_emit.item_doc ~indent:"" ?suffix
     ~ret_shape:(Doc_translate.ret_shape_of_throws meth.throws)
     ~refs ~context:Doc_translate.Member meth.doc
 

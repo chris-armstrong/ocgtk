@@ -36,6 +36,8 @@ CAMLexport CAMLprim value ml_pango_layout_line_x_to_index(value self, value arg1
 CAMLparam2(self, arg1);
 int out2;
 int out3;
+if (PangoLayoutLine_val(self)->layout == NULL)
+  caml_invalid_argument("pango_layout_line_x_to_index: the layout of the PangoLayoutLine is NULL");
 
 gboolean result = pango_layout_line_x_to_index(PangoLayoutLine_val(self), Int_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
@@ -51,9 +53,10 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_pango_layout_line_ref(value self)
 {
 CAMLparam1(self);
+ocgtk_owner *owner = ml_owner_of_value(self);
 
-PangoLayoutLine* result = pango_layout_line_ref(PangoLayoutLine_val(self));
-CAMLreturn(Val_option(result, PangoLayoutLine_adopt_to_ml));
+PangoLayoutLine* result = pango_layout_line_ref(ml_owner_ptr(owner));
+CAMLreturn(ml_hold_owner(Val_option(result, PangoLayoutLine_adopt_to_ml), owner));
 }
 
 #else
@@ -92,6 +95,8 @@ CAMLexport CAMLprim value ml_pango_layout_line_index_to_x(value self, value arg1
 {
 CAMLparam3(self, arg1, arg2);
 int out3;
+if (PangoLayoutLine_val(self)->layout == NULL)
+  caml_invalid_argument("pango_layout_line_index_to_x: the layout of the PangoLayoutLine is NULL");
 
 pango_layout_line_index_to_x(PangoLayoutLine_val(self), Int_val(arg1), Bool_val(arg2), &out3);
 CAMLreturn(Val_int(out3));
@@ -102,6 +107,8 @@ CAMLexport CAMLprim value ml_pango_layout_line_get_x_ranges(value self, value ar
 CAMLparam3(self, arg1, arg2);
 int* out3 = NULL;
 int out4;
+if (PangoLayoutLine_val(self)->layout == NULL)
+  caml_invalid_argument("pango_layout_line_get_x_ranges: the layout of the PangoLayoutLine is NULL");
 
 pango_layout_line_get_x_ranges(PangoLayoutLine_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
     int out3_length = 2 * out4;
@@ -162,6 +169,8 @@ CAMLexport CAMLprim value ml_pango_layout_line_get_pixel_extents(value self)
 CAMLparam1(self);
 PangoRectangle out1 = {0};
 PangoRectangle out2 = {0};
+if (PangoLayoutLine_val(self)->layout == NULL)
+  caml_invalid_argument("pango_layout_line_get_pixel_extents: the layout of the PangoLayoutLine is NULL");
 
 pango_layout_line_get_pixel_extents(PangoLayoutLine_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -198,6 +207,8 @@ CAMLexport CAMLprim value ml_pango_layout_line_get_height(value self)
 {
 CAMLparam1(self);
 int out1;
+if (PangoLayoutLine_val(self)->layout == NULL)
+  caml_invalid_argument("pango_layout_line_get_height: the layout of the PangoLayoutLine is NULL");
 
 pango_layout_line_get_height(PangoLayoutLine_val(self), &out1);
 CAMLreturn(Val_int(out1));
@@ -219,6 +230,8 @@ CAMLexport CAMLprim value ml_pango_layout_line_get_extents(value self)
 CAMLparam1(self);
 PangoRectangle out1 = {0};
 PangoRectangle out2 = {0};
+if (PangoLayoutLine_val(self)->layout == NULL)
+  caml_invalid_argument("pango_layout_line_get_extents: the layout of the PangoLayoutLine is NULL");
 
 pango_layout_line_get_extents(PangoLayoutLine_val(self), &out1, &out2);
 CAMLlocal1(ret);

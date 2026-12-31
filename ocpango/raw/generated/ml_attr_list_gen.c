@@ -132,9 +132,10 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_pango_attr_list_get_iterator(value self)
 {
 CAMLparam1(self);
+ocgtk_owner *owner = ml_owner_of_copy(self);
 
-PangoAttrIterator* result = pango_attr_list_get_iterator(PangoAttrList_val(self));
-CAMLreturn(PangoAttrIterator_adopt_to_ml(result));
+PangoAttrIterator* result = pango_attr_list_get_iterator(ml_owner_ptr(owner));
+CAMLreturn(ml_hold_owner(PangoAttrIterator_adopt_to_ml(result), owner));
 }
 
 #if PANGO_VERSION_CHECK(1,44,0)

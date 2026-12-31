@@ -36,10 +36,11 @@ PangoScriptIter *PangoScriptIter_copy_from_ml(value val) {
 CAMLexport CAMLprim value ml_pango_script_iter_new(value arg1)
 {
 CAMLparam1(arg1);
+ocgtk_owner *owner = ml_owner_of_copy(arg1);
 
-PangoScriptIter *obj = pango_script_iter_new(String_val(arg1), caml_string_length(arg1));
+PangoScriptIter *obj = pango_script_iter_new(ml_owner_ptr(owner), caml_string_length(arg1));
 
-CAMLreturn(PangoScriptIter_adopt_to_ml(obj));
+CAMLreturn(ml_hold_owner(PangoScriptIter_adopt_to_ml(obj), owner));
 }
 #else
 

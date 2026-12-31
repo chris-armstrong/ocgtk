@@ -563,11 +563,12 @@ CAMLreturn(ml_out1);
 CAMLexport CAMLprim value ml_pango_layout_get_lines_readonly(value self)
 {
 CAMLparam1(self);
+ocgtk_owner *owner = ml_owner_of_value(self);
 
 CAMLlocal3(result, item, cell);
-    GList* c_result = pango_layout_get_lines_readonly(PangoLayout_val(self));
+    GList* c_result = pango_layout_get_lines_readonly(ml_owner_ptr(owner));
 Val_GSList_with(c_result, result, item, cell, PangoLayoutLine_copy_to_ml((gpointer)_tmp->data));
-    CAMLreturn(result);
+    CAMLreturn(ml_hold_owner(result, owner));
 }
 
 #else
@@ -584,11 +585,12 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_get_lines(value self)
 {
 CAMLparam1(self);
+ocgtk_owner *owner = ml_owner_of_value(self);
 
 CAMLlocal3(result, item, cell);
-    GList* c_result = pango_layout_get_lines(PangoLayout_val(self));
+    GList* c_result = pango_layout_get_lines(ml_owner_ptr(owner));
 Val_GSList_with(c_result, result, item, cell, PangoLayoutLine_copy_to_ml((gpointer)_tmp->data));
-    CAMLreturn(result);
+    CAMLreturn(ml_hold_owner(result, owner));
 }
 
 #if PANGO_VERSION_CHECK(1,44,0)
@@ -617,9 +619,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_get_line_readonly(value self, value arg1)
 {
 CAMLparam2(self, arg1);
+ocgtk_owner *owner = ml_owner_of_value(self);
 
-PangoLayoutLine* result = pango_layout_get_line_readonly(PangoLayout_val(self), Int_val(arg1));
-CAMLreturn(Val_option(result, PangoLayoutLine_copy_to_ml));
+PangoLayoutLine* result = pango_layout_get_line_readonly(ml_owner_ptr(owner), Int_val(arg1));
+CAMLreturn(ml_hold_owner(Val_option(result, PangoLayoutLine_copy_to_ml), owner));
 }
 
 #else
@@ -645,9 +648,10 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_pango_layout_get_line(value self, value arg1)
 {
 CAMLparam2(self, arg1);
+ocgtk_owner *owner = ml_owner_of_value(self);
 
-PangoLayoutLine* result = pango_layout_get_line(PangoLayout_val(self), Int_val(arg1));
-CAMLreturn(Val_option(result, PangoLayoutLine_copy_to_ml));
+PangoLayoutLine* result = pango_layout_get_line(ml_owner_ptr(owner), Int_val(arg1));
+CAMLreturn(ml_hold_owner(Val_option(result, PangoLayoutLine_copy_to_ml), owner));
 }
 
 #if PANGO_VERSION_CHECK(1,50,0)

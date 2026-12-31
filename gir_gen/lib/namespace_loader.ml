@@ -126,6 +126,11 @@ let check_accessor_overrides (ctx : generation_context) =
   List.find_map ctx.records ~f:record_error
   |> Option.fold ~none:(Ok ()) ~some:Result.error
 
+let check_borrowed_results ctx =
+  Borrowed_result.error ~ctx
+  |> Option.fold ~none:(Ok ()) ~some:(fun (subject, reason) ->
+      Error (Override_without_effect { subject; reason }))
+
 let build_generation_context ~namespace ~repository ~classes ~interfaces ~enums
     ~bitfields ~records ~constants ~cross_references =
   let records =
@@ -229,6 +234,7 @@ let load ?(filter_classes = []) ?overrides_file ~reference_files gir_file =
   in
   let* () = check_field_defaults ctx in
   let* () = check_accessor_overrides ctx in
+  let* () = check_borrowed_results ctx in
   Ok
     {
       ctx;
