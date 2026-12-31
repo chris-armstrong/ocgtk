@@ -103,5 +103,11 @@ val element_to_ml : owned:bool -> Types.type_mapping -> string -> string
     gets its own. *)
 
 val ml_to_c_converter : consumed:bool -> Types.type_mapping -> string
-(** The converter for an argument. When the C function consumes a record it is
-    given a copy, because OCaml still frees its own. *)
+(** The C function that converts an argument. [consumed] says that the C
+    function being called takes ownership of the argument. C then gets a copy of
+    a record or a new reference to an object, because the OCaml value still owns
+    the original and its finalizer will free it. *)
+
+val ref_from_ml : string
+(** The C function that converts an object argument and adds a reference for the
+    C function being called to own. *)

@@ -43,10 +43,47 @@ typedef struct {
 
 struct ocgtk_owner {
     gint ref_count;
-    GType type;  /* a GObject type, a boxed type, or 0 for g_malloc'd memory */
+    /* How to free [ptr]: G_TYPE_OBJECT for an instance of any class, the GType
+     * of a boxed record, or 0 for memory from g_malloc. */
+    GType type;
     void *ptr;
     ocgtk_owner *next; /* what [ptr] itself points into, or NULL */
 };
+
+/* GtkExpression, GskRenderNode and GdkEvent are reference counted, but they
+ * don't inherit from GObject, so g_object_ref doesn't work on them. Each has its
+ * own ref function in a library that ocglib doesn't link to. Storing an instance
+ * in a GValue calls the right one, and unsetting the GValue calls the matching
+ * unref function. */
+CAMLexport gpointer ml_object_ref(gpointer object) {
+    if (G_IS_OBJECT(object)) return g_object_ref(object);
+    GValue reference = G_VALUE_INIT;
+    g_value_init(&reference, G_TYPE_FROM_INSTANCE(object));
+    g_value_set_instance(&reference, object);
+    /* [reference] isn't unset, because that would release the new reference. */
+    return object;
+}
+
+CAMLexport gpointer ml_object_ref_sink(gpointer object) {
+    return G_IS_OBJECT(object) ? g_object_ref_sink(object)
+                               : ml_object_ref(object);
+}
+
+static void object_unref(gpointer object) {
+    if (G_IS_OBJECT(object)) {
+        g_object_unref(object);
+        return;
+    }
+    GValue reference = G_VALUE_INIT;
+    g_value_init(&reference, G_TYPE_FROM_INSTANCE(object));
+    /* Set directly, because g_value_set_instance would add a reference. */
+    reference.data[0].v_pointer = object;
+    g_value_unset(&reference);
+}
+
+CAMLexport gpointer ml_object_ref_of_val(value v) {
+    return ml_object_ref((gpointer)ml_gobject_ext_of_val(v));
+}
 
 static ocgtk_owner *owner_ref(ocgtk_owner *owner) {
     if (owner != NULL) g_atomic_int_inc(&owner->ref_count);
@@ -59,7 +96,7 @@ static void owner_unref(ocgtk_owner *owner) {
         if (owner->type == 0) g_free(owner->ptr);
         else if (G_TYPE_IS_BOXED(owner->type))
             g_boxed_free(owner->type, owner->ptr);
-        else g_object_unref(owner->ptr);
+        else object_unref(owner->ptr);
         g_free(owner);
         owner = next;
     }
@@ -178,8 +215,7 @@ static gir_record_box *boxed_record_box(value v, const char *function) {
 CAMLexport ocgtk_owner *ml_owner_of_value(value v) {
     if (Is_block(v) && Tag_val(v) == Custom_tag &&
         Custom_ops_val(v) == &ocgtk_gobject_ops)
-        return new_owner(G_TYPE_OBJECT,
-                         g_object_ref((gpointer)ml_gobject_ext_of_val(v)), NULL);
+        return new_owner(G_TYPE_OBJECT, ml_object_ref_of_val(v), NULL);
 
     /* The first time, the block hands its record over to an owner, and only
      * holds on to that from then on. */
@@ -226,6 +262,20 @@ CAMLexport value ml_hold_owner(value result, ocgtk_owner *owner) {
     set_owner(result, owner);
     owner_unref(owner);
     return result;
+}
+
+CAMLexport value ml_keep_object(value record, gpointer object) {
+    if (object == NULL) return record;
+    return ml_hold_owner(record,
+                         new_owner(G_TYPE_OBJECT, ml_object_ref(object), NULL));
+}
+
+CAMLexport void ml_share_kept_object(value record, value source) {
+    gir_record_box *box = boxed_record_box(record, "ml_share_kept_object");
+    ocgtk_owner *owner =
+        owner_ref(boxed_record_box(source, "ml_share_kept_object")->owner);
+    owner_unref(box->owner);
+    box->owner = owner;
 }
 
 /* ==================================================================== */
@@ -285,9 +335,7 @@ CAMLexport void ml_raise_null_record(const char *record) {
 
 static void finalize_gobject(value v) {
     void *ptr = *((void**)Data_custom_val(v));
-    if (ptr != NULL) {
-        g_object_unref(G_OBJECT(ptr));
-    }
+    if (ptr != NULL) object_unref(ptr);
 }
 
 /* Pointer-identity compare for Gobject custom blocks. Two values compare

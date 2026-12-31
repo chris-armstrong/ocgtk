@@ -334,8 +334,8 @@ CAMLexport CAMLprim value ml_g_task_get_source_object(value self)
 CAMLparam1(self);
 
 gpointer result = g_task_get_source_object(GTask_val(self));
-if (result) g_object_ref_sink(result);
-CAMLreturn(ml_gobject_val_of_ext(result));
+if (result) ml_object_ref_sink(result);
+CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
 #else
@@ -461,7 +461,7 @@ CAMLexport CAMLprim value ml_g_task_get_cancellable(value self)
 CAMLparam1(self);
 
 GCancellable* result = g_task_get_cancellable(GTask_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GCancellable));
 }
 

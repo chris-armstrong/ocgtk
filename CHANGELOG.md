@@ -158,6 +158,33 @@ usable OCaml GTK 4 binding library.
   once the layout has changed**, for example after `Layout.set_text`. They used
   to crash or return garbage. Get the line again after a change.
 
+### Fixed: object lifetimes
+
+- **Objects that aren't widgets no longer leak.** Constructors of buffers,
+  models, filters, controllers and other objects without a floating reference
+  took one reference too many, so these objects were never freed. An object is
+  now freed once neither OCaml nor C has a reference to it, and its signal
+  handlers are disconnected at that point. If GTK doesn't keep a reference to an
+  object, your program must keep the OCaml value for as long as it needs the
+  object. Examples are a `Gio.Settings` whose signals you handle, and an open
+  `File_chooser_native`.
+- **Passing an object to a C function that takes ownership of it is safe.**
+  Examples are `Widget.add_controller`, `Single_selection.new_` and
+  `Multi_filter.append`. The stubs gave C the reference that belonged to the
+  OCaml value, so the object could be freed while OCaml still used it. The leak
+  above hid this. C now gets a new reference.
+- **A `Gtk.Text_iter` keeps its buffer alive.** Using an iterator after its
+  `Text_view` or `Text_buffer` was garbage collected used to read freed memory.
+- **`Gtk.Expression`, `Gsk.Render_node` and `Gdk.Event` values are freed.** These
+  types aren't GObjects, but the stubs called GObject functions on them. Each
+  value logged a critical warning and was never freed.
+- **Functions that return an optional object as a `gpointer` now return an OCaml
+  option**, as their type says. `List_item.get_item`,
+  `Single_selection.get_selected_item`, `Drop_down.get_selected_item` and similar
+  functions returned the object without `Some`. `Expression.evaluate`,
+  `Expression.bind` and `Constraint.new_`, which take such an object as an
+  argument, crashed.
+
 ### Removed
 
 - `Gio.DBusInterfaceSkeleton.get_vtable`, which returns a pointer into another

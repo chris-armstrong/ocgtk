@@ -25,7 +25,6 @@ CAMLexport CAMLprim value ml_g_unix_socket_address_new(value arg1)
 CAMLparam1(arg1);
 
 GUnixSocketAddress *obj = g_unix_socket_address_new(String_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GUnixSocketAddress(obj));
 }
@@ -50,7 +49,6 @@ CAMLparam1(arg1);
     }
 
 GUnixSocketAddress *obj = g_unix_socket_address_new_abstract(c_arg1, arg1_length);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
 CAMLreturn(Val_GUnixSocketAddress(obj));
@@ -67,7 +65,6 @@ CAMLparam2(arg1, arg2);
     }
 
 GUnixSocketAddress *obj = g_unix_socket_address_new_with_type(c_arg1, arg1_length, GioUnixSocketAddressType_val(arg2));
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
 CAMLreturn(Val_GUnixSocketAddress(obj));

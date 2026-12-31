@@ -128,7 +128,7 @@ CAMLexport CAMLprim value ml_gtk_gesture_get_last_event(value self, value arg1)
 CAMLparam2(self, arg1);
 
 GdkEvent* result = gtk_gesture_get_last_event(GtkGesture_val(self), Option_val(arg1, GdkEventSequence_val, NULL));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkEvent));
 }
 
@@ -138,7 +138,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_gesture_get_group(GtkGesture_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkGesture(g_object_ref((gpointer)_tmp->data)));
+Val_GList_with(c_result, result, item, cell, Val_GtkGesture(ml_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }
@@ -148,7 +148,7 @@ CAMLexport CAMLprim value ml_gtk_gesture_get_device(value self)
 CAMLparam1(self);
 
 GdkDevice* result = gtk_gesture_get_device(GtkGesture_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkDevice));
 }
 

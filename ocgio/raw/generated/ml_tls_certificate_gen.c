@@ -24,7 +24,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_file(String_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -36,7 +35,6 @@ CAMLparam2(arg1, arg2);
 GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_file_with_password(String_val(arg1), String_val(arg2), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -58,7 +56,6 @@ CAMLparam2(arg1, arg2);
 GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_files(String_val(arg1), String_val(arg2), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -68,7 +65,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_pem(String_val(arg1), caml_string_length(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -80,7 +76,6 @@ CAMLparam2(arg1, arg2);
 GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_pkcs11_uris(String_val(arg1), String_option_val(arg2), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -173,7 +168,7 @@ CAMLexport CAMLprim value ml_g_tls_certificate_get_issuer(value self)
 CAMLparam1(self);
 
 GTlsCertificate* result = g_tls_certificate_get_issuer(GTlsCertificate_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GTlsCertificate));
 }
 

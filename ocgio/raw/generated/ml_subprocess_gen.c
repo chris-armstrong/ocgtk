@@ -30,7 +30,6 @@ CAMLparam2(arg1, arg2);
 GError *error = NULL;
     
 GSubprocess *obj = g_subprocess_newv(c_arg1, GioSubprocessFlags_val(arg2), &error);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
 if (error == NULL) CAMLreturn(Res_Ok(Val_GSubprocess(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
@@ -115,7 +114,7 @@ CAMLexport CAMLprim value ml_g_subprocess_get_stdout_pipe(value self)
 CAMLparam1(self);
 
 GInputStream* result = g_subprocess_get_stdout_pipe(GSubprocess_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GInputStream));
 }
 
@@ -124,7 +123,7 @@ CAMLexport CAMLprim value ml_g_subprocess_get_stdin_pipe(value self)
 CAMLparam1(self);
 
 GOutputStream* result = g_subprocess_get_stdin_pipe(GSubprocess_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GOutputStream));
 }
 
@@ -133,7 +132,7 @@ CAMLexport CAMLprim value ml_g_subprocess_get_stderr_pipe(value self)
 CAMLparam1(self);
 
 GInputStream* result = g_subprocess_get_stderr_pipe(GSubprocess_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GInputStream));
 }
 

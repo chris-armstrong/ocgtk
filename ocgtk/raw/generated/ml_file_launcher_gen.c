@@ -24,7 +24,6 @@ CAMLexport CAMLprim value ml_gtk_file_launcher_new(value arg1)
 CAMLparam1(arg1);
 
 GtkFileLauncher *obj = gtk_file_launcher_new(Option_val(arg1, GFile_val, NULL));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkFileLauncher(obj));
 }
@@ -124,7 +123,7 @@ CAMLexport CAMLprim value ml_gtk_file_launcher_get_file(value self)
 CAMLparam1(self);
 
 GFile* result = gtk_file_launcher_get_file(GtkFileLauncher_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GFile));
 }
 

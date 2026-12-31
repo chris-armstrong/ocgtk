@@ -4,9 +4,6 @@ val ( let* ) : 'a option -> ('a -> 'b option) -> 'b option
 
 module Log : Logs.LOG
 
-val generate_ref_sink_stmt :
-  transfer_ownership:Types.transfer_ownership -> Types.type_mapping -> string
-
 val handle_void_return :
   c_name:string ->
   args:string ->

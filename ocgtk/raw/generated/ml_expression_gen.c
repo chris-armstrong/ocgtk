@@ -21,7 +21,7 @@ CAMLexport CAMLprim value ml_gtk_expression_unref(value self)
 {
 CAMLparam1(self);
 
-gtk_expression_unref(GtkExpression_val(self));
+gtk_expression_unref(ml_object_ref_of_val(self));
 CAMLreturn(Val_unit);
 }
 
@@ -53,7 +53,7 @@ CAMLexport CAMLprim value ml_gtk_expression_evaluate(value self, value arg1, val
 {
 CAMLparam3(self, arg1, arg2);
 
-gboolean result = gtk_expression_evaluate(GtkExpression_val(self), GObject_ext_of_val(arg1), GValue_val(arg2));
+gboolean result = gtk_expression_evaluate(GtkExpression_val(self), Option_val(arg1, GObject_ext_of_val, NULL), GValue_val(arg2));
 CAMLreturn(Val_bool(result));
 }
 
@@ -61,7 +61,7 @@ CAMLexport CAMLprim value ml_gtk_expression_bind(value self, value arg1, value a
 {
 CAMLparam4(self, arg1, arg2, arg3);
 
-GtkExpressionWatch* result = gtk_expression_bind(GtkExpression_val(self), GObject_ext_of_val(arg1), String_val(arg2), GObject_ext_of_val(arg3));
+GtkExpressionWatch* result = gtk_expression_bind(ml_object_ref_of_val(self), GObject_ext_of_val(arg1), String_val(arg2), Option_val(arg3, GObject_ext_of_val, NULL));
 CAMLreturn(GtkExpressionWatch_copy_to_ml(result));
 }
 

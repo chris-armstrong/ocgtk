@@ -29,7 +29,7 @@ CAMLexport CAMLprim value ml_gtk_multi_filter_append(value self, value arg1)
 {
 CAMLparam2(self, arg1);
 
-gtk_multi_filter_append(GtkMultiFilter_val(self), GtkFilter_val(arg1));
+gtk_multi_filter_append(GtkMultiFilter_val(self), ml_object_ref_of_val(arg1));
 CAMLreturn(Val_unit);
 }
 

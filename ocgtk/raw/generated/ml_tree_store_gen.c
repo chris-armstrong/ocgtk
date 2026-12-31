@@ -27,7 +27,6 @@ CAMLparam1(arg1);
     }
 
 GtkTreeStore *obj = gtk_tree_store_newv(arg1_length, c_arg1);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
 CAMLreturn(Val_GtkTreeStore(obj));

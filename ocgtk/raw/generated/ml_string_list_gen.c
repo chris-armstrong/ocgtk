@@ -34,7 +34,6 @@ CAMLparam1(arg1);
     }
 
 GtkStringList *obj = gtk_string_list_new(c_arg1);
-if (obj) g_object_ref_sink(obj);
 
     if (c_arg1) g_free(c_arg1);
 CAMLreturn(Val_GtkStringList(obj));

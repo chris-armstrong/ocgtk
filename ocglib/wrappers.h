@@ -21,6 +21,7 @@
 #include <caml/fail.h>
 #include <caml/custom.h>
 
+#include <string.h>
 #include <glib.h>
 #include <glib-object.h>
 
@@ -100,6 +101,17 @@ CAMLexport void *ml_owner_ptr(const ocgtk_owner *owner);
  * reference to [owner], allocates nothing, and returns [result]. */
 CAMLexport value ml_hold_owner(value result, ocgtk_owner *owner);
 
+/* Keeps [object] alive for as long as the OCaml value [record], by adding a
+ * reference to it. [record] must be a new boxed record that doesn't have an owner
+ * yet. Does nothing if [object] is NULL. Doesn't allocate on the OCaml heap.
+ * Returns [record]. */
+CAMLexport value ml_keep_object(value record, gpointer object);
+
+/* Call this after C has copied the contents of [source] into [record]. [record]
+ * then keeps the same object alive as [source], and no longer keeps alive the one
+ * it had before. */
+CAMLexport void ml_share_kept_object(value record, value source);
+
 /* ==================================================================== */
 /* Value records: structs that are OCaml records                        */
 /* ==================================================================== */
@@ -139,11 +151,22 @@ CAMLnoreturn_end;
 /* GObject helpers with automatic reference counting                   */
 /* ==================================================================== */
 
-/* Wrap a GObject in a custom block with automatic g_object_unref finalizer.
+/* Like g_object_ref and g_object_ref_sink, but these also accept instances of
+ * classes that don't inherit from GObject: GtkExpression, GskRenderNode and
+ * GdkEvent. */
+CAMLexport gpointer ml_object_ref(gpointer object);
+CAMLexport gpointer ml_object_ref_sink(gpointer object);
+
+/* Adds a reference to the object in [v] and returns the object. Use it to pass
+ * [v] to a C function that takes ownership of its argument (transfer full). The
+ * OCaml value keeps its own reference. */
+CAMLexport gpointer ml_object_ref_of_val(value v);
+
+/* Wrap an object in a custom block whose finalizer releases one reference.
  * IMPORTANT: This function does NOT modify refcount - caller must handle
  * refcounting based on transfer-ownership attribute:
- *   - transfer-ownership="none": call g_object_ref_sink() before wrapping
- *   - transfer-ownership="floating": call g_object_ref_sink() before wrapping
+ *   - transfer-ownership="none": call ml_object_ref_sink() before wrapping
+ *   - transfer-ownership="floating": call ml_object_ref_sink() before wrapping
  *   - transfer-ownership="full": pass directly (we already own the reference)
  */
 CAMLexport value ml_gobject_val_of_ext(const void *gobject);

@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_grid_layout_new(value unit)
 CAMLparam1(unit);
 
 GtkGridLayout *obj = gtk_grid_layout_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkGridLayout(obj));
 }

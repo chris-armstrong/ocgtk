@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_search_entry_new(value unit)
 CAMLparam1(unit);
 
 GtkSearchEntry *obj = gtk_search_entry_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkSearchEntry(obj));
 }
@@ -169,7 +169,7 @@ CAMLexport CAMLprim value ml_gtk_search_entry_get_key_capture_widget(value self)
 CAMLparam1(self);
 
 GtkWidget* result = gtk_search_entry_get_key_capture_widget(GtkSearchEntry_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkWidget));
 }
 

@@ -29,7 +29,7 @@ CAMLexport CAMLprim value ml_gsk_render_node_unref(value self)
 {
 CAMLparam1(self);
 
-gsk_render_node_unref(GskRenderNode_val(self));
+gsk_render_node_unref(ml_object_ref_of_val(self));
 CAMLreturn(Val_unit);
 }
 

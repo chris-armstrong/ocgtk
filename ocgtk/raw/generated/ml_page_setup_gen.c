@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_page_setup_new(value unit)
 CAMLparam1(unit);
 
 GtkPageSetup *obj = gtk_page_setup_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPageSetup(obj));
 }
@@ -32,7 +31,6 @@ CAMLparam1(arg1);
 GError *error = NULL;
     
 GtkPageSetup *obj = gtk_page_setup_new_from_file(String_val(arg1), &error);
-if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GtkPageSetup(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -41,7 +39,6 @@ CAMLexport CAMLprim value ml_gtk_page_setup_new_from_gvariant(value arg1)
 CAMLparam1(arg1);
 
 GtkPageSetup *obj = gtk_page_setup_new_from_gvariant(GVariant_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPageSetup(obj));
 }

@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_g_memory_input_stream_new(value unit)
 CAMLparam1(unit);
 
 GMemoryInputStream *obj = g_memory_input_stream_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GMemoryInputStream(obj));
 }
@@ -32,7 +31,6 @@ CAMLexport CAMLprim value ml_g_memory_input_stream_new_from_bytes(value arg1)
 CAMLparam1(arg1);
 
 GMemoryInputStream *obj = g_memory_input_stream_new_from_bytes(GBytes_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GMemoryInputStream(obj));
 }

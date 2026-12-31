@@ -157,10 +157,83 @@ let test_borrowed_gobject_elements_are_referenced () =
     |> Helpers.assert_some_value "element converter"
   in
   Alcotest.(check string)
-    "container" "Val_GtkWidget(g_object_ref((GtkWidget*)_tmp->data))"
+    "container" "Val_GtkWidget(ml_object_ref((GtkWidget*)_tmp->data))"
     (convert TransferContainer);
   Alcotest.(check string)
     "full" "Val_GtkWidget((GtkWidget*)_tmp->data)" (convert TransferFull)
+
+let widget_type ?(transfer_ownership = TransferNone) ?nullable () =
+  make_gir_type ~name:"Widget" ~c_type:"GtkWidget*" ~transfer_ownership
+    ?nullable ()
+
+let consuming param_type =
+  Gir_gen_lib.Generate.C_stub_method.generate_c_method ~ctx ~c_type:"GtkBoxed"
+    (method_of
+       ~parameters:[ make_gir_param ~param_name:"widget" ~param_type () ]
+       ())
+    "Boxed"
+
+let test_consumed_object_is_referenced () =
+  let transfer_ownership = TransferFull in
+  Helpers.check_contains
+    (consuming (widget_type ~transfer_ownership ()))
+    [ "gtk_boxed_act(GtkBoxed_val(self), ml_object_ref_of_val(arg1))" ];
+  Helpers.check_contains
+    (consuming (widget_type ~transfer_ownership ~nullable:true ()))
+    [ "Option_val(arg1, ml_object_ref_of_val, NULL)" ];
+  Helpers.check_contains
+    (consuming (widget_type ()))
+    [ "gtk_boxed_act(GtkBoxed_val(self), GtkWidget_val(arg1))" ];
+  let array transfer_ownership =
+    make_gir_type ~name:"array" ~c_type:"GtkWidget**" ~transfer_ownership
+      ~array:(make_gir_array ~element_type:(widget_type ()) ())
+      ()
+  in
+  Helpers.check_contains
+    (consuming (array TransferFull))
+    [ "[i] = ml_object_ref_of_val(Field(arg1, i))" ];
+  Helpers.check_contains
+    (consuming (array TransferContainer))
+    [ "[i] = GtkWidget_val(Field(arg1, i))" ]
+
+let test_consumed_instance_is_referenced () =
+  let stub instance_transfer =
+    Gir_gen_lib.Generate.C_stub_method.generate_c_method ~ctx
+      ~c_type:"GtkWidget"
+      (method_of ~instance_transfer ())
+      "Widget"
+  in
+  Helpers.check_contains (stub TransferFull)
+    [ "gtk_boxed_act(ml_object_ref_of_val(self))" ];
+  Helpers.check_contains (stub TransferNone)
+    [ "gtk_boxed_act(GtkWidget_val(self))" ]
+
+(* A nullable object becomes an option even if its C type is [gpointer], which
+   doesn't look like a pointer to the generator. *)
+let test_untyped_object_may_be_null () =
+  Helpers.check_contains
+    (consuming
+       (make_gir_type ~name:"GObject.Object" ~c_type:"gpointer" ~nullable:true
+          ()))
+    [ "Option_val(arg1, GObject_ext_of_val, NULL)" ]
+
+let test_constructor_follows_transfer () =
+  let has_reference ctor_transfer =
+    Gir_gen_lib.Generate.C_stub_constructor.generate_c_constructor ~ctx
+      ~c_type:"GtkWidget" ~class_name:"Widget"
+      (make_gir_constructor ~ctor_name:"new" ~c_identifier:"gtk_widget_new"
+         ~ctor_transfer ())
+    |> fun code ->
+    Helpers.string_contains code "if (obj) ml_object_ref_sink(obj);"
+  in
+  List.iter
+    (fun (label, transfer, expected) ->
+      Alcotest.(check bool) label expected (has_reference transfer))
+    [
+      ("none", TransferNone, true);
+      ("floating", TransferFloating, true);
+      ("full", TransferFull, false);
+    ]
 
 let array_of ~transfer_ownership element_type =
   make_gir_type ~name:"array" ~c_type:"GtkPlain*" ~transfer_ownership
@@ -253,6 +326,14 @@ let tests =
       test_list_elements_follow_transfer;
     Alcotest.test_case "Borrowed GObject elements are referenced" `Quick
       test_borrowed_gobject_elements_are_referenced;
+    Alcotest.test_case "Consumed object is referenced" `Quick
+      test_consumed_object_is_referenced;
+    Alcotest.test_case "Consumed instance is referenced" `Quick
+      test_consumed_instance_is_referenced;
+    Alcotest.test_case "Untyped object may be NULL" `Quick
+      test_untyped_object_may_be_null;
+    Alcotest.test_case "Constructor follows the transfer" `Quick
+      test_constructor_follows_transfer;
     Alcotest.test_case "Embedded array elements are always copied" `Quick
       test_embedded_array_elements_are_always_copied;
     Alcotest.test_case "Borrowed record that cannot be copied is not generated"

@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gsk_color_node_new(value arg1, value arg2)
 CAMLparam2(arg1, arg2);
 
 GskColorNode *obj = gsk_color_node_new(GdkRGBA_val(arg1), graphene_rect_t_val(arg2));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GskColorNode(obj));
 }

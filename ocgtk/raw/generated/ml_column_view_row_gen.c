@@ -88,8 +88,8 @@ CAMLexport CAMLprim value ml_gtk_column_view_row_get_item(value self)
 CAMLparam1(self);
 
 gpointer result = gtk_column_view_row_get_item(GtkColumnViewRow_val(self));
-if (result) g_object_ref_sink(result);
-CAMLreturn(ml_gobject_val_of_ext(result));
+if (result) ml_object_ref_sink(result);
+CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
 CAMLexport CAMLprim value ml_gtk_column_view_row_get_focusable(value self)

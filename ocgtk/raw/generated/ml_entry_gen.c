@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_entry_new(value unit)
 CAMLparam1(unit);
 
 GtkEntry *obj = gtk_entry_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkEntry(obj));
 }
@@ -31,7 +31,7 @@ CAMLexport CAMLprim value ml_gtk_entry_new_with_buffer(value arg1)
 CAMLparam1(arg1);
 
 GtkEntry *obj = gtk_entry_new_with_buffer(GtkEntryBuffer_val(arg1));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkEntry(obj));
 }
@@ -437,7 +437,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_icon_paintable(value self, value arg1
 CAMLparam2(self, arg1);
 
 GdkPaintable* result = gtk_entry_get_icon_paintable(GtkEntry_val(self), GtkEntryIconPosition_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkPaintable));
 }
 
@@ -454,7 +454,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_icon_gicon(value self, value arg1)
 CAMLparam2(self, arg1);
 
 GIcon* result = gtk_entry_get_icon_gicon(GtkEntry_val(self), GtkEntryIconPosition_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GIcon));
 }
 
@@ -496,7 +496,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_extra_menu(value self)
 CAMLparam1(self);
 
 GMenuModel* result = gtk_entry_get_extra_menu(GtkEntry_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GMenuModel));
 }
 
@@ -513,7 +513,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_completion(value self)
 CAMLparam1(self);
 
 GtkEntryCompletion* result = gtk_entry_get_completion(GtkEntry_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkEntryCompletion));
 }
 
@@ -522,7 +522,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_buffer(value self)
 CAMLparam1(self);
 
 GtkEntryBuffer* result = gtk_entry_get_buffer(GtkEntry_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GtkEntryBuffer(result));
 }
 

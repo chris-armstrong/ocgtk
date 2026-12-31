@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_pango_context_new(value unit)
 CAMLparam1(unit);
 
 PangoContext *obj = pango_context_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_PangoContext(obj));
 }
@@ -172,7 +171,7 @@ pango_context_list_families(PangoContext_val(self), &out1, &out2);
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {
-      Store_field(ml_out1, i, Val_PangoFontFamily(g_object_ref(out1[i])));
+      Store_field(ml_out1, i, Val_PangoFontFamily(ml_object_ref(out1[i])));
     }
 
     g_free(out1);
@@ -307,7 +306,7 @@ CAMLexport CAMLprim value ml_pango_context_get_font_map(value self)
 CAMLparam1(self);
 
 PangoFontMap* result = pango_context_get_font_map(PangoContext_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_PangoFontMap));
 }
 

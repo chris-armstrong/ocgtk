@@ -21,7 +21,6 @@ CAMLexport CAMLprim value ml_gdk_surface_new_popup(value arg1, value arg2)
 CAMLparam2(arg1, arg2);
 
 GdkSurface *obj = gdk_surface_new_popup(GdkSurface_val(arg1), Bool_val(arg2));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GdkSurface(obj));
 }
@@ -30,7 +29,6 @@ CAMLexport CAMLprim value ml_gdk_surface_new_toplevel(value arg1)
 CAMLparam1(arg1);
 
 GdkSurface *obj = gdk_surface_new_toplevel(GdkDisplay_val(arg1));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GdkSurface(obj));
 }
@@ -171,7 +169,7 @@ CAMLexport CAMLprim value ml_gdk_surface_get_frame_clock(value self)
 CAMLparam1(self);
 
 GdkFrameClock* result = gdk_surface_get_frame_clock(GdkSurface_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkFrameClock(result));
 }
 
@@ -180,7 +178,7 @@ CAMLexport CAMLprim value ml_gdk_surface_get_display(value self)
 CAMLparam1(self);
 
 GdkDisplay* result = gdk_surface_get_display(GdkSurface_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkDisplay(result));
 }
 
@@ -206,7 +204,7 @@ CAMLexport CAMLprim value ml_gdk_surface_get_device_cursor(value self, value arg
 CAMLparam2(self, arg1);
 
 GdkCursor* result = gdk_surface_get_device_cursor(GdkSurface_val(self), GdkDevice_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkCursor));
 }
 
@@ -215,7 +213,7 @@ CAMLexport CAMLprim value ml_gdk_surface_get_cursor(value self)
 CAMLparam1(self);
 
 GdkCursor* result = gdk_surface_get_cursor(GdkSurface_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkCursor));
 }
 

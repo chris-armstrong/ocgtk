@@ -97,7 +97,7 @@ CAMLexport CAMLprim value ml_gdk_toplevel_layout_get_fullscreen_monitor(value se
 CAMLparam1(self);
 
 GdkMonitor* result = gdk_toplevel_layout_get_fullscreen_monitor(GdkToplevelLayout_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkMonitor));
 }
 

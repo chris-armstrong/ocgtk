@@ -38,7 +38,7 @@ CAMLexport CAMLprim value ml_gdk_drop_get_surface(value self)
 CAMLparam1(self);
 
 GdkSurface* result = gdk_drop_get_surface(GdkDrop_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkSurface(result));
 }
 
@@ -55,7 +55,7 @@ CAMLexport CAMLprim value ml_gdk_drop_get_drag(value self)
 CAMLparam1(self);
 
 GdkDrag* result = gdk_drop_get_drag(GdkDrop_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkDrag));
 }
 
@@ -64,7 +64,7 @@ CAMLexport CAMLprim value ml_gdk_drop_get_display(value self)
 CAMLparam1(self);
 
 GdkDisplay* result = gdk_drop_get_display(GdkDrop_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkDisplay(result));
 }
 
@@ -73,7 +73,7 @@ CAMLexport CAMLprim value ml_gdk_drop_get_device(value self)
 CAMLparam1(self);
 
 GdkDevice* result = gdk_drop_get_device(GdkDrop_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkDevice(result));
 }
 

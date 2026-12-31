@@ -107,11 +107,13 @@ let make_gir_signal ~signal_name ~return_type ?(sig_parameters = []) ?doc
   }
 
 let make_gir_constructor ~ctor_name ~c_identifier ?(ctor_parameters = [])
-    ?ctor_doc ?throws ?ctor_introspectable ?version ?borrows_from () =
+    ?ctor_doc ?throws ?ctor_introspectable ?version ?borrows_from
+    ?(ctor_transfer = TransferNone) () =
   {
     ctor_name;
     c_identifier;
     ctor_parameters;
+    ctor_transfer;
     borrows_from;
     ctor_doc;
     throws = Option.value throws ~default:false;
@@ -177,6 +179,7 @@ let make_gir_record ?(record_name = "TestRecord") ?(c_type = "TestRecord")
     c_symbol_prefix;
     is_gtype_struct_for;
     owns_pointers;
+    keeps_alive = None;
     fields;
     constructors;
     methods;

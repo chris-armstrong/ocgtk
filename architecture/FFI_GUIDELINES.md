@@ -357,8 +357,18 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
   intentional leaks, use stack buffers, or use static strings.
 - **Validate GList/GSList structure during conversion**: check `Is_block` and
   `Wosize_val >= 2` for each cell; free allocated GList on error before raising.
-- **Reference counting**: new GObjects have floating refs — use
-  `g_object_ref_sink` to take ownership; always `g_object_unref` in finalizer.
+- **Reference counting**: every OCaml value that wraps an object owns one
+  reference to it, and the value's finalizer releases that reference. Whether a
+  stub has to add a reference depends on `transfer-ownership` in the GIR:
+
+  | Object | `none` or `floating` | `full` |
+  | --- | --- | --- |
+  | Returned by C, including from a constructor | C doesn't give the caller a reference, so call `ml_object_ref_sink(obj)` before wrapping it | C gives the caller a reference, so wrap `obj` directly. Adding another reference leaks the object |
+  | Passed to C, as an argument or as the instance | C only uses the object during the call or adds its own reference, so pass `X_val(v)` | C takes ownership of a reference, so pass `ml_object_ref_of_val(v)`, which adds one for C. Without it, C would release the reference that the OCaml value owns |
+
+  Use the `ml_object_*` functions instead of `g_object_ref` and
+  `g_object_ref_sink`. They also work for `GtkExpression`, `GskRenderNode` and
+  `GdkEvent`, which are reference counted but aren't GObjects.
 
 ### Callback Safety
 
@@ -395,4 +405,4 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
 - [ ] Integer ranges validated
 - [ ] caml_callback_exn used and results checked
 - [ ] Temporary C pointers not stored in OCaml values
-- [ ] Reference counting correct (ref_sink for new objects)
+- [ ] Reference counting follows `transfer-ownership`, for results and for arguments

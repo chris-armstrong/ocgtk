@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_picture_new(value unit)
 CAMLparam1(unit);
 
 GtkPicture *obj = gtk_picture_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPicture(obj));
 }
@@ -31,7 +31,7 @@ CAMLexport CAMLprim value ml_gtk_picture_new_for_file(value arg1)
 CAMLparam1(arg1);
 
 GtkPicture *obj = gtk_picture_new_for_file(Option_val(arg1, GFile_val, NULL));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPicture(obj));
 }
@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_gtk_picture_new_for_filename(value arg1)
 CAMLparam1(arg1);
 
 GtkPicture *obj = gtk_picture_new_for_filename(String_option_val(arg1));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPicture(obj));
 }
@@ -49,7 +49,7 @@ CAMLexport CAMLprim value ml_gtk_picture_new_for_paintable(value arg1)
 CAMLparam1(arg1);
 
 GtkPicture *obj = gtk_picture_new_for_paintable(Option_val(arg1, GdkPaintable_val, NULL));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPicture(obj));
 }
@@ -58,7 +58,7 @@ CAMLexport CAMLprim value ml_gtk_picture_new_for_pixbuf(value arg1)
 CAMLparam1(arg1);
 
 GtkPicture *obj = gtk_picture_new_for_pixbuf(Option_val(arg1, GdkPixbuf_val, NULL));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPicture(obj));
 }
@@ -67,7 +67,7 @@ CAMLexport CAMLprim value ml_gtk_picture_new_for_resource(value arg1)
 CAMLparam1(arg1);
 
 GtkPicture *obj = gtk_picture_new_for_resource(String_option_val(arg1));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPicture(obj));
 }
@@ -162,7 +162,7 @@ CAMLexport CAMLprim value ml_gtk_picture_get_paintable(value self)
 CAMLparam1(self);
 
 GdkPaintable* result = gtk_picture_get_paintable(GtkPicture_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkPaintable));
 }
 
@@ -179,7 +179,7 @@ CAMLexport CAMLprim value ml_gtk_picture_get_file(value self)
 CAMLparam1(self);
 
 GFile* result = gtk_picture_get_file(GtkPicture_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GFile));
 }
 

@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_spinner_new(value unit)
 CAMLparam1(unit);
 
 GtkSpinner *obj = gtk_spinner_new();
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkSpinner(obj));
 }

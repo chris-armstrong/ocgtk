@@ -101,7 +101,7 @@ CAMLexport CAMLprim value ml_gtk_css_section_get_file(value self)
 CAMLparam1(self);
 
 GFile* result = gtk_css_section_get_file(GtkCssSection_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GFile));
 }
 

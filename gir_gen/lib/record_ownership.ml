@@ -220,13 +220,19 @@ let c_to_ml_converter ~owned (mapping : type_mapping) =
 let element_to_ml ~owned (mapping : type_mapping) expr =
   let converter = c_to_ml_converter ~owned mapping in
   match mapping.transfer_strategy with
-  | Ts_gobject when not owned -> Fmt.str "%s(g_object_ref(%s))" converter expr
+  | Ts_gobject when not owned -> Fmt.str "%s(ml_object_ref(%s))" converter expr
   | Ts_gvariant when not owned -> Fmt.str "%s(g_variant_ref(%s))" converter expr
   | Ts_gobject | Ts_gvariant | Ts_value _ | Ts_value_pointers | Ts_boxed _
   | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_none ->
       Fmt.str "%s(%s)" converter expr
 
+let ref_from_ml = "ml_object_ref_of_val"
+
 let ml_to_c_converter ~consumed (mapping : type_mapping) =
-  if consumed && can_copy mapping.transfer_strategy then
-    copy_from_ml mapping.c_type
-  else mapping.ml_to_c
+  match mapping.transfer_strategy with
+  | (Ts_value _ | Ts_boxed _ | Ts_plain_data) when consumed ->
+      copy_from_ml mapping.c_type
+  | Ts_gobject when consumed -> ref_from_ml
+  | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_gobject | Ts_value_pointers
+  | Ts_plain_pointers | Ts_c_owned | Ts_none | Ts_gvariant ->
+      mapping.ml_to_c

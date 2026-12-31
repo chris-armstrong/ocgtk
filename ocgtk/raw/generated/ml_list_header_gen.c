@@ -48,8 +48,8 @@ CAMLexport CAMLprim value ml_gtk_list_header_get_item(value self)
 CAMLparam1(self);
 
 gpointer result = gtk_list_header_get_item(GtkListHeader_val(self));
-if (result) g_object_ref_sink(result);
-CAMLreturn(ml_gobject_val_of_ext(result));
+if (result) ml_object_ref_sink(result);
+CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
 CAMLexport CAMLprim value ml_gtk_list_header_get_end(value self)
@@ -65,7 +65,7 @@ CAMLexport CAMLprim value ml_gtk_list_header_get_child(value self)
 CAMLparam1(self);
 
 GtkWidget* result = gtk_list_header_get_child(GtkListHeader_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkWidget));
 }
 

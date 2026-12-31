@@ -20,7 +20,7 @@ value PangoAnalysis_copy_to_ml(const PangoAnalysis *ptr) {
   CAMLparam0();
   CAMLlocal1(result);
   result = caml_alloc(6, 0);
-  Store_field(result, 0, ptr->font ? caml_alloc_some(Val_PangoFont(g_object_ref(ptr->font))) : Val_none);
+  Store_field(result, 0, ptr->font ? caml_alloc_some(Val_PangoFont(ml_object_ref(ptr->font))) : Val_none);
   Store_field(result, 1, Val_uint8(ptr->level));
   Store_field(result, 2, Val_uint8(ptr->gravity));
 #if PANGO_VERSION_CHECK(1,16,0)

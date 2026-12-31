@@ -23,7 +23,6 @@ CAMLexport CAMLprim value ml_g_unix_fd_list_new(value unit)
 CAMLparam1(unit);
 
 GUnixFDList *obj = g_unix_fd_list_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GUnixFDList(obj));
 }
@@ -50,7 +49,6 @@ CAMLparam1(arg1);
     }
 
 GUnixFDList *obj = g_unix_fd_list_new_from_array(c_arg1, arg1_length);
-if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg1);
 CAMLreturn(Val_GUnixFDList(obj));

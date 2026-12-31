@@ -52,7 +52,7 @@ CAMLexport CAMLprim value ml_gtk_native_get_surface(value self)
 CAMLparam1(self);
 
 GdkSurface* result = gtk_native_get_surface(GtkNative_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkSurface));
 }
 
@@ -61,7 +61,7 @@ CAMLexport CAMLprim value ml_gtk_native_get_renderer(value self)
 CAMLparam1(self);
 
 GskRenderer* result = gtk_native_get_renderer(GtkNative_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GskRenderer));
 }
 CAMLexport CAMLprim value ml_gtk_native_from_gobject(value obj)

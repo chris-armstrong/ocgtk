@@ -46,7 +46,7 @@ CAMLexport CAMLprim value ml_gtk_tree_list_model_get_model(value self)
 CAMLparam1(self);
 
 GListModel* result = gtk_tree_list_model_get_model(GtkTreeListModel_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GListModel(result));
 }
 

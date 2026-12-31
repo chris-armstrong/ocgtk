@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_gesture_stylus_new(value unit)
 CAMLparam1(unit);
 
 GtkGestureStylus *obj = gtk_gesture_stylus_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkGestureStylus(obj));
 }
@@ -74,7 +73,7 @@ CAMLexport CAMLprim value ml_gtk_gesture_stylus_get_device_tool(value self)
 CAMLparam1(self);
 
 GdkDeviceTool* result = gtk_gesture_stylus_get_device_tool(GtkGestureStylus_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkDeviceTool));
 }
 

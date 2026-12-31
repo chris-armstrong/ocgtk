@@ -54,7 +54,7 @@ CAMLexport CAMLprim value ml_gtk_tree_list_row_get_item(value self)
 CAMLparam1(self);
 
 gpointer result = gtk_tree_list_row_get_item(GtkTreeListRow_val(self));
-CAMLreturn(ml_gobject_val_of_ext(result));
+CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_list_row_get_expanded(value self)
@@ -78,7 +78,7 @@ CAMLexport CAMLprim value ml_gtk_tree_list_row_get_children(value self)
 CAMLparam1(self);
 
 GListModel* result = gtk_tree_list_row_get_children(GtkTreeListRow_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GListModel));
 }
 

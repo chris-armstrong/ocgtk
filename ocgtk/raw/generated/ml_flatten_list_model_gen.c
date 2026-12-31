@@ -21,8 +21,7 @@ CAMLexport CAMLprim value ml_gtk_flatten_list_model_new(value arg1)
 {
 CAMLparam1(arg1);
 
-GtkFlattenListModel *obj = gtk_flatten_list_model_new(Option_val(arg1, GListModel_val, NULL));
-if (obj) g_object_ref_sink(obj);
+GtkFlattenListModel *obj = gtk_flatten_list_model_new(Option_val(arg1, ml_object_ref_of_val, NULL));
 
 CAMLreturn(Val_GtkFlattenListModel(obj));
 }
@@ -39,7 +38,7 @@ CAMLexport CAMLprim value ml_gtk_flatten_list_model_get_model_for_item(value sel
 CAMLparam2(self, arg1);
 
 GListModel* result = gtk_flatten_list_model_get_model_for_item(GtkFlattenListModel_val(self), Int_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GListModel));
 }
 
@@ -48,7 +47,7 @@ CAMLexport CAMLprim value ml_gtk_flatten_list_model_get_model(value self)
 CAMLparam1(self);
 
 GListModel* result = gtk_flatten_list_model_get_model(GtkFlattenListModel_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GListModel));
 }
 

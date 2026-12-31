@@ -61,7 +61,7 @@ CAMLexport CAMLprim value ml_gdk_popup_get_parent(value self)
 CAMLparam1(self);
 
 GdkSurface* result = gdk_popup_get_parent(GdkPopup_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkSurface));
 }
 

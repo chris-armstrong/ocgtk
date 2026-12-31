@@ -179,7 +179,7 @@ CAMLparam2(self, arg1);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = (GList*)gtk_cell_area_get_focus_siblings(GtkCellArea_val(self), GtkCellRenderer_val(arg1));
-Val_GList_with(c_result, result, item, cell, Val_GtkCellRenderer(g_object_ref((gpointer)_tmp->data)));
+Val_GList_with(c_result, result, item, cell, Val_GtkCellRenderer(ml_object_ref((gpointer)_tmp->data)));
     CAMLreturn(result);
 }
 
@@ -188,7 +188,7 @@ CAMLexport CAMLprim value ml_gtk_cell_area_get_focus_from_sibling(value self, va
 CAMLparam2(self, arg1);
 
 GtkCellRenderer* result = gtk_cell_area_get_focus_from_sibling(GtkCellArea_val(self), GtkCellRenderer_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkCellRenderer));
 }
 
@@ -197,7 +197,7 @@ CAMLexport CAMLprim value ml_gtk_cell_area_get_focus_cell(value self)
 CAMLparam1(self);
 
 GtkCellRenderer* result = gtk_cell_area_get_focus_cell(GtkCellArea_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkCellRenderer));
 }
 
@@ -206,7 +206,7 @@ CAMLexport CAMLprim value ml_gtk_cell_area_get_edited_cell(value self)
 CAMLparam1(self);
 
 GtkCellRenderer* result = gtk_cell_area_get_edited_cell(GtkCellArea_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkCellRenderer));
 }
 
@@ -215,7 +215,7 @@ CAMLexport CAMLprim value ml_gtk_cell_area_get_edit_widget(value self)
 CAMLparam1(self);
 
 GtkCellEditable* result = gtk_cell_area_get_edit_widget(GtkCellArea_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkCellEditable));
 }
 
@@ -234,7 +234,7 @@ CAMLxparam1(arg5);
 GdkRectangle out6 = {0};
 
 GtkCellRenderer* result = gtk_cell_area_get_cell_at_position(GtkCellArea_val(self), GtkCellAreaContext_val(arg1), GtkWidget_val(arg2), GdkRectangle_val(arg3), Int_val(arg4), Int_val(arg5), &out6);
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_GtkCellRenderer(result));

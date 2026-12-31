@@ -95,7 +95,9 @@ let emit_pointer_converters ~buf ~strategy (record : gir_record) =
   let adopt expr =
     Fmt.str "ml_gir_record_val_ptr_with_type(%s, %s)" (get_type_expr record)
       expr
+    |> C_stub_borrow.keeping record
   in
+  Buffer.add_string buf (C_stub_borrow.kept_object_function record);
   emit_to_ml ~buf
     ~name:(Record_ownership.adopt_to_ml c_type)
     ~c_type (adopt "ptr");

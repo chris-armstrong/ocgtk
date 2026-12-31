@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_entry_buffer_new(value arg1)
 CAMLparam1(arg1);
 
 GtkEntryBuffer *obj = gtk_entry_buffer_new(String_option_val(arg1), (Is_some(arg1) ? g_utf8_strlen(String_val(Some_val(arg1)), caml_string_length(Some_val(arg1))) : 0));
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkEntryBuffer(obj));
 }

@@ -54,6 +54,10 @@
     (property text-transform (version (pango "1.50")))
   )
 
+  ;; An iterator points into a tree that belongs to its buffer. The tree is freed
+  ;; with the buffer, so the iterator has to keep the buffer alive.
+  (record TextIter (keeps_alive get_buffer))
+
   ;; Migrated from exclude_list.ml variadic_function_exclude_list
   ;; These are class methods (matched by GIR method name, not c_identifier)
   ;; GIR does not say that [len] is the length of a string.

@@ -89,7 +89,7 @@ CAMLexport CAMLprim value ml_gdk_clipboard_get_display(value self)
 CAMLparam1(self);
 
 GdkDisplay* result = gdk_clipboard_get_display(GdkClipboard_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkDisplay(result));
 }
 
@@ -98,7 +98,7 @@ CAMLexport CAMLprim value ml_gdk_clipboard_get_content(value self)
 CAMLparam1(self);
 
 GdkContentProvider* result = gdk_clipboard_get_content(GdkClipboard_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GdkContentProvider));
 }
 

@@ -27,7 +27,7 @@ pango_font_family_list_faces(PangoFontFamily_val(self), &out1, &out2);
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {
-      Store_field(ml_out1, i, Val_PangoFontFace(g_object_ref(out1[i])));
+      Store_field(ml_out1, i, Val_PangoFontFace(ml_object_ref(out1[i])));
     }
 
     g_free(out1);
@@ -91,7 +91,7 @@ CAMLexport CAMLprim value ml_pango_font_family_get_face(value self, value arg1)
 CAMLparam2(self, arg1);
 
 PangoFontFace* result = pango_font_family_get_face(PangoFontFamily_val(self), String_option_val(arg1));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_PangoFontFace));
 }
 

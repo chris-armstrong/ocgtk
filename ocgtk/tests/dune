@@ -318,6 +318,22 @@
  (libraries ocgtk ocpango alcotest gtk_test_helpers))
 
 (test
+ (name test_object_ownership)
+ (package ocgtk)
+ (modules test_object_ownership)
+ (flags
+  (:standard -open Ocglib))
+ (libraries
+  ocglib
+  ocgtk
+  ocgdk
+  ocgio
+  ocgraphene
+  ocgsk
+  alcotest
+  gtk_test_helpers))
+
+(test
  (name test_record_accessors)
  (package ocgtk)
  (modules test_record_accessors)

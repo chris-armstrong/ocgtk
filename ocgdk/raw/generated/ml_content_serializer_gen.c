@@ -53,7 +53,7 @@ CAMLexport CAMLprim value ml_gdk_content_serializer_get_output_stream(value self
 CAMLparam1(self);
 
 GOutputStream* result = gdk_content_serializer_get_output_stream(GdkContentSerializer_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GOutputStream(result));
 }
 
@@ -78,7 +78,7 @@ CAMLexport CAMLprim value ml_gdk_content_serializer_get_cancellable(value self)
 CAMLparam1(self);
 
 GCancellable* result = gdk_content_serializer_get_cancellable(GdkContentSerializer_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GCancellable));
 }
 

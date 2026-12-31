@@ -22,7 +22,6 @@ CAMLexport CAMLprim value ml_gtk_window_group_new(value unit)
 CAMLparam1(unit);
 
 GtkWindowGroup *obj = gtk_window_group_new();
-if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkWindowGroup(obj));
 }
@@ -40,7 +39,7 @@ CAMLparam1(self);
 
 CAMLlocal3(result, item, cell);
     GList* c_result = gtk_window_group_list_windows(GtkWindowGroup_val(self));
-Val_GList_with(c_result, result, item, cell, Val_GtkWindow(g_object_ref((gpointer)_tmp->data)));
+Val_GList_with(c_result, result, item, cell, Val_GtkWindow(ml_object_ref((gpointer)_tmp->data)));
     g_list_free(c_result);
     CAMLreturn(result);
 }

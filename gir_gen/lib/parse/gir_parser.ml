@@ -884,13 +884,14 @@ let parse_gir_input input filter_classes =
     let ctor_introspectable =
       get_attr ~ctx "introspectable" attrs |> Utils.parse_bool ~default:true
     in
-    let _return_type, (_instance, params), doc, _return_doc, deprecated_doc =
+    let return_type, (_instance, params), doc, _return_doc, deprecated_doc =
       parse_method ()
     in
     {
       ctor_name;
       c_identifier = c_id;
       ctor_parameters = params;
+      ctor_transfer = return_type.transfer_ownership;
       borrows_from = None;
       ctor_doc = doc;
       throws;
@@ -1423,6 +1424,7 @@ let parse_gir_input input filter_classes =
           c_symbol_prefix;
           is_gtype_struct_for;
           owns_pointers = false;
+          keeps_alive = None;
           fields = [];
           constructors = [];
           methods = [];

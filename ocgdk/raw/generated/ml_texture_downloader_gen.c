@@ -86,7 +86,7 @@ CAMLexport CAMLprim value ml_gdk_texture_downloader_get_texture(value self)
 CAMLparam1(self);
 
 GdkTexture* result = gdk_texture_downloader_get_texture(GdkTextureDownloader_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkTexture(result));
 }
 

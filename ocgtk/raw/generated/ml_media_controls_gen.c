@@ -22,7 +22,7 @@ CAMLexport CAMLprim value ml_gtk_media_controls_new(value arg1)
 CAMLparam1(arg1);
 
 GtkMediaControls *obj = gtk_media_controls_new(Option_val(arg1, GtkMediaStream_val, NULL));
-if (obj) g_object_ref_sink(obj);
+if (obj) ml_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkMediaControls(obj));
 }
@@ -39,7 +39,7 @@ CAMLexport CAMLprim value ml_gtk_media_controls_get_media_stream(value self)
 CAMLparam1(self);
 
 GtkMediaStream* result = gtk_media_controls_get_media_stream(GtkMediaControls_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkMediaStream));
 }
 

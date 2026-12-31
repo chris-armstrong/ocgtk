@@ -31,7 +31,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 CAMLxparam2(arg5, arg6);
 
 GtkCellEditable* result = gtk_cell_renderer_start_editing(GtkCellRenderer_val(self), Option_val(arg1, GdkEvent_val, NULL), GtkWidget_val(arg2), String_val(arg3), GdkRectangle_val(arg4), GdkRectangle_val(arg5), GtkCellRendererState_val(arg6));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_option(result, Val_GtkCellEditable));}
 
 CAMLexport CAMLprim value ml_gtk_cell_renderer_start_editing_bytecode(value * argv, int argn)

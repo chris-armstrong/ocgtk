@@ -141,7 +141,7 @@ CAMLexport CAMLprim value ml_gtk_style_context_get_display(value self)
 CAMLparam1(self);
 
 GdkDisplay* result = gtk_style_context_get_display(GtkStyleContext_val(self));
-if (result) g_object_ref_sink(result);
+if (result) ml_object_ref_sink(result);
 CAMLreturn(Val_GdkDisplay(result));
 }
 
