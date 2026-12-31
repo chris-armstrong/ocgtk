@@ -318,6 +318,14 @@
  (libraries ocgtk ocpango alcotest gtk_test_helpers))
 
 (test
+ (name test_release)
+ (package ocgtk)
+ (modules test_release)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgtk alcotest gtk_test_helpers))
+
+(test
  (name test_object_ownership)
  (package ocgtk)
  (modules test_object_ownership)

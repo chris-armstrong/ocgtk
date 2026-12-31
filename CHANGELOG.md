@@ -181,6 +181,14 @@ usable OCaml GTK 4 binding library.
   than an option, and `Expression.evaluate`, `Expression.bind` and
   `Constraint.new_` crashed.
 
+### Fixed: signal handlers during garbage collection
+
+- **A program no longer crashes when the collector frees an object that has a
+  handler**, such as a widget with `on_destroy`. The handler ran inside the
+  collector. Collected objects are now released when the main loop is idle, or
+  after a later collection in a program without one, and always on the thread
+  that runs the main loop. `Gobject.release_collected` releases them at once.
+
 ### Removed
 
 - `Gio.DBusInterfaceSkeleton.get_vtable`, which returns a pointer into another

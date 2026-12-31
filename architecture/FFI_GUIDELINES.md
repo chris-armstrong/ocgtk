@@ -368,6 +368,18 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
   Use the `ml_object_*` functions instead of `g_object_ref`. They also work for
   `GtkExpression`, `GskRenderNode` and `GdkEvent`, which aren't GObjects.
 
+### Finalizers
+
+- **A finalizer never drops a reference to an object itself.** The last one can
+  run signal handlers, and a finalizer runs inside the collector, where OCaml
+  code crashes the program, and on any domain. Move the value into a `GValue` and
+  pass it to `ml_release_later`, as the finalizers in `wrappers.c` do. The same
+  goes for boxed records, which can hold objects.
+- `ml_release_later` keeps a queue. The main loop empties it when it is idle, on
+  its own thread, and so does the end of a later major collection, for programs
+  without a main loop. Tests that count references call
+  `Gobject.release_collected ()` after `Gc.full_major ()`.
+
 ### Callback Safety
 
 - **Use caml_callback_exn and check Is_exception_result**: log or handle

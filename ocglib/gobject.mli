@@ -61,6 +61,16 @@ val get_ref_count : 'a obj -> int
 (** Get reference count (for debugging). There is no public GLib accessor for
     it; the binding reads the GObject struct field directly. *)
 
+val release_collected : unit -> unit
+(** Drops the references of the values that the collector has freed so far.
+    Signal handlers can run in the process.
+
+    You rarely need this. The collector can't drop them itself, because an
+    object that goes can call signal handlers, so they are dropped the next time
+    the main loop is idle. In a program without a main loop that happens during
+    a later collection. Call it to free objects at a known point, after
+    [Gc.full_major ()], and only on the thread that uses GTK. *)
+
 (** {2 Type System} *)
 
 module Type : sig

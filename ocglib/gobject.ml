@@ -38,6 +38,14 @@ external unsafe_cast : 'a obj -> 'b obj = "%identity"
 external coerce : 'a obj -> unit obj = "%identity"
 external same : 'a obj -> 'b obj -> bool = "ml_gobject_same"
 external get_ref_count : 'a obj -> int = "ml_g_object_get_ref_count"
+external release_collected : unit -> unit = "ml_release_collected"
+external release_alarm_init : unit -> unit = "ml_release_alarm_init"
+external release_alarm : unit -> unit = "ml_release_alarm"
+
+let () =
+  release_alarm_init ();
+  let (_ : Gc.alarm) = Gc.create_alarm release_alarm in
+  ()
 
 (** {2 Type System} *)
 

@@ -18,7 +18,9 @@ let references = Gobject.get_ref_count
 
 let collect () =
   Gc.full_major ();
-  Gc.full_major ()
+  Gobject.release_collected ();
+  Gc.full_major ();
+  Gobject.release_collected ()
 
 (* Collects what is unreachable, then reuses the memory it had. *)
 let collect_and_reuse make =
