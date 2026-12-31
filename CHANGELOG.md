@@ -187,11 +187,17 @@ usable OCaml GTK 4 binding library.
 
 ### Fixed: signal handlers during garbage collection
 
-- **A program no longer crashes when the collector frees an object that has a
-  handler**, such as a widget with `on_destroy`. The handler ran inside the
-  collector. Collected objects are now released when the main loop is idle, or
-  after a later collection in a program without one, and always on the thread
-  that runs the main loop. `Gobject.release_collected` releases them at once.
+- **Garbage collecting an object that has a signal handler no longer crashes the
+  program.** An example is a widget with an `on_destroy` handler. The object was
+  freed during the collection, so its handler ran at a point where OCaml code
+  isn't allowed to run. The object is now freed shortly after the collection, the
+  next time the main loop is idle. A program without a main loop frees it at the
+  end of a later major collection.
+- **Objects are always freed on the thread that uses GTK.** In a program with
+  several domains, any domain could free an object while GTK was using it, which
+  corrupted memory.
+- **`Gobject.release_collected` is new.** It immediately frees the objects that
+  are waiting to be freed.
 
 ### Removed
 

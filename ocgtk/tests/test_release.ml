@@ -1,7 +1,8 @@
-(** What happens when the collector frees the last reference to an object.
+(** Tests that signal handlers run safely when an object is garbage collected.
 
-    Its signal handlers run then, which are OCaml code, so that has to wait
-    until the collector is done. *)
+    When an OCaml value owns the last reference to an object, collecting the
+    value frees the object, which runs handlers such as [on_destroy]. OCaml code
+    can't run during a collection, so the object has to be freed afterwards. *)
 
 open Alcotest
 module Raw = Ocgtk.Raw
@@ -9,7 +10,8 @@ module Raw = Ocgtk.Raw
 let require_gtk = Gtk_test_helpers.require_gtk
 let count = 200
 
-(* Allocates enough for a collection to start while the handler runs. *)
+(* Allocates enough memory to start a garbage collection. Handlers call
+   this, so that the tests cover a collection that starts while a handler runs. *)
 let allocate () =
   ignore (Sys.opaque_identity (List.init 1000 (fun i -> string_of_int i)))
 
@@ -52,7 +54,7 @@ let test_no_main_loop () =
   done;
   check int "handlers" count !destroyed
 
-(* The value holds the label by itself once [hold] returns. *)
+(* After [hold] returns, only the GValue has a reference to the label. *)
 let test_value () =
   let destroyed = ref 0 in
   let[@inline never] hold () =
@@ -65,13 +67,13 @@ let test_value () =
     let value = hold () in
     Gc.full_major ();
     Gobject.release_collected ();
-    check int "while the value has it" 0 !destroyed;
+    check int "while the GValue references it" 0 !destroyed;
     ignore (Sys.opaque_identity value)
   in
   drop ();
   Gc.full_major ();
   Gobject.release_collected ();
-  check int "once it is gone" 1 !destroyed
+  check int "after the GValue is collected" 1 !destroyed
 
 let test_dropped_by_handler () =
   let inner = ref 0 in
@@ -91,8 +93,10 @@ let test_dropped_by_handler () =
   done;
   check int "inner handler" 1 !inner
 
-(* A finalizer can run on any domain, also one that never sees a widget. GTK only
-   works on its own thread. *)
+(* GTK only works on one thread, but a finalizer can run on any domain, even one
+   that never uses GTK. The worker domains here only allocate strings, which makes
+   them take part in garbage collection. Every handler must still run on the main
+   domain. *)
 let test_other_domains () =
   let count = 5000 in
   let main = (Domain.self () :> int) in
@@ -134,7 +138,8 @@ let () =
           case "in the main loop" test_main_loop;
           case "without a main loop" test_no_main_loop;
           case "for an object in a GValue" test_value;
-          case "when a handler drops another object" test_dropped_by_handler;
+          case "when a handler makes another object unreachable"
+            test_dropped_by_handler;
           case "on the main thread with other domains" test_other_domains;
         ] );
     ]

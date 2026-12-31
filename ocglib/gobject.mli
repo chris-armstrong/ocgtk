@@ -62,14 +62,17 @@ val get_ref_count : 'a obj -> int
     it; the binding reads the GObject struct field directly. *)
 
 val release_collected : unit -> unit
-(** Drops the references of the values that the collector has freed so far.
-    Signal handlers can run in the process.
+(** Releases the objects that belonged to garbage collected OCaml values. An
+    object is freed if this was its last reference, which can run signal
+    handlers such as [on_destroy].
 
-    You rarely need this. The collector can't drop them itself, because an
-    object that goes can call signal handlers, so they are dropped the next time
-    the main loop is idle. In a program without a main loop that happens during
-    a later collection. Call it to free objects at a known point, after
-    [Gc.full_major ()], and only on the thread that uses GTK. *)
+    You rarely need to call this, because it happens automatically the next time
+    the main loop is idle. In a program without a main loop, it happens at the
+    end of a later major collection. It can't happen during the collection
+    itself, because signal handlers can't run then.
+
+    To free unused objects at a known point, call [Gc.full_major ()] and then
+    this function. Only call it on the thread that uses GTK. *)
 
 (** {2 Type System} *)
 

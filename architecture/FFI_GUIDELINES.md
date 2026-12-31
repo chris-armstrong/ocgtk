@@ -372,15 +372,23 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
 
 ### Finalizers
 
-- **A finalizer never drops a reference to an object itself.** The last one can
-  run signal handlers, and a finalizer runs inside the collector, where OCaml
-  code crashes the program, and on any domain. Move the value into a `GValue` and
-  pass it to `ml_release_later`, as the finalizers in `wrappers.c` do. The same
-  goes for boxed records, which can hold objects.
-- `ml_release_later` keeps a queue. The main loop empties it when it is idle, on
-  its own thread, and so does the end of a later major collection, for programs
-  without a main loop. Tests that count references call
-  `Gobject.release_collected ()` after `Gc.full_major ()`.
+- **A finalizer must not call `g_object_unref` or `g_boxed_free`.** If that
+  releases the last reference to an object, GTK runs the object's signal
+  handlers, which can be OCaml code. This isn't safe in a finalizer, for two
+  reasons:
+  - Finalizers run during garbage collection, and running OCaml code then crashes
+    the program.
+  - Finalizers can run on any domain, but GTK only works on one thread.
+- **Pass the value to `ml_release_later` instead**, wrapped in a `GValue`, as the
+  finalizers in `wrappers.c` do. This applies to boxed records too, because a
+  record can contain references to objects.
+- `ml_release_later` adds the value to a queue. The values in the queue are
+  released on the main loop's thread, the next time the main loop is idle. In a
+  program without a main loop, they are released at the end of a later major
+  collection.
+- A test that checks whether an object was freed has to call
+  `Gobject.release_collected ()` after `Gc.full_major ()`. This empties the queue
+  immediately.
 
 ### Callback Safety
 

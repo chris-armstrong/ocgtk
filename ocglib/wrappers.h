@@ -151,9 +151,11 @@ CAMLnoreturn_end;
 /* GObject helpers with automatic reference counting                   */
 /* ==================================================================== */
 
-/* Unsets [value] once OCaml code can run again, on the main loop's thread. For
- * finalizers, which run inside the collector: dropping the last reference to an
- * object can call signal handlers. Takes over the contents of [value]. */
+/* Queues [value] to be unset later, on the main loop's thread. Finalizers must use
+ * this to release an object or a boxed record, because releasing the last
+ * reference to an object can run signal handlers, and OCaml code must not run
+ * during garbage collection. Takes ownership of the contents of [value], so the
+ * caller must not unset it. */
 CAMLexport void ml_release_later(GValue *value);
 
 /* Like g_object_ref and g_object_ref_sink, but these also accept instances of
