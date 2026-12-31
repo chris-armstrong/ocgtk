@@ -102,7 +102,8 @@ See [core-idioms.md](./core-idioms.md) for module extraction heuristics.
 ## Comments and Documentation
 
 - Comment only the WHY (hidden constraint, subtle invariant, external workaround).
-- Never describe WHAT the code does.
+- Never describe WHAT the code does. Module comments are the exception.
+- Module comments, when writing or reviewing one: a short description that assumes no context, then usage, then contents, then caveats and exclusions. The first sentence must make sense on its own, and must not read as if a generator module were the code it generates.
 - No ephemeral references (no stage/phase/sprint/ticket mentions in comments).
 - Keep comments up to date when modifying code.
 

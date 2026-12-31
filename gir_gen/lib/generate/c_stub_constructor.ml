@@ -25,102 +25,104 @@ let generate_constructor_return_stmt ~throws ~val_macro ~var_name =
       val_macro var_name
   else Fmt.str "CAMLreturn(%s(%s));" val_macro var_name
 
-(* [generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters] builds C call arguments
-   with nullable handling. For each parameter, looks up type mapping and generates
-   appropriate conversion expression. Handles arrays with inline conversion code.
-   Returns tuple of (argument_expressions, cleanup_code_list, declarations_buffer). *)
+type argument = {
+  expression : string;  (** What the stub passes to C *)
+  declaration : string option;  (** C code that has to run before the call *)
+  cleanup : string option;  (** C code that has to run after the call *)
+}
+
+let plain_argument expression =
+  { expression; declaration = None; cleanup = None }
+
+let list_argument ~ctx ~arg_name (param_type : gir_type) =
+  match
+    ( C_stub_list_conv.list_kind_of_type param_type,
+      C_stub_list_conv.generate_param_list_conversion ~ctx ~ocaml_var:arg_name
+        ~gir_type:param_type )
+  with
+  | Some list_kind, Some (c_var, conversion) ->
+      {
+        expression = c_var;
+        declaration = Some conversion;
+        cleanup =
+          Some
+            (C_stub_list_conv.cleanup_for_in_param ~list_kind
+               ~element_unref_fn:"g_object_unref"
+               ~transfer:param_type.transfer_ownership c_var);
+      }
+  | None, _ | _, None -> plain_argument arg_name
+
+let array_argument ~ctx ~arg_name ~nullable (param_type : gir_type)
+    (array_info : gir_array) =
+  let element_type = array_info.element_type in
+  match Type_mappings.find_type_mapping_for_gir_type ~ctx element_type with
+  | None ->
+      Fmt.failwith "Array element type '%s' not supported in constructor"
+        element_type.name
+  | Some element_mapping ->
+      let element_c_type =
+        Option.value element_type.c_type ~default:element_mapping.c_type
+      in
+      let conversion, c_var, _length_var, cleanup =
+        C_stub_helpers.generate_array_ml_to_c ~ctx ~var:arg_name ~array_info
+          ~element_mapping ~element_c_type
+          ~transfer_ownership:param_type.transfer_ownership ~nullable
+      in
+      {
+        expression = c_var;
+        declaration = Some conversion;
+        cleanup = (if String.is_empty cleanup then None else Some cleanup);
+      }
+
+let single_argument ~ctx ~arg_name ~nullable (param_type : gir_type) =
+  Type_mappings.find_type_mapping_for_gir_type ~ctx param_type
+  |> Option.map (fun mapping ->
+      C_stub_helpers.nullable_ml_to_c_expr ~var:arg_name
+        ~gir_type:{ param_type with nullable }
+        ~mapping ())
+  |> Option.value ~default:arg_name
+  |> plain_argument
+
+(* Converts a parameter that OCaml passes to the stub as [arg_name]. *)
+let ocaml_argument ~ctx ~arg_name ({ param_type; _ } as p : gir_param) =
+  let nullable = p.nullable || param_type.nullable in
+  if Gir_type_pred.is_list param_type then
+    list_argument ~ctx ~arg_name param_type
+  else
+    match param_type.array with
+    | Some array_info ->
+        array_argument ~ctx ~arg_name ~nullable param_type array_info
+    | None -> single_argument ~ctx ~arg_name ~nullable param_type
+
+(* One argument for each C parameter. OCaml doesn't pass the lengths, so they
+   don't count towards the number in the stub's argument names. *)
+let constructor_arguments ~ctx ~lengths parameters =
+  List.mapi parameters ~f:(fun param_index p ->
+      (C_stub_lengths.expression lengths ~param_index, p))
+  |> List.fold_left_map ~init:1 ~f:(fun arg_number (length, p) ->
+      match length with
+      | Some length -> (arg_number, plain_argument length)
+      | None ->
+          let arg_name = Fmt.str "arg%d" arg_number in
+          (arg_number + 1, ocaml_argument ~ctx ~arg_name p))
+  |> snd
+
+(* [generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters] builds the
+   C call arguments. Returns tuple of (argument_expressions, cleanup_code_list,
+   declarations_buffer). *)
 let generate_constructor_c_call_args ~ctx ~c_identifier ~ctor_parameters =
-  let decls = Buffer.create 1024 in
-  let cleanups = ref [] in
   let lengths = C_stub_lengths.of_parameters ctor_parameters in
-  C_stub_lengths.checks ~c_identifier lengths
-  |> List.iter ~f:(fun check ->
-      Buffer.add_string decls (Fmt.str "    %s\n" check));
-  let arg_exprs, _ =
-    List.mapi ctor_parameters ~f:(fun param_index p -> (param_index, p))
-    |> List.fold_left ~init:([], 0)
-         ~f:(fun (args, idx) (param_index, (p : gir_param)) ->
-           let next_idx = idx + 1 in
-           let arg_name = Fmt.str "arg%d" next_idx in
-           (* Check for GList/GSList types first - they use list conversion, not array *)
-           if Gir_type_pred.is_list p.param_type then
-             match
-               C_stub_list_conv.generate_param_list_conversion ~ctx
-                 ~ocaml_var:arg_name ~gir_type:p.param_type
-             with
-             | Some (c_var, conversion_code) ->
-                 Buffer.add_string decls (Fmt.str "    %s\n" conversion_code);
-                 let list_kind =
-                   Option.value
-                     (C_stub_list_conv.list_kind_of_type p.param_type)
-                     ~default:`GList
-                 in
-                 let cleanup =
-                   C_stub_list_conv.cleanup_for_in_param ~list_kind
-                     ~element_unref_fn:"g_object_unref"
-                     ~transfer:p.param_type.transfer_ownership c_var
-                 in
-                 cleanups := cleanup :: !cleanups;
-                 (args @ [ c_var ], next_idx)
-             | None -> (args @ [ arg_name ], next_idx)
-           (* Check if this is a non-list array parameter *)
-             else
-             match
-               ( p.param_type.array,
-                 C_stub_lengths.expression lengths ~param_index )
-             with
-             | None, Some length -> (args @ [ length ], idx)
-             | Some array_info, _ -> (
-                 (* Handle array parameter with inline conversion *)
-                 match
-                   Type_mappings.find_type_mapping_for_gir_type ~ctx
-                     array_info.element_type
-                 with
-                 | Some element_mapping ->
-                     (* Use element's c:type directly for modifiable local array *)
-                     let element_c_type =
-                       match array_info.element_type.c_type with
-                       | Some ct -> ct
-                       | None -> element_mapping.c_type
-                     in
-                     let nullable = p.nullable || p.param_type.nullable in
-                     let conv_code, c_array_var, _length_var, cleanup_code =
-                       C_stub_helpers.generate_array_ml_to_c ~ctx ~var:arg_name
-                         ~array_info ~element_mapping ~element_c_type
-                         ~transfer_ownership:p.param_type.transfer_ownership
-                         ~nullable
-                     in
-                     Buffer.add_string decls (Fmt.str "    %s\n" conv_code);
-                     if String.length cleanup_code > 0 then
-                       cleanups := cleanup_code :: !cleanups;
-                     (args @ [ c_array_var ], next_idx)
-                 | None ->
-                     Fmt.failwith
-                       "Array element type '%s' not supported in constructor"
-                       array_info.element_type.name)
-             | None, None -> (
-                 (* Regular parameter - use existing type mapping *)
-                 match
-                   Type_mappings.find_type_mapping_for_gir_type ~ctx
-                     p.param_type
-                 with
-                 | Some mapping ->
-                     let param_type =
-                       {
-                         p.param_type with
-                         nullable = p.nullable || p.param_type.nullable;
-                       }
-                     in
-                     let arg_expr =
-                       C_stub_helpers.nullable_ml_to_c_expr ~var:arg_name
-                         ~gir_type:param_type ~mapping ()
-                     in
-                     (args @ [ arg_expr ], next_idx)
-                 | None ->
-                     (* This should never happen now that we filter constructors with unknown types *)
-                     (args @ [ arg_name ], next_idx)))
+  let arguments = constructor_arguments ~ctx ~lengths ctor_parameters in
+  let declarations =
+    C_stub_lengths.checks ~c_identifier lengths
+    @ List.filter_map arguments ~f:(fun argument -> argument.declaration)
   in
-  (arg_exprs, List.rev !cleanups, decls)
+  let decls = Buffer.create 1024 in
+  List.iter declarations ~f:(fun code ->
+      Buffer.add_string decls (Fmt.str "    %s\n" code));
+  ( List.map arguments ~f:(fun argument -> argument.expression),
+    List.filter_map arguments ~f:(fun argument -> argument.cleanup),
+    decls )
 
 (* [build_constructor_params parameters] builds C parameter declarations and names.
    Returns tuple of (param_count, params_list, param_names_list).

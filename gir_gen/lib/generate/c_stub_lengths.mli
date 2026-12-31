@@ -1,8 +1,18 @@
-(** The lengths that a C function expects of its array and string parameters.
+(** Generates the C code that gives a C function the lengths of its array and
+    string arguments.
 
-    The C function reads as many elements as it is told there are, so a stub
-    passes the length of the OCaml array or string. A function that takes an
-    array of a fixed size is told nothing, so the stub checks the length. *)
+    The generators of method and constructor stubs call {!of_parameters} with
+    the parameters of the function they wrap. They write the {!checks} at the
+    start of the stub, and pass the {!expression} for each length parameter in
+    the C call.
+
+    Most C functions take the length of an array as a parameter of its own.
+    OCaml callers don't pass it (see {!Length_parameter}), so the generated stub
+    measures the OCaml value. Other C functions expect an array of a fixed size.
+    They have no parameter for it, so the stub checks the size instead.
+
+    This covers only what goes into the C function. {!C_stub_method} and
+    {!C_stub_method_out} handle the length of an array that comes out. *)
 
 type t
 

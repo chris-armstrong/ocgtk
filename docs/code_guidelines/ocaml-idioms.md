@@ -52,6 +52,6 @@ See [core-idioms.md](./core-idioms.md) for the project-wide guidance on bind ope
   invariant, or a workaround for a specific external bug
 - Never describe WHAT the code does (well-named identifiers already do that)
 - Keep comments short — one line max for inline notes
-- No multi-paragraph docstrings; `.mli` comments should be one short sentence per value
+- No multi-paragraph docstrings; `.mli` comments should be one short sentence per value. Module comments are longer: see [Module Comments](./comments-and-documentation.md#module-comments)
 
 See [comments-and-documentation.md](./comments-and-documentation.md) for full policy.
