@@ -82,7 +82,7 @@ let find_parameter ~name parameters =
 
 let is_in_string (p : gir_param) =
   Option.is_none p.param_type.array
-  && List.mem p.param_type.name [ "utf8"; "filename" ]
+  && Gir_type_pred.is_string p.param_type
   && Gir_type_pred.Gir_direction.is_in_only p.direction
 
 (* The changed parameter, or [None] if the override doesn't fit it *)

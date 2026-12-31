@@ -238,21 +238,12 @@ end
 type property_gvalue_info =
   C_stub_type_analysis.Type_analysis.property_gvalue_info
 
-(* Accumulator for parameter processing - kept at top level for record field access *)
-type param_acc = {
-  ocaml_idx : int;
-  decls : Buffer.t;
-  args : string list;
-  cleanups : string list;
-}
-
 let analyze_property_type ~ctx (gir_type : Types.gir_type) =
   C_stub_type_analysis.Type_analysis.analyze_property_type ~ctx gir_type
 
 let is_copy_method = Filtering.is_copy_method
 let is_free_method = Filtering.is_free_method
 let is_copy_or_free = Filtering.is_copy_or_free
-let fold_mapi = C_stub_type_analysis.Type_analysis.fold_mapi
 let list_contains = C_stub_type_analysis.Type_analysis.list_contains
 let is_string_type = Filtering.is_string_type
 let generate_array_ml_to_c = C_stub_array_conv.Array_conv.generate_array_ml_to_c

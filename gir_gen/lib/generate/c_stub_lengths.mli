@@ -1,10 +1,9 @@
 (** Generates the C code that gives a C function the lengths of its array and
     string arguments.
 
-    The generators of method and constructor stubs call {!of_parameters} with
-    the parameters of the function they wrap. They write the {!checks} at the
-    start of the stub, and pass the {!expression} for each length parameter in
-    the C call.
+    {!C_stub_parameters} calls {!of_parameters} with the parameters of the
+    function that a stub wraps. It writes the {!checks} at the start of the
+    stub, and asks for the {!source} of each parameter.
 
     Most C functions take the length of an array as a parameter of its own.
     OCaml callers don't pass it (see {!Length_parameter}), so the generated stub
@@ -21,10 +20,14 @@ val of_parameters : Types.gir_param list -> t
     with a length parameter, among the parameters of a method or a constructor,
     without the instance. *)
 
-val expression : t -> param_index:int -> string option
-(** What to pass for the parameter at [param_index], if it is the length of an
-    array or a string. The length of an array is a variable that the array's
-    conversion declares. *)
+type source =
+  | Argument of string  (** The stub's own argument with this name *)
+  | Length of string  (** A C expression for the length of an argument *)
+
+val source : t -> param_index:int -> source option
+(** Where the value of the parameter at [param_index] comes from. [None] if
+    nothing goes into the function. The length of an array is a variable that
+    the array's conversion declares. *)
 
 val checks : c_identifier:string -> t -> string list
 (** C statements that raise [Invalid_argument] when an array does not have its

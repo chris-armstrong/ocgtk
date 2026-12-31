@@ -23,6 +23,9 @@ let is_list (gt : Types.gir_type) = is_glist gt || is_gslist gt
 let is_hash_table (gt : Types.gir_type) = is_hash_table_name gt.name
 let is_boolean (gt : Types.gir_type) = CCString.equal gt.name "gboolean"
 
+let is_string (gt : Types.gir_type) =
+  CCString.equal gt.name "utf8" || CCString.equal gt.name "filename"
+
 let is_pointer (gt : Types.gir_type) =
   Option.fold gt.c_type ~none:false ~some:(fun c_type ->
       String.contains c_type '*')
@@ -39,3 +42,11 @@ let is_pointer_to_const (gt : Types.gir_type) =
 
 let is_hash_table_array (arr : Types.gir_array) =
   match arr.array_name with Some n -> is_hash_table_name n | None -> false
+
+(* [gir_param]-level predicates. *)
+
+let is_nullable_param (p : Types.gir_param) =
+  p.nullable || p.param_type.nullable
+
+let type_of_param (p : Types.gir_param) =
+  { p.param_type with nullable = is_nullable_param p }

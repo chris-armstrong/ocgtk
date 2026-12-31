@@ -133,9 +133,7 @@ let resolve_ocaml_type ~ctx ~current_layer2_module ~(gir_type : gir_type) =
 
 let map_param_sig ~ctx ~same_cluster_classes:_ ~current_layer2_module p =
   (* Regular type *)
-  let gir_type =
-    { p.param_type with nullable = p.nullable || p.param_type.nullable }
-  in
+  let gir_type = Gir_type_pred.type_of_param p in
   resolve_ocaml_type ~ctx ~current_layer2_module ~gir_type
   |> require_type ~location:"map_param_sig.type_resolution"
        ~gir_type_name:gir_type.name

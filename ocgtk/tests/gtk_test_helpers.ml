@@ -19,3 +19,15 @@ let require_gtk f () = if gtk_available then f () else Alcotest.skip ()
 *)
 let require_gtk_version major minor micro f () =
   if Version.runtime_at_least major minor micro then f () else Alcotest.skip ()
+
+let present label = function
+  | Some value -> value
+  | None -> Alcotest.failf "%s: expected Some, got None" label
+
+let layout_of markup =
+  let label = Ocgtk.Raw.Label.new_ None in
+  let layout =
+    Ocgtk.Raw.Widget.create_pango_layout (label :> Ocgtk.Raw.Widget.t) (Some "")
+  in
+  Ocpango.Raw.Layout.set_markup layout markup;
+  layout

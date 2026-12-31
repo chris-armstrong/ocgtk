@@ -11,9 +11,7 @@ include Class_gen_helpers
 
 let map_param_sig ~ctx ~same_cluster_classes:_ ~current_layer2_module p =
   (* Regular type *)
-  let gir_type =
-    { p.param_type with nullable = p.nullable || p.param_type.nullable }
-  in
+  let gir_type = Gir_type_pred.type_of_param p in
   Class_gen_type_resolution.resolve_ocaml_type ~ctx ~current_layer2_module
     ~gir_type
   |> require_type ~location:"map_param_sig.property"

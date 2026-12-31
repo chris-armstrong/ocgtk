@@ -45,6 +45,7 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `module_paths.ml` | Package, library and module names; module paths by target library (raw or main) |
 | `generate/c_stubs.ml` | C FFI code orchestration (Layer 0) |
 | `generate/c_stub_method.ml` | C method stub generation |
+| `generate/c_stub_parameters.ml` | Argument conversion for method and constructor stubs |
 | `generate/c_stub_property.ml` | C property getter/setter generation |
 | `generate/c_stub_array_conv.ml` | Array conversion code generation |
 | `generate/layer1/layer1_main.ml` | OCaml interface generation (Layer 1) |
@@ -764,10 +765,11 @@ The original design plan outlined a comprehensive multi-phase implementation. Th
 ### Code Generators
 - `generate/c_stubs.ml` (~161 lines) - C FFI orchestration, dependency extraction, re-exports
 - `generate/c_stub_helpers.ml` (~622 lines) - Shared C generation utilities, version guard emission
-- `generate/c_stub_method.ml` (~742 lines) - Method wrapper C code generation
+- `generate/c_stub_method.ml` (~401 lines) - Method wrapper C code generation
+- `generate/c_stub_parameters.ml` (~184 lines) - Conversion of the arguments of method and constructor stubs
 - `generate/c_stub_method_out.ml` (~148 lines) - Out-parameter array and struct handling
 - `generate/c_stub_property.ml` (~325 lines) - Property getter/setter GValue access
-- `generate/c_stub_constructor.ml` (~297 lines) - Constructor C stub generation
+- `generate/c_stub_constructor.ml` (~137 lines) - Constructor C stub generation
 - `generate/c_stub_enum.ml` (~62 lines) / `c_stub_bitfield.ml` (~96 lines) - Enum/bitfield C converters
 - `generate/c_stub_record.ml` (~278 lines) - Record converters
 - `generate/c_stub_class.ml` (~96 lines) - Class type macros (`GtkWidget_val`, `Val_GtkWidget`)

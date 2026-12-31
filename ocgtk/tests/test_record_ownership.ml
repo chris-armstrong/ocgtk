@@ -45,9 +45,7 @@ let rect x y width height =
 let same_point =
   testable (fun ppf _ -> Format.pp_print_string ppf "point") Point.equal
 
-let present label = function
-  | Some value -> value
-  | None -> failf "%s: expected Some, got None" label
+let present = Gtk_test_helpers.present
 
 (* ========== Records a stub receives in its own C variable ========== *)
 
@@ -92,16 +90,10 @@ let test_consumed_argument_stays_usable () =
   stress (fun () -> Transform.transform start (Some other));
   check string "unchanged" expected (Transform.to_string other)
 
-let layout_of ~markup =
-  let label = Raw.Label.new_ None in
-  let layout =
-    Raw.Widget.create_pango_layout (label :> Raw.Widget.t) (Some "")
-  in
-  Layout.set_markup layout markup;
-  layout
+let layout_of = Gtk_test_helpers.layout_of
 
 let test_inserted_attribute_stays_usable () =
-  let layout = layout_of ~markup:"<b>bold</b> and <i>italic</i>" in
+  let layout = layout_of "<b>bold</b> and <i>italic</i>" in
   let attributes =
     Attr_list.get_attributes
       (present "attributes" (Layout.get_attributes layout))
@@ -120,7 +112,7 @@ let test_inserted_attribute_stays_usable () =
 (* ========== Lists and arrays that C keeps ========== *)
 
 let test_borrowed_list_elements () =
-  let layout = layout_of ~markup:"one\ntwo\nthree" in
+  let layout = layout_of "one\ntwo\nthree" in
   let total_length () =
     Layout.get_lines layout
     |> List.fold_left (fun sum line -> sum + Layout_line.get_length line) 0
