@@ -81,10 +81,6 @@ type t = [ `gio_settings_schema ] Gobject.record
 external gtype : unit -> Gobject.Type.t = "ml_gio_settings_schema_get_type"
 
 (* Methods *)
-
-external ref : t -> t = "ml_g_settings_schema_ref"
-(** Increase the reference count of [schema], returning a new reference. *)
-
 external list_keys : t -> string array = "ml_g_settings_schema_list_keys"
 [@@ocaml.doc
   "Introspects the list of keys on [schema].\n\n\

@@ -195,6 +195,10 @@ usable OCaml GTK 4 binding library.
   record that cannot be copied safely.
 - `Pango.Attribute.destroy` and `Pango.AttrIterator.destroy`. The garbage
   collector frees these, so calling them freed the memory twice.
+- `ref` and `unref`, on every record and class that had them, such as
+  `Gtk.Bitset` and `Gtk.Expression`. The garbage collector counts the
+  references. Use the value itself instead of the result of `ref`, and drop calls
+  to `unref`.
 
 ## [0.1~preview3] — 2026-10-30
 

@@ -53,15 +53,6 @@ class type expression_t = object
       That means a call to [Gtk.Expression.watch] is not necessary because it
       will never trigger a notify. *)
 
-  method ref : unit -> expression_t
-  (** Acquires a reference on the given [GtkExpression]. *)
-
-  method unref : unit -> unit
-  (** Releases a reference on the given [GtkExpression].
-
-      If the reference was the last, the resources associated to the [self] are
-      freed. *)
-
   (** {2:conversions Conversions} *)
 
   method as_expression : Raw.Expression.t

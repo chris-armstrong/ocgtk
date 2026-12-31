@@ -18,9 +18,6 @@ external gtype : unit -> Gobject.Type.t = "ml_gdk_frame_timings_get_type"
 
 (* Methods *)
 
-external ref : t -> t = "ml_gdk_frame_timings_ref"
-(** Increases the reference count of [timings]. *)
-
 external get_refresh_interval : t -> int64
   = "ml_gdk_frame_timings_get_refresh_interval"
 (** Gets the natural interval between presentation times for the display that

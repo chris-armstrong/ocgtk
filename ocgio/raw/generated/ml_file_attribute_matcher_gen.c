@@ -68,14 +68,6 @@ GFileAttributeMatcher* result = g_file_attribute_matcher_subtract(GFileAttribute
 CAMLreturn(Val_option(result, GFileAttributeMatcher_adopt_to_ml));
 }
 
-CAMLexport CAMLprim value ml_g_file_attribute_matcher_ref(value self)
-{
-CAMLparam1(self);
-
-GFileAttributeMatcher* result = g_file_attribute_matcher_ref(GFileAttributeMatcher_val(self));
-CAMLreturn(GFileAttributeMatcher_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_g_file_attribute_matcher_matches_only(value self, value arg1)
 {
 CAMLparam2(self, arg1);

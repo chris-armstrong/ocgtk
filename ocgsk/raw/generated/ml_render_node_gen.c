@@ -25,28 +25,12 @@ gboolean result = gsk_render_node_write_to_file(GskRenderNode_val(self), String_
 if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
-CAMLexport CAMLprim value ml_gsk_render_node_unref(value self)
-{
-CAMLparam1(self);
-
-gsk_render_node_unref(ml_object_ref_of_val(self));
-CAMLreturn(Val_unit);
-}
-
 CAMLexport CAMLprim value ml_gsk_render_node_serialize(value self)
 {
 CAMLparam1(self);
 
 GBytes* result = gsk_render_node_serialize(GskRenderNode_val(self));
 CAMLreturn(Val_GBytes(result));
-}
-
-CAMLexport CAMLprim value ml_gsk_render_node_ref(value self)
-{
-CAMLparam1(self);
-
-GskRenderNode* result = gsk_render_node_ref(GskRenderNode_val(self));
-CAMLreturn(Val_GskRenderNode(result));
 }
 
 #if GTK_CHECK_VERSION(4,16,0)

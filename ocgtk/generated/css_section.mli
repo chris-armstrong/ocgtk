@@ -31,9 +31,6 @@ external to_string : t -> string = "ml_gtk_css_section_to_string"
 (** Prints the section into a human-readable text form using
     [Gtk.CssSection.print]. *)
 
-external ref : t -> t = "ml_gtk_css_section_ref"
-(** Increments the reference count on [section]. *)
-
 external get_start_location : t -> Raw.Css_location.t
   = "ml_gtk_css_section_get_start_location"
 (** Returns the location in the CSS document where this section starts. *)

@@ -146,8 +146,7 @@ Key parser decisions:
     a string, so `copy` is required. `Pango.ScriptIter.new` has it.
 
   A method that returns a copy of a record, or a reference to it, needs
-  `(borrows_from self)` if the record itself borrows, as in
-  `Pango.LayoutLine.ref`. Loading fails if the function has other results, can
+  `(borrows_from self)` if the record itself borrows. Loading fails if the function has other results, can
   fail, or returns something else. A record that goes through a `GValue` comes
   back without what it held on to.
 - **Boxed records accept `(keeps_alive m)`** when the record points into the

@@ -742,9 +742,6 @@ and event_t = object
       Not all events have timestamps. In that case, this function returns
       [GDK_CURRENT_TIME]. *)
 
-  method ref : unit -> event_t
-  (** Increase the ref count of [event]. *)
-
   method triggers_context_menu : unit -> bool
   (** Returns whether a [GdkEvent] should trigger a context menu, according to
       platform conventions.
@@ -757,11 +754,6 @@ and event_t = object
       {[
       event->button == GDK_BUTTON_SECONDARY
       ]} *)
-
-  method unref : unit -> unit
-  (** Decrease the ref count of [event].
-
-      If the last reference is dropped, the structure is freed. *)
 
   (** {2:conversions Conversions} *)
 

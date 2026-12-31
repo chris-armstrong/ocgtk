@@ -31,14 +31,6 @@ PangoFontMetrics *PangoFontMetrics_copy_from_ml(value val) {
 
 
 
-CAMLexport CAMLprim value ml_pango_font_metrics_ref(value self)
-{
-CAMLparam1(self);
-
-PangoFontMetrics* result = pango_font_metrics_ref(PangoFontMetrics_val(self));
-CAMLreturn(Val_option(result, PangoFontMetrics_adopt_to_ml));
-}
-
 #if PANGO_VERSION_CHECK(1,6,0)
 
 CAMLexport CAMLprim value ml_pango_font_metrics_get_underline_thickness(value self)

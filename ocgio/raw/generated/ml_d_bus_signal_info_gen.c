@@ -35,14 +35,6 @@ GDBusSignalInfo *GDBusSignalInfo_copy_from_ml(value val) {
 #if GLIB_CHECK_VERSION(2,26,0)
 
 
-CAMLexport CAMLprim value ml_g_dbus_signal_info_ref(value self)
-{
-CAMLparam1(self);
-
-GDBusSignalInfo* result = g_dbus_signal_info_ref(GDBusSignalInfo_val(self));
-CAMLreturn(GDBusSignalInfo_adopt_to_ml(result));
-}
-
 GType g_dbus_signal_info_get_type (void);
 
 
@@ -89,15 +81,6 @@ CAMLprim value ml_gio_d_bus_signal_info_field_get_annotations(value self)
 }
 
 #else
-
-
-CAMLexport CAMLprim value ml_g_dbus_signal_info_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("DBusSignalInfo requires GLib >= 2.26");
-return Val_unit;
-}
 
 
 CAMLexport CAMLprim value ml_gio_d_bus_signal_info_get_type(value unit)

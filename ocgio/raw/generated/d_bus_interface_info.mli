@@ -11,10 +11,6 @@ external gtype : unit -> Gobject.Type.t = "ml_gio_d_bus_interface_info_get_type"
 
 (* Methods *)
 
-external ref : t -> t = "ml_g_dbus_interface_info_ref"
-(** If [info] is statically allocated does nothing. Otherwise increases the
-    reference count. *)
-
 external lookup_signal : t -> string -> D_bus_signal_info.t option
   = "ml_g_dbus_interface_info_lookup_signal"
 (** Looks up information about a signal.

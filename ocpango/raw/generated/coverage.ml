@@ -20,17 +20,9 @@ external new_ : unit -> t = "ml_pango_coverage_new"
 
 (* Methods *)
 
-external unref : t -> unit = "ml_pango_coverage_unref"
-(** Decrease the reference count on the [PangoCoverage] by one.
-
-    If the result is zero, free the coverage and all associated memory. *)
-
 external set : t -> int -> Ocpango_enums.coveragelevel -> unit
   = "ml_pango_coverage_set"
 (** Modify a particular index within [coverage] *)
-
-external ref : t -> t = "ml_pango_coverage_ref"
-(** Increase the reference count on the [PangoCoverage] by one. *)
 
 external max : t -> t -> unit = "ml_pango_coverage_max"
 (** Set the coverage for each index in [coverage] to be the max (better) value

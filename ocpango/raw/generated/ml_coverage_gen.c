@@ -24,28 +24,12 @@ PangoCoverage *obj = pango_coverage_new();
 
 CAMLreturn(Val_PangoCoverage(obj));
 }
-CAMLexport CAMLprim value ml_pango_coverage_unref(value self)
-{
-CAMLparam1(self);
-
-pango_coverage_unref(ml_object_ref_of_val(self));
-CAMLreturn(Val_unit);
-}
-
 CAMLexport CAMLprim value ml_pango_coverage_set(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
 
 pango_coverage_set(PangoCoverage_val(self), Int_val(arg1), PangoCoverageLevel_val(arg2));
 CAMLreturn(Val_unit);
-}
-
-CAMLexport CAMLprim value ml_pango_coverage_ref(value self)
-{
-CAMLparam1(self);
-
-PangoCoverage* result = pango_coverage_ref(PangoCoverage_val(self));
-CAMLreturn(Val_PangoCoverage(result));
 }
 
 CAMLexport CAMLprim value ml_pango_coverage_max(value self, value arg1)

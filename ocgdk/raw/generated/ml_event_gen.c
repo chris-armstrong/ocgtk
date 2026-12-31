@@ -16,28 +16,12 @@
 #include "gdk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gdk_event_unref(value self)
-{
-CAMLparam1(self);
-
-gdk_event_unref(ml_object_ref_of_val(self));
-CAMLreturn(Val_unit);
-}
-
 CAMLexport CAMLprim value ml_gdk_event_triggers_context_menu(value self)
 {
 CAMLparam1(self);
 
 gboolean result = gdk_event_triggers_context_menu(GdkEvent_val(self));
 CAMLreturn(Val_bool(result));
-}
-
-CAMLexport CAMLprim value ml_gdk_event_ref(value self)
-{
-CAMLparam1(self);
-
-GdkEvent* result = gdk_event_ref(GdkEvent_val(self));
-CAMLreturn(Val_GdkEvent(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_event_get_time(value self)

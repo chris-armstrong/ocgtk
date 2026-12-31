@@ -164,12 +164,6 @@ external rel_arc_to : t -> float -> float -> float -> float -> unit
     This is the relative version of
     {{!Ocgsk.Raw.Path_builder.val-arc_to}[Gsk.PathBuilder.arc_to]}. *)
 
-external ref : t -> t = "ml_gsk_path_builder_ref"
-(** Acquires a reference on the given builder.
-
-    This function is intended primarily for language bindings. [GskPathBuilder]
-    objects should not be kept around. *)
-
 external quad_to : t -> float -> float -> float -> float -> unit
   = "ml_gsk_path_builder_quad_to"
 (** Adds a

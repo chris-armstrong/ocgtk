@@ -35,14 +35,6 @@ GDBusArgInfo *GDBusArgInfo_copy_from_ml(value val) {
 #if GLIB_CHECK_VERSION(2,26,0)
 
 
-CAMLexport CAMLprim value ml_g_dbus_arg_info_ref(value self)
-{
-CAMLparam1(self);
-
-GDBusArgInfo* result = g_dbus_arg_info_ref(GDBusArgInfo_val(self));
-CAMLreturn(GDBusArgInfo_adopt_to_ml(result));
-}
-
 GType g_dbus_arg_info_get_type (void);
 
 
@@ -85,15 +77,6 @@ CAMLprim value ml_gio_d_bus_arg_info_field_get_annotations(value self)
 }
 
 #else
-
-
-CAMLexport CAMLprim value ml_g_dbus_arg_info_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("DBusArgInfo requires GLib >= 2.26");
-return Val_unit;
-}
 
 
 CAMLexport CAMLprim value ml_gio_d_bus_arg_info_get_type(value unit)

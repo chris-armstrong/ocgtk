@@ -49,9 +49,6 @@ module rec Path : sig
       This function does not clear the existing Cairo path. Call
       [cairo_new_path ()] if you want this. *)
 
-  external ref : t -> t = "ml_gsk_path_ref"
-  (** Increases the reference count of a path by one. *)
-
   external is_empty : t -> bool = "ml_gsk_path_is_empty"
   (** Checks if the path is empty, i.e. contains no lines or curves. *)
 
@@ -134,9 +131,6 @@ and Path_measure : sig
   (** Creates a measure object for the given [path] and [tolerance]. *)
 
   (* Methods *)
-
-  external ref : t -> t = "ml_gsk_path_measure_ref"
-  (** Increases the reference count of a [GskPathMeasure] by one. *)
 
   external get_tolerance : t -> float = "ml_gsk_path_measure_get_tolerance"
   (** Returns the tolerance that the measure was created with. *)

@@ -47,14 +47,6 @@ GdkContentFormats* result = gdk_content_formats_builder_to_formats(GdkContentFor
 CAMLreturn(GdkContentFormats_adopt_to_ml(result));
 }
 
-CAMLexport CAMLprim value ml_gdk_content_formats_builder_ref(value self)
-{
-CAMLparam1(self);
-
-GdkContentFormatsBuilder* result = gdk_content_formats_builder_ref(GdkContentFormatsBuilder_val(self));
-CAMLreturn(GdkContentFormatsBuilder_copy_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gdk_content_formats_builder_add_mime_type(value self, value arg1)
 {
 CAMLparam2(self, arg1);

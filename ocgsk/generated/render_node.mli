@@ -40,9 +40,6 @@ class type render_node_t = object
   method get_node_type : unit -> Enums.rendernodetype
   (** Returns the type of the render node. *)
 
-  method ref : unit -> render_node_t
-  (** Acquires a reference on the given [GskRenderNode]. *)
-
   method serialize : unit -> Glib_bytes.t
   (** Serializes the [node] for later deserialization via
       [gsk_render_node_deserialize ()]. No guarantees are made about the format
@@ -53,12 +50,6 @@ class type render_node_t = object
 
       The intended use of this functions is testing, benchmarking and debugging.
       The format is not meant as a permanent storage format. *)
-
-  method unref : unit -> unit
-  (** Releases a reference on the given [GskRenderNode].
-
-      If the reference was the last, the resources associated to the [node] are
-      freed. *)
 
   method write_to_file : string -> (bool, GError.t) result
   (** This function is equivalent to calling [Gsk.RenderNode.serialize] followed

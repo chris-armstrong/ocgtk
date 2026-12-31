@@ -63,14 +63,6 @@ gdk_toplevel_layout_set_fullscreen(GdkToplevelLayout_val(self), Bool_val(arg1), 
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gdk_toplevel_layout_ref(value self)
-{
-CAMLparam1(self);
-
-GdkToplevelLayout* result = gdk_toplevel_layout_ref(GdkToplevelLayout_val(self));
-CAMLreturn(GdkToplevelLayout_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gdk_toplevel_layout_get_resizable(value self)
 {
 CAMLparam1(self);

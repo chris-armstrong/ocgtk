@@ -48,9 +48,6 @@ external new_from_directory : string -> t option -> bool -> (t, GError.t) result
 
 (* Methods *)
 
-external ref : t -> t = "ml_g_settings_schema_source_ref"
-(** Increase the reference count of [source], returning a new reference. *)
-
 external lookup : t -> string -> bool -> Settings_schema.t option
   = "ml_g_settings_schema_source_lookup"
 (** Looks up a schema with the identifier [schema_id] in [source].

@@ -48,28 +48,6 @@ CAMLlocal1(ret);
     CAMLreturn(ret);
 }
 
-#if PANGO_VERSION_CHECK(1,10,0)
-
-CAMLexport CAMLprim value ml_pango_layout_line_ref(value self)
-{
-CAMLparam1(self);
-ocgtk_owner *owner = ml_owner_of_value(self);
-
-PangoLayoutLine* result = pango_layout_line_ref(ml_owner_ptr(owner));
-CAMLreturn(ml_hold_owner(Val_option(result, PangoLayoutLine_adopt_to_ml), owner));
-}
-
-#else
-
-CAMLexport CAMLprim value ml_pango_layout_line_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("LayoutLine requires Pango >= 1.10");
-return Val_unit;
-}
-#endif
-
 #if PANGO_VERSION_CHECK(1,50,0)
 
 CAMLexport CAMLprim value ml_pango_layout_line_is_paragraph_start(value self)

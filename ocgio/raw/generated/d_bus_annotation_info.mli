@@ -11,11 +11,6 @@ external gtype : unit -> Gobject.Type.t
   = "ml_gio_d_bus_annotation_info_get_type"
 
 (* Methods *)
-
-external ref : t -> t = "ml_g_dbus_annotation_info_ref"
-(** If [info] is statically allocated does nothing. Otherwise increases the
-    reference count. *)
-
 (* Fields *)
 
 external key : t -> string = "ml_gio_d_bus_annotation_info_field_get_key"

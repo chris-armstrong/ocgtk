@@ -170,15 +170,6 @@ external gtype : unit -> Gobject.Type.t = "ml_gtk_expression_get_type"
 
 (* Methods *)
 
-external unref : t -> unit = "ml_gtk_expression_unref"
-(** Releases a reference on the given [GtkExpression].
-
-    If the reference was the last, the resources associated to the [self] are
-    freed. *)
-
-external ref : t -> t = "ml_gtk_expression_ref"
-(** Acquires a reference on the given [GtkExpression]. *)
-
 external is_static : t -> bool = "ml_gtk_expression_is_static"
 (** Checks if the expression is static.
 
@@ -224,5 +215,4 @@ external bind :
     ensure that this doesn't happen by using a fallback expression.
 
     Note that this function takes ownership of [self]. If you want to keep it
-    around, you should {{!Ocgtk.Raw.Expression.val-ref}[Gtk.Expression.ref]} it
-    beforehand. *)
+    around, you should [Gtk.Expression.ref] it beforehand. *)

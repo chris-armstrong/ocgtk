@@ -40,14 +40,6 @@ gtk_expression_watch_unwatch(GtkExpressionWatch_val(self));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_expression_watch_ref(value self)
-{
-CAMLparam1(self);
-
-GtkExpressionWatch* result = gtk_expression_watch_ref(GtkExpressionWatch_val(self));
-CAMLreturn(GtkExpressionWatch_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gtk_expression_watch_evaluate(value self, value arg1)
 {
 CAMLparam2(self, arg1);

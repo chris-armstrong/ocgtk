@@ -279,6 +279,22 @@ let test_destroy_is_a_record_destructor () =
     (Gir_gen_lib.Generate.Filtering.should_skip_method_binding ~ctx
        ~entity_kind:Gir_gen_lib.Generate.Filtering.Class destroy)
 
+let test_reference_counting_is_not_generated () =
+  let is_skipped entity_kind name =
+    Gir_gen_lib.Generate.Filtering.should_skip_method_binding ~ctx ~entity_kind
+      (make_gir_method ~method_name:name ~c_identifier:("gtk_boxed_" ^ name)
+         ~return_type:void_type ())
+  in
+  List.iter
+    (fun (name, expected) ->
+      Alcotest.(check bool)
+        ("record " ^ name) expected
+        (is_skipped Gir_gen_lib.Generate.Filtering.Record name);
+      Alcotest.(check bool)
+        ("class " ^ name) expected
+        (is_skipped Gir_gen_lib.Generate.Filtering.Class name))
+    [ ("ref", true); ("unref", true); ("ref_formats", false) ]
+
 let test_is_plain_data () =
   let record_with field_type =
     make_gir_record ~record_name:"Outer" ~c_type:"GtkOuter"
@@ -337,6 +353,8 @@ let tests =
       test_embedded_array_elements_are_always_copied;
     Alcotest.test_case "Borrowed record that cannot be copied is not generated"
       `Quick test_borrowed_uncopyable_record_is_not_generated;
+    Alcotest.test_case "Reference counting is not generated" `Quick
+      test_reference_counting_is_not_generated;
     Alcotest.test_case "Record destroy method is not generated" `Quick
       test_destroy_is_a_record_destructor;
     Alcotest.test_case "Plain data holds no pointers" `Quick test_is_plain_data;

@@ -103,14 +103,6 @@ gsk_shader_args_builder_set_bool(GskShaderArgsBuilder_val(self), Int_val(arg1), 
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gsk_shader_args_builder_ref(value self)
-{
-CAMLparam1(self);
-
-GskShaderArgsBuilder* result = gsk_shader_args_builder_ref(GskShaderArgsBuilder_val(self));
-CAMLreturn(GskShaderArgsBuilder_adopt_to_ml(result));
-}
-
 GType gsk_shader_args_builder_get_type (void);
 
 

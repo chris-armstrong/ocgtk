@@ -44,14 +44,6 @@ GSettingsSchemaSource *obj = g_settings_schema_source_new_from_directory(String_
 
 if (error == NULL) CAMLreturn(Res_Ok(GSettingsSchemaSource_adopt_to_ml(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
-CAMLexport CAMLprim value ml_g_settings_schema_source_ref(value self)
-{
-CAMLparam1(self);
-
-GSettingsSchemaSource* result = g_settings_schema_source_ref(GSettingsSchemaSource_val(self));
-CAMLreturn(GSettingsSchemaSource_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_g_settings_schema_source_lookup(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
@@ -89,15 +81,6 @@ CAMLparam3(self, arg1, arg2);
 (void)self;
 (void)arg1;
 (void)arg2;
-caml_failwith("SettingsSchemaSource requires GLib >= 2.32");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_g_settings_schema_source_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
 caml_failwith("SettingsSchemaSource requires GLib >= 2.32");
 return Val_unit;
 }

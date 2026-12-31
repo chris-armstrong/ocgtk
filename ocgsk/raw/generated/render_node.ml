@@ -34,12 +34,6 @@ external write_to_file : t -> string -> (bool, GError.t) result
     It is mostly intended for use inside a debugger to quickly dump a render
     node to a file for later inspection. *)
 
-external unref : t -> unit = "ml_gsk_render_node_unref"
-(** Releases a reference on the given [GskRenderNode].
-
-    If the reference was the last, the resources associated to the [node] are
-    freed. *)
-
 external serialize : t -> Glib_bytes.t = "ml_gsk_render_node_serialize"
 (** Serializes the [node] for later deserialization via
     [gsk_render_node_deserialize ()]. No guarantees are made about the format
@@ -51,9 +45,6 @@ external serialize : t -> Glib_bytes.t = "ml_gsk_render_node_serialize"
 
     The intended use of this functions is testing, benchmarking and debugging.
     The format is not meant as a permanent storage format. *)
-
-external ref : t -> t = "ml_gsk_render_node_ref"
-(** Acquires a reference on the given [GskRenderNode]. *)
 
 external get_opaque_rect : t -> bool * Ocgraphene_raw.Rect.t
   = "ml_gsk_render_node_get_opaque_rect"

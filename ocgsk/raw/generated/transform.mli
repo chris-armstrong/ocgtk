@@ -29,16 +29,14 @@ external translate_3d : t -> Ocgraphene_raw.Point3_d.t -> t option
   = "ml_gsk_transform_translate_3d"
 (** Translates [next] by [point].
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external translate : t -> Ocgraphene_raw.Point.t -> t option
   = "ml_gsk_transform_translate"
 (** Translates [next] in 2-dimensional space by [point].
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external transform_point : t -> Ocgraphene_raw.Point.t -> Ocgraphene_raw.Point.t
@@ -54,8 +52,7 @@ external transform_bounds : t -> Ocgraphene_raw.Rect.t -> Ocgraphene_raw.Rect.t
 external transform : t -> t option -> t option = "ml_gsk_transform_transform"
 (** Applies all the operations from [other] to [next].
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external to_translate : t -> float * float = "ml_gsk_transform_to_translate"
@@ -143,16 +140,14 @@ external to_2d : t -> float * float * float * float * float * float
 external skew : t -> float -> float -> t option = "ml_gsk_transform_skew"
 (** Applies a skew transform.
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external scale_3d : t -> float -> float -> float -> t option
   = "ml_gsk_transform_scale_3d"
 (** Scales [next] by the given factors.
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external scale : t -> float -> float -> t option = "ml_gsk_transform_scale"
@@ -161,8 +156,7 @@ external scale : t -> float -> float -> t option = "ml_gsk_transform_scale"
     Use {{!Ocgsk.Raw.Transform.val-scale_3d}[Gsk.Transform.scale_3d]} to scale
     in all 3 dimensions.
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external rotate_3d : t -> float -> Ocgraphene_raw.Vec3.t -> t option
@@ -172,8 +166,7 @@ external rotate_3d : t -> float -> Ocgraphene_raw.Vec3.t -> t option
     For a rotation in 2D space, use
     {{!Ocgsk.Raw.Transform.val-rotate}[Gsk.Transform.rotate]}
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external rotate : t -> float -> t option = "ml_gsk_transform_rotate"
@@ -181,12 +174,8 @@ external rotate : t -> float -> t option = "ml_gsk_transform_rotate"
 
     The rotation happens around the origin point of (0, 0).
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
-
-external ref : t -> t option = "ml_gsk_transform_ref"
-(** Acquires a reference on the given transform. *)
 
 external perspective : t -> float -> t = "ml_gsk_transform_perspective"
 (** Applies a perspective projection transform.
@@ -195,8 +184,7 @@ external perspective : t -> float -> t = "ml_gsk_transform_perspective"
     points with positive Z values away from the origin, and those with negative
     Z values towards the origin. Points on the z=0 plane are unchanged.
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external matrix_2d :
@@ -209,15 +197,13 @@ external matrix_2d :
     {{!Ocgsk.Raw.Transform}[Gsk.Transform]} should match the input passed to
     this function.
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external matrix : t -> Ocgraphene_raw.Matrix.t -> t = "ml_gsk_transform_matrix"
 (** Multiplies [next] with the given [matrix].
 
-    This function consumes [next]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [next]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external invert : t -> t option = "ml_gsk_transform_invert"
@@ -228,8 +214,7 @@ external invert : t -> t option = "ml_gsk_transform_invert"
     differentiate between those cases, you should check [self] is not [None]
     before calling this function.
 
-    This function consumes [self]. Use
-    {{!Ocgsk.Raw.Transform.val-ref}[Gsk.Transform.ref]} first if you want to
+    This function consumes [self]. Use [Gsk.Transform.ref] first if you want to
     keep it around. *)
 
 external get_category : t -> Ocgsk_enums.transformcategory

@@ -51,14 +51,6 @@ GskPathMeasure *obj = gsk_path_measure_new_with_tolerance(GskPath_val(arg1), Dou
 
 CAMLreturn(GskPathMeasure_adopt_to_ml(obj));
 }
-CAMLexport CAMLprim value ml_gsk_path_measure_ref(value self)
-{
-CAMLparam1(self);
-
-GskPathMeasure* result = gsk_path_measure_ref(GskPathMeasure_val(self));
-CAMLreturn(GskPathMeasure_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gsk_path_measure_get_tolerance(value self)
 {
 CAMLparam1(self);
@@ -156,15 +148,6 @@ return Val_unit;
 
 
 CAMLexport CAMLprim value ml_gsk_path_measure_get_tolerance(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("PathMeasure requires GTK >= 4.14");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_gsk_path_measure_ref(value self)
 {
 CAMLparam1(self);
 (void)self;

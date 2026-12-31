@@ -35,14 +35,6 @@ GDBusPropertyInfo *GDBusPropertyInfo_copy_from_ml(value val) {
 #if GLIB_CHECK_VERSION(2,26,0)
 
 
-CAMLexport CAMLprim value ml_g_dbus_property_info_ref(value self)
-{
-CAMLparam1(self);
-
-GDBusPropertyInfo* result = g_dbus_property_info_ref(GDBusPropertyInfo_val(self));
-CAMLreturn(GDBusPropertyInfo_adopt_to_ml(result));
-}
-
 GType g_dbus_property_info_get_type (void);
 
 
@@ -95,15 +87,6 @@ CAMLprim value ml_gio_d_bus_property_info_field_get_annotations(value self)
 }
 
 #else
-
-
-CAMLexport CAMLprim value ml_g_dbus_property_info_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("DBusPropertyInfo requires GLib >= 2.26");
-return Val_unit;
-}
 
 
 CAMLexport CAMLprim value ml_gio_d_bus_property_info_get_type(value unit)

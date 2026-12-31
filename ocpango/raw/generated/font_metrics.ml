@@ -21,9 +21,6 @@ external gtype : unit -> Gobject.Type.t = "ml_pango_font_metrics_get_type"
 
 (* Methods *)
 
-external ref : t -> t option = "ml_pango_font_metrics_ref"
-(** Increase the reference count of a font metrics structure by one. *)
-
 external get_underline_thickness : t -> int
   = "ml_pango_font_metrics_get_underline_thickness"
 (** Gets the suggested thickness to draw for the underline. *)

@@ -21,9 +21,6 @@ external gtype : unit -> Gobject.Type.t = "ml_gtk_print_setup_get_type"
 
 (* Methods *)
 
-external ref : t -> t = "ml_gtk_print_setup_ref"
-(** Increase the reference count of [setup]. *)
-
 external get_print_settings : t -> Print_settings.t
   = "ml_gtk_print_setup_get_print_settings"
 (** Returns the print settings of [setup].

@@ -43,9 +43,6 @@ external set_fullscreen :
 (** Sets whether the layout should cause the surface to be fullscreen when
     presented. *)
 
-external ref : t -> t = "ml_gdk_toplevel_layout_ref"
-(** Increases the reference count of [layout]. *)
-
 external get_resizable : t -> bool = "ml_gdk_toplevel_layout_get_resizable"
 (** Returns whether the layout should allow the user to resize the surface. *)
 

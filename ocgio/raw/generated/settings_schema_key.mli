@@ -12,9 +12,6 @@ external gtype : unit -> Gobject.Type.t = "ml_gio_settings_schema_key_get_type"
 
 (* Methods *)
 
-external ref : t -> t = "ml_g_settings_schema_key_ref"
-(** Increase the reference count of [key], returning a new reference. *)
-
 external range_check : t -> Gvariant.t -> bool
   = "ml_g_settings_schema_key_range_check"
 (** Checks if the given [value] is within the permitted range for [key].

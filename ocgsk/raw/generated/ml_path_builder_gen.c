@@ -148,14 +148,6 @@ gsk_path_builder_rel_arc_to(GskPathBuilder_val(self), Double_val(arg1), Double_v
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gsk_path_builder_ref(value self)
-{
-CAMLparam1(self);
-
-GskPathBuilder* result = gsk_path_builder_ref(GskPathBuilder_val(self));
-CAMLreturn(GskPathBuilder_copy_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gsk_path_builder_quad_to(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
@@ -533,15 +525,6 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 (void)arg2;
 (void)arg3;
 (void)arg4;
-caml_failwith("PathBuilder requires GTK >= 4.14");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_gsk_path_builder_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
 caml_failwith("PathBuilder requires GTK >= 4.14");
 return Val_unit;
 }

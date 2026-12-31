@@ -156,13 +156,7 @@ let test_expression () =
     let expression = tag_name_expression tag in
     collect_and_reuse (fun () ->
         tag_name_expression (Raw.Text_tag.new_ (Some "other")));
-    check string "name" "bold" (name_of expression);
-    let inner =
-      Raw.Property_expression.get_expression expression |> present "inner"
-    in
-    Raw.Expression.unref inner;
-    collect ();
-    check string "after unref" "bold" (name_of expression)
+    check string "name" "bold" (name_of expression)
   in
   evaluate ();
   check_released tag

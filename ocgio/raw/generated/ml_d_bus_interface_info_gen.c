@@ -35,14 +35,6 @@ GDBusInterfaceInfo *GDBusInterfaceInfo_copy_from_ml(value val) {
 #if GLIB_CHECK_VERSION(2,26,0)
 
 
-CAMLexport CAMLprim value ml_g_dbus_interface_info_ref(value self)
-{
-CAMLparam1(self);
-
-GDBusInterfaceInfo* result = g_dbus_interface_info_ref(GDBusInterfaceInfo_val(self));
-CAMLreturn(GDBusInterfaceInfo_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_g_dbus_interface_info_lookup_signal(value self, value arg1)
 {
 CAMLparam2(self, arg1);
@@ -226,15 +218,6 @@ CAMLexport CAMLprim value ml_g_dbus_interface_info_lookup_signal(value self, val
 CAMLparam2(self, arg1);
 (void)self;
 (void)arg1;
-caml_failwith("DBusInterfaceInfo requires GLib >= 2.26");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_g_dbus_interface_info_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
 caml_failwith("DBusInterfaceInfo requires GLib >= 2.26");
 return Val_unit;
 }

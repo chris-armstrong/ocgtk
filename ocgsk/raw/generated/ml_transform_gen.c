@@ -244,14 +244,6 @@ GskTransform* result = gsk_transform_rotate(GskTransform_copy_from_ml(self), Dou
 CAMLreturn(Val_option(result, GskTransform_adopt_to_ml));
 }
 
-CAMLexport CAMLprim value ml_gsk_transform_ref(value self)
-{
-CAMLparam1(self);
-
-GskTransform* result = gsk_transform_ref(GskTransform_val(self));
-CAMLreturn(Val_option(result, GskTransform_copy_to_ml));
-}
-
 CAMLexport CAMLprim value ml_gsk_transform_perspective(value self, value arg1)
 {
 CAMLparam2(self, arg1);

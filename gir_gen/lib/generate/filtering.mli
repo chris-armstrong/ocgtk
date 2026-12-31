@@ -29,7 +29,8 @@ val entity_kind_of_entity : entity -> entity_kind
    which entity flavour the method belongs to. For [Record] entities the
    predicate additionally returns true for copy/free/unref methods, since
    the gir_record custom-block finalizer already owns the wrapped pointer
-   and exposing those would race the GC. *)
+   and exposing those would race the GC. [ref] and [unref] are skipped for
+   every entity, because OCaml's finalizers count references. *)
 val should_skip_method_binding :
   ctx:generation_context -> entity_kind:entity_kind -> gir_method -> bool
 

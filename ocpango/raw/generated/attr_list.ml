@@ -89,9 +89,6 @@ external splice : t -> t -> int -> int -> unit = "ml_pango_attr_list_splice"
 
     This mode is useful for merging two lists of attributes together. *)
 
-external ref : t -> t = "ml_pango_attr_list_ref"
-(** Increase the reference count of the given attribute list by one. *)
-
 external insert_before : t -> Attribute.t -> unit
   = "ml_pango_attr_list_insert_before"
 (** Insert the given attribute into the [PangoAttrList].

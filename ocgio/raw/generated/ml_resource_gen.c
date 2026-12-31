@@ -44,14 +44,6 @@ GResource *obj = g_resource_new_from_data(GBytes_val(arg1), &error);
 
 if (error == NULL) CAMLreturn(Res_Ok(GResource_adopt_to_ml(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
-CAMLexport CAMLprim value ml_g_resource_ref(value self)
-{
-CAMLparam1(self);
-
-GResource* result = g_resource_ref(GResource_val(self));
-CAMLreturn(GResource_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_g_resource_open_stream(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
@@ -232,15 +224,6 @@ CAMLparam3(self, arg1, arg2);
 (void)self;
 (void)arg1;
 (void)arg2;
-caml_failwith("Resource requires GLib >= 2.32");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_g_resource_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
 caml_failwith("Resource requires GLib >= 2.32");
 return Val_unit;
 }
