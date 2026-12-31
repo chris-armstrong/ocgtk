@@ -17,19 +17,19 @@
 #include "gtk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gtk_list_store_newv(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_list_store_newv(value arg1)
 {
-CAMLparam2(arg1, arg2);
-    int arg2_length = Wosize_val(arg2);
-    GType* c_arg2 = (GType*)g_malloc(sizeof(GType) * arg2_length);
-    for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = GType_val(Field(arg2, i));
+CAMLparam1(arg1);
+    int arg1_length = Wosize_val(arg1);
+    GType* c_arg1 = (GType*)g_malloc(sizeof(GType) * arg1_length);
+    for (int i = 0; i < arg1_length; i++) {
+      c_arg1[i] = GType_val(Field(arg1, i));
     }
 
-GtkListStore *obj = gtk_list_store_newv(Int_val(arg1), c_arg2);
+GtkListStore *obj = gtk_list_store_newv(arg1_length, c_arg1);
 if (obj) g_object_ref_sink(obj);
 
-    g_free(c_arg2);
+    g_free(c_arg1);
 CAMLreturn(Val_GtkListStore(obj));
 }
 CAMLexport CAMLprim value ml_gtk_list_store_swap(value self, value arg1, value arg2)
@@ -40,9 +40,10 @@ gtk_list_store_swap(GtkListStore_val(self), GtkTreeIter_val(arg1), GtkTreeIter_v
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_list_store_set_valuesv(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_gtk_list_store_set_valuesv(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
+    ml_check_array_length(arg3, caml_array_length(arg2), "gtk_list_store_set_valuesv.values");
     int arg2_length = Wosize_val(arg2);
     int* c_arg2 = (int*)g_malloc(sizeof(int) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
@@ -54,7 +55,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
       c_arg3[i] = *GValue_val(Field(arg3, i));
     }
 
-gtk_list_store_set_valuesv(GtkListStore_val(self), GtkTreeIter_val(arg1), c_arg2, c_arg3, Int_val(arg4));
+gtk_list_store_set_valuesv(GtkListStore_val(self), GtkTreeIter_val(arg1), c_arg2, c_arg3, arg2_length);
     g_free(c_arg2);
     g_free(c_arg3);
 CAMLreturn(Val_unit);
@@ -68,17 +69,17 @@ gtk_list_store_set_value(GtkListStore_val(self), GtkTreeIter_val(arg1), Int_val(
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_list_store_set_column_types(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_list_store_set_column_types(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
-    int arg2_length = Wosize_val(arg2);
-    GType* c_arg2 = (GType*)g_malloc(sizeof(GType) * arg2_length);
-    for (int i = 0; i < arg2_length; i++) {
-      c_arg2[i] = GType_val(Field(arg2, i));
+CAMLparam2(self, arg1);
+    int arg1_length = Wosize_val(arg1);
+    GType* c_arg1 = (GType*)g_malloc(sizeof(GType) * arg1_length);
+    for (int i = 0; i < arg1_length; i++) {
+      c_arg1[i] = GType_val(Field(arg1, i));
     }
 
-gtk_list_store_set_column_types(GtkListStore_val(self), Int_val(arg1), c_arg2);
-    g_free(c_arg2);
+gtk_list_store_set_column_types(GtkListStore_val(self), arg1_length, c_arg1);
+    g_free(c_arg1);
 CAMLreturn(Val_unit);
 }
 
@@ -123,9 +124,10 @@ gboolean result = gtk_list_store_iter_is_valid(GtkListStore_val(self), GtkTreeIt
 CAMLreturn(Val_bool(result));
 }
 
-CAMLexport CAMLprim value ml_gtk_list_store_insert_with_valuesv(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_gtk_list_store_insert_with_valuesv(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
+    ml_check_array_length(arg3, caml_array_length(arg2), "gtk_list_store_insert_with_valuesv.values");
 GtkTreeIter out1 = {0};
     int arg2_length = Wosize_val(arg2);
     int* c_arg2 = (int*)g_malloc(sizeof(int) * arg2_length);
@@ -138,7 +140,7 @@ GtkTreeIter out1 = {0};
       c_arg3[i] = *GValue_val(Field(arg3, i));
     }
 
-gtk_list_store_insert_with_valuesv(GtkListStore_val(self), &out1, Int_val(arg1), c_arg2, c_arg3, Int_val(arg4));
+gtk_list_store_insert_with_valuesv(GtkListStore_val(self), &out1, Int_val(arg1), c_arg2, c_arg3, arg2_length);
     g_free(c_arg2);
     g_free(c_arg3);
 CAMLreturn(GtkTreeIter_copy_to_ml(&out1));

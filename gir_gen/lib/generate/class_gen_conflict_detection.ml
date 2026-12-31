@@ -20,7 +20,8 @@ let ocaml_method_name ~class_name ~c_type (meth : gir_method) =
 let method_signature_for_comparison (meth : gir_method) : string =
   (* Create a comparable signature from parameter types *)
   let param_sig =
-    List.map meth.parameters ~f:(fun p -> p.param_type.name)
+    List.map (Length_parameter.filtered_method_parameters meth) ~f:(fun p ->
+        p.param_type.name)
     |> String.concat ~sep:","
   in
   Fmt.str "%s(%s)->%s" meth.method_name param_sig meth.return_type.name

@@ -48,7 +48,7 @@ class type builder_t = object
       only reasonable thing to do when an error is detected is to call
       [g_error ()]. *)
 
-  method add_from_string : string -> int -> (bool, GError.t) result
+  method add_from_string : string -> (bool, GError.t) result
   (** Parses a string containing a UI definition and merges it with the current
       contents of [builder].
 
@@ -91,7 +91,7 @@ class type builder_t = object
       you have to explicitly list all of them in [object_ids]. *)
 
   method add_objects_from_string :
-    string -> int -> string array -> (bool, GError.t) result
+    string -> string array -> (bool, GError.t) result
   (** Parses a string containing a UI definition, building only the requested
       objects and merges them with the current contents of [builder].
 
@@ -115,7 +115,6 @@ class type builder_t = object
     [ `object_ ] Gobject.obj ->
     Gobject.Type.t ->
     string ->
-    int ->
     (bool, GError.t) result
   (** Main private entry point for building composite components from template
       XML.
@@ -879,7 +878,7 @@ val new_from_resource : string -> builder_t
     If there is an error locating the resource or parsing the description, then
     the program will be aborted. *)
 
-val new_from_string : string -> int -> builder_t
+val new_from_string : string -> builder_t
 (** Parses the UI definition in [string].
 
     If [string] is null-terminated, then [length] should be -1. If [length] is

@@ -34,9 +34,9 @@ gtk_drop_target_set_preload(GtkDropTarget_val(self), Bool_val(arg1));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_drop_target_set_gtypes(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_drop_target_set_gtypes(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
     int arg1_length = 0;
     GType* c_arg1 = NULL;
     
@@ -49,7 +49,7 @@ CAMLparam3(self, arg1, arg2);
         }
     }
 
-gtk_drop_target_set_gtypes(GtkDropTarget_val(self), c_arg1, Gsize_val(arg2));
+gtk_drop_target_set_gtypes(GtkDropTarget_val(self), c_arg1, arg1_length);
     if (c_arg1) g_free(c_arg1);
 CAMLreturn(Val_unit);
 }
@@ -103,11 +103,7 @@ const GType* result = gtk_drop_target_get_gtypes(GtkDropTarget_val(self), &out1)
       }
       ml_result_opt = Val_some(ml_result);
           }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result_opt);
-    Store_field(ret, 1, Val_gsize(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result_opt);
 }
 
 CAMLexport CAMLprim value ml_gtk_drop_target_get_formats(value self)

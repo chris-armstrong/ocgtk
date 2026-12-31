@@ -88,11 +88,7 @@ const PangoScript* result = pango_language_get_scripts(PangoLanguage_val(self), 
       }
       ml_result_opt = Val_some(ml_result);
           }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result_opt);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result_opt);
 }
 
 #else

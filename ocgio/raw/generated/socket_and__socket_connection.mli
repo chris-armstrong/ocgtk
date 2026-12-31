@@ -255,7 +255,6 @@ module rec Socket : sig
     t ->
     Output_message.t array ->
     int ->
-    int ->
     Cancellable.t option ->
     (int, GError.t) result = "ml_g_socket_send_messages"
   (** Send multiple data messages from [socket] in one go. This is the most
@@ -307,9 +306,7 @@ module rec Socket : sig
     .t
     option ->
     Output_vector.t array ->
-    int ->
     Socket_control_message.t array option ->
-    int ->
     int ->
     int64 ->
     Cancellable.t option ->
@@ -335,9 +332,7 @@ module rec Socket : sig
     .t
     option ->
     Output_vector.t array ->
-    int ->
     Socket_control_message.t array option ->
-    int ->
     int ->
     Cancellable.t option ->
     (int, GError.t) result
@@ -394,7 +389,6 @@ module rec Socket : sig
   external receive_messages :
     t ->
     Input_message.t array ->
-    int ->
     int ->
     Cancellable.t option ->
     (int, GError.t) result = "ml_g_socket_receive_messages"

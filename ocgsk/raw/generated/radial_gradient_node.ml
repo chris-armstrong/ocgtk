@@ -17,7 +17,6 @@ external new_ :
   float ->
   float ->
   Color_stop.t array ->
-  Gsize.t ->
   t
   = "ml_gsk_radial_gradient_node_new_bytecode"
     "ml_gsk_radial_gradient_node_new_native"
@@ -45,7 +44,7 @@ external get_hradius : t -> float = "ml_gsk_radial_gradient_node_get_hradius"
 external get_end : t -> float = "ml_gsk_radial_gradient_node_get_end"
 (** Retrieves the end value for the gradient. *)
 
-external get_color_stops : t -> Color_stop.t array * Gsize.t
+external get_color_stops : t -> Color_stop.t array
   = "ml_gsk_radial_gradient_node_get_color_stops"
 (** Retrieves the color stops in the gradient. *)
 

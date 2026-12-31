@@ -89,6 +89,7 @@ type qualifiers = {
   not_os_names : string list;
   default : string option;
   non_null : bool;
+  parameters : parameter_override list;  (** In reverse order. *)
 }
 
 let no_qualifiers =
@@ -98,6 +99,7 @@ let no_qualifiers =
     not_os_names = [];
     default = None;
     non_null = false;
+    parameters = [];
   }
 
 let unknown_qualifier ~comp_name name =
@@ -107,14 +109,44 @@ let unknown_qualifier ~comp_name name =
          location = comp_name;
          message =
            Fmt.str
-             "Unknown qualifier '%s'; expected ignore, version, os, not_os, \
-              or, on a record field, default or non_null"
+             "Unknown qualifier '%s'; expected ignore, version, os, not_os, on \
+              a record field, default or non_null, or, on a method or \
+              constructor, parameter"
              name;
        })
 
+let parse_parameter ~comp_name body =
+  let parameter parameter_name change = Ok { parameter_name; change } in
+  let length_of ~string length_unit = Length_of { string; length_unit } in
+  let invalid () =
+    Error
+      (Invalid_format
+         {
+           location = Fmt.str "%s (parameter)" comp_name;
+           message =
+             "Expected (parameter name CHANGE), where CHANGE is (length_of \
+              string), (characters_of string) or (elements_per_length N)";
+         })
+  in
+  match body with
+  | [ Sexp.Atom name; Sexp.List [ Sexp.Atom "length_of"; Sexp.Atom string ] ] ->
+      parameter name (length_of ~string Types.Bytes)
+  | [
+   Sexp.Atom name; Sexp.List [ Sexp.Atom "characters_of"; Sexp.Atom string ];
+  ] ->
+      parameter name (length_of ~string Types.Characters)
+  | [
+   Sexp.Atom name;
+   Sexp.List [ Sexp.Atom "elements_per_length"; Sexp.Atom count ];
+  ] -> (
+      match int_of_string_opt count with
+      | Some count when count > 0 -> parameter name (Elements_per_length count)
+      | Some _ | None -> invalid ())
+  | _ -> invalid ()
+
 (** Parse optional qualifiers from a component body: (ignore), (version ...),
-    (os "..."), (not_os "...") and, on a record field, (default ...) and
-    (non_null). *)
+    (os "..."), (not_os "..."), on a record field, (default ...) and (non_null),
+    and on a method or constructor, (parameter ...). *)
 let parse_component_qualifiers ~comp_kind ~comp_name body =
   let add acc = function
     | Sexp.Atom "ignore" | Sexp.List [ Sexp.Atom "ignore" ] ->
@@ -131,6 +163,10 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
         Ok { acc with default = Some value }
     | Sexp.List [ Sexp.Atom "non_null" ] when String.equal comp_kind "field" ->
         Ok { acc with non_null = true }
+    | Sexp.List (Sexp.Atom "parameter" :: args)
+      when List.mem comp_kind [ "method"; "constructor" ] ->
+        let* parameter = parse_parameter ~comp_name args in
+        Ok { acc with parameters = parameter :: acc.parameters }
     | Sexp.List (Sexp.Atom name :: _) -> unknown_qualifier ~comp_name name
     | Sexp.Atom _ | Sexp.List _ -> Ok acc
   in
@@ -143,16 +179,16 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
 let parse_component ~entity_name sexp =
   match sexp with
   | Sexp.List (Sexp.Atom comp_kind :: Sexp.Atom comp_name :: body) -> (
-      let* ({ action; os_names; not_os_names; default; non_null } : qualifiers)
-          =
+      let* ({ action; os_names; not_os_names; default; non_null; parameters } :
+             qualifiers) =
         parse_component_qualifiers ~comp_kind ~comp_name body
       in
       let* os =
         build_os_filter ~context:comp_name (List.rev os_names)
           (List.rev not_os_names)
       in
-      match (action, os, default, non_null) with
-      | None, None, None, false ->
+      match (action, os, default, non_null, parameters) with
+      | None, None, None, false, [] ->
           Error
             (Invalid_format
                {
@@ -163,7 +199,14 @@ let parse_component ~entity_name sexp =
                })
       | _ ->
           Ok
-            ({ component_name = comp_name; action; os; default; non_null }
+            ({
+               component_name = comp_name;
+               action;
+               os;
+               default;
+               non_null;
+               parameters = List.rev parameters;
+             }
               : component_override))
   | _ ->
       Error

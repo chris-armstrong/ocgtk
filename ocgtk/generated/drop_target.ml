@@ -80,6 +80,11 @@ class type drop_target_t = object
 
       If the result is [None], all formats are expected to be supported. *)
 
+  method get_gtypes : unit -> Gobject.Type.t array option
+  (** Gets the list of supported [GType]s that can be dropped on the target.
+
+      If no types have been set, [None] will be returned. *)
+
   method get_preload : unit -> bool
   (** Gets whether data should be preloaded on hover. *)
 
@@ -98,7 +103,7 @@ class type drop_target_t = object
   method set_actions : Ocgdk.Enums.dragaction -> unit
   (** Sets the actions that this drop target supports. *)
 
-  method set_gtypes : Gobject.Type.t array option -> Gsize.t -> unit
+  method set_gtypes : Gobject.Type.t array option -> unit
   (** Sets the supported [GType]s for this drop target. *)
 
   method set_preload : bool -> unit
@@ -148,6 +153,9 @@ class drop_target (obj : Raw.Drop_target.t) : drop_target_t =
     method get_formats : unit -> Ocgdk.Raw.Content_formats.t option =
       fun () -> Raw.Drop_target.get_formats obj
 
+    method get_gtypes : unit -> Gobject.Type.t array option =
+      fun () -> Raw.Drop_target.get_gtypes obj
+
     method get_preload : unit -> bool =
       fun () -> Raw.Drop_target.get_preload obj
 
@@ -159,8 +167,8 @@ class drop_target (obj : Raw.Drop_target.t) : drop_target_t =
     method set_actions : Ocgdk.Enums.dragaction -> unit =
       fun actions -> Raw.Drop_target.set_actions obj actions
 
-    method set_gtypes : Gobject.Type.t array option -> Gsize.t -> unit =
-      fun types n_types -> Raw.Drop_target.set_gtypes obj types n_types
+    method set_gtypes : Gobject.Type.t array option -> unit =
+      fun types -> Raw.Drop_target.set_gtypes obj types
 
     method set_preload : bool -> unit =
       fun preload -> Raw.Drop_target.set_preload obj preload

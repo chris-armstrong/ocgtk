@@ -142,6 +142,19 @@ class type layout_t = object
       not expected to modify the contents of the lines (glyphs, glyph widths,
       etc.). *)
 
+  method get_log_attrs_readonly : unit -> Raw.Log_attr.t array
+  (** Retrieves an array of logical attributes for each character in the
+      [layout].
+
+      This is a faster alternative to [Pango.Layout.get_log_attrs]. The returned
+      array is part of [layout] and must not be modified. Modifying the layout
+      will invalidate the returned array.
+
+      The number of attributes returned in [n_attrs] will be one more than the
+      total number of characters in the layout, since there need to be
+      attributes corresponding to both the position before the first character
+      and the position after the last character. *)
+
   method get_serial : unit -> int
   [@@ocaml.doc
     "Returns the current serial number of [layout].\n\n\
@@ -352,7 +365,7 @@ class type layout_t = object
       Note: for semantics that are closer to the CSS line-height property, see
       [Pango.attr_line_height_new]. *)
 
-  method set_markup : string -> int -> unit
+  method set_markup : string -> unit
   (** Sets the layout text and attribute list from marked-up text.
 
       See Pango Markup).
@@ -403,7 +416,7 @@ class type layout_t = object
       will move content away from its tab-aligned positions. The same is true
       for alignments other than [PANGO_ALIGN_LEFT]. *)
 
-  method set_text : string -> int -> unit
+  method set_text : string -> unit
   (** Sets the text of the layout.
 
       This function validates [text] and renders invalid UTF-8 with a

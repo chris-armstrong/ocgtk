@@ -194,7 +194,7 @@ external unref_node : t -> Tree_iter.t -> unit = "ml_gtk_tree_model_unref_node"
     Please note that nodes that are deleted are not unreffed. *)
 
 external rows_reordered_with_length :
-  t -> Tree_path.t -> Tree_iter.t option -> int array -> int -> unit
+  t -> Tree_path.t -> Tree_iter.t option -> int array -> unit
   = "ml_gtk_tree_model_rows_reordered_with_length"
 (** Emits the ::rows-reordered signal on [tree_model].
 

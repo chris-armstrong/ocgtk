@@ -9,7 +9,7 @@ type t = Raw.File_list.t
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_file_list_get_type"
 
-val new_from_array : Ocgio.File.file_t array -> Gsize.t -> t
+val new_from_array : Ocgio.File.file_t array -> t
 (** Creates a new [GdkFileList] for the given array of files.
 
     This function is meant to be used by language bindings. *)

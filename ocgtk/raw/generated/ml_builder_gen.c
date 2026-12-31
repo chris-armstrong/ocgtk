@@ -44,11 +44,11 @@ if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkBuilder(obj));
 }
-CAMLexport CAMLprim value ml_gtk_builder_new_from_string(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_builder_new_from_string(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 
-GtkBuilder *obj = gtk_builder_new_from_string(String_val(arg1), Long_val(arg2));
+GtkBuilder *obj = gtk_builder_new_from_string(String_val(arg1), caml_string_length(arg1));
 if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkBuilder(obj));
@@ -145,12 +145,12 @@ if (result) g_object_ref_sink(result);
 CAMLreturn(Val_option(result, ml_gobject_val_of_ext));
 }
 
-CAMLexport CAMLprim value ml_gtk_builder_extend_with_template(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_gtk_builder_extend_with_template(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
-gboolean result = gtk_builder_extend_with_template(GtkBuilder_val(self), GObject_ext_of_val(arg1), GType_val(arg2), String_val(arg3), Long_val(arg4), &error);
+gboolean result = gtk_builder_extend_with_template(GtkBuilder_val(self), GObject_ext_of_val(arg1), GType_val(arg2), String_val(arg3), caml_string_length(arg3), &error);
 if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
@@ -162,19 +162,19 @@ gtk_builder_expose_object(GtkBuilder_val(self), String_val(arg1), GObject_ext_of
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_builder_add_objects_from_string(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gtk_builder_add_objects_from_string(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
-    int arg3_length = Wosize_val(arg3);
-    const char** c_arg3 = (const char**)g_malloc(sizeof(const char*) * (arg3_length + 1));
-    for (int i = 0; i < arg3_length; i++) {
-      c_arg3[i] = String_val(Field(arg3, i));
+    int arg2_length = Wosize_val(arg2);
+    const char** c_arg2 = (const char**)g_malloc(sizeof(const char*) * (arg2_length + 1));
+    for (int i = 0; i < arg2_length; i++) {
+      c_arg2[i] = String_val(Field(arg2, i));
     }
-    c_arg3[arg3_length] = NULL;
+    c_arg2[arg2_length] = NULL;
 
-gboolean result = gtk_builder_add_objects_from_string(GtkBuilder_val(self), String_val(arg1), Long_val(arg2), c_arg3, &error);
-    g_free(c_arg3);
+gboolean result = gtk_builder_add_objects_from_string(GtkBuilder_val(self), String_val(arg1), caml_string_length(arg1), c_arg2, &error);
+    g_free(c_arg2);
 if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
@@ -210,12 +210,12 @@ gboolean result = gtk_builder_add_objects_from_file(GtkBuilder_val(self), String
 if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
-CAMLexport CAMLprim value ml_gtk_builder_add_from_string(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_builder_add_from_string(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 GError *error = NULL;
 
-gboolean result = gtk_builder_add_from_string(GtkBuilder_val(self), String_val(arg1), Long_val(arg2), &error);
+gboolean result = gtk_builder_add_from_string(GtkBuilder_val(self), String_val(arg1), caml_string_length(arg1), &error);
 if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 

@@ -31,7 +31,7 @@ class type list_store_t = object
   method remove_all : unit -> unit
   (** Removes all items from [store]. *)
 
-  method splice : int -> int -> [ `object_ ] Gobject.obj array -> int -> unit
+  method splice : int -> int -> [ `object_ ] Gobject.obj array -> unit
   (** Changes [store] by removing [n_removals] items and adding [n_additions]
       items to it. [additions] must contain [n_additions] items of type
       [GListStore:item-type]. [None] is not permitted.
@@ -76,10 +76,9 @@ class list_store (obj : Raw.List_store.t) : list_store_t =
 
     method remove_all : unit -> unit = fun () -> Raw.List_store.remove_all obj
 
-    method splice : int -> int -> [ `object_ ] Gobject.obj array -> int -> unit
-        =
-      fun position n_removals additions n_additions ->
-        Raw.List_store.splice obj position n_removals additions n_additions
+    method splice : int -> int -> [ `object_ ] Gobject.obj array -> unit =
+      fun position n_removals additions ->
+        Raw.List_store.splice obj position n_removals additions
 
     method item_type = Raw.List_store.get_item_type obj
     method n_items = Raw.List_store.get_n_items obj

@@ -50,6 +50,7 @@ CAMLexport CAMLprim value ml_graphene_quad_init_from_points(value arg1)
 {
 CAMLparam1(arg1);
 graphene_quad_t *instance = &(graphene_quad_t){0};
+    ml_check_array_length(arg1, 4, "graphene_quad_init_from_points.points");
     int arg1_length = Wosize_val(arg1);
     graphene_point_t* c_arg1 = (graphene_point_t*)g_malloc(sizeof(graphene_point_t) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {

@@ -61,11 +61,7 @@ GtkWidget** result = gtk_text_child_anchor_get_widgets(GtkTextChildAnchor_val(se
       Store_field(ml_result, i, Val_GtkWidget(g_object_ref(result[i])));
     }
     g_free(result);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 CAMLexport CAMLprim value ml_gtk_text_child_anchor_get_deleted(value self)

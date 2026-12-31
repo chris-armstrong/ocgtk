@@ -48,12 +48,7 @@ val handle_in_array_param :
   string * string list
 
 val handle_scalar_param :
-  arg_name:string ->
-  ocaml_idx:'a ->
-  length_param_map:('a * string) list ->
-  p:Types.gir_param ->
-  tm:Types.type_mapping option ->
-  string
+  arg_name:string -> p:Types.gir_param -> tm:Types.type_mapping option -> string
 
 val handle_in_list_param :
   ctx:Types.generation_context ->
@@ -65,7 +60,6 @@ val handle_in_list_param :
 val handle_in_param :
   ctx:Types.generation_context ->
   acc:C_stub_helpers.param_acc ->
-  length_param_map:(int * string) list ->
   base_type:string ->
   tm:Types.type_mapping option ->
   Types.gir_param ->
@@ -136,16 +130,6 @@ val build_return_conversion :
   out_conversions:string list ->
   out_array_cleanup_list:string list ->
   string * string * string list
-
-val compute_in_param_indices :
-  Types.gir_param list -> (Types.gir_param * int) list
-
-val build_param_to_ocaml_map : Types.gir_param list -> (int * int) list
-
-val extract_length_mappings :
-  (Types.gir_param * int) list -> (int * 'a) list -> ('a * string) list
-
-val build_length_param_map : meth:Types.gir_method -> (int * string) list
 
 val build_method_params :
   ctx:Types.generation_context ->

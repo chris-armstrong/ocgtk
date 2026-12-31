@@ -136,11 +136,7 @@ char** result = gtk_recent_info_get_groups(GtkRecentInfo_val(self), &out1);
       g_free((gpointer)result[i]);
     }
     g_free(result);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_gsize(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 CAMLexport CAMLprim value ml_gtk_recent_info_get_gicon(value self)
@@ -183,11 +179,7 @@ char** result = gtk_recent_info_get_applications(GtkRecentInfo_val(self), &out1)
       g_free((gpointer)result[i]);
     }
     g_free(result);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_gsize(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 CAMLexport CAMLprim value ml_gtk_recent_info_get_age(value self)

@@ -8,7 +8,7 @@ class type css_provider_t = object
 
       This clears any previously loaded information. *)
 
-  method load_from_data : string -> int -> unit
+  method load_from_data : string -> unit
   (** Loads [data] into [css_provider].
 
       This clears any previously loaded information. *)
@@ -135,8 +135,8 @@ class css_provider (obj : Raw.Css_provider.t) : css_provider_t =
     method load_from_bytes : Glib_bytes.t -> unit =
       fun data -> Raw.Css_provider.load_from_bytes obj data
 
-    method load_from_data : string -> int -> unit =
-      fun data length -> Raw.Css_provider.load_from_data obj data length
+    method load_from_data : string -> unit =
+      fun data -> Raw.Css_provider.load_from_data obj data
 
     method load_from_file : Ocgio.File.file_t -> unit =
       fun file ->

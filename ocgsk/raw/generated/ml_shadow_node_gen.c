@@ -16,16 +16,16 @@
 #include "gsk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gsk_shadow_node_new(value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gsk_shadow_node_new(value arg1, value arg2)
 {
-CAMLparam3(arg1, arg2, arg3);
+CAMLparam2(arg1, arg2);
     int arg2_length = Wosize_val(arg2);
     GskShadow* c_arg2 = (GskShadow*)g_malloc(sizeof(GskShadow) * arg2_length);
     for (int i = 0; i < arg2_length; i++) {
       c_arg2[i] = *GskShadow_val(Field(arg2, i));
     }
 
-GskShadowNode *obj = gsk_shadow_node_new(GskRenderNode_val(arg1), c_arg2, Gsize_val(arg3));
+GskShadowNode *obj = gsk_shadow_node_new(GskRenderNode_val(arg1), c_arg2, arg2_length);
 if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg2);

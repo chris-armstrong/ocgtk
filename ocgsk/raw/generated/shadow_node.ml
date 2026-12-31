@@ -9,8 +9,7 @@ type t = [ `shadow_node | `render_node ] Gobject.obj
 
 external gtype : unit -> Gobject.Type.t = "ml_gsk_shadow_node_get_type"
 
-external new_ : Render_node.t -> Shadow.t array -> Gsize.t -> t
-  = "ml_gsk_shadow_node_new"
+external new_ : Render_node.t -> Shadow.t array -> t = "ml_gsk_shadow_node_new"
 (** Creates a [GskRenderNode] that will draw a [child] with the given [shadows]
     below it. *)
 

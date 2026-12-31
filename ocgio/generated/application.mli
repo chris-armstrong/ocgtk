@@ -162,7 +162,7 @@ class type application_t = object
 
       The application must be registered before calling this function. *)
 
-  method open_ : Raw.File.t array -> int -> string -> unit
+  method open_ : Raw.File.t array -> string -> unit
   [@@ocaml.doc
     "Opens the given files.\n\n\
      In essence, this results in the [GApplication::open] signal being emitted\n\
@@ -228,7 +228,7 @@ class type application_t = object
       Never call this function except to cancel the effect of a previous call to
       [g_application_hold ()]. *)
 
-  method run : int -> string array option -> int
+  method run : string array option -> int
   [@@ocaml.doc
     "Runs the application.\n\n\
      This function is intended to be run from main() and its return value\n\

@@ -6,7 +6,6 @@ class type symbolic_paintable_t = object
     float ->
     float ->
     Ocgdk.Raw.Rgb_a.t array ->
-    Gsize.t ->
     unit
   (** Snapshots the paintable with the given colors.
 
@@ -27,12 +26,11 @@ class symbolic_paintable (obj : Raw.Symbolic_paintable.t) : symbolic_paintable_t
         float ->
         float ->
         Ocgdk.Raw.Rgb_a.t array ->
-        Gsize.t ->
         unit =
-      fun snapshot width height colors n_colors ->
+      fun snapshot width height colors ->
         let snapshot = snapshot#as_snapshot in
         Raw.Symbolic_paintable.snapshot_symbolic obj snapshot width height
-          colors n_colors
+          colors
 
     method as_symbolic_paintable = obj
   end

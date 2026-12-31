@@ -333,6 +333,7 @@ let array_of_element_type ~type_name = function
           fixed_size = None;
           element_type;
           array_name = Some type_name;
+          elements_per_length = 1;
         }
 
 (* Shared: Parse bitfield element. [Gir_xml_fold.fold_element] owns the
@@ -965,7 +966,15 @@ let parse_gir_input input filter_classes =
       | _ -> None
     in
     let element_type = Gir_xml_fold.fold_element ~input ~dispatch ~init () in
-    Some { Types.length; zero_terminated; fixed_size; element_type; array_name }
+    Some
+      {
+        Types.length;
+        zero_terminated;
+        fixed_size;
+        element_type;
+        array_name;
+        elements_per_length = 1;
+      }
   (* Parse return value type. <type> is not a leaf here: for non-HashTable
      types a nested <type> child is parsed as the element type and wrapped in
      an array info; GLib.HashTable is skipped (it carries key/value types, not
@@ -1224,6 +1233,7 @@ let parse_gir_input input filter_classes =
                   nullable;
                   varargs;
                   caller_allocates;
+                  length_of = None;
                   param_doc;
                 }
                 :: acc ))

@@ -98,6 +98,8 @@ CAMLprim value ml_g_set_application_name(value name)
 /* List Conversion Utilities */
 /* ==================================================================== */
 
+/* These keep the order of the list. "Order" in wrappers.h explains how. */
+
 /* Convert GList to OCaml list */
 CAMLprim value Val_GList(GList *list, value (*func)(gpointer))
 {
@@ -158,7 +160,7 @@ CAMLprim value Val_GSList(GSList *list, value (*func)(gpointer))
 
     res = Val_emptylist;
 
-    /* Build list in reverse by collecting elements first */
+    /* A GSList has no ->prev, so make a reversed copy to walk. */
     GList *glist = NULL;
     GSList *tmp_list = list;
     while (tmp_list != NULL) {
@@ -166,7 +168,7 @@ CAMLprim value Val_GSList(GSList *list, value (*func)(gpointer))
         tmp_list = tmp_list->next;
     }
 
-    /* Now convert in reverse order */
+    /* Adding cells at the head reverses it again, into the original order. */
     GList *g = glist;
     while (g != NULL) {
         tmp = func(g->data);

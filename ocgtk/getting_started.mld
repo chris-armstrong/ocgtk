@@ -109,7 +109,7 @@ let activate app =
 let () =
   let app = Application.new_ (Some "org.example.Counter") [ `DEFAULT_FLAGS ] in
   ignore (app#on_activate ~callback:(fun () -> activate app) ());
-  exit (app#run 0 None)
+  exit (app#run None)
 ]}
 
 {1 Build and run}

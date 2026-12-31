@@ -125,8 +125,10 @@ let test_flags_in_an_array () =
   let layout =
     Raw.Widget.create_pango_layout (label :> Raw.Widget.t) (Some text)
   in
-  let attributes, count = Ocpango.Raw.Layout.get_log_attrs layout in
-  check int "one for each position" (String.length text + 1) count;
+  let attributes = Ocpango.Raw.Layout.get_log_attrs layout in
+  check int "one for each position"
+    (String.length text + 1)
+    (Array.length attributes);
   (* The position after the text has no character, so it has nothing to say
      about white space. *)
   let characters = Array.sub attributes 0 (String.length text) in

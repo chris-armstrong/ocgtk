@@ -21,6 +21,9 @@ class type radial_gradient_node_t = object
   method get_center : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the center pointer for the gradient. *)
 
+  method get_color_stops : unit -> Raw.Color_stop.t array
+  (** Retrieves the color stops in the gradient. *)
+
   method get_end : unit -> float
   (** Retrieves the end value for the gradient. *)
 
@@ -56,7 +59,6 @@ val new_ :
   float ->
   float ->
   Raw.Color_stop.t array ->
-  Gsize.t ->
   radial_gradient_node_t
 (** Creates a [GskRenderNode] that draws a radial gradient.
 

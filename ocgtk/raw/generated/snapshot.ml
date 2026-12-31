@@ -167,7 +167,7 @@ external push_stroke : t -> Ocgsk_raw.Path.t -> Ocgsk_raw.Stroke.t -> unit
     {{!Ocgtk.Raw.Snapshot.val-append_stroke}[Gtk.Snapshot.append_stroke]} may be
     more convenient. *)
 
-external push_shadow : t -> Ocgsk_raw.Shadow.t array -> Gsize.t -> unit
+external push_shadow : t -> Ocgsk_raw.Shadow.t array -> unit
   = "ml_gtk_snapshot_push_shadow"
 (** Applies a shadow to an image.
 
@@ -392,7 +392,6 @@ external append_repeating_radial_gradient :
   float ->
   float ->
   Ocgsk_raw.Color_stop.t array ->
-  Gsize.t ->
   unit
   = "ml_gtk_snapshot_append_repeating_radial_gradient_bytecode"
     "ml_gtk_snapshot_append_repeating_radial_gradient_native"
@@ -405,10 +404,7 @@ external append_repeating_linear_gradient :
   Ocgraphene_raw.Point.t ->
   Ocgraphene_raw.Point.t ->
   Ocgsk_raw.Color_stop.t array ->
-  Gsize.t ->
-  unit
-  = "ml_gtk_snapshot_append_repeating_linear_gradient_bytecode"
-    "ml_gtk_snapshot_append_repeating_linear_gradient_native"
+  unit = "ml_gtk_snapshot_append_repeating_linear_gradient"
 (** Appends a repeating linear gradient node with the given stops to [snapshot].
 *)
 
@@ -421,7 +417,6 @@ external append_radial_gradient :
   float ->
   float ->
   Ocgsk_raw.Color_stop.t array ->
-  Gsize.t ->
   unit
   = "ml_gtk_snapshot_append_radial_gradient_bytecode"
     "ml_gtk_snapshot_append_radial_gradient_native"
@@ -454,10 +449,7 @@ external append_linear_gradient :
   Ocgraphene_raw.Point.t ->
   Ocgraphene_raw.Point.t ->
   Ocgsk_raw.Color_stop.t array ->
-  Gsize.t ->
-  unit
-  = "ml_gtk_snapshot_append_linear_gradient_bytecode"
-    "ml_gtk_snapshot_append_linear_gradient_native"
+  unit = "ml_gtk_snapshot_append_linear_gradient"
 (** Appends a linear gradient node with the given stops to [snapshot]. *)
 
 external append_layout : t -> Ocpango_raw.Layout.t -> Ocgdk_raw.Rgb_a.t -> unit
@@ -497,10 +489,7 @@ external append_conic_gradient :
   Ocgraphene_raw.Point.t ->
   float ->
   Ocgsk_raw.Color_stop.t array ->
-  Gsize.t ->
-  unit
-  = "ml_gtk_snapshot_append_conic_gradient_bytecode"
-    "ml_gtk_snapshot_append_conic_gradient_native"
+  unit = "ml_gtk_snapshot_append_conic_gradient"
 (** Appends a conic gradient node with the given stops to [snapshot]. *)
 
 external append_color : t -> Ocgdk_raw.Rgb_a.t -> Ocgraphene_raw.Rect.t -> unit

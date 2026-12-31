@@ -10,7 +10,7 @@ that are intentionally skipped.
 
 ## Arrays
 
-GIR describes arrays in several different ways. The generator handles four forms,
+GIR describes arrays in several different ways. The generator handles five forms,
 all via `c_stub_array_conv.ml`.
 
 ### Zero-terminated arrays
@@ -51,8 +51,8 @@ Arrays accompanied by a separate length parameter, the most common form in GLib:
 ```
 
 The `length="1"` attribute is an index into the parameter list (0-based), not a
-name. The length parameter is **hidden from the OCaml API** — the C stub derives
-it from `Array.length` on the OCaml side:
+name. The length parameter is **not in the OCaml signature** — the C stub derives it from
+the OCaml array, so C can't read past the end:
 
 ```c
 /* OCaml sees: val set_gtypes : t -> int array -> unit */
@@ -61,10 +61,45 @@ GType* c_types = ...;
 gtk_drop_target_set_gtypes(self, c_types, n_types);
 ```
 
-This hiding is implemented at the C level: the companion length parameter is
-substituted with `Wosize_val(array)` when the C function is called. The OCaml
-Layer 1 signature still exposes the length parameter; full hiding at the OCaml
-API level is tracked in [ROADMAP.md](../ROADMAP.md) (Array length hiding).
+`c_stub_lengths.ml` finds the length parameters of methods and constructors.
+When several arrays share one, the stub raises `Invalid_argument` if their lengths
+differ. A length that C gives back, for a returned array or one in an out
+parameter, is only used to build the OCaml array and is not part of the result.
+
+`length_parameter.ml` decides which parameters are lengths, from the `length`
+attribute of the array.
+
+GIR has no such attribute for the length of a string, and can't say that the length
+counts something other than elements. The override file does, on a method or a
+constructor:
+
+```scheme
+(class TextBuffer
+  (method set_text (parameter len (length_of text))))        ; bytes
+(class EntryBuffer
+  (method set_text (parameter n_chars (characters_of chars)))) ; characters
+(record LayoutLine
+  (method get_x_ranges (parameter ranges (elements_per_length 2))))
+```
+
+### Fixed-size arrays
+
+Arrays whose size is part of the C function's contract, with no length parameter:
+
+```xml
+<parameter name="border_width">
+  <array zero-terminated="0" c:type="const float*" fixed-size="4">
+    <type name="gfloat"/>
+  </array>
+</parameter>
+```
+
+C always reads that many elements, so the stub raises `Invalid_argument` for an
+array of any other length, before it allocates anything:
+
+```c
+ml_check_array_length(arg2, 4, "gtk_snapshot_append_border.border_width");
+```
 
 ### GPtrArray
 
@@ -98,7 +133,8 @@ then reads back the result array using the companion length.
 
 ## GList and GSList
 
-GLib's singly-linked list types (`GList*`, `GSList*`) are represented in GIR as:
+GLib's list types, `GList*` (doubly linked) and `GSList*` (singly linked), are
+represented in GIR as:
 
 ```xml
 <type name="GLib.List">
@@ -106,21 +142,35 @@ GLib's singly-linked list types (`GList*`, `GSList*`) are represented in GIR as:
 </type>
 ```
 
-The generator calls `c_stub_list_conv.ml` which produces conversion code that
-walks the list and builds an OCaml list:
+`c_stub_list_conv.ml` generates a call to a macro from `ocglib/wrappers.h`, with
+an expression that converts one element:
 
 ```c
-GList *list = gtk_widget_list_mnemonic_labels(self);
-int n = g_list_length(list);
-CAMLlocal1(ml_result);
-ml_result = caml_alloc(n, 0);
-GList *cur = list;
-for (int i = 0; i < n; i++) {
-    Store_field(ml_result, i, Val_GtkWidget((GtkWidget*)cur->data));
-    cur = cur->next;
-}
-g_list_free(list);
+CAMLlocal3(result, item, cell);
+GList* c_result = gtk_widget_list_mnemonic_labels(GtkWidget_val(self));
+Val_GList_with(c_result, result, item, cell, Val_GtkWidget(g_object_ref((gpointer)_tmp->data)));
+g_list_free(c_result);
 ```
+
+### List order
+
+The head of the C list is the head of the OCaml list, for both types and in both
+directions. The element type makes no difference, because the macros do the
+walking.
+
+| Direction | How the order is kept |
+|-----------|-----------------------|
+| `GList` to OCaml | Walks from the tail through `->prev`, adding each cell at the head |
+| `GSList` to OCaml | Has no `->prev`, so it walks from the head and links each cell after the last one |
+| OCaml to `GList` or `GSList` | Prepends each element, then reverses once |
+
+`Val_GSList_with` used to add each cell at the head while it walked from the
+head, so every `GSList` result was reversed.
+
+A list that looks backwards isn't always a bug. `gtk_size_group_get_widgets`
+gives the widget added last first, and the binding keeps that order.
+`ocgtk/tests/test_list_order.ml` therefore compares the converters with C code
+that follows `->next`, not with the order in which the test added the elements.
 
 The element type must be resolvable via `type_mappings`. Lists whose element type
 is an interface are currently skipped (see [ROADMAP.md](../ROADMAP.md)).

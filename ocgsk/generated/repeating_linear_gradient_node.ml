@@ -17,10 +17,9 @@ class repeating_linear_gradient_node
   end
 
 let new_ (bounds : Ocgraphene.Raw.Rect.t) (start : Ocgraphene.Raw.Point.t)
-    (end_ : Ocgraphene.Raw.Point.t) (color_stops : Raw.Color_stop.t array)
-    (n_color_stops : Gsize.t) : repeating_linear_gradient_node_t =
+    (end_ : Ocgraphene.Raw.Point.t) (color_stops : Raw.Color_stop.t array) :
+    repeating_linear_gradient_node_t =
   let obj_ =
     Raw.Repeating_linear_gradient_node.new_ bounds start end_ color_stops
-      n_color_stops
   in
   new repeating_linear_gradient_node obj_

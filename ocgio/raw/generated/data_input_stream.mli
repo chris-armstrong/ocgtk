@@ -48,11 +48,8 @@ external read_upto_finish :
     The returned string will always be nul-terminated on success. *)
 
 external read_upto :
-  t ->
-  string ->
-  int ->
-  Cancellable.t option ->
-  (string * Gsize.t, GError.t) result = "ml_g_data_input_stream_read_upto"
+  t -> string -> Cancellable.t option -> (string * Gsize.t, GError.t) result
+  = "ml_g_data_input_stream_read_upto"
 (** Reads a string from the data input stream, up to the first occurrence of any
     of the stop characters.
 

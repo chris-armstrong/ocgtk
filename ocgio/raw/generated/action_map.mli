@@ -21,7 +21,7 @@ external gtype : unit -> Gobject.Type.t = "ml_gio_action_map_get_type"
 external from_gobject : 'a Gobject.obj -> t = "ml_gio_action_map_from_gobject"
 
 (* Methods *)
-external remove_action_entries : t -> Action_entry.t array -> int -> unit
+external remove_action_entries : t -> Action_entry.t array -> unit
   = "ml_g_action_map_remove_action_entries"
 [@@ocaml.doc
   "Remove actions from a {{!Ocgio.Raw.Action_map}[Gio.ActionMap]}. This is \

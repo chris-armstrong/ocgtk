@@ -384,9 +384,7 @@ class type socket_t = object
   method send_message :
     Socket_address.socket_address_t option ->
     Raw.Output_vector.t array ->
-    int ->
     Raw.Socket_control_message.t array option ->
-    int ->
     int ->
     Cancellable.cancellable_t option ->
     (int, GError.t) result

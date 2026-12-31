@@ -3,6 +3,9 @@ class type linear_gradient_node_t = object
 
   (** {2:methods Methods} *)
 
+  method get_color_stops : unit -> Raw.Color_stop.t array
+  (** Retrieves the color stops in the gradient. *)
+
   method get_end : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the final point of the linear gradient. *)
 
@@ -23,6 +26,9 @@ class linear_gradient_node (obj : Raw.Linear_gradient_node.t) :
   object (self)
     inherit Render_node.render_node (obj :> Raw.Render_node.t)
 
+    method get_color_stops : unit -> Raw.Color_stop.t array =
+      fun () -> Raw.Linear_gradient_node.get_color_stops obj
+
     method get_end : unit -> Ocgraphene.Raw.Point.t =
       fun () -> Raw.Linear_gradient_node.get_end obj
 
@@ -36,9 +42,7 @@ class linear_gradient_node (obj : Raw.Linear_gradient_node.t) :
   end
 
 let new_ (bounds : Ocgraphene.Raw.Rect.t) (start : Ocgraphene.Raw.Point.t)
-    (end_ : Ocgraphene.Raw.Point.t) (color_stops : Raw.Color_stop.t array)
-    (n_color_stops : Gsize.t) : linear_gradient_node_t =
-  let obj_ =
-    Raw.Linear_gradient_node.new_ bounds start end_ color_stops n_color_stops
-  in
+    (end_ : Ocgraphene.Raw.Point.t) (color_stops : Raw.Color_stop.t array) :
+    linear_gradient_node_t =
+  let obj_ = Raw.Linear_gradient_node.new_ bounds start end_ color_stops in
   new linear_gradient_node obj_

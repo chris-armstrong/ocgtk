@@ -71,13 +71,13 @@ return Val_unit;
 
 #if GLIB_CHECK_VERSION(2,26,0)
 
-CAMLexport CAMLprim value ml_g_data_input_stream_read_upto(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_g_data_input_stream_read_upto(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 gsize out3;
 
-char* result = g_data_input_stream_read_upto(GDataInputStream_val(self), String_val(arg1), Long_val(arg2), &out3, Option_val(arg3, GCancellable_val, NULL), &error);
+char* result = g_data_input_stream_read_upto(GDataInputStream_val(self), String_val(arg1), caml_string_length(arg1), &out3, Option_val(arg2, GCancellable_val, NULL), &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, caml_copy_string(result));
@@ -87,13 +87,12 @@ CAMLlocal1(ret);
 
 #else
 
-CAMLexport CAMLprim value ml_g_data_input_stream_read_upto(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_g_data_input_stream_read_upto(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 (void)self;
 (void)arg1;
 (void)arg2;
-(void)arg3;
 caml_failwith("DataInputStream requires GLib >= 2.26");
 return Val_unit;
 }

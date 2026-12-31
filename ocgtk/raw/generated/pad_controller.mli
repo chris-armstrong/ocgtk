@@ -83,7 +83,7 @@ external new_ : Ocgio_raw.Action_group.t -> Ocgdk_raw.Device.t option -> t
 
 (* Methods *)
 
-external set_action_entries : t -> Pad_action_entry.t array -> int -> unit
+external set_action_entries : t -> Pad_action_entry.t array -> unit
   = "ml_gtk_pad_controller_set_action_entries"
 (** A convenience function to add a group of action entries on [controller].
 

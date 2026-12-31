@@ -26,16 +26,16 @@ if (obj) g_object_ref_sink(obj);
 
 CAMLreturn(Val_GtkPadController(obj));
 }
-CAMLexport CAMLprim value ml_gtk_pad_controller_set_action_entries(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_pad_controller_set_action_entries(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
     int arg1_length = Wosize_val(arg1);
     GtkPadActionEntry* c_arg1 = (GtkPadActionEntry*)g_malloc(sizeof(GtkPadActionEntry) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
       GtkPadActionEntry_from_ml(Field(arg1, i), &c_arg1[i]);
     }
 
-gtk_pad_controller_set_action_entries(GtkPadController_val(self), c_arg1, Int_val(arg2));
+gtk_pad_controller_set_action_entries(GtkPadController_val(self), c_arg1, arg1_length);
     {
       for (int i = 0; i < arg1_length; i++) GtkPadActionEntry_clear(&c_arg1[i]);
       g_free(c_arg1);

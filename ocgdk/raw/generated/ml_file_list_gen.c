@@ -37,27 +37,26 @@ GdkFileList *GdkFileList_copy_from_ml(value val) {
 
 #if GTK_CHECK_VERSION(4,8,0)
 
-CAMLexport CAMLprim value ml_gdk_file_list_new_from_array(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gdk_file_list_new_from_array(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
     int arg1_length = Wosize_val(arg1);
     GFile** c_arg1 = (GFile**)g_malloc(sizeof(GFile*) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
       c_arg1[i] = GFile_val(Field(arg1, i));
     }
 
-GdkFileList *obj = gdk_file_list_new_from_array(c_arg1, Gsize_val(arg2));
+GdkFileList *obj = gdk_file_list_new_from_array(c_arg1, arg1_length);
 
     g_free(c_arg1);
 CAMLreturn(GdkFileList_adopt_to_ml(obj));
 }
 #else
 
-CAMLexport CAMLprim value ml_gdk_file_list_new_from_array(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gdk_file_list_new_from_array(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("FileList requires GTK >= 4.8");
 return Val_unit;
 }
@@ -110,11 +109,10 @@ CAMLprim value ml_gdk_file_list_get_type(value unit)
 #else
 
 
-CAMLexport CAMLprim value ml_gdk_file_list_new_from_array(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gdk_file_list_new_from_array(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("FileList requires GTK >= 4.6");
 return Val_unit;
 }

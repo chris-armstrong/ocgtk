@@ -31,9 +31,9 @@ GdkContentFormats *GdkContentFormats_copy_from_ml(value val) {
 
 
 
-CAMLexport CAMLprim value ml_gdk_content_formats_new(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gdk_content_formats_new(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
     int arg1_length = 0;
     const char** c_arg1 = NULL;
     
@@ -46,7 +46,7 @@ CAMLparam2(arg1, arg2);
         }
     }
 
-GdkContentFormats *obj = gdk_content_formats_new(c_arg1, Int_val(arg2));
+GdkContentFormats *obj = gdk_content_formats_new(c_arg1, arg1_length);
 
     if (c_arg1) g_free(c_arg1);
 CAMLreturn(GdkContentFormats_adopt_to_ml(obj));
@@ -177,11 +177,7 @@ const char* const* result = gdk_content_formats_get_mime_types(GdkContentFormats
       }
       ml_result_opt = Val_some(ml_result);
           }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result_opt);
-    Store_field(ret, 1, Val_gsize(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result_opt);
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_get_gtypes(value self)
@@ -201,11 +197,7 @@ const GType* result = gdk_content_formats_get_gtypes(GdkContentFormats_val(self)
       }
       ml_result_opt = Val_some(ml_result);
           }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result_opt);
-    Store_field(ret, 1, Val_gsize(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result_opt);
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_contain_mime_type(value self, value arg1)

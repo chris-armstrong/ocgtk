@@ -10,7 +10,7 @@ type t = [ `pango_script_iter ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_pango_script_iter_get_type"
 
-external new_ : string -> int -> t = "ml_pango_script_iter_new"
+external new_ : string -> t = "ml_pango_script_iter_new"
 (** Create a new [PangoScriptIter], used to break a string of Unicode text into
     runs by Unicode script.
 

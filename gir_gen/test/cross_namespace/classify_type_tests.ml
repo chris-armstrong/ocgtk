@@ -26,6 +26,7 @@ let make_gir_type_with_array name element_type =
       fixed_size = None;
       element_type;
       array_name = None;
+      elements_per_length = 1;
     }
   in
   {

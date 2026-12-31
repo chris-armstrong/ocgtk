@@ -25,15 +25,8 @@ external from_gobject : 'a Gobject.obj -> t
 (* Methods *)
 
 external snapshot_symbolic :
-  t ->
-  Ocgdk_raw.Snapshot.t ->
-  float ->
-  float ->
-  Ocgdk_raw.Rgb_a.t array ->
-  Gsize.t ->
-  unit
-  = "ml_gtk_symbolic_paintable_snapshot_symbolic_bytecode"
-    "ml_gtk_symbolic_paintable_snapshot_symbolic_native"
+  t -> Ocgdk_raw.Snapshot.t -> float -> float -> Ocgdk_raw.Rgb_a.t array -> unit
+  = "ml_gtk_symbolic_paintable_snapshot_symbolic"
 (** Snapshots the paintable with the given colors.
 
     If less than 4 colors are provided, GTK will pad the array with default

@@ -58,7 +58,7 @@ external new_from_files : string -> string -> (t, GError.t) result
     {{!Ocgio.Raw.Tls_certificate.val-new_from_pem}[g_tls_certificate_new_from_pem
                                                    ()]}. *)
 
-external new_from_pem : string -> int -> (t, GError.t) result
+external new_from_pem : string -> (t, GError.t) result
   = "ml_g_tls_certificate_new_from_pem"
 (** Creates a {{!Ocgio.Raw.Tls_certificate}[GTlsCertificate]} from the
     PEM-encoded data in [data]. If [data] includes both a certificate and a

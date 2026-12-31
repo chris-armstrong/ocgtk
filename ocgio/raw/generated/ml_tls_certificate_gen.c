@@ -62,12 +62,12 @@ if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
-CAMLexport CAMLprim value ml_g_tls_certificate_new_from_pem(value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_tls_certificate_new_from_pem(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 GError *error = NULL;
     
-GTlsCertificate *obj = g_tls_certificate_new_from_pem(String_val(arg1), Long_val(arg2), &error);
+GTlsCertificate *obj = g_tls_certificate_new_from_pem(String_val(arg1), caml_string_length(arg1), &error);
 if (obj) g_object_ref_sink(obj);
 
 if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
@@ -312,11 +312,10 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_tls_certificate_new_from_pem(value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_tls_certificate_new_from_pem(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
 (void)arg1;
-(void)arg2;
 caml_failwith("TlsCertificate requires GLib >= 2.28");
 return Val_unit;
 }

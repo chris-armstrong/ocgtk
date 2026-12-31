@@ -18,6 +18,9 @@ class type linear_gradient_node_t = object
 
   (** {2:methods Methods} *)
 
+  method get_color_stops : unit -> Raw.Color_stop.t array
+  (** Retrieves the color stops in the gradient. *)
+
   method get_end : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the final point of the linear gradient. *)
 
@@ -44,7 +47,6 @@ val new_ :
   Ocgraphene.Raw.Point.t ->
   Ocgraphene.Raw.Point.t ->
   Raw.Color_stop.t array ->
-  Gsize.t ->
   linear_gradient_node_t
 (** Creates a [GskRenderNode] that will create a linear gradient from the given
     points and color stops, and render that into the area given by [bounds]. *)

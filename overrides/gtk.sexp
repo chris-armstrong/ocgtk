@@ -24,6 +24,9 @@
 
   ;; PrintBackend is an internal GTK type not in public headers
   (record PrintBackend (ignore))
+  ; GTK's check of the arguments is inverted (seen in 4.14 to 4.24): it returns
+  ; NULL unless the array is empty. new_from_list works.
+  (record AccessibleList (constructor new_from_array (ignore)))
 
   (record PadActionEntry
     (field label (non_null))
@@ -53,7 +56,14 @@
 
   ;; Migrated from exclude_list.ml variadic_function_exclude_list
   ;; These are class methods (matched by GIR method name, not c_identifier)
+  ;; GIR does not say that [len] is the length of a string.
   (class TextBuffer
+    (method insert (parameter len (length_of text)))
+    (method insert_at_cursor (parameter len (length_of text)))
+    (method insert_interactive (parameter len (length_of text)))
+    (method insert_interactive_at_cursor (parameter len (length_of text)))
+    (method insert_markup (parameter len (length_of markup)))
+    (method set_text (parameter len (length_of text)))
     (method insert_with_tags (ignore))
     (method insert_with_tags_by_name (ignore))
     (method create_tag (ignore))
@@ -73,5 +83,29 @@
     (method update_state_value (ignore))
     (method update_relation_value (ignore))
     (method update_property_value (ignore))
+  )
+
+  ;; GIR does not say that these parameters are the length of a string.
+  (class Builder
+    (constructor new_from_string (parameter length (length_of string)))
+    (method add_from_string (parameter length (length_of buffer)))
+    (method add_objects_from_string (parameter length (length_of buffer)))
+    (method extend_with_template (parameter length (length_of buffer)))
+  )
+  (class CssProvider
+    (method load_from_data (parameter length (length_of data)))
+  )
+  (interface Editable
+    (method insert_text (parameter length (length_of text)))
+  )
+  (class EntryBuffer
+    (constructor new (parameter n_initial_chars (characters_of initial_chars)))
+    (method emit_inserted_text (parameter n_chars (characters_of chars)))
+    (method insert_text (parameter n_chars (characters_of chars)))
+    (method set_text (parameter n_chars (characters_of chars)))
+  )
+  (class IMContext
+    (method set_surrounding (parameter len (length_of text)))
+    (method set_surrounding_with_selection (parameter len (length_of text)))
   )
 )

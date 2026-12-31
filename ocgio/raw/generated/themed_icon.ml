@@ -19,8 +19,7 @@ external gtype : unit -> Gobject.Type.t = "ml_gio_themed_icon_get_type"
 external new_ : string -> t = "ml_g_themed_icon_new"
 (** Creates a new themed icon for [iconname]. *)
 
-external new_from_names : string array -> int -> t
-  = "ml_g_themed_icon_new_from_names"
+external new_from_names : string array -> t = "ml_g_themed_icon_new_from_names"
 (** Creates a new themed icon for [iconnames]. *)
 
 external new_with_default_fallbacks : string -> t

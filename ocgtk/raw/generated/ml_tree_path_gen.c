@@ -48,16 +48,16 @@ GtkTreePath *obj = gtk_tree_path_new_first();
 
 CAMLreturn(GtkTreePath_adopt_to_ml(obj));
 }
-CAMLexport CAMLprim value ml_gtk_tree_path_new_from_indicesv(value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_tree_path_new_from_indicesv(value arg1)
 {
-CAMLparam2(arg1, arg2);
+CAMLparam1(arg1);
     int arg1_length = Wosize_val(arg1);
     int* c_arg1 = (int*)g_malloc(sizeof(int) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
       c_arg1[i] = Int_val(Field(arg1, i));
     }
 
-GtkTreePath *obj = gtk_tree_path_new_from_indicesv(c_arg1, Gsize_val(arg2));
+GtkTreePath *obj = gtk_tree_path_new_from_indicesv(c_arg1, arg1_length);
 
     g_free(c_arg1);
 CAMLreturn(GtkTreePath_adopt_to_ml(obj));
@@ -143,11 +143,7 @@ int* result = gtk_tree_path_get_indices_with_depth(GtkTreePath_val(self), &out1)
       }
       ml_result_opt = Val_some(ml_result);
           }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result_opt);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result_opt);
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_path_get_depth(value self)

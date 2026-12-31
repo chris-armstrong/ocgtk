@@ -85,7 +85,7 @@ external load_from_file : t -> Ocgio_raw.File.t -> unit
 
     This clears any previously loaded information. *)
 
-external load_from_data : t -> string -> int -> unit
+external load_from_data : t -> string -> unit
   = "ml_gtk_css_provider_load_from_data"
 (** Loads [data] into [css_provider].
 

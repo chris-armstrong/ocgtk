@@ -41,7 +41,7 @@ class type list_store_t = object
       set to be the next valid row, or invalidated if it pointed to the last row
       in [list_store]. *)
 
-  method set_column_types : int -> Gobject.Type.t array -> unit
+  method set_column_types : Gobject.Type.t array -> unit
   (** Sets the types of the columns of a list store.
 
       This function is meant primarily for objects that inherit from
@@ -55,7 +55,7 @@ class type list_store_t = object
       [value] must be convertible to the type of the column. *)
 
   method set_valuesv :
-    Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> int -> unit
+    Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> unit
   (** A variant of [gtk_list_store_set_valist ()] which takes the columns and
       values as two arrays, instead of varargs. This function is mainly intended
       for language-bindings and in case the number of columns to change is not
@@ -359,7 +359,7 @@ class list_store : Raw.List_store.t -> list_store_t
 
 (** {1:constructors Constructors} *)
 
-val newv : int -> Gobject.Type.t array -> list_store_t
+val newv : Gobject.Type.t array -> list_store_t
 (** Creates a new [GtkListStore].
 
     This function is meant to be used by language bindings. *)

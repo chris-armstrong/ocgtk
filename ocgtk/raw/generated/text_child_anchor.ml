@@ -36,8 +36,7 @@ external get_widgets :
   Event_controller_and__layout_child_and__layout_manager_and__root_and__tooltip_and__widget
   .Widget
   .t
-  array
-  * int = "ml_gtk_text_child_anchor_get_widgets"
+  array = "ml_gtk_text_child_anchor_get_widgets"
 (** Gets a list of all widgets anchored at this child anchor.
 
     The order in which the widgets are returned is not defined. *)

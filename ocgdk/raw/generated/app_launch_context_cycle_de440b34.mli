@@ -500,7 +500,7 @@ and Display : sig
       [gtk_window_set_auto_startup_notification ()] is called to disable that
       feature. *)
 
-  external map_keyval : t -> int -> bool * Keymap_key.t array * int
+  external map_keyval : t -> int -> bool * Keymap_key.t array
     = "ml_gdk_display_map_keyval"
   (** Obtains a list of keycode/group/level combinations that will generate
       [keyval].
@@ -516,7 +516,7 @@ and Display : sig
       [GdkEventKey] contains a %group field that indicates the active keyboard
       group. The level is computed from the modifier mask. *)
 
-  external map_keycode : t -> int -> bool * Keymap_key.t array * int array * int
+  external map_keycode : t -> int -> bool * Keymap_key.t array * int array
     = "ml_gdk_display_map_keycode"
   (** Returns the keyvals bound to [keycode].
 
@@ -860,7 +860,7 @@ and Event : sig
     = "ml_gdk_event_get_modifier_state"
   (** Returns the modifier state field of an event. *)
 
-  external get_history : t -> Time_coord.t array option * int
+  external get_history : t -> Time_coord.t array option
     = "ml_gdk_event_get_history"
   (** Retrieves the history of the device that [event] is for, as a list of time
       and coordinates.
@@ -909,7 +909,7 @@ and Event : sig
       device tool returned by
       {{!Ocgdk.Raw.Event.val-get_device_tool}[Gdk.Event.get_device_tool]}. *)
 
-  external get_axes : t -> bool * float array * int = "ml_gdk_event_get_axes"
+  external get_axes : t -> bool * float array = "ml_gdk_event_get_axes"
   (** Extracts all axis values from an event.
 
       To find out which axes are used, use

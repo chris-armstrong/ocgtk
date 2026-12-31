@@ -24,7 +24,7 @@ module rec Box : sig
       If the two boxes do not intersect, [res] will contain a degenerate box
       initialized with [graphene_box_empty ()]. *)
 
-  external init_from_vectors : int -> Vec3_and__vec4.Vec3.t array -> t
+  external init_from_vectors : Vec3_and__vec4.Vec3.t array -> t
     = "ml_graphene_box_init_from_vectors"
   (** Initializes the given #graphene_box_t with the given array of vertices.
 
@@ -37,7 +37,7 @@ module rec Box : sig
   (** Initializes the given #graphene_box_t with two vertices stored inside
       #graphene_vec3_t. *)
 
-  external init_from_points : int -> Point3_d.t array -> t
+  external init_from_points : Point3_d.t array -> t
     = "ml_graphene_box_init_from_points"
   (** Initializes the given #graphene_box_t with the given array of vertices.
 
@@ -129,7 +129,7 @@ and Sphere : sig
   (** Checks whether the sphere has a zero radius. *)
 
   external init_from_vectors :
-    int -> Vec3_and__vec4.Vec3.t array -> Point3_d.t option -> t
+    Vec3_and__vec4.Vec3.t array -> Point3_d.t option -> t
     = "ml_graphene_sphere_init_from_vectors"
   (** Initializes the given #graphene_sphere_t using the given array of 3D
       coordinates so that the sphere includes them.
@@ -137,7 +137,7 @@ and Sphere : sig
       The center of the sphere can either be specified, or will be center of the
       3D volume that encompasses all [vectors]. *)
 
-  external init_from_points : int -> Point3_d.t array -> Point3_d.t option -> t
+  external init_from_points : Point3_d.t array -> Point3_d.t option -> t
     = "ml_graphene_sphere_init_from_points"
   (** Initializes the given #graphene_sphere_t using the given array of 3D
       coordinates so that the sphere includes them.

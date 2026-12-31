@@ -28,7 +28,6 @@ external from_gobject : 'a Gobject.obj -> t
 external writev_nonblocking :
   t ->
   Output_vector.t array ->
-  Gsize.t ->
   Cancellable.t option ->
   (Ocgio_enums.pollablereturn * Gsize.t, GError.t) result
   = "ml_g_pollable_output_stream_writev_nonblocking"

@@ -58,8 +58,7 @@ external set_dash_offset : t -> float -> unit = "ml_gsk_stroke_set_dash_offset"
     See {{!Ocgsk.Raw.Stroke.val-set_dash}[Gsk.Stroke.set_dash]} for more details
     on dashing. *)
 
-external set_dash : t -> float array option -> Gsize.t -> unit
-  = "ml_gsk_stroke_set_dash"
+external set_dash : t -> float array option -> unit = "ml_gsk_stroke_set_dash"
 [@@ocaml.doc
   "Sets the dash pattern to use.\n\n\
    A dash pattern is specified by an array of alternating non-negative\n\
@@ -101,5 +100,5 @@ external get_line_cap : t -> Ocgsk_enums.linecap = "ml_gsk_stroke_get_line_cap"
 external get_dash_offset : t -> float = "ml_gsk_stroke_get_dash_offset"
 (** Gets the dash offset. *)
 
-external get_dash : t -> float array option * Gsize.t = "ml_gsk_stroke_get_dash"
+external get_dash : t -> float array option = "ml_gsk_stroke_get_dash"
 (** Gets the dash array in use. *)

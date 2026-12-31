@@ -135,14 +135,14 @@ class type im_context_t = object
 
       The location is relative to the client widget. *)
 
-  method set_surrounding : string -> int -> int -> unit
+  method set_surrounding : string -> int -> unit
   (** Sets surrounding context around the insertion point and preedit string.
 
       This function is expected to be called in response to the
       [Gtk.IMContext::retrieve-surrounding] signal, and will likely have no
       effect if called at other times. *)
 
-  method set_surrounding_with_selection : string -> int -> int -> int -> unit
+  method set_surrounding_with_selection : string -> int -> int -> unit
   (** Sets surrounding context around the insertion point and preedit string.
       This function is expected to be called in response to the
       [Gtk.IMContext::retrieve_surrounding] signal, and will likely have no

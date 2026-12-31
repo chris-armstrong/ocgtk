@@ -6,6 +6,9 @@ class type radial_gradient_node_t = object
   method get_center : unit -> Ocgraphene.Raw.Point.t
   (** Retrieves the center pointer for the gradient. *)
 
+  method get_color_stops : unit -> Raw.Color_stop.t array
+  (** Retrieves the color stops in the gradient. *)
+
   method get_end : unit -> float
   (** Retrieves the end value for the gradient. *)
 
@@ -35,6 +38,9 @@ class radial_gradient_node (obj : Raw.Radial_gradient_node.t) :
     method get_center : unit -> Ocgraphene.Raw.Point.t =
       fun () -> Raw.Radial_gradient_node.get_center obj
 
+    method get_color_stops : unit -> Raw.Color_stop.t array =
+      fun () -> Raw.Radial_gradient_node.get_color_stops obj
+
     method get_end : unit -> float =
       fun () -> Raw.Radial_gradient_node.get_end obj
 
@@ -55,10 +61,9 @@ class radial_gradient_node (obj : Raw.Radial_gradient_node.t) :
 
 let new_ (bounds : Ocgraphene.Raw.Rect.t) (center : Ocgraphene.Raw.Point.t)
     (hradius : float) (vradius : float) (start : float) (end_ : float)
-    (color_stops : Raw.Color_stop.t array) (n_color_stops : Gsize.t) :
-    radial_gradient_node_t =
+    (color_stops : Raw.Color_stop.t array) : radial_gradient_node_t =
   let obj_ =
     Raw.Radial_gradient_node.new_ bounds center hradius vradius start end_
-      color_stops n_color_stops
+      color_stops
   in
   new radial_gradient_node obj_

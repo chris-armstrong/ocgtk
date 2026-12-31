@@ -45,6 +45,22 @@ usable OCaml GTK 4 binding library.
 - **`of_value` and `to_value`** in each of these modules replace
   `Gobject.Value.get_boxed` and `set_boxed`.
 
+### Breaking: array and string lengths are not parameters or results
+
+- **Functions that take an array no longer take its length.** Replace
+  `app#run 0 None` with `app#run None`, and
+  `drop_target#set_gtypes (Some types) n` with
+  `drop_target#set_gtypes (Some types)`. Pass `Array.sub` to give only some of
+  the elements.
+- **Functions that return an array no longer return its length.**
+  `Gtk.PrintSettings.get_page_ranges` returns an array instead of a pair, and
+  `Gdk.Display.map_keycode` returns three values instead of four.
+- **Functions that take a string no longer take its length.** Replace
+  `buffer#set_text text (-1)` with `buffer#set_text text`. This affects 27
+  functions of `Gtk.TextBuffer`, `EntryBuffer`, `Editable`, `Builder` and
+  `CssProvider`, `Pango.Layout` and others. Pass `String.sub` to give only some
+  of the text.
+
 ### Breaking: structs with strings and references are OCaml records
 
 - **15 more C structs are immutable OCaml records**: `Gtk.RecentData`,
@@ -61,6 +77,9 @@ usable OCaml GTK 4 binding library.
 
 ### Added
 
+- Layer 2 methods for functions that return an array and its length, such as
+  `print_settings#get_page_ranges ()`, `drop_target#get_gtypes ()` and
+  `text_child_anchor#get_widgets ()`.
 - Signals that pass a plain data type: `Gtk.ColorChooser::color-activated`,
   `Gtk.CellArea::add-editable` and `Gtk.Overlay::get-child-position`. The
   handler of the last one returns the child's rectangle, or `None` to leave it
@@ -72,6 +91,34 @@ usable OCaml GTK 4 binding library.
   them.** Functions such as `Graphene.Vec4.to_float`, `init_from_float` and
   `Gsk.Stroke.set_dash` treated the floats as pointers, which crashed or gave
   wrong numbers.
+
+### Fixed: lists and array lengths
+
+- **Lists that C returns as a `GSList` are in order.** They were reversed, so
+  `Pango.Layout.get_lines` gave the last line first. This affects 12 functions,
+  including `Gtk.SizeGroup.get_widgets`, `Gtk.TextIter.get_tags` and
+  `Gdk.FileList.get_files`. Remove any `List.rev` that made up for it.
+- **A count larger than its array can't make C read past the end** any more, as
+  in `Gtk.PadController.set_action_entries`, because the stub passes the length
+  of the OCaml array.
+- `Gtk.ListStore` and `Gtk.TreeStore` functions that take an array of columns and
+  one of values raise `Invalid_argument` when the lengths differ.
+- **An array that C expects to have a fixed size must have that size**, or the
+  call raises `Invalid_argument`. C read past the end of a shorter one, in
+  functions such as `Gtk.Snapshot.append_border` and
+  `Graphene.Matrix.init_from_float`. A longer one is also refused: pass
+  `Array.sub`.
+- `Pango.LayoutLine.get_x_ranges` returns both ends of every range. It left out
+  the second half of the array.
+- `Gtk.ColorChooser.add_palette` uses its `colors_per_line` argument, instead of
+  the number of colours.
+- `Gtk.AccessibleList.new_from_array` is gone. GTK refuses every array that isn't
+  empty, so using the result crashed. Use `new_from_list`.
+
+### Fixed: records that C could not create
+
+- **Using a record whose constructor failed raises `Failure`.** It crashed the
+  program, as after `Gtk.TreePath.new_from_string "x"`.
 
 ### Fixed: record ownership
 

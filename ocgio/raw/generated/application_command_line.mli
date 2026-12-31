@@ -280,7 +280,7 @@ external get_cwd : t -> string option = "ml_g_application_command_line_get_cwd"
     The return value should not be modified or freed and is valid for as long as
     [cmdline] exists. *)
 
-external get_arguments : t -> string array * int
+external get_arguments : t -> string array
   = "ml_g_application_command_line_get_arguments"
 (** Gets the list of arguments that was passed on the command line.
 

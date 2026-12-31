@@ -16,9 +16,9 @@
 #include "gsk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gsk_gl_shader_node_new(value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gsk_gl_shader_node_new(value arg1, value arg2, value arg3, value arg4)
 {
-CAMLparam5(arg1, arg2, arg3, arg4, arg5);
+CAMLparam4(arg1, arg2, arg3, arg4);
     int arg4_length = 0;
     GskRenderNode** c_arg4 = NULL;
     
@@ -31,7 +31,7 @@ CAMLparam5(arg1, arg2, arg3, arg4, arg5);
         }
     }
 
-GskGLShaderNode *obj = gsk_gl_shader_node_new(GskGLShader_val(arg1), graphene_rect_t_val(arg2), GBytes_val(arg3), c_arg4, Int_val(arg5));
+GskGLShaderNode *obj = gsk_gl_shader_node_new(GskGLShader_val(arg1), graphene_rect_t_val(arg2), GBytes_val(arg3), c_arg4, arg4_length);
 if (obj) g_object_ref_sink(obj);
 
     if (c_arg4) g_free(c_arg4);

@@ -17,16 +17,14 @@ let path_new = Raw.Tree_path.new_
 let path_append = Raw.Tree_path.append_index
 let get_indices_with_depth = Raw.Tree_path.get_indices_with_depth
 
-(* ========== Empty path: expect (None, 0) ========== *)
+(* ========== Empty path: expect None ========== *)
 
 (** A freshly allocated [GtkTreePath] has depth 0 and no indices. The C function
     [gtk_tree_path_get_indices_with_depth] returns NULL when the path is empty.
-    After the fix the stub wraps that as [Val_none], so the OCaml caller
-    receives [(None, 0)]. *)
+    The stub wraps that as [Val_none], so the OCaml caller receives [None]. *)
 let test_get_indices_with_depth_empty_path_returns_none () =
   let path = path_new () in
-  let arr_opt, depth = get_indices_with_depth path in
-  check int "empty path depth is 0" 0 depth;
+  let arr_opt = get_indices_with_depth path in
   match arr_opt with
   | None -> ()
   | Some arr ->
@@ -35,22 +33,19 @@ let test_get_indices_with_depth_empty_path_returns_none () =
            "expected None for empty path but got Some(array of length %d)"
            (Array.length arr))
 
-(* ========== Non-empty path: expect (Some [|i0; i1; ...|], depth) ========== *)
+(* ========== Non-empty path: expect Some [|i0; i1; ...|] ========== *)
 
 (** Append known indices to a path and verify that [get_indices_with_depth]
-    returns [(Some arr, depth)] where [arr] reproduces the appended values and
-    [depth] matches the number of components. *)
+    returns [Some arr] where [arr] reproduces the appended values. *)
 let test_get_indices_with_depth_non_empty_path_returns_some_array () =
   let path = path_new () in
   let expected = [| 3; 7; 11 |] in
   Array.iter (path_append path) expected;
-  let arr_opt, depth = get_indices_with_depth path in
-  check int "depth equals appended component count" (Array.length expected)
-    depth;
+  let arr_opt = get_indices_with_depth path in
   match arr_opt with
   | None -> fail "expected Some array for non-empty path but got None"
   | Some arr ->
-      check int "array length matches depth" depth (Array.length arr);
+      check int "array length" (Array.length expected) (Array.length arr);
       Array.iteri
         (fun i v ->
           check int
@@ -65,12 +60,12 @@ let () =
     [
       ( "Empty path",
         [
-          test_case "empty path returns (None, 0)" `Quick
+          test_case "empty path returns None" `Quick
             (require_gtk test_get_indices_with_depth_empty_path_returns_none);
         ] );
       ( "Non-empty path",
         [
-          test_case "non-empty path returns (Some array, depth)" `Quick
+          test_case "non-empty path returns Some array" `Quick
             (require_gtk
                test_get_indices_with_depth_non_empty_path_returns_some_array);
         ] );
