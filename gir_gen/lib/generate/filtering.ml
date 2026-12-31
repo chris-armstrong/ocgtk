@@ -174,8 +174,8 @@ let is_free_method (meth : gir_method) =
   || private_ends_with ~suffix:"_unref" lower_cid
   || private_ends_with ~suffix:"_destroy" lower_cid
 
-(* Matches the whole name, because [ref_formats] and the like return something
-   else. *)
+(* Only matches the exact names. Methods such as [ref_formats] return a different
+   object, so they are still needed. *)
 let is_reference_method (meth : gir_method) =
   List.mem (String.lowercase_ascii meth.method_name) ~set:[ "ref"; "unref" ]
 
@@ -238,7 +238,8 @@ let should_skip_method_binding ~ctx ~entity_kind (meth : gir_method) =
     | Record -> is_copy_or_free meth
     | Class | Interface -> false
   in
-  (* OCaml's finalizers count references, for classes too. *)
+  (* OCaml code never needs to add or release a reference, because every value
+     already owns one and its finalizer releases it. *)
   let is_reference = is_reference_method meth in
   let has_uncopyable_record = returns_uncopyable_record ~ctx meth in
   Logs.debug (fun m ->
