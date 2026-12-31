@@ -267,9 +267,10 @@ let build_method_return ~ctx ~(meth : gir_method) ~c_name ~c_args
   in
   (c_call_code, ret_conv, return_cleanups)
 
-(* [instance_converter ~ctx ~c_type meth] is the converter for [self]. A method
-   that consumes its instance gets a copy of a record or a reference to an
-   object, since OCaml still has the original to free. *)
+(* [instance_converter ~ctx ~c_type meth] is the C function that converts [self].
+   If the method takes ownership of its instance, C gets a copy of a record or a
+   new reference to an object, because the OCaml value still owns the original
+   and its finalizer will free it. *)
 let instance_converter ~ctx ~c_type (meth : gir_method) =
   let lent = c_type ^ "_val" in
   match meth.instance_transfer with
