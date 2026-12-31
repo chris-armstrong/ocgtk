@@ -91,33 +91,38 @@ let test_dropped_by_handler () =
   done;
   check int "inner handler" 1 !inner
 
-(* A finalizer can run on any domain, but GTK only works on its own thread. *)
-let test_other_domain () =
-  let main = Domain.self () in
-  let wrong_domain = Atomic.make 0 and destroyed = ref 0 in
-  let labels =
-    List.init count (fun _ ->
+(* A finalizer can run on any domain, also one that never sees a widget. GTK only
+   works on its own thread. *)
+let test_other_domains () =
+  let count = 5000 in
+  let main = (Domain.self () :> int) in
+  let stop = Atomic.make false in
+  let destroyed = Atomic.make 0 and misplaced = Atomic.make 0 in
+  let work () =
+    while not (Atomic.get stop) do
+      allocate ()
+    done
+  in
+  let workers = List.init 2 (fun _ -> Domain.spawn work) in
+  Fun.protect
+    ~finally:(fun () ->
+      Atomic.set stop true;
+      List.iter Domain.join workers)
+    (fun () ->
+      for _ = 1 to count do
         let label = Raw.Label.new_ None in
         ignore
           (Raw.Widget.on_destroy
              (label :> Raw.Widget.t)
              ~callback:(fun () ->
-               incr destroyed;
-               if (Domain.self () :> int) <> (main :> int) then
-                 Atomic.incr wrong_domain));
-        label)
-  in
-  let shared = Atomic.make labels in
-  Domain.join
-    (Domain.spawn (fun () ->
-         Atomic.set shared [];
-         for _ = 1 to 3 do
-           Gc.full_major ()
-         done));
+               Atomic.incr destroyed;
+               if not (Int.equal (Domain.self () :> int) main) then
+                 Atomic.incr misplaced))
+      done);
   Gc.full_major ();
   Gobject.release_collected ();
-  check int "handlers" count !destroyed;
-  check int "on another domain" 0 (Atomic.get wrong_domain)
+  check int "handlers" count (Atomic.get destroyed);
+  check int "on another domain" 0 (Atomic.get misplaced)
 
 let () =
   let case name f = test_case name `Quick (require_gtk f) in
@@ -130,6 +135,6 @@ let () =
           case "without a main loop" test_no_main_loop;
           case "for an object in a GValue" test_value;
           case "when a handler drops another object" test_dropped_by_handler;
-          case "for objects another domain drops" test_other_domain;
+          case "on the main thread with other domains" test_other_domains;
         ] );
     ]
