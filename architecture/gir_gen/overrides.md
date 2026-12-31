@@ -101,13 +101,31 @@ Key parser decisions:
 - **Record fields accept `(default v)`**, next to `(version ...)`. A plain data
   record is an OCaml record that always has every field, so `v` is the value of
   a field that the installed library lacks. It is `true`, `false` or a number,
-  and loading fails if a versioned field of such a record has none:
+  and loading fails if a versioned field of such a record, or one with a getter,
+  has none:
   `(field is_word_boundary (version "1.22") (default false))`.
 - **Record fields accept `(non_null)`** when they point to a string, a GObject or
   a boxed record. Such a field is an `option` in OCaml, because the GIR doesn't
   say which pointers can be `NULL`. With `(non_null)` it isn't, `make` requires
   it, and a `NULL` from C raises `Failure`. Check the C source first:
   `(field mime_type (non_null))`.
+- **Records accept `(ownership deep)`** when they are C pointers in OCaml and
+  whatever their fields point to stays valid for as long as the OCaml value. The
+  GIR doesn't say, so read the C source first. The copy function of a boxed type
+  has to duplicate it, and a reference counted record has to keep it until the
+  last reference goes. A pointer that C sets to `NULL` when its target goes, such
+  as `PangoLayoutLine`'s `layout`, is fine too. Without the override, the record
+  only has getters for numbers, enumerations and structs of them. With it,
+  pointer fields have getters. A record that isn't reference counted also gets
+  setters, `update` and `copy`, and `make` if the setters reach every field. A
+  reference counted one is shared, so it never has setters. Loading fails if the
+  record is plain data.
+- **Record fields accept `(readonly)`** to leave out the setter. It is required
+  for a pointer that a setter can't replace, such as a GObject.
+- **Record fields accept `(length f)`** when they point to an array whose number
+  of elements is in the field `f`, and the GIR doesn't say so:
+  `(field log_clusters (length num_glyphs) (readonly))`. The setter of such an
+  array only accepts one of the same length.
 - **Methods and constructors accept `(parameter p CHANGE)`** for what the GIR
   doesn't say about lengths. `(length_of s)` and `(characters_of s)` mark `p` as
   the length of the string parameter `s`, in bytes or characters, so it is left

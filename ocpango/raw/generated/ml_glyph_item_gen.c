@@ -88,3 +88,131 @@ CAMLprim value ml_pango_glyph_item_get_type(value unit)
   CAMLparam1(unit);
   CAMLreturn(Val_long(pango_glyph_item_get_type()));
 }
+
+CAMLprim value ml_pango_glyph_item_field_get_item(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  ml_check_non_null(ptr->item, "Pango.GlyphItem.item");
+  result = PangoItem_copy_to_ml(ptr->item);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_field_set_item(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  PangoItem *copy = PangoItem_copy_from_ml(val);
+  if (ptr->item != NULL) g_boxed_free(pango_item_get_type(), (gpointer)ptr->item);
+  ptr->item = copy;
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_glyph_item_field_get_glyphs(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  ml_check_non_null(ptr->glyphs, "Pango.GlyphItem.glyphs");
+  result = PangoGlyphString_copy_to_ml(ptr->glyphs);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_field_set_glyphs(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  PangoGlyphString *copy = PangoGlyphString_copy_from_ml(val);
+  if (ptr->glyphs != NULL) g_boxed_free(pango_glyph_string_get_type(), (gpointer)ptr->glyphs);
+  ptr->glyphs = copy;
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_glyph_item_field_get_y_offset(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  (void)ptr;
+#if PANGO_VERSION_CHECK(1,50,0)
+  result = Val_int(ptr->y_offset);
+#else
+  result = Val_long(0);
+#endif
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_field_set_y_offset(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  (void)ptr;
+#if PANGO_VERSION_CHECK(1,50,0)
+  ptr->y_offset = ml_int_in_range(val, G_MININT, G_MAXINT, "Pango.GlyphItem.y_offset");
+#endif
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_glyph_item_field_get_start_x_offset(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  (void)ptr;
+#if PANGO_VERSION_CHECK(1,50,0)
+  result = Val_int(ptr->start_x_offset);
+#else
+  result = Val_long(0);
+#endif
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_field_set_start_x_offset(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  (void)ptr;
+#if PANGO_VERSION_CHECK(1,50,0)
+  ptr->start_x_offset = ml_int_in_range(val, G_MININT, G_MAXINT, "Pango.GlyphItem.start_x_offset");
+#endif
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_glyph_item_field_get_end_x_offset(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  (void)ptr;
+#if PANGO_VERSION_CHECK(1,50,0)
+  result = Val_int(ptr->end_x_offset);
+#else
+  result = Val_long(0);
+#endif
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_pango_glyph_item_field_set_end_x_offset(value self, value val)
+{
+  CAMLparam2(self, val);
+  PangoGlyphItem *ptr = PangoGlyphItem_val(self);
+  (void)ptr;
+#if PANGO_VERSION_CHECK(1,50,0)
+  ptr->end_x_offset = ml_int_in_range(val, G_MININT, G_MAXINT, "Pango.GlyphItem.end_x_offset");
+#endif
+  CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_pango_glyph_item_field_copy(value self)
+{
+  CAMLparam1(self);
+  CAMLreturn(PangoGlyphItem_copy_to_ml(PangoGlyphItem_val(self)));
+}
+
+CAMLprim value ml_pango_glyph_item_field_zero(value unit)
+{
+  CAMLparam1(unit);
+  PangoGlyphItem zero = {0};
+  CAMLreturn(PangoGlyphItem_copy_to_ml(&zero));
+}

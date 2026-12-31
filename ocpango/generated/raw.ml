@@ -30,7 +30,6 @@ module Fontset_simple = Ocpango_raw.Fontset_simple
 module Glyph_geometry = Ocpango_raw.Glyph_geometry
 module Glyph_info = Ocpango_raw.Glyph_info
 module Glyph_item = Ocpango_raw.Glyph_item
-module Glyph_item_iter = Ocpango_raw.Glyph_item_iter
 module Glyph_string = Ocpango_raw.Glyph_string
 module Glyph_vis_attr = Ocpango_raw.Glyph_vis_attr
 module Item = Ocpango_raw.Item

@@ -158,6 +158,11 @@ let format_external ~ocaml_name ~signature ~ml_name ~param_count =
       signature ml_name ml_name
   else Fmt.str "external %s : %s = \"%s\"\n\n" ocaml_name signature ml_name
 
+let documented_external ~doc ~ocaml_name ~signature ~ml_name ~param_count =
+  Doc_emit.before_item doc
+  ^ format_external ~ocaml_name ~signature ~ml_name ~param_count
+  ^ Doc_emit.after_item doc
+
 (** [property_naming ~prop ~type_mapping] computes the snake-cased property name
     and its OCaml type expression (option-wrapped when nullable), which the
     property getter and setter external emitters both need. *)

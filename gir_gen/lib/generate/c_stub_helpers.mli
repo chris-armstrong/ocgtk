@@ -204,6 +204,25 @@ val emit_version_fallback_stub :
   string
 (** A stub that raises [Failure], for a library older than [version]. *)
 
+type fixed_stub = {
+  ml_name : string;
+  params : string list;  (** At most five. *)
+  body : string Lazy.t;  (** The statements after [CAMLparam]. *)
+}
+(** A stub that the generator writes itself, rather than one that wraps a C
+    function from the GIR. *)
+
+val emit_fixed_stub : buf:Buffer.t -> fixed_stub -> unit
+
+val emit_fixed_fallback_stub :
+  ctx:Types.generation_context ->
+  buf:Buffer.t ->
+  class_name:string ->
+  version:Version_guard.version ->
+  fixed_stub ->
+  unit
+(** The same stub as {!emit_version_fallback_stub} makes it. *)
+
 val emit_version_guard_open : Buffer.t -> namespace:string -> string -> unit
 (** Writes the [#if] line for a version string.
 

@@ -113,6 +113,8 @@ val make_gir_record_field :
   ?field_bits:int ->
   ?field_default:string ->
   ?field_non_null:bool ->
+  ?field_readonly:bool ->
+  ?field_length:string ->
   ?field_version:string ->
   ?field_version_namespace:string ->
   ?field_doc:string ->
@@ -129,6 +131,7 @@ val make_gir_record :
   ?introspectable:bool ->
   ?c_symbol_prefix:string ->
   ?is_gtype_struct_for:string ->
+  ?owns_pointers:bool ->
   ?fields:Gir_gen_lib.Types.gir_record_field list ->
   ?constructors:Gir_gen_lib.Types.gir_constructor list ->
   ?methods:Gir_gen_lib.Types.gir_method list ->

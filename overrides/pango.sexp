@@ -157,6 +157,34 @@
     (field value (non_null))
   )
 
+  ;; The copy functions of these four duplicate every string, list and struct
+  ;; they point to, and take a reference to the font.
+  (record Attribute (ownership deep))
+  (record GlyphItem
+    (ownership deep)
+    (field item (non_null))
+    (field glyphs (non_null))
+    (field y_offset (version "1.50") (default 0))
+    (field start_x_offset (version "1.50") (default 0))
+    (field end_x_offset (version "1.50") (default 0))
+  )
+  (record GlyphString
+    (ownership deep)
+    (field log_clusters (length num_glyphs) (readonly))
+    (method index_to_x (parameter length (length_of text)))
+    (method index_to_x_full (parameter length (length_of text)))
+    (method x_to_index (parameter length (length_of text)))
+  )
+  ;; Setting [analysis] would lose the fields of it that OCaml doesn't have.
+  (record Item
+    (ownership deep)
+    (field analysis (readonly))
+  )
+
+  ;; It points to a glyph item and a text that the caller has to keep. Nothing
+  ;; returns one, so OCaml has no way to get one either.
+  (record GlyphItemIter (ignore))
+
   (record GlyphVisAttr
     (field is_color (version "1.50") (default false))
   )
@@ -170,11 +198,6 @@
   )
 
   ;; GIR does not say that these parameters are the length of a string.
-  (record GlyphString
-    (method index_to_x (parameter length (length_of text)))
-    (method index_to_x_full (parameter length (length_of text)))
-    (method x_to_index (parameter length (length_of text)))
-  )
   (class Layout
     (method set_markup (parameter length (length_of markup)))
     (method set_markup_with_accel (parameter length (length_of markup)))
@@ -185,7 +208,9 @@
   )
 
   ;; The length counts ranges, and the array has two numbers for each.
+  ;; Pango sets [layout] to NULL when it frees the layout.
   (record LayoutLine
+    (ownership deep)
     (method get_x_ranges (parameter ranges (elements_per_length 2)))
   )
 )

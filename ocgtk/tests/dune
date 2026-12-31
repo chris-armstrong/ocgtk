@@ -18,7 +18,15 @@
  (name test_array_lengths)
  (package ocgtk)
  (modules test_array_lengths)
- (libraries ocglib ocgraphene ocpango ocgdk ocgsk ocgtk alcotest gtk_test_helpers))
+ (libraries
+  ocglib
+  ocgraphene
+  ocpango
+  ocgdk
+  ocgsk
+  ocgtk
+  alcotest
+  gtk_test_helpers))
 
 (test
  (name test_box)
@@ -302,6 +310,14 @@
   alcotest
   gtk_test_helpers
   pointer_record_stubs))
+
+(test
+ (name test_record_accessors)
+ (package ocgtk)
+ (modules test_record_accessors)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgtk ocgio ocpango alcotest gtk_test_helpers))
 
 (library
  (name list_order_stubs)

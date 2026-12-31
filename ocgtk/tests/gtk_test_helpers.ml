@@ -31,3 +31,11 @@ let layout_of markup =
   in
   Ocpango.Raw.Layout.set_markup layout markup;
   layout
+
+let stress ?(after_batch = Gc.full_major) f =
+  for _ = 1 to 20 do
+    for _ = 1 to 100 do
+      ignore (Sys.opaque_identity (f ()))
+    done;
+    after_batch ()
+  done

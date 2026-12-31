@@ -1010,7 +1010,27 @@ manager#add_full "file:///home/me/notes.txt" data
 
 {3:other_records Other records}
 
-The fields of other records can't be read or set from OCaml at the moment. In Layer 1 their [t] is a {!Ocglib.Gobject.record}, a different type from the {!Ocglib.Gobject.obj} of a GObject, so a record can't be passed to a function such as {!Ocglib.Gobject.same} that needs an object.
+The [t] of any other record is abstract, and a function named after each field reads it. These are the records that GLib copies or reference counts, such as [Gio.DBusNodeInfo], [Pango.LayoutLine] and [Pango.Attribute]:
+
+{[
+let interface_names node =
+  Array.map D_bus_interface_info.name (D_bus_node_info.interfaces node)
+]}
+
+- What you read is a copy or a reference of its own, so it stays valid after the record is gone. Changing a record that you read from a field doesn't change the record it came from.
+- Fields are [option]s and arrays under the same rules as above. Layer 2 returns a GObject as a Layer 2 object.
+- Fields that can't be read safely have no function. Neither do reference counts, or the length of an array field, for which there is [Array.length].
+
+Four of them can be changed too: [Pango.Attribute], [Pango.Item], [Pango.GlyphItem] and [Pango.GlyphString]. They have a [set_] function for most fields, [update] to set several at once, and [copy]:
+
+{[
+Attribute.update ~start_index:0 ~end_index:4 attribute;
+Attr_list.insert attributes attribute
+]}
+
+This changes your copy only, so set the fields before you pass the record on.
+
+In Layer 1 the [t] of these records is a {!Ocglib.Gobject.record}, a different type from the {!Ocglib.Gobject.obj} of a GObject, so a record can't be passed to a function such as {!Ocglib.Gobject.same} that needs an object.
 
 A record you get from a function or a property is yours: if GTK keeps the original, you get a copy, so changing one doesn't affect the other. The exception is a reference-counted record (such as [Pango.AttrList] or [Gdk.ContentFormats]), where the copy is another reference to the same one. A record you pass to a function stays valid afterwards, even if GTK takes ownership of it, as GTK is given a copy.
 

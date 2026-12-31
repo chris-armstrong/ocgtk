@@ -405,6 +405,9 @@ CAMLprim value %s(value unit)
          ~buf:body_buf)
       value_record;
 
+    Gir_gen_lib.Generate.C_stub_record_accessors.emit_stubs ~ctx ~buf:body_buf
+      entity;
+
     let body_content = Buffer.contents body_buf in
 
     (* Apply version guard (inner) to produce version_guarded_content *)
@@ -553,6 +556,8 @@ CAMLprim value %s(value unit)
                   (Gir_gen_lib.Generate.C_stub_value_record
                    .emit_fallback_gvalue_stubs ~buf:version_buf ~ctx ~version)
                   value_record;
+                Gir_gen_lib.Generate.C_stub_record_accessors.emit_fallback_stubs
+                  ~ctx ~buf:version_buf ~version entity;
 
                 Buffer.add_string version_buf "\n";
                 match

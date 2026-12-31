@@ -148,6 +148,33 @@ let test_field_non_null () =
        (fun (c : component_override) -> (c.component_name, c.non_null))
        r.fields)
 
+let accessors_text =
+  "(overrides (library \"Pango\") (record GlyphString (ownership deep) (field \
+   log_clusters (length num_glyphs) (readonly))))"
+
+let test_record_accessors () =
+  let ov = parse_ok accessors_text in
+  let r = hd_exn "Expected one record" ov.records in
+  Alcotest.(check bool) "owns_pointers" true r.owns_pointers;
+  Alcotest.(check (list (triple string bool (option string))))
+    "name, readonly, length"
+    [ ("log_clusters", true, Some "num_glyphs") ]
+    (List.map
+       (fun (c : component_override) ->
+         (c.component_name, c.readonly, c.length))
+       r.fields)
+
+let test_unknown_ownership () =
+  match
+    parse_err
+      "(overrides (library \"Pango\") (record Item (ownership shallow)))"
+  with
+  | Invalid_format { location; _ } ->
+      Alcotest.(check string) "location" "Item" location
+  | e ->
+      Alcotest.failf "Expected Invalid_format, got: %s"
+        (Gir_gen_lib.Override_parser.format_error e)
+
 let parameters_text =
   "(overrides (library \"Gtk\") (class EntryBuffer (constructor new (parameter \
    n (length_of text))) (method set_text (parameter n (characters_of text)) \
@@ -498,6 +525,7 @@ let test_roundtrip_record () =
 
 let test_roundtrip_field_default () = roundtrip (parse_ok default_text)
 let test_roundtrip_field_non_null () = roundtrip (parse_ok non_null_text)
+let test_roundtrip_record_accessors () = roundtrip (parse_ok accessors_text)
 let test_roundtrip_parameters () = roundtrip (parse_ok parameters_text)
 
 let test_roundtrip_enum () =
@@ -710,6 +738,7 @@ let test_suite_roundtrip =
     ("record", `Quick, test_roundtrip_record);
     ("field_default", `Quick, test_roundtrip_field_default);
     ("field_non_null", `Quick, test_roundtrip_field_non_null);
+    ("record_accessors", `Quick, test_roundtrip_record_accessors);
     ("parameters", `Quick, test_roundtrip_parameters);
     ("enum", `Quick, test_roundtrip_enum);
     ("bitfield", `Quick, test_roundtrip_bitfield);
@@ -731,6 +760,8 @@ let test_suite =
     ("record_override", `Quick, test_record_override);
     ("field_default", `Quick, test_field_default);
     ("field_non_null", `Quick, test_field_non_null);
+    ("record_accessors", `Quick, test_record_accessors);
+    ("unknown_ownership", `Quick, test_unknown_ownership);
     ("parameters", `Quick, test_parameters);
     ("invalid_parameters", `Quick, test_invalid_parameters);
     ("default_only_on_fields", `Quick, test_default_only_on_fields);

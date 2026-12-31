@@ -79,3 +79,15 @@ CAMLprim value ml_gio_file_attribute_info_list_get_type(value unit)
   CAMLparam1(unit);
   CAMLreturn(Val_long(g_file_attribute_info_list_get_type()));
 }
+
+CAMLprim value ml_gio_file_attribute_info_list_field_get_infos(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const GFileAttributeInfoList *ptr = GFileAttributeInfoList_val(self);
+  int length = ptr->infos == NULL ? 0 : MAX(0, (int)ptr->n_infos);
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, GFileAttributeInfo_copy_to_ml(&ptr->infos[i]));
+  result = item;
+  CAMLreturn(result);
+}

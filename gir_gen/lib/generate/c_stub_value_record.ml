@@ -37,11 +37,24 @@ let element_to_ml element expr =
 let store_array ~size element expr =
   let is_float = is_float element in
   let item = expr ^ "[i]" in
-  Fmt.str "  item = %s;\n  for (int i = 0; i < %d; i++) %s\n"
-    (C_float_array.alloc ~is_float (string_of_int size))
+  Fmt.str "  item = %s;\n  for (int i = 0; i < %s; i++) %s\n"
+    (C_float_array.alloc ~is_float size)
     size
     (C_float_array.store ~is_float "item"
        (if is_float then item else element_to_ml element item))
+
+(* Declares [length], the number of elements in [ptr]'s array. *)
+let counted_length ~length expr =
+  Fmt.str "  int length = %s == NULL ? 0 : MAX(0, (int)ptr->%s);\n" expr length
+
+let store_reference_array mapping expr =
+  Fmt.str
+    "  int length = 0;\n\
+    \  while (%s != NULL && %s[length] != NULL) length++;\n\
+    \  item = caml_alloc(length, 0);\n\
+    \  for (int i = 0; i < length; i++) Store_field(item, i, %s);\n"
+    expr expr
+    (Record_ownership.element_to_ml ~owned:false mapping (expr ^ "[i]"))
 
 let store_pointer ~record_label ~store (field : field) pointer expr =
   let optional present =
@@ -57,6 +70,11 @@ let store_pointer ~record_label ~store (field : field) pointer expr =
   | Reference mapping ->
       optional (Record_ownership.element_to_ml ~owned:false mapping expr)
   | String_array -> store (Fmt.str "ml_array_of_strv(%s)" expr)
+  | Reference_array mapping -> store_reference_array mapping expr ^ store "item"
+  | Counted_array { length; element } ->
+      counted_length ~length expr
+      ^ store_array ~size:"length" element expr
+      ^ store "item"
 
 (* Emits [present], or [missing] when the library is older than the field *)
 let with_field_guard ~ctx ~buf ?missing (field : field) present =
@@ -68,6 +86,18 @@ let with_field_guard ~ctx ~buf ?missing (field : field) present =
       Option.iter (bprintf buf "#else\n%s") missing;
       Buffer.add_string buf "#endif\n"
 
+let store_shape ~record_label ~store (field : field) expr =
+  match field.shape with
+  | One element -> store (element_to_ml element expr)
+  | Fixed_array { size; element } ->
+      store_array ~size:(string_of_int size) element expr ^ store "item"
+  | Pointer pointer -> store_pointer ~record_label ~store field pointer expr
+
+let needs_item (field : field) =
+  match field.shape with
+  | Fixed_array _ | Pointer (Reference_array _ | Counted_array _) -> true
+  | One _ | Pointer (String | String_array | Reference _) -> false
+
 let store_field ~ctx ~buf ~record_label ~is_flat index (field : field) =
   let expr = "ptr->" ^ field.gir.field_name in
   let store = Fmt.str "  Store_field(result, %d, %s);\n" index in
@@ -77,10 +107,8 @@ let store_field ~ctx ~buf ~record_label ~is_flat index (field : field) =
   let present =
     match field.shape with
     | One _ when is_flat -> store_float expr
-    | One element -> store (element_to_ml element expr)
-    | Fixed_array { size; element } ->
-        store_array ~size element expr ^ store "item"
-    | Pointer pointer -> store_pointer ~record_label ~store field pointer expr
+    | One _ | Fixed_array _ | Pointer _ ->
+        store_shape ~record_label ~store field expr
   in
   let missing =
     Value_record.default field
@@ -91,12 +119,7 @@ let store_field ~ctx ~buf ~record_label ~is_flat index (field : field) =
 let emit_copy_to_ml ~ctx ~buf (record : gir_record) fields =
   let c_type = record.c_type in
   let is_flat = Value_record.is_flat fields in
-  let has_array =
-    List.exists fields ~f:(fun field ->
-        match field.shape with
-        | Fixed_array _ -> true
-        | One _ | Pointer _ -> false)
-  in
+  let has_array = List.exists fields ~f:needs_item in
   bprintf buf "value %s(const %s *ptr) {\n"
     (Record_ownership.copy_to_ml c_type)
     c_type;
@@ -125,23 +148,39 @@ let element_from_ml ~label element expr =
   | Scalar { mapping; range = None } -> Fmt.str "%s(%s)" mapping.ml_to_c expr
   | Nested mapping -> Fmt.str "*%s(%s)" mapping.ml_to_c expr
 
-let pointer_from_ml (field : field) pointer source =
+let pointer_from_ml ~consumed (field : field) pointer source =
   match pointer with
   | String ->
       Fmt.str "g_strdup(%s(%s))"
         (if field.is_option then "String_option_val" else "String_val")
         source
   | String_array -> Fmt.str "ml_strv_of_array(%s)" source
-  | Reference { ml_to_c; _ } ->
+  | Reference mapping ->
+      let ml_to_c = Record_ownership.ml_to_c_converter ~consumed mapping in
       if field.is_option then Fmt.str "Option_val(%s, %s, NULL)" source ml_to_c
       else Fmt.str "%s(%s)" ml_to_c source
+  | Reference_array _ | Counted_array _ ->
+      Fmt.failwith "field %s: a value record cannot hold this array"
+        field.gir.field_name
 
 (* The C function that frees what [from_ml] allocated for a field *)
 let free_function (field : field) =
   match field.shape with
   | Pointer String -> Some "g_free"
   | Pointer String_array -> Some "g_strfreev"
-  | Pointer (Reference _) | One _ | Fixed_array _ -> None
+  | Pointer (Reference _ | Reference_array _ | Counted_array _)
+  | One _ | Fixed_array _ ->
+      None
+
+(* Raises unless the OCaml array [source] has [size] elements. *)
+let fill_array ~label ~size element ~source target =
+  Fmt.str
+    "  ml_check_array_length(%s, %s, %S);\n\
+    \  for (int i = 0; i < %s; i++) %s[i] = %s;\n"
+    source size label size target
+    (C_float_array.get ~is_float:(is_float element)
+       ~convert:(element_from_ml ~label element)
+       source)
 
 let read_field ~record_label ~is_flat index (field : field) =
   let name = field.gir.field_name in
@@ -155,18 +194,11 @@ let read_field ~record_label ~is_flat index (field : field) =
       `Initializer
         (Fmt.str "    .%s = %s,\n" name (element_from_ml ~label element source))
   | Fixed_array { size; element } ->
-      let item =
-        C_float_array.get ~is_float:(is_float element)
-          ~convert:(element_from_ml ~label element)
-          source
-      in
       `Statement
-        (Fmt.str
-           "  ml_check_array_length(%s, %d, %S);\n\
-           \  for (int i = 0; i < %d; i++) out->%s[i] = %s;\n"
-           source size label size name item)
+        (fill_array ~label ~size:(string_of_int size) element ~source
+           ("out->" ^ name))
   | Pointer pointer -> (
-      let value = pointer_from_ml field pointer source in
+      let value = pointer_from_ml ~consumed:false field pointer source in
       match free_function field with
       | None -> `Initializer (Fmt.str "    .%s = %s,\n" name value)
       | Some _ -> `Allocation (Fmt.str "  out->%s = %s;\n" name value))
@@ -252,64 +284,35 @@ let gvalue_stub_name ~ctx (record : gir_record) =
   Utils.ml_type_function_name ~namespace_name:ctx.namespace.namespace_name
     ~class_name:record.record_name
 
-type gvalue_stub = {
-  suffix : string;
-  params : string list;
-  body : get_type:string -> c_type:string -> string;
-}
+let gvalue_stubs ~ctx (record : gir_record) =
+  let c_type = record.c_type in
+  let stub name params body : C_stub_helpers.fixed_stub =
+    { ml_name = gvalue_stub_name ~ctx record name; params; body = lazy body }
+  in
+  let stubs get_type =
+    [
+      stub "of_value" [ "gvalue" ]
+        (Fmt.str "  CAMLreturn(%s(ml_gvalue_boxed_ptr(gvalue, %s())));\n"
+           (Record_ownership.copy_to_ml c_type)
+           get_type);
+      stub "to_value" [ "val" ]
+        (Fmt.str "  CAMLreturn(ml_gvalue_of_boxed_ptr(%s(), %s_val(val)));\n"
+           get_type c_type);
+      stub "set_closure_arg" [ "argv"; "pos"; "val" ]
+        (Fmt.str
+           "  %s *target = ml_closure_boxed_arg(argv, pos, %s());\n\
+           \  *target = *%s_val(val);\n\
+           \  CAMLreturn(Val_unit);\n"
+           c_type get_type c_type);
+    ]
+  in
+  Option.map stubs record.glib_get_type |> Option.value ~default:[]
 
-let gvalue_stubs =
-  [
-    {
-      suffix = "of_value";
-      params = [ "gvalue" ];
-      body =
-        (fun ~get_type ~c_type ->
-          Fmt.str "  CAMLreturn(%s(ml_gvalue_boxed_ptr(gvalue, %s())));\n"
-            (Record_ownership.copy_to_ml c_type)
-            get_type);
-    };
-    {
-      suffix = "to_value";
-      params = [ "val" ];
-      body =
-        (fun ~get_type ~c_type ->
-          Fmt.str "  CAMLreturn(ml_gvalue_of_boxed_ptr(%s(), %s_val(val)));\n"
-            get_type c_type);
-    };
-    {
-      suffix = "set_closure_arg";
-      params = [ "argv"; "pos"; "val" ];
-      body =
-        (fun ~get_type ~c_type ->
-          Fmt.str
-            "  %s *target = ml_closure_boxed_arg(argv, pos, %s());\n\
-            \  *target = *%s_val(val);\n\
-            \  CAMLreturn(Val_unit);\n"
-            c_type get_type c_type);
-    };
-  ]
-
-let emit_gvalue_stubs ~ctx ~buf (record : gir_record) =
-  Option.iter
-    (fun get_type ->
-      List.iter gvalue_stubs ~f:(fun { suffix; params; body } ->
-          bprintf buf "\nCAMLprim value %s(%s)\n{\n  CAMLparam%d(%s);\n%s}\n"
-            (gvalue_stub_name ~ctx record suffix)
-            (List.map params ~f:(fun p -> "value " ^ p)
-            |> String.concat ~sep:", ")
-            (List.length params)
-            (String.concat ~sep:", " params)
-            (body ~get_type ~c_type:record.c_type)))
-    record.glib_get_type
+let emit_gvalue_stubs ~ctx ~buf record =
+  List.iter (gvalue_stubs ~ctx record) ~f:(C_stub_helpers.emit_fixed_stub ~buf)
 
 let emit_fallback_gvalue_stubs ~buf ~ctx ~version (record : gir_record) =
-  Option.iter
-    (fun _ ->
-      List.iter gvalue_stubs ~f:(fun { suffix; params; _ } ->
-          C_stub_helpers.emit_version_fallback_stub ~ctx
-            ~class_name:record.record_name ~version
-            ~ml_name:(gvalue_stub_name ~ctx record suffix)
-            ~param_names:params
-          |> Buffer.add_string buf))
-    record.glib_get_type
+  List.iter (gvalue_stubs ~ctx record)
+    ~f:
+      (C_stub_helpers.emit_fixed_fallback_stub ~ctx ~buf
+         ~class_name:record.record_name ~version)

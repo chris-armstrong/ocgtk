@@ -89,6 +89,8 @@ type qualifiers = {
   not_os_names : string list;
   default : string option;
   non_null : bool;
+  readonly : bool;
+  length : string option;
   parameters : parameter_override list;  (** In reverse order. *)
 }
 
@@ -99,6 +101,8 @@ let no_qualifiers =
     not_os_names = [];
     default = None;
     non_null = false;
+    readonly = false;
+    length = None;
     parameters = [];
   }
 
@@ -110,8 +114,8 @@ let unknown_qualifier ~comp_name name =
          message =
            Fmt.str
              "Unknown qualifier '%s'; expected ignore, version, os, not_os, on \
-              a record field, default or non_null, or, on a method or \
-              constructor, parameter"
+              a record field, default, non_null, readonly or length, or, on a \
+              method or constructor, parameter"
              name;
        })
 
@@ -145,8 +149,9 @@ let parse_parameter ~comp_name body =
   | _ -> invalid ()
 
 (** Parse optional qualifiers from a component body: (ignore), (version ...),
-    (os "..."), (not_os "..."), on a record field, (default ...) and (non_null),
-    and on a method or constructor, (parameter ...). *)
+    (os "..."), (not_os "..."), on a record field, (default ...), (non_null),
+    (readonly) and (length ...), and on a method or constructor, (parameter
+    ...). *)
 let parse_component_qualifiers ~comp_kind ~comp_name body =
   let add acc = function
     | Sexp.Atom "ignore" | Sexp.List [ Sexp.Atom "ignore" ] ->
@@ -163,6 +168,11 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
         Ok { acc with default = Some value }
     | Sexp.List [ Sexp.Atom "non_null" ] when String.equal comp_kind "field" ->
         Ok { acc with non_null = true }
+    | Sexp.List [ Sexp.Atom "readonly" ] when String.equal comp_kind "field" ->
+        Ok { acc with readonly = true }
+    | Sexp.List [ Sexp.Atom "length"; Sexp.Atom field ]
+      when String.equal comp_kind "field" ->
+        Ok { acc with length = Some field }
     | Sexp.List (Sexp.Atom "parameter" :: args)
       when List.mem comp_kind [ "method"; "constructor" ] ->
         let* parameter = parse_parameter ~comp_name args in
@@ -179,16 +189,20 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
 let parse_component ~entity_name sexp =
   match sexp with
   | Sexp.List (Sexp.Atom comp_kind :: Sexp.Atom comp_name :: body) -> (
-      let* ({ action; os_names; not_os_names; default; non_null; parameters } :
-             qualifiers) =
+      let* (qualifiers : qualifiers) =
         parse_component_qualifiers ~comp_kind ~comp_name body
       in
-      let* os =
-        build_os_filter ~context:comp_name (List.rev os_names)
-          (List.rev not_os_names)
-      in
-      match (action, os, default, non_null, parameters) with
-      | None, None, None, false, [] ->
+      match qualifiers with
+      | {
+       action = None;
+       os_names = [];
+       not_os_names = [];
+       default = None;
+       non_null = false;
+       readonly = false;
+       length = None;
+       parameters = [];
+      } ->
           Error
             (Invalid_format
                {
@@ -197,7 +211,20 @@ let parse_component ~entity_name sexp =
                    "Expected at least one qualifier: (ignore), (version \
                     \"X.Y\"), or (os \"...\")";
                })
-      | _ ->
+      | {
+       action;
+       os_names;
+       not_os_names;
+       default;
+       non_null;
+       readonly;
+       length;
+       parameters;
+      } ->
+          let* os =
+            build_os_filter ~context:comp_name (List.rev os_names)
+              (List.rev not_os_names)
+          in
           Ok
             ({
                component_name = comp_name;
@@ -205,6 +232,8 @@ let parse_component ~entity_name sexp =
                os;
                default;
                non_null;
+               readonly;
+               length;
                parameters = List.rev parameters;
              }
               : component_override))
@@ -384,15 +413,35 @@ let parse_interface_override sexp =
       signals;
     }
 
+let parse_ownership ~entity_name body =
+  let markers =
+    List.filter
+      (function
+        | Sexp.List (Sexp.Atom "ownership" :: _) -> true
+        | Sexp.List _ | Sexp.Atom _ -> false)
+      body
+  in
+  match markers with
+  | [] -> Ok false
+  | [ Sexp.List [ _; Sexp.Atom "deep" ] ] -> Ok true
+  | _ ->
+      Error
+        (Invalid_format
+           {
+             location = entity_name;
+             message = "Expected at most one (ownership deep)";
+           })
+
 let parse_record_override sexp =
   let* name, record_action, record_os, body =
     parse_entity_header ~kind:"record" sexp
   in
   let* () =
     validate_body_elements ~entity_name:name
-      ~valid_kinds:[ "field"; "constructor"; "method"; "function" ]
+      ~valid_kinds:[ "ownership"; "field"; "constructor"; "method"; "function" ]
       body
   in
+  let* owns_pointers = parse_ownership ~entity_name:name body in
   let* fields = parse_components_of_kind ~entity_name:name ~kind:"field" body in
   let* constructors =
     parse_components_of_kind ~entity_name:name ~kind:"constructor" body
@@ -408,6 +457,7 @@ let parse_record_override sexp =
       record_name = name;
       record_action;
       record_os;
+      owns_pointers;
       fields;
       constructors;
       methods;

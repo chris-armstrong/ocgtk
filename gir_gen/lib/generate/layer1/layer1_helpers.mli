@@ -68,5 +68,14 @@ val format_external :
   param_count:int ->
   string
 
+val documented_external :
+  doc:Doc_emit.t option ->
+  ocaml_name:string ->
+  signature:string ->
+  ml_name:string ->
+  param_count:int ->
+  string
+(** {!format_external} with the comment for ocamldoc. *)
+
 val property_naming :
   prop:Types.gir_property -> type_mapping:Types.type_mapping -> string * string

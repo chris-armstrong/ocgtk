@@ -138,8 +138,8 @@ let make_gir_property ~prop_name ~prop_type ?(readable = true)
 
 let make_gir_record_field ~field_name ?field_type ?(readable = true)
     ?(writable = false) ?(is_private = false) ?field_bits ?field_default
-    ?(field_non_null = false) ?field_version ?field_version_namespace ?field_doc
-    () =
+    ?(field_non_null = false) ?(field_readonly = false) ?field_length
+    ?field_version ?field_version_namespace ?field_doc () =
   {
     field_name;
     field_type;
@@ -149,6 +149,8 @@ let make_gir_record_field ~field_name ?field_type ?(readable = true)
     field_bits;
     field_default;
     field_non_null;
+    field_readonly;
+    field_length;
     field_doc;
     field_version;
     field_version_namespace;
@@ -159,8 +161,8 @@ let make_gir_record_field ~field_name ?field_type ?(readable = true)
 let make_gir_record ?(record_name = "TestRecord") ?(c_type = "TestRecord")
     ?glib_type_name ?glib_get_type ?(opaque = false) ?(disguised = false)
     ?(introspectable = true) ?c_symbol_prefix ?is_gtype_struct_for
-    ?(fields = []) ?(constructors = []) ?(methods = []) ?(functions = [])
-    ?record_doc ?version () =
+    ?(owns_pointers = false) ?(fields = []) ?(constructors = []) ?(methods = [])
+    ?(functions = []) ?record_doc ?version () =
   {
     record_name;
     c_type;
@@ -171,6 +173,7 @@ let make_gir_record ?(record_name = "TestRecord") ?(c_type = "TestRecord")
     introspectable;
     c_symbol_prefix;
     is_gtype_struct_for;
+    owns_pointers;
     fields;
     constructors;
     methods;

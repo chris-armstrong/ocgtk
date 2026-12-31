@@ -30,3 +30,32 @@ external lookup_interface : t -> string -> D_bus_interface_info.t option
 (** Looks up information about an interface.
 
     The cost of this function is O(n) in number of interfaces. *)
+
+(* Fields *)
+
+external path : t -> string option = "ml_gio_d_bus_node_info_field_get_path"
+(** The path of the node or [None] if omitted. Note that this may be a relative
+    path. See the D-Bus specification for more details. *)
+
+external interfaces : t -> D_bus_interface_info.t array
+  = "ml_gio_d_bus_node_info_field_get_interfaces"
+(** A pointer to a null-terminated array of pointers to
+    {{!Ocgio.Raw.D_bus_interface_info}[GDBusInterfaceInfo]} structures or [None]
+    if there are no interfaces.
+
+    The array is empty when C has [NULL]. *)
+
+external nodes : t -> t array = "ml_gio_d_bus_node_info_field_get_nodes"
+(** A pointer to a null-terminated array of pointers to
+    {{!Ocgio.Raw.D_bus_node_info}[GDBusNodeInfo]} structures or [None] if there
+    are no nodes.
+
+    The array is empty when C has [NULL]. *)
+
+external annotations : t -> D_bus_annotation_info.t array
+  = "ml_gio_d_bus_node_info_field_get_annotations"
+(** A pointer to a null-terminated array of pointers to
+    {{!Ocgio.Raw.D_bus_annotation_info}[GDBusAnnotationInfo]} structures or
+    [None] if there are no annotations.
+
+    The array is empty when C has [NULL]. *)

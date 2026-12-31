@@ -180,6 +180,40 @@
   (record DBusErrorEntry
     (field dbus_error_name (non_null))
   )
+  ;; These eight free what they point to with their last reference. The parser
+  ;; of introspection XML refuses elements without the attributes that are marked
+  ;; as non_null.
+  (record DBusAnnotationInfo
+    (ownership deep)
+    (field key (non_null))
+    (field value (non_null))
+  )
+  (record DBusArgInfo
+    (ownership deep)
+    (field signature (non_null))
+  )
+  (record DBusInterfaceInfo
+    (ownership deep)
+    (field name (non_null))
+  )
+  (record DBusMethodInfo
+    (ownership deep)
+    (field name (non_null))
+  )
+  (record DBusNodeInfo (ownership deep))
+  (record DBusPropertyInfo
+    (ownership deep)
+    (field name (non_null))
+    (field signature (non_null))
+  )
+  (record DBusSignalInfo
+    (ownership deep)
+    (field name (non_null))
+  )
+  (record FileAttributeInfoList
+    (ownership deep)
+    (field infos (length n_infos))
+  )
   (record FileAttributeInfo
     (field name (non_null))
   )

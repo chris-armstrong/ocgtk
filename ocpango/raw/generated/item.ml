@@ -50,3 +50,35 @@ external apply_attrs : t -> Attr_iterator.t -> unit
     The [iter] should be positioned before the range of the item, and will be
     advanced past it. This function is meant to be called in a loop over the
     items resulting from itemization, while passing the iter to each call. *)
+
+(* Fields *)
+
+external offset : t -> int = "ml_pango_item_field_get_offset"
+(** byte offset of the start of this item in text. *)
+
+external length : t -> int = "ml_pango_item_field_get_length"
+(** length of this item in bytes. *)
+
+external num_chars : t -> int = "ml_pango_item_field_get_num_chars"
+(** number of Unicode characters in the item. *)
+
+external analysis : t -> Analysis.t = "ml_pango_item_field_get_analysis"
+(** analysis results for the item. *)
+
+external set_offset : t -> int -> unit = "ml_pango_item_field_set_offset"
+(** Sets [offset], in this copy of the record only. *)
+
+external set_length : t -> int -> unit = "ml_pango_item_field_set_length"
+(** Sets [length], in this copy of the record only. *)
+
+external set_num_chars : t -> int -> unit = "ml_pango_item_field_set_num_chars"
+(** Sets [num_chars], in this copy of the record only. *)
+
+let update ?offset ?length ?num_chars self =
+  (match offset with None -> () | Some value -> set_offset self value);
+  (match length with None -> () | Some value -> set_length self value);
+  match num_chars with None -> () | Some value -> set_num_chars self value
+
+external copy : t -> t = "ml_pango_item_field_copy"
+(** A new record with the same fields. Setting them doesn't change the original.
+*)

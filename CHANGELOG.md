@@ -77,6 +77,14 @@ usable OCaml GTK 4 binding library.
 
 ### Added
 
+- **The fields of boxed and reference counted records can be read**, with a
+  function named after each field: `Gio.DBusNodeInfo` and the six other D-Bus
+  introspection types, `Gio.FileAttributeInfoList`, `Pango.LayoutLine`,
+  `Attribute`, `Item`, `GlyphItem` and `GlyphString`, and `Gtk.TreeIter`.
+- **Four Pango records can be changed**: `Attribute`, `Item`, `GlyphItem` and
+  `GlyphString` have `set_` functions, `update` and `copy`. An attribute can now
+  be given the range of text it applies to. `GlyphItem.make` builds a glyph
+  item, which nothing could do before.
 - Layer 2 methods for functions that return an array and its length, such as
   `print_settings#get_page_ranges ()`, `drop_target#get_gtypes ()` and
   `text_child_anchor#get_widgets ()`.
@@ -112,6 +120,7 @@ usable OCaml GTK 4 binding library.
   the second half of the array.
 - `Gtk.ColorChooser.add_palette` uses its `colors_per_line` argument, instead of
   the number of colours.
+- `Pango.GlyphItemIter` is gone. Nothing returned one, so it could not be used.
 - `Gtk.AccessibleList.new_from_array` is gone. GTK refuses every array that isn't
   empty, so using the result crashed. Use `new_from_list`.
 

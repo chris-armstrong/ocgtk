@@ -38,6 +38,11 @@ type component_override = {
   non_null : bool;
       (** [(non_null)], on record fields only: a pointer that C never sets to
           [NULL]. *)
+  readonly : bool;
+      (** [(readonly)], on record fields only: the field gets no setter. *)
+  length : string option;
+      (** [(length f)], on record fields only: the field points to an array, and
+          the field [f] holds the number of elements. *)
   parameters : parameter_override list;
       (** [(parameter p ...)], on methods and constructors only. *)
 }
@@ -73,6 +78,9 @@ type record_override = {
   record_name : string;
   record_action : override_action option;
   record_os : Os_filter.t option;
+  owns_pointers : bool;
+      (** [(ownership deep)]: whatever the fields point to stays valid for as
+          long as a copy of the record or a reference to it. *)
   fields : component_override list;
   constructors : component_override list;
   methods : component_override list;

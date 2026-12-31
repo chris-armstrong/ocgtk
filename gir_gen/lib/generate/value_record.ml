@@ -6,7 +6,12 @@ type element =
   | Flag
   | Nested of type_mapping
 
-type pointer = String | String_array | Reference of type_mapping
+type pointer =
+  | String
+  | String_array
+  | Reference of type_mapping
+  | Reference_array of type_mapping
+  | Counted_array of { length : string; element : element }
 
 type shape =
   | One of element
@@ -65,14 +70,18 @@ let element ~ctx ~bits (gir_type : gir_type) =
       ( Scalar { mapping; range = range ~bits gir_type mapping },
         mapping.ocaml_type )
 
+let reference_mapping ~ctx (gir_type : gir_type) =
+  match Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type with
+  | Some mapping -> mapping
+  | None -> Fmt.failwith "field type %s is not supported" gir_type.name
+
 let pointer ~ctx (gir_type : gir_type) : Record_ownership.pointer -> _ =
   function
   | String -> (String, "string")
   | String_array -> (String_array, "string array")
-  | Reference -> (
-      match Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type with
-      | Some mapping -> (Reference mapping, mapping.ocaml_type)
-      | None -> Fmt.failwith "field type %s is not supported" gir_type.name)
+  | Reference ->
+      let mapping = reference_mapping ~ctx gir_type in
+      (Reference mapping, mapping.ocaml_type)
 
 let shape ~ctx (gir : gir_record_field) (gir_type : gir_type) =
   match (gir_type.array, Record_ownership.pointer_field ~ctx gir_type) with
@@ -86,16 +95,13 @@ let shape ~ctx (gir : gir_record_field) (gir_type : gir_type) =
       let element, ocaml_type = element ~ctx ~bits:gir.field_bits gir_type in
       (One element, ocaml_type)
 
-let field ~ctx (gir : gir_record_field) =
-  let shape, ocaml_type =
-    match gir.field_type with
-    | None -> Fmt.failwith "field %s has no type" gir.field_name
-    | Some gir_type -> shape ~ctx gir gir_type
-  in
+let make_field (gir : gir_record_field) (shape, ocaml_type) =
   let can_be_option =
     match shape with
     | Pointer (String | Reference _) -> true
-    | Pointer String_array | One _ | Fixed_array _ -> false
+    | Pointer (String_array | Reference_array _ | Counted_array _)
+    | One _ | Fixed_array _ ->
+        false
   in
   if gir.field_non_null && not can_be_option then
     Fmt.failwith "non_null has no effect on field %s: it is never an option"
@@ -107,6 +113,23 @@ let field ~ctx (gir : gir_record_field) =
     is_option = can_be_option && not gir.field_non_null;
     shape;
   }
+
+let field ~ctx (gir : gir_record_field) =
+  match gir.field_type with
+  | None -> Fmt.failwith "field %s has no type" gir.field_name
+  | Some gir_type -> make_field gir (shape ~ctx gir gir_type)
+
+let accessible_field ~ctx ({ gir; content; _ } : Record_fields.t) =
+  match content with
+  | Same_as_value_record -> field ~ctx gir
+  | Reference_array element_type ->
+      let mapping = reference_mapping ~ctx element_type in
+      make_field gir
+        (Pointer (Reference_array mapping), mapping.ocaml_type ^ " array")
+  | Counted_array { length; element_type } ->
+      let element, ocaml_type = element ~ctx ~bits:None element_type in
+      make_field gir
+        (Pointer (Counted_array { length; element }), ocaml_type ^ " array")
 
 let fields ~ctx (record : gir_record) = List.map record.fields ~f:(field ~ctx)
 
@@ -152,7 +175,8 @@ let parse_default field text =
 
 let implicit_default field =
   match field.shape with
-  | Pointer String_array -> Some { ml = "[||]"; c = "Atom(0)" }
+  | Pointer (String_array | Reference_array _ | Counted_array _) ->
+      Some { ml = "[||]"; c = "Atom(0)" }
   | Pointer (String | Reference _) | One _ | Fixed_array _ -> None
 
 let default field =

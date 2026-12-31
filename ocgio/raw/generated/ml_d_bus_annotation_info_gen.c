@@ -52,6 +52,39 @@ CAMLprim value ml_gio_d_bus_annotation_info_get_type(value unit)
   CAMLreturn(Val_long(g_dbus_annotation_info_get_type()));
 }
 
+CAMLprim value ml_gio_d_bus_annotation_info_field_get_key(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const GDBusAnnotationInfo *ptr = GDBusAnnotationInfo_val(self);
+  ml_check_non_null(ptr->key, "Gio.DBusAnnotationInfo.key");
+  result = caml_copy_string(ptr->key);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_gio_d_bus_annotation_info_field_get_value(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  const GDBusAnnotationInfo *ptr = GDBusAnnotationInfo_val(self);
+  ml_check_non_null(ptr->value, "Gio.DBusAnnotationInfo.value");
+  result = caml_copy_string(ptr->value);
+  CAMLreturn(result);
+}
+
+CAMLprim value ml_gio_d_bus_annotation_info_field_get_annotations(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal2(result, item);
+  const GDBusAnnotationInfo *ptr = GDBusAnnotationInfo_val(self);
+  int length = 0;
+  while (ptr->annotations != NULL && ptr->annotations[length] != NULL) length++;
+  item = caml_alloc(length, 0);
+  for (int i = 0; i < length; i++) Store_field(item, i, GDBusAnnotationInfo_copy_to_ml(ptr->annotations[i]));
+  result = item;
+  CAMLreturn(result);
+}
+
 #else
 
 
@@ -68,6 +101,30 @@ CAMLexport CAMLprim value ml_gio_d_bus_annotation_info_get_type(value unit)
 {
 CAMLparam1(unit);
 (void)unit;
+caml_failwith("DBusAnnotationInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_annotation_info_field_get_key(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("DBusAnnotationInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_annotation_info_field_get_value(value self)
+{
+CAMLparam1(self);
+(void)self;
+caml_failwith("DBusAnnotationInfo requires GLib >= 2.26");
+return Val_unit;
+}
+
+CAMLexport CAMLprim value ml_gio_d_bus_annotation_info_field_get_annotations(value self)
+{
+CAMLparam1(self);
+(void)self;
 caml_failwith("DBusAnnotationInfo requires GLib >= 2.26");
 return Val_unit;
 }

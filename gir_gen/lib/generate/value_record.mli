@@ -17,6 +17,11 @@ type pointer =
   | Reference of Types.type_mapping
       (** A GObject or boxed record. OCaml gets its own reference or copy, and C
           is lent the pointer. *)
+  | Reference_array of Types.type_mapping
+      (** Ends with [NULL]. Only read through an accessor. *)
+  | Counted_array of { length : string; element : element }
+      (** The struct's field [length] holds the number of elements. Only used
+          through an accessor. *)
 
 type shape =
   | One of element
@@ -43,6 +48,11 @@ val fields : ctx:Types.generation_context -> Types.gir_record -> field list
     @raise Failure
       for a field with a type the generator can't map, or a [non_null] that has
       no effect on its type. *)
+
+val accessible_field : ctx:Types.generation_context -> Record_fields.t -> field
+(** A field of a record that is a C pointer.
+
+    @raise Failure as {!fields} does. *)
 
 val field_type : field -> string
 (** The field's OCaml type, with the [option]. *)

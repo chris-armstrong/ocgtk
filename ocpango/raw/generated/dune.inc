@@ -63,7 +63,6 @@
    ml_glyph_geometry_gen
    ml_glyph_info_gen
    ml_glyph_item_gen
-   ml_glyph_item_iter_gen
    ml_glyph_string_gen
    ml_glyph_vis_attr_gen
    ml_item_gen

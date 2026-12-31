@@ -85,3 +85,33 @@ external extents :
     for details about the interpretation of the rectangles.
 
     Examples of logical (red) and ink (green) rects: *)
+
+(* Fields *)
+
+external glyphs : t -> Glyph_info.t array
+  = "ml_pango_glyph_string_field_get_glyphs"
+(** array of glyph information
+
+    The array is empty when C has [NULL]. *)
+
+external log_clusters : t -> int array
+  = "ml_pango_glyph_string_field_get_log_clusters"
+(** logical cluster info, indexed by the byte index within the text
+    corresponding to the glyph string
+
+    The array is empty when C has [NULL]. *)
+
+external set_glyphs : t -> Glyph_info.t array -> unit
+  = "ml_pango_glyph_string_field_set_glyphs"
+(** Sets [glyphs], in this copy of the record only.
+
+    @raise Invalid_argument
+      if the array's length differs from the current one, or if a number in it
+      is out of range. The elements before that one are set. *)
+
+let update ?glyphs self =
+  match glyphs with None -> () | Some value -> set_glyphs self value
+
+external copy : t -> t = "ml_pango_glyph_string_field_copy"
+(** A new record with the same fields. Setting them doesn't change the original.
+*)

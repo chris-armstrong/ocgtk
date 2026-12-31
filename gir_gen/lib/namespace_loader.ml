@@ -14,6 +14,7 @@ type error =
   | Override_error of { file : string; error : Override_parser.parse_error }
   | Reference_error of { file : string; reason : string }
   | Missing_field_default of { record : string; field : string }
+  | Override_without_effect of { subject : string; reason : string }
 
 let format_error = function
   | Override_error { file; error } ->
@@ -25,6 +26,8 @@ let format_error = function
         "field %s.%s has a version, so it needs a (default ...) override: what \
          it reads as when the installed library lacks it"
         record field
+  | Override_without_effect { subject; reason } ->
+      Fmt.str "override of %s has no effect: %s" subject reason
 
 let namespace_cross_references (crn : cross_reference_namespace) =
   {
@@ -83,14 +86,44 @@ let refine_context (ctx : generation_context) =
 
 let check_field_defaults (ctx : generation_context) =
   let missing (record : gir_record) =
-    List.find_opt record.fields ~f:(fun (field : gir_record_field) ->
+    List.find_opt (Record_fields.converted ~ctx record)
+      ~f:(fun (field : gir_record_field) ->
         Option.is_some field.field_version && Option.is_none field.field_default)
     |> Option.map (fun (field : gir_record_field) ->
         Missing_field_default
           { record = record.record_name; field = field.field_name })
   in
-  List.filter ctx.records ~f:(Record_ownership.is_value_record ~ctx)
-  |> List.find_map ~f:missing
+  List.find_map ctx.records ~f:missing
+  |> Option.fold ~none:(Ok ()) ~some:Result.error
+
+(* [(ownership deep)], [(readonly)] and [(length ...)] only mean something for
+   the accessors of a record that is a C pointer. *)
+let check_accessor_overrides (ctx : generation_context) =
+  let error subject reason =
+    Some (Override_without_effect { subject; reason })
+  in
+  let field_error (record : gir_record) (field : gir_record_field) =
+    let subject = Fmt.str "%s.%s" record.record_name field.field_name in
+    let has_length name =
+      List.exists record.fields ~f:(fun (other : gir_record_field) ->
+          String.equal other.field_name name)
+    in
+    if field.field_readonly && not (Record_fields.is_mutable ~ctx record) then
+      error subject "no field of the record has a setter"
+    else
+      match field.field_length with
+      | Some length when not (has_length length) ->
+          error subject (Fmt.str "there is no field %s" length)
+      | Some _ | None -> None
+  in
+  let record_error (record : gir_record) =
+    if record.owns_pointers && not (Record_fields.is_boxed_pointer ~ctx record)
+    then
+      error record.record_name
+        "(ownership deep) is for records that are a C pointer in OCaml"
+    else List.find_map record.fields ~f:(field_error record)
+  in
+  List.find_map ctx.records ~f:record_error
   |> Option.fold ~none:(Ok ()) ~some:Result.error
 
 let build_generation_context ~namespace ~repository ~classes ~interfaces ~enums
@@ -195,6 +228,7 @@ let load ?(filter_classes = []) ?overrides_file ~reference_files gir_file =
       ~cross_references
   in
   let* () = check_field_defaults ctx in
+  let* () = check_accessor_overrides ctx in
   Ok
     {
       ctx;
