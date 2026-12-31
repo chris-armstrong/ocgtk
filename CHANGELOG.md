@@ -112,6 +112,13 @@ usable OCaml GTK 4 binding library.
   the second half of the array.
 - `Gtk.ColorChooser.add_palette` uses its `colors_per_line` argument, instead of
   the number of colours.
+- `Gtk.AccessibleList.new_from_array` is gone. GTK refuses every array that isn't
+  empty, so using the result crashed. Use `new_from_list`.
+
+### Fixed: records that C could not create
+
+- **Using a record whose constructor failed raises `Failure`.** It crashed the
+  program, as after `Gtk.TreePath.new_from_string "x"`.
 
 ### Fixed: record ownership
 

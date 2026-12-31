@@ -24,6 +24,9 @@
 
   ;; PrintBackend is an internal GTK type not in public headers
   (record PrintBackend (ignore))
+  ; GTK's check of the arguments is inverted (seen in 4.14 to 4.24): it returns
+  ; NULL unless the array is empty. new_from_list works.
+  (record AccessibleList (constructor new_from_array (ignore)))
 
   (record PadActionEntry
     (field label (non_null))
