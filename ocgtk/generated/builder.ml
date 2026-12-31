@@ -38,7 +38,7 @@ class type builder_t = object
       only reasonable thing to do when an error is detected is to call
       [g_error ()]. *)
 
-  method add_from_string : string -> int -> (bool, GError.t) result
+  method add_from_string : string -> (bool, GError.t) result
   (** Parses a string containing a UI definition and merges it with the current
       contents of [builder].
 
@@ -81,7 +81,7 @@ class type builder_t = object
       you have to explicitly list all of them in [object_ids]. *)
 
   method add_objects_from_string :
-    string -> int -> string array -> (bool, GError.t) result
+    string -> string array -> (bool, GError.t) result
   (** Parses a string containing a UI definition, building only the requested
       objects and merges them with the current contents of [builder].
 
@@ -105,7 +105,6 @@ class type builder_t = object
     [ `object_ ] Gobject.obj ->
     Gobject.Type.t ->
     string ->
-    int ->
     (bool, GError.t) result
   (** Main private entry point for building composite components from template
       XML.
@@ -174,8 +173,8 @@ class builder (obj : Raw.Builder.t) : builder_t =
     method add_from_resource : string -> (bool, GError.t) result =
       fun resource_path -> Raw.Builder.add_from_resource obj resource_path
 
-    method add_from_string : string -> int -> (bool, GError.t) result =
-      fun buffer length -> Raw.Builder.add_from_string obj buffer length
+    method add_from_string : string -> (bool, GError.t) result =
+      fun buffer -> Raw.Builder.add_from_string obj buffer
 
     method add_objects_from_file :
         string -> string array -> (bool, GError.t) result =
@@ -188,9 +187,9 @@ class builder (obj : Raw.Builder.t) : builder_t =
         Raw.Builder.add_objects_from_resource obj resource_path object_ids
 
     method add_objects_from_string :
-        string -> int -> string array -> (bool, GError.t) result =
-      fun buffer length object_ids ->
-        Raw.Builder.add_objects_from_string obj buffer length object_ids
+        string -> string array -> (bool, GError.t) result =
+      fun buffer object_ids ->
+        Raw.Builder.add_objects_from_string obj buffer object_ids
 
     method expose_object : string -> [ `object_ ] Gobject.obj -> unit =
       fun name object_ -> Raw.Builder.expose_object obj name object_
@@ -199,10 +198,9 @@ class builder (obj : Raw.Builder.t) : builder_t =
         [ `object_ ] Gobject.obj ->
         Gobject.Type.t ->
         string ->
-        int ->
         (bool, GError.t) result =
-      fun object_ template_type buffer length ->
-        Raw.Builder.extend_with_template obj object_ template_type buffer length
+      fun object_ template_type buffer ->
+        Raw.Builder.extend_with_template obj object_ template_type buffer
 
     method get_current_object : unit -> [ `object_ ] Gobject.obj option =
       fun () -> Raw.Builder.get_current_object obj
@@ -246,6 +244,6 @@ let new_from_resource (resource_path : string) : builder_t =
   let obj_ = Raw.Builder.new_from_resource resource_path in
   new builder obj_
 
-let new_from_string (string : string) (length : int) : builder_t =
-  let obj_ = Raw.Builder.new_from_string string length in
+let new_from_string (string : string) : builder_t =
+  let obj_ = Raw.Builder.new_from_string string in
   new builder obj_

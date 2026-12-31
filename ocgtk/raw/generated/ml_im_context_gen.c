@@ -27,34 +27,33 @@ CAMLreturn(Val_unit);
 
 #if GTK_CHECK_VERSION(4,2,0)
 
-CAMLexport CAMLprim value ml_gtk_im_context_set_surrounding_with_selection(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_gtk_im_context_set_surrounding_with_selection(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 
-gtk_im_context_set_surrounding_with_selection(GtkIMContext_val(self), String_val(arg1), Int_val(arg2), Int_val(arg3), Int_val(arg4));
+gtk_im_context_set_surrounding_with_selection(GtkIMContext_val(self), String_val(arg1), caml_string_length(arg1), Int_val(arg2), Int_val(arg3));
 CAMLreturn(Val_unit);
 }
 
 #else
 
-CAMLexport CAMLprim value ml_gtk_im_context_set_surrounding_with_selection(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_gtk_im_context_set_surrounding_with_selection(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
-(void)arg4;
 caml_failwith("IMContext requires GTK >= 4.2");
 return Val_unit;
 }
 #endif
 
-CAMLexport CAMLprim value ml_gtk_im_context_set_surrounding(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gtk_im_context_set_surrounding(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 
-gtk_im_context_set_surrounding(GtkIMContext_val(self), String_val(arg1), Int_val(arg2), Int_val(arg3));
+gtk_im_context_set_surrounding(GtkIMContext_val(self), String_val(arg1), caml_string_length(arg1), Int_val(arg2));
 CAMLreturn(Val_unit);
 }
 

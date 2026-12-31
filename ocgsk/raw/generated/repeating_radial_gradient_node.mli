@@ -19,7 +19,6 @@ external new_ :
   float ->
   float ->
   Color_stop.t array ->
-  Gsize.t ->
   t
   = "ml_gsk_repeating_radial_gradient_node_new_bytecode"
     "ml_gsk_repeating_radial_gradient_node_new_native"

@@ -55,7 +55,6 @@ class type snapshot_t = object
     Ocgraphene.Raw.Point.t ->
     float ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a conic gradient node with the given stops to [snapshot]. *)
 
@@ -90,7 +89,6 @@ class type snapshot_t = object
     Ocgraphene.Raw.Point.t ->
     Ocgraphene.Raw.Point.t ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a linear gradient node with the given stops to [snapshot]. *)
 
@@ -119,7 +117,6 @@ class type snapshot_t = object
     float ->
     float ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a radial gradient node with the given stops to [snapshot]. *)
 
@@ -128,7 +125,6 @@ class type snapshot_t = object
     Ocgraphene.Raw.Point.t ->
     Ocgraphene.Raw.Point.t ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a repeating linear gradient node with the given stops to
       [snapshot]. *)
@@ -141,7 +137,6 @@ class type snapshot_t = object
     float ->
     float ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a repeating radial gradient node with the given stops to
       [snapshot]. *)
@@ -318,7 +313,7 @@ class type snapshot_t = object
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
-  method push_shadow : Ocgsk.Raw.Shadow.t array -> Gsize.t -> unit
+  method push_shadow : Ocgsk.Raw.Shadow.t array -> unit
   (** Applies a shadow to an image.
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)

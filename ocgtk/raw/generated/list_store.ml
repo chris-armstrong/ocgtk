@@ -140,7 +140,7 @@ type t = [ `list_store | `object_ ] Gobject.obj
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_list_store_get_type"
 
-external newv : int -> Gobject.Type.t array -> t = "ml_gtk_list_store_newv"
+external newv : Gobject.Type.t array -> t = "ml_gtk_list_store_newv"
 (** Creates a new [GtkListStore].
 
     This function is meant to be used by language bindings. *)
@@ -153,7 +153,7 @@ external swap : t -> Tree_iter.t -> Tree_iter.t -> unit
     unsorted stores. *)
 
 external set_valuesv :
-  t -> Tree_iter.t -> int array -> Gobject.Value.t array -> int -> unit
+  t -> Tree_iter.t -> int array -> Gobject.Value.t array -> unit
   = "ml_gtk_list_store_set_valuesv"
 (** A variant of [gtk_list_store_set_valist ()] which takes the columns and
     values as two arrays, instead of varargs. This function is mainly intended
@@ -165,7 +165,7 @@ external set_value : t -> Tree_iter.t -> int -> Gobject.Value.t -> unit
 (** Sets the data in the cell specified by [iter] and [column]. The type of
     [value] must be convertible to the type of the column. *)
 
-external set_column_types : t -> int -> Gobject.Type.t array -> unit
+external set_column_types : t -> Gobject.Type.t array -> unit
   = "ml_gtk_list_store_set_column_types"
 (** Sets the types of the columns of a list store.
 
@@ -205,7 +205,7 @@ external iter_is_valid : t -> Tree_iter.t -> bool
     This function is slow. Only use it for debugging and/or testing purposes. *)
 
 external insert_with_valuesv :
-  t -> int -> int array -> Gobject.Value.t array -> int -> Tree_iter.t
+  t -> int -> int array -> Gobject.Value.t array -> Tree_iter.t
   = "ml_gtk_list_store_insert_with_valuesv"
 (** A variant of [gtk_list_store_insert_with_values ()] which takes the columns
     and values as two arrays, instead of varargs.

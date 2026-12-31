@@ -124,6 +124,12 @@ Key parser decisions:
   of elements is in the field `f`, and the GIR doesn't say so:
   `(field log_clusters (length num_glyphs) (readonly))`. The setter of such an
   array only accepts one of the same length.
+- **Methods and constructors accept `(parameter p CHANGE)`** for what the GIR
+  doesn't say about lengths. `(length_of s)` and `(characters_of s)` mark `p` as
+  the length of the string parameter `s`, in bytes or characters, so it is left
+  out of the OCaml signature. `(elements_per_length n)` says that the array `p`,
+  which C fills in, has `n` elements for each one its length counts. A change that
+  doesn't fit the parameter gives a warning.
 - **`(ignore)` on a record field** also decides whether the record is an OCaml
   record, because it needs a type for every field that is left. An ignored field
   is zero in the struct that C gets.

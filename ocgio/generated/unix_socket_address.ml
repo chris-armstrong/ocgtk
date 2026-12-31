@@ -58,11 +58,11 @@ let new_ (path : string) : unix_socket_address_t =
   let obj_ = Raw.Unix_socket_address.new_ path in
   new unix_socket_address obj_
 
-let new_abstract (path : int array) (path_len : int) : unix_socket_address_t =
-  let obj_ = Raw.Unix_socket_address.new_abstract path path_len in
+let new_abstract (path : int array) : unix_socket_address_t =
+  let obj_ = Raw.Unix_socket_address.new_abstract path in
   new unix_socket_address obj_
 
-let new_with_type (path : int array) (path_len : int)
-    (type_ : Enums.unixsocketaddresstype) : unix_socket_address_t =
-  let obj_ = Raw.Unix_socket_address.new_with_type path path_len type_ in
+let new_with_type (path : int array) (type_ : Enums.unixsocketaddresstype) :
+    unix_socket_address_t =
+  let obj_ = Raw.Unix_socket_address.new_with_type path type_ in
   new unix_socket_address obj_

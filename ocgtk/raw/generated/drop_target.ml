@@ -89,7 +89,7 @@ external new_ : Gobject.Type.t -> Ocgdk_enums.dragaction -> t
 external set_preload : t -> bool -> unit = "ml_gtk_drop_target_set_preload"
 (** Sets whether data should be preloaded on hover. *)
 
-external set_gtypes : t -> Gobject.Type.t array option -> Gsize.t -> unit
+external set_gtypes : t -> Gobject.Type.t array option -> unit
   = "ml_gtk_drop_target_set_gtypes"
 (** Sets the supported [GType]s for this drop target. *)
 
@@ -114,7 +114,7 @@ external get_value : t -> Gobject.Value.t option
 external get_preload : t -> bool = "ml_gtk_drop_target_get_preload"
 (** Gets whether data should be preloaded on hover. *)
 
-external get_gtypes : t -> Gobject.Type.t array option * Gsize.t
+external get_gtypes : t -> Gobject.Type.t array option
   = "ml_gtk_drop_target_get_gtypes"
 (** Gets the list of supported [GType]s that can be dropped on the target.
 

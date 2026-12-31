@@ -124,5 +124,5 @@ let () =
     Application.new_ (Some "com.example.PictureTest") [ `DEFAULT_FLAGS ]
   in
   ignore (app#on_activate ~callback:(fun () -> activate app) ());
-  let status = app#run 0 None in
+  let status = app#run None in
   exit status

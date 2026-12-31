@@ -33,7 +33,7 @@ class container_node : Raw.Container_node.t -> container_node_t
 
 (** {1:constructors Constructors} *)
 
-val new_ : Raw.Render_node.t array -> int -> container_node_t
+val new_ : Raw.Render_node.t array -> container_node_t
 (** Creates a new [GskRenderNode] instance for holding the given [children].
 
     The new node will acquire a reference to each of the children. *)

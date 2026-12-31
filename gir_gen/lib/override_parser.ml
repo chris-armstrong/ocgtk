@@ -91,6 +91,7 @@ type qualifiers = {
   non_null : bool;
   readonly : bool;
   length : string option;
+  parameters : parameter_override list;  (** In reverse order. *)
 }
 
 let no_qualifiers =
@@ -102,6 +103,7 @@ let no_qualifiers =
     non_null = false;
     readonly = false;
     length = None;
+    parameters = [];
   }
 
 let unknown_qualifier ~comp_name name =
@@ -111,14 +113,45 @@ let unknown_qualifier ~comp_name name =
          location = comp_name;
          message =
            Fmt.str
-             "Unknown qualifier '%s'; expected ignore, version, os, not_os, \
-              or, on a record field, default, non_null, readonly or length"
+             "Unknown qualifier '%s'; expected ignore, version, os, not_os, on \
+              a record field, default, non_null, readonly or length, or, on a \
+              method or constructor, parameter"
              name;
        })
 
+let parse_parameter ~comp_name body =
+  let parameter parameter_name change = Ok { parameter_name; change } in
+  let length_of ~string length_unit = Length_of { string; length_unit } in
+  let invalid () =
+    Error
+      (Invalid_format
+         {
+           location = Fmt.str "%s (parameter)" comp_name;
+           message =
+             "Expected (parameter name CHANGE), where CHANGE is (length_of \
+              string), (characters_of string) or (elements_per_length N)";
+         })
+  in
+  match body with
+  | [ Sexp.Atom name; Sexp.List [ Sexp.Atom "length_of"; Sexp.Atom string ] ] ->
+      parameter name (length_of ~string Types.Bytes)
+  | [
+   Sexp.Atom name; Sexp.List [ Sexp.Atom "characters_of"; Sexp.Atom string ];
+  ] ->
+      parameter name (length_of ~string Types.Characters)
+  | [
+   Sexp.Atom name;
+   Sexp.List [ Sexp.Atom "elements_per_length"; Sexp.Atom count ];
+  ] -> (
+      match int_of_string_opt count with
+      | Some count when count > 0 -> parameter name (Elements_per_length count)
+      | Some _ | None -> invalid ())
+  | _ -> invalid ()
+
 (** Parse optional qualifiers from a component body: (ignore), (version ...),
-    (os "..."), (not_os "...") and, on a record field, (default ...),
-    (non_null), (readonly) and (length ...). *)
+    (os "..."), (not_os "..."), on a record field, (default ...), (non_null),
+    (readonly) and (length ...), and on a method or constructor, (parameter
+    ...). *)
 let parse_component_qualifiers ~comp_kind ~comp_name body =
   let add acc = function
     | Sexp.Atom "ignore" | Sexp.List [ Sexp.Atom "ignore" ] ->
@@ -140,6 +173,10 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
     | Sexp.List [ Sexp.Atom "length"; Sexp.Atom field ]
       when String.equal comp_kind "field" ->
         Ok { acc with length = Some field }
+    | Sexp.List (Sexp.Atom "parameter" :: args)
+      when List.mem comp_kind [ "method"; "constructor" ] ->
+        let* parameter = parse_parameter ~comp_name args in
+        Ok { acc with parameters = parameter :: acc.parameters }
     | Sexp.List (Sexp.Atom name :: _) -> unknown_qualifier ~comp_name name
     | Sexp.Atom _ | Sexp.List _ -> Ok acc
   in
@@ -164,6 +201,7 @@ let parse_component ~entity_name sexp =
        non_null = false;
        readonly = false;
        length = None;
+       parameters = [];
       } ->
           Error
             (Invalid_format
@@ -173,8 +211,16 @@ let parse_component ~entity_name sexp =
                    "Expected at least one qualifier: (ignore), (version \
                     \"X.Y\"), or (os \"...\")";
                })
-      | { action; os_names; not_os_names; default; non_null; readonly; length }
-        ->
+      | {
+       action;
+       os_names;
+       not_os_names;
+       default;
+       non_null;
+       readonly;
+       length;
+       parameters;
+      } ->
           let* os =
             build_os_filter ~context:comp_name (List.rev os_names)
               (List.rev not_os_names)
@@ -188,6 +234,7 @@ let parse_component ~entity_name sexp =
                non_null;
                readonly;
                length;
+               parameters = List.rev parameters;
              }
               : component_override))
   | _ ->

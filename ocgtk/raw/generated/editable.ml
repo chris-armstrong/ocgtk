@@ -175,7 +175,7 @@ external select_region : t -> int -> int -> unit
 
     Note that positions are specified in characters, not bytes. *)
 
-external insert_text : t -> string -> int -> int -> unit
+external insert_text : t -> string -> int -> unit
   = "ml_gtk_editable_insert_text"
 (** Inserts [length] bytes of [text] into the contents of the widget, at
     position [position].

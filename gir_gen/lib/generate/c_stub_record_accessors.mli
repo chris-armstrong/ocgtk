@@ -1,4 +1,12 @@
-(** The C stubs behind {!Record_accessors}. *)
+(** Generates the C functions that read and change the fields of a C struct for
+    OCaml.
+
+    The program calls {!emit_stubs} for each record, or {!emit_fallback_stubs}
+    in the part of the file for libraries that are too old to have it.
+    {!Layer1_record_accessors} uses the stub names to declare the functions in
+    OCaml.
+
+    {!Record_accessors} decides which functions there are. *)
 
 val getter_stub_name :
   ctx:Types.generation_context ->

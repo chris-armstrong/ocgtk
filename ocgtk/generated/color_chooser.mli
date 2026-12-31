@@ -37,7 +37,7 @@ class type color_chooser_t = object
   (** {2:methods Methods} *)
 
   method add_palette :
-    Enums.orientation -> int -> int -> Ocgdk.Raw.Rgb_a.t array option -> unit
+    Enums.orientation -> int -> Ocgdk.Raw.Rgb_a.t array option -> unit
   (** Adds a palette to the color chooser.
 
       If [orientation] is horizontal, the colors are grouped in rows, with

@@ -11,6 +11,7 @@ val make_component :
   ?non_null:bool ->
   ?readonly:bool ->
   ?length:string ->
+  ?parameters:Gir_gen_lib.Override_types.parameter_override list ->
   name:string ->
   unit ->
   Gir_gen_lib.Override_types.component_override

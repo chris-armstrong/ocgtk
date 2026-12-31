@@ -33,11 +33,7 @@ pango_font_face_list_sizes(PangoFontFace_val(self), &out1, &out2);
     }
 
     g_free(out1);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_out1);
-    Store_field(ret, 1, Val_int(out2));
-    CAMLreturn(ret);
+CAMLreturn(ml_out1);
 }
 
 #else

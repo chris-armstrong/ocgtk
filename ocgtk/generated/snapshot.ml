@@ -25,7 +25,6 @@ class type snapshot_t = object
     Ocgraphene.Raw.Point.t ->
     float ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a conic gradient node with the given stops to [snapshot]. *)
 
@@ -60,7 +59,6 @@ class type snapshot_t = object
     Ocgraphene.Raw.Point.t ->
     Ocgraphene.Raw.Point.t ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a linear gradient node with the given stops to [snapshot]. *)
 
@@ -89,7 +87,6 @@ class type snapshot_t = object
     float ->
     float ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a radial gradient node with the given stops to [snapshot]. *)
 
@@ -98,7 +95,6 @@ class type snapshot_t = object
     Ocgraphene.Raw.Point.t ->
     Ocgraphene.Raw.Point.t ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a repeating linear gradient node with the given stops to
       [snapshot]. *)
@@ -111,7 +107,6 @@ class type snapshot_t = object
     float ->
     float ->
     Ocgsk.Raw.Color_stop.t array ->
-    Gsize.t ->
     unit
   (** Appends a repeating radial gradient node with the given stops to
       [snapshot]. *)
@@ -288,7 +283,7 @@ class type snapshot_t = object
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
 
-  method push_shadow : Ocgsk.Raw.Shadow.t array -> Gsize.t -> unit
+  method push_shadow : Ocgsk.Raw.Shadow.t array -> unit
   (** Applies a shadow to an image.
 
       The image is recorded until the next call to [Gtk.Snapshot.pop]. *)
@@ -441,11 +436,9 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
         Ocgraphene.Raw.Point.t ->
         float ->
         Ocgsk.Raw.Color_stop.t array ->
-        Gsize.t ->
         unit =
-      fun bounds center rotation stops n_stops ->
+      fun bounds center rotation stops ->
         Raw.Snapshot.append_conic_gradient obj bounds center rotation stops
-          n_stops
 
     method append_fill :
         Ocgsk.Raw.Path.t -> Ocgsk.Enums.fillrule -> Ocgdk.Raw.Rgb_a.t -> unit =
@@ -475,11 +468,10 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
         Ocgraphene.Raw.Point.t ->
         Ocgraphene.Raw.Point.t ->
         Ocgsk.Raw.Color_stop.t array ->
-        Gsize.t ->
         unit =
-      fun bounds start_point end_point stops n_stops ->
+      fun bounds start_point end_point stops ->
         Raw.Snapshot.append_linear_gradient obj bounds start_point end_point
-          stops n_stops
+          stops
 
     method append_node : Ocgsk.Render_node.render_node_t -> unit =
       fun node ->
@@ -506,22 +498,20 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
         float ->
         float ->
         Ocgsk.Raw.Color_stop.t array ->
-        Gsize.t ->
         unit =
-      fun bounds center hradius vradius start end_ stops n_stops ->
+      fun bounds center hradius vradius start end_ stops ->
         Raw.Snapshot.append_radial_gradient obj bounds center hradius vradius
-          start end_ stops n_stops
+          start end_ stops
 
     method append_repeating_linear_gradient :
         Ocgraphene.Raw.Rect.t ->
         Ocgraphene.Raw.Point.t ->
         Ocgraphene.Raw.Point.t ->
         Ocgsk.Raw.Color_stop.t array ->
-        Gsize.t ->
         unit =
-      fun bounds start_point end_point stops n_stops ->
+      fun bounds start_point end_point stops ->
         Raw.Snapshot.append_repeating_linear_gradient obj bounds start_point
-          end_point stops n_stops
+          end_point stops
 
     method append_repeating_radial_gradient :
         Ocgraphene.Raw.Rect.t ->
@@ -531,11 +521,10 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
         float ->
         float ->
         Ocgsk.Raw.Color_stop.t array ->
-        Gsize.t ->
         unit =
-      fun bounds center hradius vradius start end_ stops n_stops ->
+      fun bounds center hradius vradius start end_ stops ->
         Raw.Snapshot.append_repeating_radial_gradient obj bounds center hradius
-          vradius start end_ stops n_stops
+          vradius start end_ stops
 
     method append_scaled_texture :
         Ocgdk.Texture.texture_t ->
@@ -616,8 +605,8 @@ class snapshot (obj : Raw.Snapshot.t) : snapshot_t =
     method push_rounded_clip : Ocgsk.Raw.Rounded_rect.t -> unit =
       fun bounds -> Raw.Snapshot.push_rounded_clip obj bounds
 
-    method push_shadow : Ocgsk.Raw.Shadow.t array -> Gsize.t -> unit =
-      fun shadow n_shadows -> Raw.Snapshot.push_shadow obj shadow n_shadows
+    method push_shadow : Ocgsk.Raw.Shadow.t array -> unit =
+      fun shadow -> Raw.Snapshot.push_shadow obj shadow
 
     method push_stroke : Ocgsk.Raw.Path.t -> Ocgsk.Raw.Stroke.t -> unit =
       fun path stroke -> Raw.Snapshot.push_stroke obj path stroke

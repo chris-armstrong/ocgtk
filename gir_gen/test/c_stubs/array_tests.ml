@@ -107,9 +107,9 @@ let test_array_with_length_parameter () =
     Helpers.generate_and_find_c_method ~log_label:"array with length parameter"
       ~c_type:"GtkList" ~class_name:"List" meth
   in
-  Alcotest.(check bool)
-    "Has multiple parameters" true
-    (C_ast.get_param_count func >= 2);
+  Alcotest.(check int)
+    "Takes self and the array, not the length" 2
+    (C_ast.get_param_count func);
   let var_decls = C_ast.get_var_decls func in
   Alcotest.(check bool)
     "Has variable declarations" true
@@ -117,6 +117,265 @@ let test_array_with_length_parameter () =
   Alcotest.(check bool)
     "Calls underlying C function" true
     (C_validation.calls_c_function func "gtk_list_set_items")
+
+let gint_param param_name =
+  make_gir_param ~param_name ~param_type:gint_type ~direction:In ()
+
+let gint_array_param ?nullable ~length param_name =
+  make_gir_param ~param_name
+    ~param_type:
+      (make_gir_type ~name:"gint" ~c_type:"gint*" ?nullable
+         ~array:
+           (make_gir_array ~length ~zero_terminated:false
+              ~element_type:gint_element ())
+         ())
+    ~direction:In ()
+
+let make_set_items parameters =
+  make_gir_method ~method_name:"set_items" ~c_identifier:"gtk_list_set_items"
+    ~return_type:void_type ~parameters ()
+
+let generate_set_items parameters =
+  Helpers.generate_and_find_c_method ~c_type:"GtkList" ~class_name:"List"
+    (make_set_items parameters)
+
+(* Whether each argument of the call is the variable that holds the length *)
+let check_length_argument func ~c_function ~length_var expected =
+  let args =
+    C_validation.arguments_of_call func c_function
+    |> Helpers.assert_some_value c_function
+  in
+  Alcotest.(check (list bool))
+    (Printf.sprintf "%s is passed as the length and nothing else" length_var)
+    expected
+    (List.map
+       (function C_ast.Var v -> String.equal v length_var | _ -> false)
+       args)
+
+let test_length_after_array_is_array_length () =
+  let func =
+    generate_set_items
+      [
+        gint_array_param ~length:1 "items";
+        gint_param "n_items";
+        gint_param "position";
+      ]
+  in
+  check_length_argument func ~c_function:"gtk_list_set_items"
+    ~length_var:"arg1_length"
+    [ false; false; true; false ]
+
+let test_length_before_array_is_array_length () =
+  let func =
+    generate_set_items
+      [
+        gint_param "per_line";
+        gint_param "n_items";
+        gint_array_param ~length:1 "items";
+      ]
+  in
+  check_length_argument func ~c_function:"gtk_list_set_items"
+    ~length_var:"arg2_length"
+    [ false; false; true; false ]
+
+let test_constructor_length_is_array_length () =
+  let ctor =
+    make_gir_constructor ~ctor_name:"new_from_items"
+      ~c_identifier:"gtk_list_new_from_items"
+      ~ctor_parameters:
+        [ gint_array_param ~length:1 "items"; gint_param "n_items" ]
+      ()
+  in
+  let c_code =
+    Gir_gen_lib.Generate.C_stub_constructor.generate_c_constructor
+      ~ctx:(create_test_context ()) ~c_type:"GtkList" ~class_name:"List" ctor
+  in
+  let func =
+    find_function (parse_c_string c_code) "ml_gtk_list_new_from_items"
+    |> Helpers.assert_some_value "ml_gtk_list_new_from_items"
+  in
+  check_length_argument func ~c_function:"gtk_list_new_from_items"
+    ~length_var:"arg1_length" [ false; true ]
+
+let parameter_names = List.map (fun (p : gir_param) -> p.param_name)
+
+let test_lengths_are_not_ocaml_parameters () =
+  let visible = Gir_gen_lib.Length_parameter.filtered_method_parameters in
+  Alcotest.(check (list string))
+    "in-array keeps the other parameters" [ "per_line"; "items" ]
+    (make_set_items
+       [
+         gint_param "per_line";
+         gint_param "n_items";
+         gint_array_param ~length:1 "items";
+       ]
+    |> visible |> parameter_names);
+  Alcotest.(check (list string))
+    "an out-length of an in-array is a result" [ "items"; "n_used" ]
+    (make_set_items
+       [
+         gint_array_param ~length:1 "items";
+         make_gir_param ~param_name:"n_used" ~param_type:gint_type
+           ~direction:Out ();
+       ]
+    |> visible |> parameter_names);
+  Alcotest.(check (list string))
+    "length of the returned array" [ "n_other" ]
+    (make_gir_method ~method_name:"get_items" ~c_identifier:"gtk_list_get_items"
+       ~return_type:
+         (make_gir_type ~name:"gint" ~c_type:"gint*"
+            ~array:
+              (make_gir_array ~length:0 ~zero_terminated:false
+                 ~element_type:gint_element ())
+            ())
+       ~parameters:
+         [
+           make_gir_param ~param_name:"n_items" ~param_type:gint_type
+             ~direction:Out ();
+           make_gir_param ~param_name:"n_other" ~param_type:gint_type
+             ~direction:Out ();
+         ]
+       ()
+    |> visible |> parameter_names)
+
+let set_text ?nullable length_unit =
+  make_set_items
+    [
+      make_gir_param ~param_name:"text" ~param_type:utf8_element ?nullable
+        ~direction:In ();
+      make_gir_param ~param_name:"len" ~param_type:gint_type ~direction:In
+        ~length_of:{ string_index = 0; length_unit }
+        ();
+      gint_param "position";
+    ]
+
+let test_string_lengths () =
+  let check_code name ?nullable length_unit expected =
+    let meth = set_text ?nullable length_unit in
+    Alcotest.(check (list string))
+      "parameters" [ "text"; "position" ]
+      (parameter_names
+         (Gir_gen_lib.Length_parameter.filtered_method_parameters meth));
+    let c_code =
+      generate_c_method ~ctx:(create_test_context ()) ~c_type:"GtkList" meth
+        "List"
+    in
+    Alcotest.(check bool)
+      name true
+      (Helpers.string_contains c_code (expected ^ ", Int_val(arg2)"))
+  in
+  check_code "bytes" Bytes "caml_string_length(arg1)";
+  check_code "characters" Characters
+    "g_utf8_strlen(String_val(arg1), caml_string_length(arg1))";
+  check_code "nullable" ~nullable:true Bytes
+    "(Is_some(arg1) ? caml_string_length(Some_val(arg1)) : 0)"
+
+let test_elements_per_length () =
+  let func =
+    generate_set_items
+      [
+        make_gir_param ~param_name:"ranges"
+          ~param_type:
+            (make_gir_type ~name:"gint" ~c_type:"gint*"
+               ~transfer_ownership:TransferFull
+               ~array:
+                 (make_gir_array ~length:1 ~elements_per_length:2
+                    ~element_type:gint_element ())
+               ())
+          ~direction:Out ();
+        make_gir_param ~param_name:"n_ranges" ~param_type:gint_type
+          ~direction:Out ();
+      ]
+  in
+  Alcotest.(check bool)
+    "the length is not the parameter itself" false
+    (List.exists
+       (function
+         | C_ast.VarDecl (_, "out1_length", Some (C_ast.Var "out2")) -> true
+         | _ -> false)
+       func.C_ast.body)
+
+let test_arrays_sharing_a_length_are_checked () =
+  let checks_length parameters =
+    C_validation.calls_c_function
+      (generate_set_items parameters)
+      "ml_check_array_length"
+  in
+  let columns = gint_array_param ~length:2 "columns" in
+  Alcotest.(check bool)
+    "two arrays" true
+    (checks_length
+       [ columns; gint_array_param ~length:2 "values"; gint_param "n_values" ]);
+  Alcotest.(check bool)
+    "one array" false
+    (checks_length [ columns; gint_param "position"; gint_param "n_columns" ])
+
+let test_nullable_arrays_sharing_a_length_raise () =
+  Alcotest.check_raises "Fails for nullable arrays that share a length"
+    (Failure "gtk_list_set_items: nullable arrays share a length parameter")
+    (fun () ->
+      ignore
+        (generate_set_items
+           [
+             gint_array_param ~length:2 "columns";
+             gint_array_param ~nullable:true ~length:2 "values";
+             gint_param "n_values";
+           ]))
+
+let gint_fixed_array_param ?nullable ~fixed_size param_name =
+  make_gir_param ~param_name
+    ~param_type:
+      (make_gir_type ~name:"gint" ~c_type:"const gint*" ?nullable
+         ~array:(make_gir_array ~fixed_size ~element_type:gint_element ())
+         ())
+    ~direction:In ()
+
+let check_fixed_size_checked func ~arg_name ~size =
+  match C_validation.arguments_of_call func "ml_check_array_length" with
+  | Some (C_ast.Var array :: C_ast.IntLiteral expected :: _) ->
+      Alcotest.(check (pair string int))
+        "array and its size" (arg_name, size) (array, expected)
+  | Some _ -> Alcotest.fail "unexpected arguments to ml_check_array_length"
+  | None -> Alcotest.fail "ml_check_array_length is not called"
+
+let test_method_fixed_size_array_is_checked () =
+  let func =
+    generate_set_items
+      [ gint_param "position"; gint_fixed_array_param ~fixed_size:4 "widths" ]
+  in
+  check_fixed_size_checked func ~arg_name:"arg2" ~size:4
+
+let test_constructor_fixed_size_array_is_checked () =
+  let ctor =
+    make_gir_constructor ~ctor_name:"new_from_widths"
+      ~c_identifier:"gtk_list_new_from_widths"
+      ~ctor_parameters:[ gint_fixed_array_param ~fixed_size:3 "widths" ]
+      ()
+  in
+  let c_code =
+    Gir_gen_lib.Generate.C_stub_constructor.generate_c_constructor
+      ~ctx:(create_test_context ()) ~c_type:"GtkList" ~class_name:"List" ctor
+  in
+  let func =
+    find_function (parse_c_string c_code) "ml_gtk_list_new_from_widths"
+    |> Helpers.assert_some_value "ml_gtk_list_new_from_widths"
+  in
+  check_fixed_size_checked func ~arg_name:"arg1" ~size:3
+
+let test_nullable_fixed_size_array_check () =
+  let checks =
+    Gir_gen_lib.Generate.C_stub_lengths.(
+      of_parameters
+        [ gint_fixed_array_param ~nullable:true ~fixed_size:4 "widths" ]
+      |> checks ~c_identifier:"gtk_list_set_items")
+  in
+  Alcotest.(check (list string))
+    "only an array that is there is checked"
+    [
+      "if (Is_some(arg1)) ml_check_array_length(Some_val(arg1), 4, \
+       \"gtk_list_set_items.widths\");";
+    ]
+    checks
 
 (* =================================================================== *)
 (* Out-Parameter Array Tests *)
@@ -533,6 +792,28 @@ let tests =
       test_zero_terminated_string_array_return;
     Alcotest.test_case "Array with explicit length parameter" `Quick
       test_array_with_length_parameter;
+    Alcotest.test_case "Length after its array is the array's length" `Quick
+      test_length_after_array_is_array_length;
+    Alcotest.test_case "Length before its array is the array's length" `Quick
+      test_length_before_array_is_array_length;
+    Alcotest.test_case "Constructor length is the array's length" `Quick
+      test_constructor_length_is_array_length;
+    Alcotest.test_case "Array lengths are not OCaml parameters" `Quick
+      test_lengths_are_not_ocaml_parameters;
+    Alcotest.test_case "String lengths come from the string" `Quick
+      test_string_lengths;
+    Alcotest.test_case "Elements per length multiplies the length" `Quick
+      test_elements_per_length;
+    Alcotest.test_case "Arrays that share a length are checked" `Quick
+      test_arrays_sharing_a_length_are_checked;
+    Alcotest.test_case "Nullable arrays that share a length raise" `Quick
+      test_nullable_arrays_sharing_a_length_raise;
+    Alcotest.test_case "Fixed-size array of a method is checked" `Quick
+      test_method_fixed_size_array_is_checked;
+    Alcotest.test_case "Fixed-size array of a constructor is checked" `Quick
+      test_constructor_fixed_size_array_is_checked;
+    Alcotest.test_case "Nullable fixed-size array is checked if present" `Quick
+      test_nullable_fixed_size_array_check;
     Alcotest.test_case "Out-parameter array with length" `Quick
       test_out_parameter_array_with_length;
     Alcotest.test_case "Out-parameter string array" `Quick

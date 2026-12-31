@@ -115,11 +115,7 @@ GdkTimeCoord* result = gdk_event_get_history(GdkEvent_val(self), &out1);
       ml_result_opt = Val_some(ml_result);
             g_free(result);
     }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result_opt);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result_opt);
 }
 
 CAMLexport CAMLprim value ml_gdk_event_get_event_type(value self)
@@ -193,10 +189,9 @@ gboolean result = gdk_event_get_axes(GdkEvent_val(self), &out1, &out2);
     }
 
 CAMLlocal1(ret);
-    ret = caml_alloc(3, 0);
+    ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, ml_out1);
-    Store_field(ret, 2, Val_int(out2));
     CAMLreturn(ret);
 }
 

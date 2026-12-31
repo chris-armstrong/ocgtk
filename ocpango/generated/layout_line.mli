@@ -41,7 +41,7 @@ external index_to_x : t -> int -> bool -> int
   = "ml_pango_layout_line_index_to_x"
 (** Converts an index within a line to a X position. *)
 
-external get_x_ranges : t -> int -> int -> int array * int
+external get_x_ranges : t -> int -> int -> int array
   = "ml_pango_layout_line_get_x_ranges"
 (** Gets a list of visual ranges corresponding to a given logical range.
 

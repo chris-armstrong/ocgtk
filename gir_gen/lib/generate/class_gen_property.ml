@@ -103,6 +103,7 @@ let generate_property_signatures ~ctx ~class_name ~current_layer2_module
           varargs = false;
           nullable = prop.prop_type.nullable;
           caller_allocates = false;
+          length_of = None;
           param_doc = None;
         }
     in

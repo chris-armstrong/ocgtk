@@ -50,7 +50,7 @@ class type tree_store_t = object
       After being removed, [iter] is set to the next valid row at that level, or
       invalidated if it previously pointed to the last one. *)
 
-  method set_column_types : int -> Gobject.Type.t array -> unit
+  method set_column_types : Gobject.Type.t array -> unit
   (** Sets the type of the columns in a tree store.
 
       This function is meant primarily for types that inherit from
@@ -66,7 +66,7 @@ class type tree_store_t = object
       The type of [value] must be convertible to the type of the column. *)
 
   method set_valuesv :
-    Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> int -> unit
+    Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> unit
   (** A variant of [gtk_tree_store_set_valist ()] which takes the columns and
       values as two arrays, instead of using variadic arguments.
 
@@ -114,16 +114,16 @@ class tree_store (obj : Raw.Tree_store.t) : tree_store_t =
     method remove : Raw.Tree_iter.t -> bool =
       fun iter -> Raw.Tree_store.remove obj iter
 
-    method set_column_types : int -> Gobject.Type.t array -> unit =
-      fun n_columns types -> Raw.Tree_store.set_column_types obj n_columns types
+    method set_column_types : Gobject.Type.t array -> unit =
+      fun types -> Raw.Tree_store.set_column_types obj types
 
     method set_value : Raw.Tree_iter.t -> int -> Gobject.Value.t -> unit =
       fun iter column value -> Raw.Tree_store.set_value obj iter column value
 
     method set_valuesv :
-        Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> int -> unit =
-      fun iter columns values n_values ->
-        Raw.Tree_store.set_valuesv obj iter columns values n_values
+        Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> unit =
+      fun iter columns values ->
+        Raw.Tree_store.set_valuesv obj iter columns values
 
     method swap : Raw.Tree_iter.t -> Raw.Tree_iter.t -> unit =
       fun a b -> Raw.Tree_store.swap obj a b
@@ -131,6 +131,6 @@ class tree_store (obj : Raw.Tree_store.t) : tree_store_t =
     method as_tree_store = obj
   end
 
-let newv (n_columns : int) (types : Gobject.Type.t array) : tree_store_t =
-  let obj_ = Raw.Tree_store.newv n_columns types in
+let newv (types : Gobject.Type.t array) : tree_store_t =
+  let obj_ = Raw.Tree_store.newv types in
   new tree_store obj_

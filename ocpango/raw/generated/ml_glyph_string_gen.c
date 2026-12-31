@@ -39,15 +39,15 @@ PangoGlyphString *obj = pango_glyph_string_new();
 
 CAMLreturn(PangoGlyphString_adopt_to_ml(obj));
 }
-CAMLexport CAMLprim value ml_pango_glyph_string_x_to_index(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_pango_glyph_string_x_to_index(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
-    PangoAnalysis c_arg3 = {0};
+CAMLparam4(self, arg1, arg2, arg3);
+    PangoAnalysis c_arg2 = {0};
 int out5;
 int out6;
 
-pango_glyph_string_x_to_index(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_from_ml(arg3, &c_arg3), Int_val(arg4), &out5, &out6);
-    PangoAnalysis_clear(&c_arg3);
+pango_glyph_string_x_to_index(PangoGlyphString_val(self), String_val(arg1), caml_string_length(arg1), PangoAnalysis_from_ml(arg2, &c_arg2), Int_val(arg3), &out5, &out6);
+    PangoAnalysis_clear(&c_arg2);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_int(out5));
@@ -65,59 +65,53 @@ CAMLreturn(Val_unit);
 
 #if PANGO_VERSION_CHECK(1,50,0)
 
-CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
+CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam2(arg5, arg6);
-    PangoAnalysis c_arg3 = {0};
+CAMLxparam1(arg5);
+    PangoAnalysis c_arg2 = {0};
 int out7;
 
-pango_glyph_string_index_to_x_full(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_from_ml(arg3, &c_arg3), Option_val(arg4, PangoLogAttr_val, NULL), Int_val(arg5), Bool_val(arg6), &out7);
-    PangoAnalysis_clear(&c_arg3);
+pango_glyph_string_index_to_x_full(PangoGlyphString_val(self), String_val(arg1), caml_string_length(arg1), PangoAnalysis_from_ml(arg2, &c_arg2), Option_val(arg3, PangoLogAttr_val, NULL), Int_val(arg4), Bool_val(arg5), &out7);
+    PangoAnalysis_clear(&c_arg2);
 CAMLreturn(Val_int(out7));}
 
 CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_bytecode(value * argv, int argn)
 {
-return ml_pango_glyph_string_index_to_x_full_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
+return ml_pango_glyph_string_index_to_x_full_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 
 #else
 
-CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
+CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam2(arg5, arg6);
+CAMLxparam1(arg5);
 (void)self;
 (void)arg1;
 (void)arg2;
 (void)arg3;
 (void)arg4;
 (void)arg5;
-(void)arg6;
 caml_failwith("GlyphString requires Pango >= 1.50");
 return Val_unit;
 }
 
 CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_bytecode(value * argv, int argn)
 {
-return ml_pango_glyph_string_index_to_x_full_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5], argv[6]);
+return ml_pango_glyph_string_index_to_x_full_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
 }
 #endif
 
-CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-CAMLxparam1(arg5);
-    PangoAnalysis c_arg3 = {0};
+    PangoAnalysis c_arg2 = {0};
 int out6;
 
-pango_glyph_string_index_to_x(PangoGlyphString_val(self), String_val(arg1), Int_val(arg2), PangoAnalysis_from_ml(arg3, &c_arg3), Int_val(arg4), Bool_val(arg5), &out6);
-    PangoAnalysis_clear(&c_arg3);
-CAMLreturn(Val_int(out6));}
-
-CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_bytecode(value * argv, int argn)
-{
-return ml_pango_glyph_string_index_to_x_native(argv[0], argv[1], argv[2], argv[3], argv[4], argv[5]);
+pango_glyph_string_index_to_x(PangoGlyphString_val(self), String_val(arg1), caml_string_length(arg1), PangoAnalysis_from_ml(arg2, &c_arg2), Int_val(arg3), Bool_val(arg4), &out6);
+    PangoAnalysis_clear(&c_arg2);
+CAMLreturn(Val_int(out6));
 }
 
 #if PANGO_VERSION_CHECK(1,14,0)

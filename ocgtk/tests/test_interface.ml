@@ -72,10 +72,10 @@ let test_layer1_editable_insert_text () =
   let entry_obj = Raw.Entry.new_ () in
   let editable = Raw.Editable.from_gobject entry_obj in
   Raw.Editable.set_text editable "hd";
-  (* insert_text: t -> text -> length -> position -> unit
+  (* insert_text: t -> text -> position -> unit
      length = byte count of text to insert (-1 = NUL-terminated equiv.)
      Here we use the byte length of " worl" = 6, inserted at position 1 *)
-  Raw.Editable.insert_text editable "ello worl" 9 1;
+  Raw.Editable.insert_text editable "ello worl" 1;
   check string "insert_text inserts at position 1" "hello world"
     (Raw.Editable.get_text editable)
 

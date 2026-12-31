@@ -97,11 +97,14 @@ CAMLexport value ml_gir_record_val_ptr(const void *src) {
 CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name) {
     CAMLparam1(v);
 
-    if (Tag_val(v) != Custom_tag ||
+    /* A constructor that fails gives NULL, which is None to OCaml, but its type
+     * in OCaml is not an option. */
+    if (Is_long(v) || Tag_val(v) != Custom_tag ||
         Custom_ops_val(v) != &ocgtk_gir_record_ops) {
         char msg[256];
         const char *actual =
-            (Tag_val(v) == Custom_tag)
+            Is_long(v) ? "None (C returned NULL)"
+            : (Tag_val(v) == Custom_tag)
             ? Custom_ops_val(v)->identifier
             : "non-custom block";
         snprintf(msg, sizeof(msg),
@@ -120,11 +123,12 @@ CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name) {
 CAMLexport GType ml_gir_record_gtype_val(value v) {
     CAMLparam1(v);
 
-    if (Tag_val(v) != Custom_tag ||
+    if (Is_long(v) || Tag_val(v) != Custom_tag ||
         Custom_ops_val(v) != &ocgtk_gir_record_ops) {
         char msg[256];
         const char *actual =
-            (Tag_val(v) == Custom_tag)
+            Is_long(v) ? "None (C returned NULL)"
+            : (Tag_val(v) == Custom_tag)
                 ? Custom_ops_val(v)->identifier
                 : "non-custom block";
         snprintf(msg, sizeof(msg),

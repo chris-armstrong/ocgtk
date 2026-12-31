@@ -40,16 +40,15 @@ let g_type_testable =
 
 let g_type_array_option = option (array g_type_testable)
 
-(* ========== Drop_target.get_gtypes : t -> Gobject.Type.t array option * Gsize.t ========== *)
+(* ========== Drop_target.get_gtypes : t -> Gobject.Type.t array option ========== *)
 
 let test_drop_target_get_gtypes_set_none_round_trips () =
   (* Constructing with a placeholder GType then clearing it via
-     [set_gtypes None 0] is the only way to land in the None branch:
+     [set_gtypes None] is the only way to land in the None branch:
      [gtk_drop_target_new] seeds the internal types list from its argument. *)
   let dt = Raw.Drop_target.new_ (Gobject.Type.from_name "gchararray") [] in
-  Raw.Drop_target.set_gtypes dt None Gsize.zero;
-  let arr_opt, n = Raw.Drop_target.get_gtypes dt in
-  check int "count is 0 after set_gtypes None" 0 (Gsize.to_int n);
+  Raw.Drop_target.set_gtypes dt None;
+  let arr_opt = Raw.Drop_target.get_gtypes dt in
   check g_type_array_option "get_gtypes returns None after set_gtypes None" None
     arr_opt
 
@@ -58,10 +57,8 @@ let test_drop_target_get_gtypes_set_some_round_trips () =
   let g_string = Gobject.Type.from_name "gchararray" in
   let g_int = Gobject.Type.from_name "gint" in
   let expected = [| g_string; g_int |] in
-  Raw.Drop_target.set_gtypes dt (Some expected)
-    (Gsize.of_int (Array.length expected));
-  let arr_opt, n = Raw.Drop_target.get_gtypes dt in
-  check int "count matches set" (Array.length expected) (Gsize.to_int n);
+  Raw.Drop_target.set_gtypes dt (Some expected);
+  let arr_opt = Raw.Drop_target.get_gtypes dt in
   check g_type_array_option "get_gtypes returns the array we set"
     (Some expected) arr_opt
 

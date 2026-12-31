@@ -1,15 +1,22 @@
-(** The fields of a record that is a C pointer in OCaml, and which of them can
-    have accessors.
+(** Decides which fields of a C struct the generated OCaml code can read and
+    change.
 
-    A getter copies the field's value out of the struct. That is safe for a
-    number, but a pointer has to be valid as long as the OCaml value is, and
-    [g_boxed_copy] doesn't promise that: the copy of a [PangoGlyphItemIter]
-    points to the same glyph item as the original, which may be gone. So the
-    pointer fields of a boxed record have accessors only when its override says
-    [(ownership deep)]. A reference counted record owns what it points to.
+    {!Record_accessors} asks {!accessible} for the fields of a record before the
+    generators write any code. The namespace loader and the dependency analysis
+    use the same list.
+
+    It covers records that are a C pointer in OCaml. A getter copies the field's
+    value out of the struct. That is safe for a number, but a pointer has to be
+    valid as long as the OCaml value is, and [g_boxed_copy] doesn't promise
+    that: the copy of a [PangoGlyphItemIter] points to the same glyph item as
+    the original, which may be gone. So the pointer fields of a boxed record
+    have accessors only when its override says [(ownership deep)]. A reference
+    counted record owns what it points to.
 
     Only a deep copy can have setters. They change OCaml's own copy, while a
-    reference counted record is shared with everyone who holds a reference. *)
+    reference counted record is shared with everyone who holds a reference.
+
+    Records that are OCaml records have no accessors: see {!Value_record}. *)
 
 type content =
   | Same_as_value_record  (** One of the kinds that a value record can hold. *)

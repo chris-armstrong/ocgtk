@@ -42,7 +42,7 @@ let reset_form ~fields ~status_label ~dirty =
   fields.name_entry#set_text "";
   fields.email_entry#set_text "";
   fields.age_spin#set_value 25.0;
-  (fields.reason_view#get_buffer ())#set_text "" 0;
+  (fields.reason_view#get_buffer ())#set_text "";
   fields.terms_check#set_active false;
   status_label#set_label "";
   dirty := false
@@ -195,7 +195,7 @@ let build_signature_section ~window ~dirty =
   let fl_type = Ocgdk.Raw.File_list.gtype () in
 
   let drop_target = Drop_target.new_ Gobject.Type.invalid [ `COPY ] in
-  drop_target#set_gtypes (Some [| fl_type |]) (Gsize.of_int 1);
+  drop_target#set_gtypes (Some [| fl_type |]);
   (picture :> Widget.widget_t)#add_controller
     (drop_target :> Event_controller.event_controller_t);
   ignore (drop_target#on_accept ~callback:(fun ~drop:_ -> true) ());
@@ -382,5 +382,5 @@ let activate app =
 let () =
   let app = Application.new_ (Some "com.example.FormApp") [ `DEFAULT_FLAGS ] in
   ignore (app#on_activate ~callback:(fun () -> activate app) ());
-  let status = app#run 0 None in
+  let status = app#run None in
   exit status

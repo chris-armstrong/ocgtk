@@ -1,5 +1,12 @@
-(** The functions that read and change the fields of a record that is a C
-    pointer. {!Record_fields} says which fields have them. *)
+(** Chooses the names of the OCaml functions that read and change the fields of
+    a C struct.
+
+    The generators of the C stubs and of the OCaml modules call {!find}, so that
+    both declare the same functions.
+
+    A function that would have the name of one of the record's methods or
+    constructors is left out. {!Record_fields} decides which fields are
+    considered at all. *)
 
 type accessor = {
   field : Value_record.field;

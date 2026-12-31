@@ -1,4 +1,9 @@
-(** The OCaml declarations of {!Record_accessors}. *)
+(** Generates the OCaml declarations of the functions that read and change the
+    fields of a C struct.
+
+    {!Layer1_main} calls {!generate} for each record that is a C pointer.
+
+    The C functions behind them come from {!C_stub_record_accessors}. *)
 
 val getter :
   ctx:Types.generation_context ->

@@ -314,7 +314,7 @@ external send_notification : t -> string option -> Notification.t -> unit
    It is an error to call this function if [application] has no\n\
    application ID."]
 
-external run : t -> int -> string array option -> int = "ml_g_application_run"
+external run : t -> string array option -> int = "ml_g_application_run"
 [@@ocaml.doc
   "Runs the application.\n\n\
    This function is intended to be run from main() and its return value\n\
@@ -455,8 +455,7 @@ external quit : t -> unit = "ml_g_application_quit"
     {{!Ocgio.Raw.Application.val-run}[g_application_run ()]} again after it
     returns is unspecified. *)
 
-external open_ :
-  t -> App_info_cycle_64c425a0.File.t array -> int -> string -> unit
+external open_ : t -> App_info_cycle_64c425a0.File.t array -> string -> unit
   = "ml_g_application_open"
 [@@ocaml.doc
   "Opens the given files.\n\n\

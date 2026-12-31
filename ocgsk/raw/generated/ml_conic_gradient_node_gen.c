@@ -16,16 +16,16 @@
 #include "gsk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gsk_conic_gradient_node_new(value arg1, value arg2, value arg3, value arg4, value arg5)
+CAMLexport CAMLprim value ml_gsk_conic_gradient_node_new(value arg1, value arg2, value arg3, value arg4)
 {
-CAMLparam5(arg1, arg2, arg3, arg4, arg5);
+CAMLparam4(arg1, arg2, arg3, arg4);
     int arg4_length = Wosize_val(arg4);
     GskColorStop* c_arg4 = (GskColorStop*)g_malloc(sizeof(GskColorStop) * arg4_length);
     for (int i = 0; i < arg4_length; i++) {
       c_arg4[i] = *GskColorStop_val(Field(arg4, i));
     }
 
-GskConicGradientNode *obj = gsk_conic_gradient_node_new(graphene_rect_t_val(arg1), graphene_point_t_val(arg2), Double_val(arg3), c_arg4, Gsize_val(arg5));
+GskConicGradientNode *obj = gsk_conic_gradient_node_new(graphene_rect_t_val(arg1), graphene_point_t_val(arg2), Double_val(arg3), c_arg4, arg4_length);
 if (obj) g_object_ref_sink(obj);
 
     g_free(c_arg4);
@@ -59,11 +59,7 @@ const GskColorStop* result = gsk_conic_gradient_node_get_color_stops(GskConicGra
     for (int i = 0; i < result_length; i++) {
       Store_field(ml_result, i, GskColorStop_copy_to_ml(&result[i]));
     }
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_gsize(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 CAMLexport CAMLprim value ml_gsk_conic_gradient_node_get_center(value self)

@@ -50,7 +50,6 @@ external writev_all_finish :
 external writev_all :
   t ->
   Output_vector.t array ->
-  Gsize.t ->
   Cancellable.t option ->
   (bool * Gsize.t, GError.t) result = "ml_g_output_stream_writev_all"
 (** Tries to write the bytes contained in the [n_vectors] [vectors] into the
@@ -79,7 +78,6 @@ external writev_all :
 external writev :
   t ->
   Output_vector.t array ->
-  Gsize.t ->
   Cancellable.t option ->
   (bool * Gsize.t, GError.t) result = "ml_g_output_stream_writev"
 (** Tries to write the bytes contained in the [n_vectors] [vectors] into the

@@ -354,7 +354,7 @@ class type text_buffer_t = object
       into the returned string do not correspond to byte and character indexes
       into the buffer. Contrast with [Gtk.TextBuffer.get_slice]. *)
 
-  method insert : Raw.Text_iter.t -> string -> int -> unit
+  method insert : Raw.Text_iter.t -> string -> unit
   (** Inserts [len] bytes of [text] at position [iter].
 
       If [len] is -1, [text] must be nul-terminated and will be inserted in its
@@ -363,7 +363,7 @@ class type text_buffer_t = object
       occurs (because the buffer contents change), but the default signal
       handler revalidates it to point to the end of the inserted text. *)
 
-  method insert_at_cursor : string -> int -> unit
+  method insert_at_cursor : string -> unit
   (** Inserts [text] in [buffer].
 
       Simply calls [Gtk.TextBuffer.insert], using the current cursor position as
@@ -384,7 +384,7 @@ class type text_buffer_t = object
       alternative to this function. The buffer will add a reference to the
       anchor, so you can unref it after insertion. *)
 
-  method insert_interactive : Raw.Text_iter.t -> string -> int -> bool -> bool
+  method insert_interactive : Raw.Text_iter.t -> string -> bool -> bool
   (** Inserts [text] in [buffer].
 
       Like [Gtk.TextBuffer.insert], but the insertion will not occur if [iter]
@@ -396,7 +396,7 @@ class type text_buffer_t = object
       tag affecting editability applied to it. Typically the result of
       [Gtk.TextView.get_editable] is appropriate here. *)
 
-  method insert_interactive_at_cursor : string -> int -> bool -> bool
+  method insert_interactive_at_cursor : string -> bool -> bool
   (** Inserts [text] in [buffer].
 
       Calls [Gtk.TextBuffer.insert_interactive] at the cursor position.
@@ -405,7 +405,7 @@ class type text_buffer_t = object
       tag affecting editability applied to it. Typically the result of
       [Gtk.TextView.get_editable] is appropriate here. *)
 
-  method insert_markup : Raw.Text_iter.t -> string -> int -> unit
+  method insert_markup : Raw.Text_iter.t -> string -> unit
   (** Inserts the text in [markup] at position [iter].
 
       [markup] will be inserted in its entirety and must be nul-terminated and
@@ -558,7 +558,7 @@ class type text_buffer_t = object
       modified bit flips, the buffer emits the
       [Gtk.TextBuffer::modified-changed] signal. *)
 
-  method set_text : string -> int -> unit
+  method set_text : string -> unit
   (** Deletes current contents of [buffer], and inserts [text] instead. This is
       automatically marked as an irreversible action in the undo stack. If you
       wish to mark this action as part of a larger undo operation, call

@@ -14,7 +14,6 @@ external new_ :
   Ocgraphene_raw.Rect.t ->
   Glib_bytes.t ->
   Render_node.t array option ->
-  int ->
   t = "ml_gsk_gl_shader_node_new"
 (** Creates a [GskRenderNode] that will render the given [shader] into the area
     given by [bounds].

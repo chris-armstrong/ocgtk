@@ -73,6 +73,68 @@ let apply_components_by_name ~(get_name : 'a -> string)
       | None -> Some item)
     components
 
+(* Overrides of the parameters of methods and constructors *)
+
+let find_parameter ~name parameters =
+  CCList.find_idx
+    (fun (p : gir_param) -> String.equal p.param_name name)
+    parameters
+
+let is_in_string (p : gir_param) =
+  Option.is_none p.param_type.array
+  && List.mem p.param_type.name [ "utf8"; "filename" ]
+  && Gir_type_pred.Gir_direction.is_in_only p.direction
+
+(* The changed parameter, or [None] if the override doesn't fit it *)
+let change_parameter ~parameters change (p : gir_param) =
+  match (change, p.param_type.array, p.direction) with
+  | Length_of { string; length_unit }, None, In ->
+      find_parameter ~name:string parameters
+      |> CCOption.filter (fun (_, target) -> is_in_string target)
+      |> Option.map (fun (string_index, _) ->
+          { p with length_of = Some { string_index; length_unit } })
+  | ( Elements_per_length elements_per_length,
+      Some ({ length = Some _; _ } as array),
+      Out ) ->
+      let array = Some { array with elements_per_length } in
+      Some { p with param_type = { p.param_type with array } }
+  | (Length_of _ | Elements_per_length _), _, _ -> None
+
+let changed_parameter ~parameters (ov : parameter_override) =
+  Option.bind (find_parameter ~name:ov.parameter_name parameters)
+    (fun (index, p) ->
+      change_parameter ~parameters ov.change p
+      |> Option.map (fun changed -> (index, changed)))
+
+let apply_parameters ~overrides ~name parameters =
+  let changed =
+    find_component_override ~overrides ~name
+    |> Option.fold ~none:[] ~some:(fun (c : component_override) ->
+        List.filter_map (changed_parameter ~parameters) c.parameters)
+  in
+  List.mapi
+    (fun index p -> List.assoc_opt index changed |> Option.value ~default:p)
+    parameters
+
+let warn_unknown_parameters ~entity_name ~get_name ~get_parameters ~components
+    ~(overrides : component_override list) ~(warnings : string list ref) =
+  let check component (ov : parameter_override) =
+    if
+      Option.is_none
+        (changed_parameter ~parameters:(get_parameters component) ov)
+    then
+      warnings :=
+        Fmt.str "override does not fit parameter '%s' of '%s' in '%s'"
+          ov.parameter_name (get_name component) entity_name
+        :: !warnings
+  in
+  List.iter
+    (fun component ->
+      find_component_override ~overrides ~name:(get_name component)
+      |> Option.iter (fun (c : component_override) ->
+          List.iter (check component) c.parameters))
+    components
+
 (* Per-type set_version helpers — eliminate repeated inline lambdas. *)
 
 let method_set_version vs (m : gir_method) =
@@ -119,19 +181,51 @@ let bitfield_member_set_os o (f : gir_bitfield_member) =
 
 (* Per-entity helpers: apply component overrides to a surviving entity. *)
 
+let method_name (m : gir_method) = m.method_name
+let constructor_name (c : gir_constructor) = c.ctor_name
+
+let apply_methods ~overrides methods =
+  apply_components_by_name ~get_name:method_name ~set_version:method_set_version
+    ~set_os:method_set_os ~overrides methods
+  |> List.map (fun (m : gir_method) ->
+      {
+        m with
+        parameters =
+          apply_parameters ~overrides ~name:m.method_name m.parameters;
+      })
+
+let apply_constructors ~overrides constructors =
+  apply_components_by_name ~get_name:constructor_name
+    ~set_version:constructor_set_version ~set_os:constructor_set_os ~overrides
+    constructors
+  |> List.map (fun (c : gir_constructor) ->
+      {
+        c with
+        ctor_parameters =
+          apply_parameters ~overrides ~name:c.ctor_name c.ctor_parameters;
+      })
+
+let check_methods ~entity_name ~entity_kind ~components ~overrides ~warnings =
+  warn_unknown_components ~entity_name ~entity_kind ~component_kind:"method"
+    ~get_name:method_name ~components ~overrides ~warnings;
+  warn_unknown_parameters ~entity_name ~get_name:method_name
+    ~get_parameters:(fun (m : gir_method) -> m.parameters)
+    ~components ~overrides ~warnings
+
+let check_constructors ~entity_name ~entity_kind ~components ~overrides
+    ~warnings =
+  warn_unknown_components ~entity_name ~entity_kind
+    ~component_kind:"constructor" ~get_name:constructor_name ~components
+    ~overrides ~warnings;
+  warn_unknown_parameters ~entity_name ~get_name:constructor_name
+    ~get_parameters:(fun (c : gir_constructor) -> c.ctor_parameters)
+    ~components ~overrides ~warnings
+
 let apply_class_components (ov : class_override) (cls : gir_class) : gir_class =
   let constructors =
-    apply_components_by_name
-      ~get_name:(fun (c : gir_constructor) -> c.ctor_name)
-      ~set_version:constructor_set_version ~set_os:constructor_set_os
-      ~overrides:ov.constructors cls.constructors
+    apply_constructors ~overrides:ov.constructors cls.constructors
   in
-  let methods =
-    apply_components_by_name
-      ~get_name:(fun (m : gir_method) -> m.method_name)
-      ~set_version:method_set_version ~set_os:method_set_os
-      ~overrides:ov.methods cls.methods
-  in
+  let methods = apply_methods ~overrides:ov.methods cls.methods in
   let properties =
     apply_components_by_name
       ~get_name:(fun (p : gir_property) -> p.prop_name)
@@ -148,12 +242,7 @@ let apply_class_components (ov : class_override) (cls : gir_class) : gir_class =
 
 let apply_interface_components (ov : interface_override) (intf : gir_interface)
     : gir_interface =
-  let methods =
-    apply_components_by_name
-      ~get_name:(fun (m : gir_method) -> m.method_name)
-      ~set_version:method_set_version ~set_os:method_set_os
-      ~overrides:ov.methods intf.methods
-  in
+  let methods = apply_methods ~overrides:ov.methods intf.methods in
   let properties =
     apply_components_by_name
       ~get_name:(fun (p : gir_property) -> p.prop_name)
@@ -192,17 +281,9 @@ let apply_record_components (ov : record_override) (rec_ : gir_record) :
     |> List.map (field_set_values ~overrides:ov.fields)
   in
   let constructors =
-    apply_components_by_name
-      ~get_name:(fun (c : gir_constructor) -> c.ctor_name)
-      ~set_version:constructor_set_version ~set_os:constructor_set_os
-      ~overrides:ov.constructors rec_.constructors
+    apply_constructors ~overrides:ov.constructors rec_.constructors
   in
-  let methods =
-    apply_components_by_name
-      ~get_name:(fun (m : gir_method) -> m.method_name)
-      ~set_version:method_set_version ~set_os:method_set_os
-      ~overrides:ov.methods rec_.methods
-  in
+  let methods = apply_methods ~overrides:ov.methods rec_.methods in
   let functions =
     apply_components_by_name
       ~get_name:(fun (f : gir_function) -> f.function_name)
@@ -308,14 +389,10 @@ let apply_class_overrides ~class_overrides all_classes =
     ~set_os:(fun (o : Os_filter.t) (c : gir_class) -> { c with os = Some o })
     ~apply_components:apply_class_components
     ~check_components:(fun ~entity_name cls ov ~warnings ->
-      warn_unknown_components ~entity_name ~entity_kind:"class"
-        ~component_kind:"constructor"
-        ~get_name:(fun (c : gir_constructor) -> c.ctor_name)
+      check_constructors ~entity_name ~entity_kind:"class"
         ~components:cls.constructors ~overrides:ov.constructors ~warnings;
-      warn_unknown_components ~entity_name ~entity_kind:"class"
-        ~component_kind:"method"
-        ~get_name:(fun (m : gir_method) -> m.method_name)
-        ~components:cls.methods ~overrides:ov.methods ~warnings;
+      check_methods ~entity_name ~entity_kind:"class" ~components:cls.methods
+        ~overrides:ov.methods ~warnings;
       warn_unknown_components ~entity_name ~entity_kind:"class"
         ~component_kind:"property"
         ~get_name:(fun (p : gir_property) -> p.prop_name)
@@ -336,9 +413,7 @@ let apply_interface_overrides ~interface_overrides all_interfaces =
     ~set_os:(fun o (i : gir_interface) -> { i with os = Some o })
     ~apply_components:apply_interface_components
     ~check_components:(fun ~entity_name intf ov ~warnings ->
-      warn_unknown_components ~entity_name ~entity_kind:"interface"
-        ~component_kind:"method"
-        ~get_name:(fun (m : gir_method) -> m.method_name)
+      check_methods ~entity_name ~entity_kind:"interface"
         ~components:intf.methods ~overrides:ov.methods ~warnings;
       warn_unknown_components ~entity_name ~entity_kind:"interface"
         ~component_kind:"property"
@@ -364,14 +439,10 @@ let apply_record_overrides ~record_overrides all_records =
         ~component_kind:"field"
         ~get_name:(fun (f : gir_record_field) -> f.field_name)
         ~components:rec_.fields ~overrides:ov.fields ~warnings;
-      warn_unknown_components ~entity_name ~entity_kind:"record"
-        ~component_kind:"constructor"
-        ~get_name:(fun (c : gir_constructor) -> c.ctor_name)
+      check_constructors ~entity_name ~entity_kind:"record"
         ~components:rec_.constructors ~overrides:ov.constructors ~warnings;
-      warn_unknown_components ~entity_name ~entity_kind:"record"
-        ~component_kind:"method"
-        ~get_name:(fun (m : gir_method) -> m.method_name)
-        ~components:rec_.methods ~overrides:ov.methods ~warnings;
+      check_methods ~entity_name ~entity_kind:"record" ~components:rec_.methods
+        ~overrides:ov.methods ~warnings;
       warn_unknown_components ~entity_name ~entity_kind:"record"
         ~component_kind:"function"
         ~get_name:(fun (f : gir_function) -> f.function_name)

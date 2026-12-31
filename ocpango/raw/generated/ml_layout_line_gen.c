@@ -104,7 +104,7 @@ int* out3 = NULL;
 int out4;
 
 pango_layout_line_get_x_ranges(PangoLayoutLine_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
-    int out3_length = out4;
+    int out3_length = 2 * out4;
     CAMLlocal1(ml_out3);
     ml_out3 = caml_alloc(out3_length, 0);
     for (int i = 0; i < out3_length; i++) {
@@ -112,11 +112,7 @@ pango_layout_line_get_x_ranges(PangoLayoutLine_val(self), Int_val(arg1), Int_val
     }
 
     g_free(out3);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_out3);
-    Store_field(ret, 1, Val_int(out4));
-    CAMLreturn(ret);
+CAMLreturn(ml_out3);
 }
 
 #if PANGO_VERSION_CHECK(1,50,0)

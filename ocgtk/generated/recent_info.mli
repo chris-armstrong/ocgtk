@@ -59,8 +59,7 @@ external get_private_hint : t -> bool = "ml_gtk_recent_info_get_private_hint"
 external get_mime_type : t -> string = "ml_gtk_recent_info_get_mime_type"
 (** Gets the MIME type of the resource. *)
 
-external get_groups : t -> string array * Gsize.t
-  = "ml_gtk_recent_info_get_groups"
+external get_groups : t -> string array = "ml_gtk_recent_info_get_groups"
 (** Returns all groups registered for the recently used item [info].
 
     The array of returned group names will be null terminated, so length might
@@ -77,7 +76,7 @@ external get_display_name : t -> string = "ml_gtk_recent_info_get_display_name"
 external get_description : t -> string = "ml_gtk_recent_info_get_description"
 (** Gets the (short) description of the resource. *)
 
-external get_applications : t -> string array * Gsize.t
+external get_applications : t -> string array
   = "ml_gtk_recent_info_get_applications"
 (** Retrieves the list of applications that have registered this resource. *)
 

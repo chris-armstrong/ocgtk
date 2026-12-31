@@ -126,10 +126,9 @@ gboolean result = gdk_display_map_keyval(GdkDisplay_val(self), Int_val(arg1), &o
 
     g_free(out2);
 CAMLlocal1(ret);
-    ret = caml_alloc(3, 0);
+    ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, ml_out2);
-    Store_field(ret, 2, Val_int(out3));
     CAMLreturn(ret);
 }
 
@@ -157,11 +156,10 @@ gboolean result = gdk_display_map_keycode(GdkDisplay_val(self), Int_val(arg1), &
     g_free(out2);
     g_free(out3);
 CAMLlocal1(ret);
-    ret = caml_alloc(4, 0);
+    ret = caml_alloc(3, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, ml_out2);
     Store_field(ret, 2, ml_out3);
-    Store_field(ret, 3, Val_int(out4));
     CAMLreturn(ret);
 }
 

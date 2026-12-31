@@ -7,6 +7,7 @@ val generate_constructor_return_stmt :
 
 val generate_constructor_c_call_args :
   ctx:Types.generation_context ->
+  c_identifier:string ->
   ctor_parameters:Types.gir_param list ->
   string list * string list * Buffer.t
 

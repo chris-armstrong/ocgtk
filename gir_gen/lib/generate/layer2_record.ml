@@ -50,7 +50,8 @@ let self_value = { ocaml_type = "t"; objects = None }
 
 let of_method ~ctx ~class_name ~c_type (meth : gir_method) =
   let params, out_params =
-    List.partition meth.parameters ~f:(fun (param : gir_param) ->
+    List.partition (Length_parameter.filtered_method_parameters meth)
+      ~f:(fun (param : gir_param) ->
         Gir_type_pred.Gir_direction.is_in param.direction)
   in
   let is_filled = Method_instance.is_filled meth in
@@ -82,7 +83,10 @@ let of_constructor ~ctx ~class_name (ctor : gir_constructor) =
   {
     name = Utils.ocaml_constructor_name ~class_name ctor;
     has_self = false;
-    params = List.map ctor.ctor_parameters ~f:(named_param ~ctx ~class_name);
+    params =
+      List.map
+        (Length_parameter.filtered_constructor_parameters ctor)
+        ~f:(named_param ~ctx ~class_name);
     results = [ self_value ];
     throws = ctor.throws;
     optional = false;

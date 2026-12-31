@@ -171,6 +171,9 @@
   (record GlyphString
     (ownership deep)
     (field log_clusters (length num_glyphs) (readonly))
+    (method index_to_x (parameter length (length_of text)))
+    (method index_to_x_full (parameter length (length_of text)))
+    (method x_to_index (parameter length (length_of text)))
   )
   ;; Setting [analysis] would lose the fields of it that OCaml doesn't have.
   (record Item
@@ -188,5 +191,20 @@
     (field break_inserts_hyphen (version "1.50") (default false))
     (field break_removes_preceding (version "1.50") (default false))
     (field reserved (ignore))
+  )
+
+  ;; GIR does not say that these parameters are the length of a string.
+  (class Layout
+    (method set_markup (parameter length (length_of markup)))
+    (method set_markup_with_accel (parameter length (length_of markup)))
+    (method set_text (parameter length (length_of text)))
+  )
+  (record ScriptIter
+    (constructor new (parameter length (length_of text)))
+  )
+
+  ;; The length counts ranges, and the array has two numbers for each.
+  (record LayoutLine
+    (method get_x_ranges (parameter ranges (elements_per_length 2)))
   )
 )

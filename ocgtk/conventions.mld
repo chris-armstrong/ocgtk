@@ -120,7 +120,7 @@ let activate app =
 let () =
   let app = Application.new_ (Some "org.example.Hello") [ `DEFAULT_FLAGS ] in
   let _ = app#on_activate ~callback:(fun () -> activate app) () in
-  exit (app#run 0 None)
+  exit (app#run None)
 ]}
 
 See {{!section-mainloop}The main loop and threads} for what [Application] does
@@ -522,7 +522,7 @@ let activate app =
 let () =
   let app = Application.new_ (Some "org.example.Hello") [ `DEFAULT_FLAGS ] in
   let _ = app#on_activate ~callback:(fun () -> activate app) () in
-  exit (app#run 0 None)
+  exit (app#run None)
 ]}
 
 - The application ID ([org.example.Hello]) is a reverse-DNS name that

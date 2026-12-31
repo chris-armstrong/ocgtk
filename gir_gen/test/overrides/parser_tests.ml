@@ -175,6 +175,58 @@ let test_unknown_ownership () =
       Alcotest.failf "Expected Invalid_format, got: %s"
         (Gir_gen_lib.Override_parser.format_error e)
 
+let parameters_text =
+  "(overrides (library \"Gtk\") (class EntryBuffer (constructor new (parameter \
+   n (length_of text))) (method set_text (parameter n (characters_of text)) \
+   (parameter ranges (elements_per_length 2)))))"
+
+let test_parameters () =
+  let ov = parse_ok parameters_text in
+  let c = hd_exn "Expected one class" ov.classes in
+  let changes components =
+    List.concat_map
+      (fun (c : component_override) ->
+        List.map
+          (fun (p : parameter_override) -> (p.parameter_name, p.change))
+          c.parameters)
+      components
+  in
+  let length_of length_unit = Length_of { string = "text"; length_unit } in
+  Alcotest.(check bool)
+    "constructor" true
+    (List.equal
+       (fun (a, x) (b, y) -> String.equal a b && equal_parameter_change x y)
+       [ ("n", length_of Gir_gen_lib.Types.Bytes) ]
+       (changes c.constructors));
+  Alcotest.(check bool)
+    "method" true
+    (List.equal
+       (fun (a, x) (b, y) -> String.equal a b && equal_parameter_change x y)
+       [
+         ("n", length_of Gir_gen_lib.Types.Characters);
+         ("ranges", Elements_per_length 2);
+       ]
+       (changes c.methods))
+
+let test_invalid_parameters () =
+  List.iter
+    (fun component ->
+      match
+        parse_err
+          (Fmt.str "(overrides (library \"Gtk\") (class Widget %s))" component)
+      with
+      | Invalid_format _ -> ()
+      | e ->
+          Alcotest.fail
+            (Fmt.str "Expected Invalid_format, got: %s"
+               (Gir_gen_lib.Override_parser.format_error e)))
+    [
+      "(method f (parameter n))";
+      "(method f (parameter n (size_of text)))";
+      "(method f (parameter n (elements_per_length 0)))";
+      "(property f (parameter n (length_of text)))";
+    ]
+
 let test_default_only_on_fields () =
   let err =
     parse_err
@@ -474,6 +526,7 @@ let test_roundtrip_record () =
 let test_roundtrip_field_default () = roundtrip (parse_ok default_text)
 let test_roundtrip_field_non_null () = roundtrip (parse_ok non_null_text)
 let test_roundtrip_record_accessors () = roundtrip (parse_ok accessors_text)
+let test_roundtrip_parameters () = roundtrip (parse_ok parameters_text)
 
 let test_roundtrip_enum () =
   let original =
@@ -686,6 +739,7 @@ let test_suite_roundtrip =
     ("field_default", `Quick, test_roundtrip_field_default);
     ("field_non_null", `Quick, test_roundtrip_field_non_null);
     ("record_accessors", `Quick, test_roundtrip_record_accessors);
+    ("parameters", `Quick, test_roundtrip_parameters);
     ("enum", `Quick, test_roundtrip_enum);
     ("bitfield", `Quick, test_roundtrip_bitfield);
     ("standalone_function", `Quick, test_roundtrip_standalone_function);
@@ -708,6 +762,8 @@ let test_suite =
     ("field_non_null", `Quick, test_field_non_null);
     ("record_accessors", `Quick, test_record_accessors);
     ("unknown_ownership", `Quick, test_unknown_ownership);
+    ("parameters", `Quick, test_parameters);
+    ("invalid_parameters", `Quick, test_invalid_parameters);
     ("default_only_on_fields", `Quick, test_default_only_on_fields);
     ("enum_override", `Quick, test_enum_override);
     ("bitfield_override", `Quick, test_bitfield_override);

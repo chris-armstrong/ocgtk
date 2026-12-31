@@ -20,28 +20,27 @@
 
 #if GLIB_CHECK_VERSION(2,78,0)
 
-CAMLexport CAMLprim value ml_g_action_map_remove_action_entries(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_action_map_remove_action_entries(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
     int arg1_length = Wosize_val(arg1);
     GActionEntry* c_arg1 = (GActionEntry*)g_malloc(sizeof(GActionEntry) * arg1_length);
     for (int i = 0; i < arg1_length; i++) {
       c_arg1[i] = *GActionEntry_val(Field(arg1, i));
     }
 
-g_action_map_remove_action_entries(GActionMap_val(self), c_arg1, Int_val(arg2));
+g_action_map_remove_action_entries(GActionMap_val(self), c_arg1, arg1_length);
     g_free(c_arg1);
 CAMLreturn(Val_unit);
 }
 
 #else
 
-CAMLexport CAMLprim value ml_g_action_map_remove_action_entries(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_action_map_remove_action_entries(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 (void)self;
 (void)arg1;
-(void)arg2;
 caml_failwith("ActionMap requires GLib >= 2.78");
 return Val_unit;
 }
@@ -128,12 +127,11 @@ return Val_unit;
 }
 
 
-CAMLexport CAMLprim value ml_g_action_map_remove_action_entries(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_g_action_map_remove_action_entries(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 (void)self;
 (void)arg1;
-(void)arg2;
 caml_failwith("ActionMap requires GLib >= 2.32");
 return Val_unit;
 }

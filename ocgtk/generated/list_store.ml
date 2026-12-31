@@ -31,7 +31,7 @@ class type list_store_t = object
       set to be the next valid row, or invalidated if it pointed to the last row
       in [list_store]. *)
 
-  method set_column_types : int -> Gobject.Type.t array -> unit
+  method set_column_types : Gobject.Type.t array -> unit
   (** Sets the types of the columns of a list store.
 
       This function is meant primarily for objects that inherit from
@@ -45,7 +45,7 @@ class type list_store_t = object
       [value] must be convertible to the type of the column. *)
 
   method set_valuesv :
-    Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> int -> unit
+    Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> unit
   (** A variant of [gtk_list_store_set_valist ()] which takes the columns and
       values as two arrays, instead of varargs. This function is mainly intended
       for language-bindings and in case the number of columns to change is not
@@ -85,16 +85,16 @@ class list_store (obj : Raw.List_store.t) : list_store_t =
     method remove : Raw.Tree_iter.t -> bool =
       fun iter -> Raw.List_store.remove obj iter
 
-    method set_column_types : int -> Gobject.Type.t array -> unit =
-      fun n_columns types -> Raw.List_store.set_column_types obj n_columns types
+    method set_column_types : Gobject.Type.t array -> unit =
+      fun types -> Raw.List_store.set_column_types obj types
 
     method set_value : Raw.Tree_iter.t -> int -> Gobject.Value.t -> unit =
       fun iter column value -> Raw.List_store.set_value obj iter column value
 
     method set_valuesv :
-        Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> int -> unit =
-      fun iter columns values n_values ->
-        Raw.List_store.set_valuesv obj iter columns values n_values
+        Raw.Tree_iter.t -> int array -> Gobject.Value.t array -> unit =
+      fun iter columns values ->
+        Raw.List_store.set_valuesv obj iter columns values
 
     method swap : Raw.Tree_iter.t -> Raw.Tree_iter.t -> unit =
       fun a b -> Raw.List_store.swap obj a b
@@ -102,6 +102,6 @@ class list_store (obj : Raw.List_store.t) : list_store_t =
     method as_list_store = obj
   end
 
-let newv (n_columns : int) (types : Gobject.Type.t array) : list_store_t =
-  let obj_ = Raw.List_store.newv n_columns types in
+let newv (types : Gobject.Type.t array) : list_store_t =
+  let obj_ = Raw.List_store.newv types in
   new list_store obj_

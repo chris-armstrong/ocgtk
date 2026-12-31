@@ -44,15 +44,14 @@ external set_use_preedit : t -> bool -> unit
     some other method to display feedback, such as displaying it in a child of
     the root window. *)
 
-external set_surrounding_with_selection :
-  t -> string -> int -> int -> int -> unit
+external set_surrounding_with_selection : t -> string -> int -> int -> unit
   = "ml_gtk_im_context_set_surrounding_with_selection"
 (** Sets surrounding context around the insertion point and preedit string. This
     function is expected to be called in response to the
     {{!Ocgtk.Raw.Im_context.val-on_retrieve_surrounding}[Gtk.IMContext::retrieve_surrounding]}
     signal, and will likely have no effect if called at other times. *)
 
-external set_surrounding : t -> string -> int -> int -> unit
+external set_surrounding : t -> string -> int -> unit
   = "ml_gtk_im_context_set_surrounding"
 (** Sets surrounding context around the insertion point and preedit string.
 

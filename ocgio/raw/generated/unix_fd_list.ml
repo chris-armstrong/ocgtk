@@ -25,8 +25,7 @@ external new_ : unit -> t = "ml_g_unix_fd_list_new"
 (** Creates a new {{!Ocgio.Raw.Unix_fd_list}[GUnixFDList]} containing no file
     descriptors. *)
 
-external new_from_array : int array -> int -> t
-  = "ml_g_unix_fd_list_new_from_array"
+external new_from_array : int array -> t = "ml_g_unix_fd_list_new_from_array"
 (** Creates a new {{!Ocgio.Raw.Unix_fd_list}[GUnixFDList]} containing the file
     descriptors given in [fds]. The file descriptors become the property of the
     new list and may no longer be used by the caller. The array itself is owned
@@ -38,7 +37,7 @@ external new_from_array : int array -> int -> t
 
 (* Methods *)
 
-external steal_fds : t -> int array * int = "ml_g_unix_fd_list_steal_fds"
+external steal_fds : t -> int array = "ml_g_unix_fd_list_steal_fds"
 (** Returns the array of file descriptors that is contained in this object.
 
     After this call, the descriptors are no longer contained in [list]. Further
@@ -53,7 +52,7 @@ external steal_fds : t -> int array * int = "ml_g_unix_fd_list_steal_fds"
     This function never returns [None]. In case there are no file descriptors
     contained in [list], an empty array is returned. *)
 
-external peek_fds : t -> int array * int = "ml_g_unix_fd_list_peek_fds"
+external peek_fds : t -> int array = "ml_g_unix_fd_list_peek_fds"
 (** Returns the array of file descriptors that is contained in this object.
 
     After this call, the descriptors remain the property of [list]. The caller

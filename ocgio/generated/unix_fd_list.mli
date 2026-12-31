@@ -58,6 +58,35 @@ class type unix_fd_list_t = object
   (** Gets the length of [list] (ie: the number of file descriptors contained
       within). *)
 
+  method peek_fds : unit -> int array
+  (** Returns the array of file descriptors that is contained in this object.
+
+      After this call, the descriptors remain the property of [list]. The caller
+      must not close them and must not free the array. The array is valid only
+      until [list] is changed in any way.
+
+      If [length] is non-[None] then it is set to the number of file descriptors
+      in the returned array. The returned array is also terminated with -1.
+
+      This function never returns [None]. In case there are no file descriptors
+      contained in [list], an empty array is returned. *)
+
+  method steal_fds : unit -> int array
+  (** Returns the array of file descriptors that is contained in this object.
+
+      After this call, the descriptors are no longer contained in [list].
+      Further calls will return an empty list (unless more descriptors have been
+      added).
+
+      The caller is also responsible for closing all of the file descriptors.
+      The file descriptors in the array are set to close-on-exec.
+
+      If [length] is non-[None] then it is set to the number of file descriptors
+      in the returned array. The returned array is also terminated with -1.
+
+      This function never returns [None]. In case there are no file descriptors
+      contained in [list], an empty array is returned. *)
+
   (** {2:conversions Conversions} *)
 
   method as_unix_fd_list : Raw.Unix_fd_list.t
@@ -89,7 +118,7 @@ val new_ : unit -> unix_fd_list_t
 (** Creates a new {{!Ocgio.Unix_fd_list.class-type-unix_fd_list_t}[GUnixFDList]}
     containing no file descriptors. *)
 
-val new_from_array : int array -> int -> unix_fd_list_t
+val new_from_array : int array -> unix_fd_list_t
 (** Creates a new {{!Ocgio.Unix_fd_list.class-type-unix_fd_list_t}[GUnixFDList]}
     containing the file descriptors given in [fds]. The file descriptors become
     the property of the new list and may no longer be used by the caller. The

@@ -324,4 +324,12 @@
     (method call_with_unix_fd_list (not_os "windows"))
     (method call_with_unix_fd_list_sync (not_os "windows"))
     )
+
+  ;; GIR does not say that these parameters are the length of a string.
+  (class DataInputStream
+    (method read_upto (parameter stop_chars_len (length_of stop_chars)))
+  )
+  (class TlsCertificate
+    (constructor new_from_pem (parameter length (length_of data)))
+  )
 )

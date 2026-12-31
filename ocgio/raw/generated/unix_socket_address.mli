@@ -35,14 +35,12 @@ external new_ : string -> t = "ml_g_unix_socket_address_new"
     {{!Ocgio.Raw.Unix_socket_address.val-new_abstract}[g_unix_socket_address_new_abstract
                                                        ()]}. *)
 
-external new_abstract : int array -> int -> t
-  = "ml_g_unix_socket_address_new_abstract"
+external new_abstract : int array -> t = "ml_g_unix_socket_address_new_abstract"
 (** Creates a new
     {{!Ocgio.Enums.type-unixsocketaddresstype.constructor-ABSTRACT_PADDED}[G_UNIX_SOCKET_ADDRESS_ABSTRACT_PADDED]}
     {{!Ocgio.Raw.Unix_socket_address}[GUnixSocketAddress]} for [path]. *)
 
-external new_with_type :
-  int array -> int -> Ocgio_enums.unixsocketaddresstype -> t
+external new_with_type : int array -> Ocgio_enums.unixsocketaddresstype -> t
   = "ml_g_unix_socket_address_new_with_type"
 [@@ocaml.doc
   "Creates a new {{!Ocgio.Raw.Unix_socket_address}[GUnixSocketAddress]} of \

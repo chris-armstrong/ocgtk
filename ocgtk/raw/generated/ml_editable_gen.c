@@ -81,12 +81,12 @@ gtk_editable_select_region(GtkEditable_val(self), Int_val(arg1), Int_val(arg2));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_editable_insert_text(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gtk_editable_insert_text(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
-int inout3 = Int_val(arg3);
+CAMLparam3(self, arg1, arg2);
+int inout3 = Int_val(arg2);
 
-gtk_editable_insert_text(GtkEditable_val(self), String_val(arg1), Int_val(arg2), &inout3);
+gtk_editable_insert_text(GtkEditable_val(self), String_val(arg1), caml_string_length(arg1), &inout3);
 CAMLreturn(Val_int(inout3));
 }
 

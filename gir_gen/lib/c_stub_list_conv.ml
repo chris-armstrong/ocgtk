@@ -2,6 +2,9 @@
  *
  * This module generates C code for converting between GList/GSList and
  * OCaml lists. It uses the macro-based approach defined in wrappers.h
+ *
+ * The macros keep the order of the list in both directions, so nothing here
+ * should reverse one. "Order" in wrappers.h explains how each does it.
  *)
 
 open Containers

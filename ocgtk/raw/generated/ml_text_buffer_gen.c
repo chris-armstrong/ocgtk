@@ -34,11 +34,11 @@ gtk_text_buffer_undo(GtkTextBuffer_val(self));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_text_buffer_set_text(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_text_buffer_set_text(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 
-gtk_text_buffer_set_text(GtkTextBuffer_val(self), String_val(arg1), Int_val(arg2));
+gtk_text_buffer_set_text(GtkTextBuffer_val(self), String_val(arg1), caml_string_length(arg1));
 CAMLreturn(Val_unit);
 }
 
@@ -192,27 +192,27 @@ gtk_text_buffer_insert_paintable(GtkTextBuffer_val(self), GtkTextIter_val(arg1),
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_text_buffer_insert_markup(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gtk_text_buffer_insert_markup(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 
-gtk_text_buffer_insert_markup(GtkTextBuffer_val(self), GtkTextIter_val(arg1), String_val(arg2), Int_val(arg3));
+gtk_text_buffer_insert_markup(GtkTextBuffer_val(self), GtkTextIter_val(arg1), String_val(arg2), caml_string_length(arg2));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_text_buffer_insert_interactive_at_cursor(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gtk_text_buffer_insert_interactive_at_cursor(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 
-gboolean result = gtk_text_buffer_insert_interactive_at_cursor(GtkTextBuffer_val(self), String_val(arg1), Int_val(arg2), Bool_val(arg3));
+gboolean result = gtk_text_buffer_insert_interactive_at_cursor(GtkTextBuffer_val(self), String_val(arg1), caml_string_length(arg1), Bool_val(arg2));
 CAMLreturn(Val_bool(result));
 }
 
-CAMLexport CAMLprim value ml_gtk_text_buffer_insert_interactive(value self, value arg1, value arg2, value arg3, value arg4)
+CAMLexport CAMLprim value ml_gtk_text_buffer_insert_interactive(value self, value arg1, value arg2, value arg3)
 {
-CAMLparam5(self, arg1, arg2, arg3, arg4);
+CAMLparam4(self, arg1, arg2, arg3);
 
-gboolean result = gtk_text_buffer_insert_interactive(GtkTextBuffer_val(self), GtkTextIter_val(arg1), String_val(arg2), Int_val(arg3), Bool_val(arg4));
+gboolean result = gtk_text_buffer_insert_interactive(GtkTextBuffer_val(self), GtkTextIter_val(arg1), String_val(arg2), caml_string_length(arg2), Bool_val(arg3));
 CAMLreturn(Val_bool(result));
 }
 
@@ -224,19 +224,19 @@ gtk_text_buffer_insert_child_anchor(GtkTextBuffer_val(self), GtkTextIter_val(arg
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_text_buffer_insert_at_cursor(value self, value arg1, value arg2)
+CAMLexport CAMLprim value ml_gtk_text_buffer_insert_at_cursor(value self, value arg1)
 {
-CAMLparam3(self, arg1, arg2);
+CAMLparam2(self, arg1);
 
-gtk_text_buffer_insert_at_cursor(GtkTextBuffer_val(self), String_val(arg1), Int_val(arg2));
+gtk_text_buffer_insert_at_cursor(GtkTextBuffer_val(self), String_val(arg1), caml_string_length(arg1));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_text_buffer_insert(value self, value arg1, value arg2, value arg3)
+CAMLexport CAMLprim value ml_gtk_text_buffer_insert(value self, value arg1, value arg2)
 {
-CAMLparam4(self, arg1, arg2, arg3);
+CAMLparam3(self, arg1, arg2);
 
-gtk_text_buffer_insert(GtkTextBuffer_val(self), GtkTextIter_val(arg1), String_val(arg2), Int_val(arg3));
+gtk_text_buffer_insert(GtkTextBuffer_val(self), GtkTextIter_val(arg1), String_val(arg2), caml_string_length(arg2));
 CAMLreturn(Val_unit);
 }
 

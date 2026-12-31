@@ -44,7 +44,7 @@ type t = [ `gdk_content_formats ] Gobject.record
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_content_formats_get_type"
 
-external new_ : string array option -> int -> t = "ml_gdk_content_formats_new"
+external new_ : string array option -> t = "ml_gdk_content_formats_new"
 (** Creates a new [GdkContentFormats] from an array of mime types.
 
     The mime types must be valid and different from each other or the behavior
@@ -111,14 +111,14 @@ external match_ : t -> t -> bool = "ml_gdk_content_formats_match"
 external is_empty : t -> bool = "ml_gdk_content_formats_is_empty"
 (** Returns whether the content formats contain any formats. *)
 
-external get_mime_types : t -> string array option * Gsize.t
+external get_mime_types : t -> string array option
   = "ml_gdk_content_formats_get_mime_types"
 (** Gets the mime types included in [formats].
 
     Note that [formats] may not contain any mime types, in particular when they
     are empty. In that case [None] will be returned. *)
 
-external get_gtypes : t -> Gobject.Type.t array option * Gsize.t
+external get_gtypes : t -> Gobject.Type.t array option
   = "ml_gdk_content_formats_get_gtypes"
 (** Gets the [GType]s included in [formats].
 

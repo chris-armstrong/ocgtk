@@ -36,8 +36,8 @@ let () =
   vbox#append (scrolled :> Widget.widget_t);
 
   (* Insert some initial text *)
-  buffer#insert_at_cursor "Welcome to the Simple Text Editor!\n\n" (-1);
-  buffer#insert_at_cursor "Type your text here.\n" (-1);
+  buffer#insert_at_cursor "Welcome to the Simple Text Editor!\n\n";
+  buffer#insert_at_cursor "Type your text here.\n";
 
   (* Entry for new text *)
   let entry_ = new Entry.entry (Raw.Entry.new_ ()) in
@@ -60,8 +60,8 @@ let () =
          let entry_buffer = entry_#get_buffer () in
          let text = entry_buffer#get_text () in
          if text <> "" then begin
-           buffer#insert_at_cursor (text ^ "\n") (-1);
-           entry_buffer#set_text "" (-1)
+           buffer#insert_at_cursor (text ^ "\n");
+           entry_buffer#set_text ""
          end)
        ());
 
@@ -69,7 +69,7 @@ let () =
   let clear_btn = new Button.button (Raw.Button.new_with_label "Clear All") in
   button_box#append (clear_btn :> Widget.widget_t);
 
-  ignore (clear_btn#on_clicked ~callback:(fun () -> buffer#set_text "" (-1)) ());
+  ignore (clear_btn#on_clicked ~callback:(fun () -> buffer#set_text "") ());
 
   (* Status label - updates on buffer changes *)
   let status_label = new Label.label (Raw.Label.new_ None) in

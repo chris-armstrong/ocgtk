@@ -38,7 +38,7 @@ type t = [ `tree_store | `object_ ] Gobject.obj
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_tree_store_get_type"
 
-external newv : int -> Gobject.Type.t array -> t = "ml_gtk_tree_store_newv"
+external newv : Gobject.Type.t array -> t = "ml_gtk_tree_store_newv"
 (** Creates a new tree store.
 
     This constructor is meant for language bindings. *)
@@ -52,7 +52,7 @@ external swap : t -> Tree_iter.t -> Tree_iter.t -> unit
     Note that this function only works with unsorted stores. *)
 
 external set_valuesv :
-  t -> Tree_iter.t -> int array -> Gobject.Value.t array -> int -> unit
+  t -> Tree_iter.t -> int array -> Gobject.Value.t array -> unit
   = "ml_gtk_tree_store_set_valuesv"
 (** A variant of [gtk_tree_store_set_valist ()] which takes the columns and
     values as two arrays, instead of using variadic arguments.
@@ -66,7 +66,7 @@ external set_value : t -> Tree_iter.t -> int -> Gobject.Value.t -> unit
 
     The type of [value] must be convertible to the type of the column. *)
 
-external set_column_types : t -> int -> Gobject.Type.t array -> unit
+external set_column_types : t -> Gobject.Type.t array -> unit
   = "ml_gtk_tree_store_set_column_types"
 (** Sets the type of the columns in a tree store.
 
@@ -135,10 +135,7 @@ external insert_with_valuesv :
   int ->
   int array ->
   Gobject.Value.t array ->
-  int ->
-  Tree_iter.t
-  = "ml_gtk_tree_store_insert_with_valuesv_bytecode"
-    "ml_gtk_tree_store_insert_with_valuesv_native"
+  Tree_iter.t = "ml_gtk_tree_store_insert_with_valuesv"
 (** A variant of [gtk_tree_store_insert_with_values ()] which takes the columns
     and values as two arrays, instead of varargs.
 

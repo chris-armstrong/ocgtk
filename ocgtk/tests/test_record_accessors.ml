@@ -103,7 +103,7 @@ let test_line_and_its_layout =
   let same = present "layout" (Layout_line.layout line) in
   stress (fun () -> Layout_line.layout line);
   check string "a live object" "one\ntwo!" (same#get_text ());
-  layout#set_text "other" (-1);
+  layout#set_text "other";
   check bool "the line has left the layout" true
     (Option.is_none (Layout_line.layout line))
 
@@ -114,8 +114,10 @@ let bold () =
   let layout =
     (new Label.label (Raw.Label.new_ None))#create_pango_layout (Some "")
   in
-  layout#set_markup "<b>bold</b> text" (-1);
-  match Attr_list.get_attributes (present "list" (layout#get_attributes ())) with
+  layout#set_markup "<b>bold</b> text";
+  match
+    Attr_list.get_attributes (present "list" (layout#get_attributes ()))
+  with
   | [ attribute ] -> attribute
   | attributes -> failf "expected one, got %d" (List.length attributes)
 
@@ -132,12 +134,16 @@ let test_attribute_range =
   check (pair int int) "changed" (2, 9) (range attribute);
   check (pair int int) "the copy has not" (0, 4) (range original);
   check_raises "out of range"
-    (Invalid_argument "Pango.Attribute.end_index: -1 is not between 0 and 4294967295")
+    (Invalid_argument
+       "Pango.Attribute.end_index: -1 is not between 0 and 4294967295")
     (fun () -> Attribute.set_end_index attribute (-1));
   let attributes = Attr_list.new_ () in
   Attr_list.insert attributes attribute;
   Attribute.set_start_index attribute 5;
-  check (list (pair int int)) "the list has its own" [ (2, 9) ]
+  check
+    (list (pair int int))
+    "the list has its own"
+    [ (2, 9) ]
     (List.map range (Attr_list.get_attributes attributes))
 
 let glyph number =

@@ -34,7 +34,7 @@ class type entry_buffer_t = object
   method emit_deleted_text : int -> int -> unit
   (** Used when subclassing [GtkEntryBuffer]. *)
 
-  method emit_inserted_text : int -> string -> int -> unit
+  method emit_inserted_text : int -> string -> unit
   (** Used when subclassing [GtkEntryBuffer]. *)
 
   method get_bytes : unit -> Gsize.t
@@ -54,7 +54,7 @@ class type entry_buffer_t = object
       The memory pointer returned by this call will not change unless this
       object emits a signal, or is finalized. *)
 
-  method insert_text : int -> string -> int -> int
+  method insert_text : int -> string -> int
   (** Inserts [n_chars] characters of [chars] into the contents of the buffer,
       at position [position].
 
@@ -71,7 +71,7 @@ class type entry_buffer_t = object
       If the current contents are longer than the given length, then they will
       be truncated to fit. *)
 
-  method set_text : string -> int -> unit
+  method set_text : string -> unit
   (** Sets the text in the buffer.
 
       This is roughly equivalent to calling [Gtk.EntryBuffer.delete_text] and
@@ -100,9 +100,9 @@ class entry_buffer (obj : Raw.Entry_buffer.t) : entry_buffer_t =
       fun position n_chars ->
         Raw.Entry_buffer.emit_deleted_text obj position n_chars
 
-    method emit_inserted_text : int -> string -> int -> unit =
-      fun position chars n_chars ->
-        Raw.Entry_buffer.emit_inserted_text obj position chars n_chars
+    method emit_inserted_text : int -> string -> unit =
+      fun position chars ->
+        Raw.Entry_buffer.emit_inserted_text obj position chars
 
     method get_bytes : unit -> Gsize.t =
       fun () -> Raw.Entry_buffer.get_bytes obj
@@ -114,20 +114,18 @@ class entry_buffer (obj : Raw.Entry_buffer.t) : entry_buffer_t =
 
     method get_text : unit -> string = fun () -> Raw.Entry_buffer.get_text obj
 
-    method insert_text : int -> string -> int -> int =
-      fun position chars n_chars ->
-        Raw.Entry_buffer.insert_text obj position chars n_chars
+    method insert_text : int -> string -> int =
+      fun position chars -> Raw.Entry_buffer.insert_text obj position chars
 
     method set_max_length : int -> unit =
       fun max_length -> Raw.Entry_buffer.set_max_length obj max_length
 
-    method set_text : string -> int -> unit =
-      fun chars n_chars -> Raw.Entry_buffer.set_text obj chars n_chars
+    method set_text : string -> unit =
+      fun chars -> Raw.Entry_buffer.set_text obj chars
 
     method as_entry_buffer = obj
   end
 
-let new_ (initial_chars : string option) (n_initial_chars : int) :
-    entry_buffer_t =
-  let obj_ = Raw.Entry_buffer.new_ initial_chars n_initial_chars in
+let new_ (initial_chars : string option) : entry_buffer_t =
+  let obj_ = Raw.Entry_buffer.new_ initial_chars in
   new entry_buffer obj_

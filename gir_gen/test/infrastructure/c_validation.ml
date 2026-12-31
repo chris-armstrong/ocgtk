@@ -302,6 +302,17 @@ let passes_length_variable f length_var =
   in
   List.exists check_stmt f.body
 
+(* The arguments that the body passes to the C function [name] *)
+let arguments_of_call f name =
+  List.find_map
+    (function
+      | ExprStmt (Call (callee, args))
+      | VarDecl (_, _, Some (Call (callee, args)))
+        when String.equal callee name ->
+          Some args
+      | _ -> None)
+    f.body
+
 (* Check if function calls g_free *)
 let calls_g_free f var_name =
   let rec check_expr = function

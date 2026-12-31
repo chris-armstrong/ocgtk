@@ -154,9 +154,8 @@ let new_from_files (cert_file : string) (key_file : string) :
   let obj_ = Raw.Tls_certificate.new_from_files cert_file key_file in
   Result.map (fun obj_ -> new tls_certificate obj_) obj_
 
-let new_from_pem (data : string) (length : int) :
-    (tls_certificate_t, GError.t) result =
-  let obj_ = Raw.Tls_certificate.new_from_pem data length in
+let new_from_pem (data : string) : (tls_certificate_t, GError.t) result =
+  let obj_ = Raw.Tls_certificate.new_from_pem data in
   Result.map (fun obj_ -> new tls_certificate obj_) obj_
 
 let new_from_pkcs11_uris (pkcs11_uri : string)

@@ -18,14 +18,14 @@ type t = [ `entry_buffer | `object_ ] Gobject.obj
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_entry_buffer_get_type"
 
-external new_ : string option -> int -> t = "ml_gtk_entry_buffer_new"
+external new_ : string option -> t = "ml_gtk_entry_buffer_new"
 (** Create a new [GtkEntryBuffer] object.
 
     Optionally, specify initial text to set in the buffer. *)
 
 (* Methods *)
 
-external set_text : t -> string -> int -> unit = "ml_gtk_entry_buffer_set_text"
+external set_text : t -> string -> unit = "ml_gtk_entry_buffer_set_text"
 (** Sets the text in the buffer.
 
     This is roughly equivalent to calling
@@ -41,7 +41,7 @@ external set_max_length : t -> int -> unit
     If the current contents are longer than the given length, then they will be
     truncated to fit. *)
 
-external insert_text : t -> int -> string -> int -> int
+external insert_text : t -> int -> string -> int
   = "ml_gtk_entry_buffer_insert_text"
 (** Inserts [n_chars] characters of [chars] into the contents of the buffer, at
     position [position].
@@ -71,7 +71,7 @@ external get_bytes : t -> Gsize.t = "ml_gtk_entry_buffer_get_bytes"
     See {{!Ocgtk.Raw.Entry_buffer.val-get_length}[Gtk.EntryBuffer.get_length]}.
 *)
 
-external emit_inserted_text : t -> int -> string -> int -> unit
+external emit_inserted_text : t -> int -> string -> unit
   = "ml_gtk_entry_buffer_emit_inserted_text"
 (** Used when subclassing [GtkEntryBuffer]. *)
 

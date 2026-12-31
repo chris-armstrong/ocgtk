@@ -64,8 +64,8 @@ let new_ (iconname : string) : themed_icon_t =
   let obj_ = Raw.Themed_icon.new_ iconname in
   new themed_icon obj_
 
-let new_from_names (iconnames : string array) (len : int) : themed_icon_t =
-  let obj_ = Raw.Themed_icon.new_from_names iconnames len in
+let new_from_names (iconnames : string array) : themed_icon_t =
+  let obj_ = Raw.Themed_icon.new_from_names iconnames in
   new themed_icon obj_
 
 let new_with_default_fallbacks (iconname : string) : themed_icon_t =

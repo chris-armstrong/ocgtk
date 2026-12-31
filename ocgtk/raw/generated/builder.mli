@@ -355,7 +355,7 @@ external new_from_resource : string -> t = "ml_gtk_builder_new_from_resource"
     If there is an error locating the resource or parsing the description, then
     the program will be aborted. *)
 
-external new_from_string : string -> int -> t = "ml_gtk_builder_new_from_string"
+external new_from_string : string -> t = "ml_gtk_builder_new_from_string"
 (** Parses the UI definition in [string].
 
     If [string] is null-terminated, then [length] should be -1. If [length] is
@@ -447,7 +447,6 @@ external extend_with_template :
   [ `object_ ] Gobject.obj ->
   Gobject.Type.t ->
   string ->
-  int ->
   (bool, GError.t) result = "ml_gtk_builder_extend_with_template"
 (** Main private entry point for building composite components from template
     XML.
@@ -465,7 +464,7 @@ external expose_object : t -> string -> [ `object_ ] Gobject.obj -> unit
     may be used to determine if an object has already been added with [name]. *)
 
 external add_objects_from_string :
-  t -> string -> int -> string array -> (bool, GError.t) result
+  t -> string -> string array -> (bool, GError.t) result
   = "ml_gtk_builder_add_objects_from_string"
 (** Parses a string containing a UI definition, building only the requested
     objects and merges them with the current contents of [builder].
@@ -503,7 +502,7 @@ external add_objects_from_file :
     (for instance a [GtkTreeView] that depends on its [GtkTreeModel]), you have
     to explicitly list all of them in [object_ids]. *)
 
-external add_from_string : t -> string -> int -> (bool, GError.t) result
+external add_from_string : t -> string -> (bool, GError.t) result
   = "ml_gtk_builder_add_from_string"
 (** Parses a string containing a UI definition and merges it with the current
     contents of [builder].

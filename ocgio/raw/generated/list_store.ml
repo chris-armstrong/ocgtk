@@ -19,8 +19,7 @@ external new_ : Gobject.Type.t -> t = "ml_g_list_store_new"
 
 (* Methods *)
 
-external splice :
-  t -> int -> int -> [ `object_ ] Gobject.obj array -> int -> unit
+external splice : t -> int -> int -> [ `object_ ] Gobject.obj array -> unit
   = "ml_g_list_store_splice"
 (** Changes [store] by removing [n_removals] items and adding [n_additions]
     items to it. [additions] must contain [n_additions] items of type

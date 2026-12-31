@@ -255,11 +255,7 @@ gchar** result = g_application_command_line_get_arguments(GApplicationCommandLin
       g_free((gpointer)result[i]);
     }
     g_free(result);
-CAMLlocal1(ret);
-    ret = caml_alloc(2, 0);
-    Store_field(ret, 0, ml_result);
-    Store_field(ret, 1, Val_int(out1));
-    CAMLreturn(ret);
+CAMLreturn(ml_result);
 }
 
 #else
