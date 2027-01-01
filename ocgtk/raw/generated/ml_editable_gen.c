@@ -175,7 +175,7 @@ CAMLexport CAMLprim value ml_gtk_editable_get_chars(value self, value arg1, valu
 CAMLparam3(self, arg1, arg2);
 
 char* result = gtk_editable_get_chars(GtkEditable_val(self), Int_val(arg1), Int_val(arg2));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_editable_get_alignment(value self)

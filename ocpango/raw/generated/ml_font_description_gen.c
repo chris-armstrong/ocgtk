@@ -52,7 +52,7 @@ CAMLexport CAMLprim value ml_pango_font_description_to_string(value self)
 CAMLparam1(self);
 
 char* result = pango_font_description_to_string(PangoFontDescription_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_pango_font_description_to_filename(value self)
@@ -60,7 +60,7 @@ CAMLexport CAMLprim value ml_pango_font_description_to_filename(value self)
 CAMLparam1(self);
 
 char* result = pango_font_description_to_filename(PangoFontDescription_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_pango_font_description_set_weight(value self, value arg1)

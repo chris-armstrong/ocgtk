@@ -308,12 +308,20 @@ let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
     | In -> Record_ownership.is_owned gir_type.transfer_ownership
     | Out | InOut -> not is_struct_record
   in
-  let converter = Record_ownership.c_to_ml_converter ~owned mapping in
+  let is_string = is_string_type gir_type.c_type in
+  (* OCaml gets a copy of a string. If C gave us its own, it has to be freed. *)
+  let is_owned_string =
+    is_string && Record_ownership.is_owned gir_type.transfer_ownership
+  in
+  let converter =
+    if is_owned_string then "copy_string_g_free"
+    else Record_ownership.c_to_ml_converter ~owned mapping
+  in
   if not gir_type.nullable then Fmt.str "%s(%s)" converter var_expr
   else
     match gir_type with
-    | { c_type; _ } when is_string_type c_type ->
-        Fmt.str "Val_option_string(%s)" var_expr
+    | _ when is_owned_string -> Fmt.str "copy_string_option_g_free(%s)" var_expr
+    | _ when is_string -> Fmt.str "Val_option_string(%s)" var_expr
     | _ when may_be_null ~mapping gir_type ->
         Fmt.str "Val_option(%s, %s)" var_expr converter
     | _ -> Fmt.str "%s(%s)" converter var_expr

@@ -30,7 +30,7 @@ CAMLexport CAMLprim value ml_gtk_app_chooser_get_content_type(value self)
 CAMLparam1(self);
 
 char* result = gtk_app_chooser_get_content_type(GtkAppChooser_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_app_chooser_get_app_info(value self)

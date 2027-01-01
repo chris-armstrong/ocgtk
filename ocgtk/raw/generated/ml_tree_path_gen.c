@@ -83,7 +83,7 @@ CAMLexport CAMLprim value ml_gtk_tree_path_to_string(value self)
 CAMLparam1(self);
 
 char* result = gtk_tree_path_to_string(GtkTreePath_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_path_prev(value self)

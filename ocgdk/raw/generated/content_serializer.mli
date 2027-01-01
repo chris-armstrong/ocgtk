@@ -26,9 +26,7 @@ external return_success : t -> unit = "ml_gdk_content_serializer_return_success"
 
 external return_error : t -> GError.t -> unit
   = "ml_gdk_content_serializer_return_error"
-(** Indicate that the serialization has ended with an error.
-
-    This function consumes [error]. *)
+(** Indicate that the serialization has ended with an error. *)
 
 external get_value : t -> Gobject.Value.t
   = "ml_gdk_content_serializer_get_value"

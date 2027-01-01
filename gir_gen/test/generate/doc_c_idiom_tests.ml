@@ -155,12 +155,24 @@ let test_ownership_patterns () =
   check "use g_*free/unref" "Use g_object_unref() to release it.";
   check "use g_*free/unref" "The caller owns the string; use g_free().";
   check "unref ... with" "The result should be unreffed with the matching call.";
+  check "this function consumes ..." "This function consumes @next.";
+  check "this function consumes ..."
+    "Note that this function takes ownership of `self`.";
+  check "not individually referenced"
+    "The widgets in the list are not individually referenced.";
+  check "ref ... first"
+    "Use [method@Gsk.Transform.ref] first if you want to keep it around.";
+  check "ref ... first"
+    "If you want to keep it around, you should [method@Gtk.Expression.ref] it \
+     beforehand.";
   let kept name s = Alcotest.(check (list string)) name [] (stripped s) in
   kept "a sentence about something else is kept"
     "Freed resources are reported here.";
   (* naming a free function is not an instruction to call it *)
   kept "a mention of g_object_unref is kept"
     "All operations except g_object_ref() and g_object_unref() are invalid.";
+  kept "consuming input is not about ownership"
+    "This function consumes the stop character that it finds.";
   kept "a mention of g_free is kept"
     "Creates a stream, using g_realloc() and g_free() for memory allocation."
 

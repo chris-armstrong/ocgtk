@@ -30,7 +30,7 @@ CAMLexport CAMLprim value ml_gtk_css_provider_to_string(value self)
 CAMLparam1(self);
 
 char* result = gtk_css_provider_to_string(GtkCssProvider_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_css_provider_load_named(value self, value arg1, value arg2)

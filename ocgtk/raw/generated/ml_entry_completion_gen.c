@@ -192,7 +192,7 @@ CAMLexport CAMLprim value ml_gtk_entry_completion_compute_prefix(value self, val
 CAMLparam2(self, arg1);
 
 char* result = gtk_entry_completion_compute_prefix(GtkEntryCompletion_val(self), String_val(arg1));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_entry_completion_complete(value self)

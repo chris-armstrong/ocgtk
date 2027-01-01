@@ -217,6 +217,27 @@ let test_untyped_object_may_be_null () =
           ()))
     [ "Option_val(arg1, GObject_ext_of_val, NULL)" ]
 
+(* OCaml copies a string, so a copy that C made for the caller has to be freed. *)
+let test_owned_string_is_freed () =
+  let stub ~c_type ~nullable transfer_ownership =
+    Gir_gen_lib.Generate.C_stub_method.generate_c_method ~ctx
+      ~c_type:"GtkWidget"
+      (make_gir_method ~method_name:"get_name" ~c_identifier:"gtk_get_name"
+         ~return_type:
+           (make_gir_type ~name:"utf8" ~c_type ~nullable ~transfer_ownership ())
+         ())
+      "Widget"
+  in
+  List.iter
+    (fun (c_type, nullable, transfer, expected) ->
+      Helpers.check_contains (stub ~c_type ~nullable transfer) [ expected ])
+    [
+      ("char*", false, TransferFull, "copy_string_g_free(result)");
+      ("char*", true, TransferFull, "copy_string_option_g_free(result)");
+      ("const char*", false, TransferNone, "caml_copy_string(result)");
+      ("const char*", true, TransferNone, "Val_option_string(result)");
+    ]
+
 let test_constructor_follows_transfer () =
   let has_reference ctor_transfer =
     Gir_gen_lib.Generate.C_stub_constructor.generate_c_constructor ~ctx
@@ -348,6 +369,8 @@ let tests =
       test_consumed_instance_is_referenced;
     Alcotest.test_case "Untyped object may be NULL" `Quick
       test_untyped_object_may_be_null;
+    Alcotest.test_case "String that C made for the caller is freed" `Quick
+      test_owned_string_is_freed;
     Alcotest.test_case "Constructor follows the transfer" `Quick
       test_constructor_follows_transfer;
     Alcotest.test_case "Embedded array elements are always copied" `Quick

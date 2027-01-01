@@ -51,7 +51,7 @@ gsize out2;
 char* result = g_data_input_stream_read_upto_finish(GDataInputStream_val(self), GAsyncResult_val(arg1), &out2, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, caml_copy_string(result));
+    Store_field(ret, 0, copy_string_g_free(result));
     Store_field(ret, 1, Val_gsize(out2));
     if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -79,7 +79,7 @@ gsize out3;
 char* result = g_data_input_stream_read_upto(GDataInputStream_val(self), String_val(arg1), caml_string_length(arg1), &out3, Option_val(arg2, GCancellable_val, NULL), &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, caml_copy_string(result));
+    Store_field(ret, 0, copy_string_g_free(result));
     Store_field(ret, 1, Val_gsize(out3));
     if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -108,7 +108,7 @@ gsize out2;
 char* result = g_data_input_stream_read_until_finish(GDataInputStream_val(self), GAsyncResult_val(arg1), &out2, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, caml_copy_string(result));
+    Store_field(ret, 0, copy_string_g_free(result));
     Store_field(ret, 1, Val_gsize(out2));
     if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -134,7 +134,7 @@ gsize out2;
 char* result = g_data_input_stream_read_until(GDataInputStream_val(self), String_val(arg1), &out2, Option_val(arg2, GCancellable_val, NULL), &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, caml_copy_string(result));
+    Store_field(ret, 0, copy_string_g_free(result));
     Store_field(ret, 1, Val_gsize(out2));
     if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -177,7 +177,7 @@ gsize out1;
 char* result = g_data_input_stream_read_line_utf8(GDataInputStream_val(self), &out1, Option_val(arg1, GCancellable_val, NULL), &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_option_string(result));
+    Store_field(ret, 0, copy_string_option_g_free(result));
     Store_field(ret, 1, Val_gsize(out1));
     if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
 }
@@ -205,7 +205,7 @@ gsize out2;
 char* result = g_data_input_stream_read_line_finish_utf8(GDataInputStream_val(self), GAsyncResult_val(arg1), &out2, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
-    Store_field(ret, 0, Val_option_string(result));
+    Store_field(ret, 0, copy_string_option_g_free(result));
     Store_field(ret, 1, Val_gsize(out2));
     if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
 }

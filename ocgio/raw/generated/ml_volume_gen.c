@@ -38,7 +38,7 @@ CAMLexport CAMLprim value ml_g_volume_get_uuid(value self)
 CAMLparam1(self);
 
 char* result = g_volume_get_uuid(GVolume_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 #if GLIB_CHECK_VERSION(2,34,0)
@@ -88,7 +88,7 @@ CAMLexport CAMLprim value ml_g_volume_get_name(value self)
 CAMLparam1(self);
 
 char* result = g_volume_get_name(GVolume_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_g_volume_get_mount(value self)
@@ -104,7 +104,7 @@ CAMLexport CAMLprim value ml_g_volume_get_identifier(value self, value arg1)
 CAMLparam2(self, arg1);
 
 char* result = g_volume_get_identifier(GVolume_val(self), String_val(arg1));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_g_volume_get_icon(value self)

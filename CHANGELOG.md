@@ -199,6 +199,15 @@ usable OCaml GTK 4 binding library.
   `Expression.bind` and `Constraint.new_`, which take such an object as an
   argument, crashed.
 
+### Fixed: string results
+
+- **Functions that return a string no longer leak memory.** 85 functions, such as
+  `Gtk.Text_buffer.get_text` and `Gio.File.get_path`, get a new string from C and
+  copy it into an OCaml string. The C string is now freed after that.
+- **The documentation no longer tells you to call `ref` before some functions**,
+  such as `Gsk.Transform.translate`. That advice is only for C. In OCaml you can
+  keep using a value after you pass it to a function.
+
 ### Fixed: signal handlers during garbage collection
 
 - **Garbage collecting an object that has a signal handler no longer crashes the

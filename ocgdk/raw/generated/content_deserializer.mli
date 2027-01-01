@@ -26,9 +26,7 @@ external return_success : t -> unit
 
 external return_error : t -> GError.t -> unit
   = "ml_gdk_content_deserializer_return_error"
-(** Indicate that the deserialization has ended with an error.
-
-    This function consumes [error]. *)
+(** Indicate that the deserialization has ended with an error. *)
 
 external get_value : t -> Gobject.Value.t
   = "ml_gdk_content_deserializer_get_value"

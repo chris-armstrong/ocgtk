@@ -96,7 +96,7 @@ CAMLexport CAMLprim value ml_g_tls_database_create_certificate_handle(value self
 CAMLparam2(self, arg1);
 
 gchar* result = g_tls_database_create_certificate_handle(GTlsDatabase_val(self), GTlsCertificate_val(arg1));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 GType g_tls_database_get_type (void);

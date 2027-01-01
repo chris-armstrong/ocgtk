@@ -45,7 +45,7 @@ CAMLexport CAMLprim value ml_gtk_recent_info_last_application(value self)
 CAMLparam1(self);
 
 char* result = gtk_recent_info_last_application(GtkRecentInfo_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_recent_info_is_local(value self)
@@ -77,7 +77,7 @@ CAMLexport CAMLprim value ml_gtk_recent_info_get_uri_display(value self)
 CAMLparam1(self);
 
 char* result = gtk_recent_info_get_uri_display(GtkRecentInfo_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_recent_info_get_uri(value self)
@@ -93,7 +93,7 @@ CAMLexport CAMLprim value ml_gtk_recent_info_get_short_name(value self)
 CAMLparam1(self);
 
 char* result = gtk_recent_info_get_short_name(GtkRecentInfo_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_recent_info_get_private_hint(value self)

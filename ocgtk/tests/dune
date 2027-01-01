@@ -339,6 +339,12 @@
  (libraries ocglib ocgtk alcotest))
 
 (test
+ (name test_string_results)
+ (package ocgtk)
+ (modules test_string_results)
+ (libraries ocgtk alcotest gtk_test_helpers))
+
+(test
  (name test_object_ownership)
  (package ocgtk)
  (modules test_object_ownership)

@@ -162,7 +162,7 @@ CAMLexport CAMLprim value ml_gtk_file_chooser_get_current_name(value self)
 CAMLparam1(self);
 
 char* result = gtk_file_chooser_get_current_name(GtkFileChooser_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_file_chooser_get_current_folder(value self)

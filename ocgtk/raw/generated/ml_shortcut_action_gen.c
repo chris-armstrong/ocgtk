@@ -30,7 +30,7 @@ CAMLexport CAMLprim value ml_gtk_shortcut_action_to_string(value self)
 CAMLparam1(self);
 
 char* result = gtk_shortcut_action_to_string(GtkShortcutAction_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_shortcut_action_activate(value self, value arg1, value arg2, value arg3)

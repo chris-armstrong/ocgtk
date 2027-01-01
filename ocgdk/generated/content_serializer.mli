@@ -56,9 +56,7 @@ class type content_serializer_t = object
   (** Gets the [GValue] to read the object to serialize from. *)
 
   method return_error : GError.t -> unit
-  (** Indicate that the serialization has ended with an error.
-
-      This function consumes [error]. *)
+  (** Indicate that the serialization has ended with an error. *)
 
   method return_success : unit -> unit
   (** Indicate that the serialization has been successfully completed. *)

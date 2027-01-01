@@ -103,7 +103,7 @@ CAMLexport CAMLprim value ml_g_dbus_proxy_get_name_owner(value self)
 CAMLparam1(self);
 
 gchar* result = g_dbus_proxy_get_name_owner(GDBusProxy_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(copy_string_option_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_proxy_get_name(value self)

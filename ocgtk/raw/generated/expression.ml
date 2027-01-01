@@ -212,7 +212,4 @@ external bind :
     property stays synchronized with [self].
 
     If [self]'s evaluation fails, [target]'s [property] is not updated. You can
-    ensure that this doesn't happen by using a fallback expression.
-
-    Note that this function takes ownership of [self]. If you want to keep it
-    around, you should [Gtk.Expression.ref] it beforehand. *)
+    ensure that this doesn't happen by using a fallback expression. *)

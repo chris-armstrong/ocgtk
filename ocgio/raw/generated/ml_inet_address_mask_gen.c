@@ -41,7 +41,7 @@ CAMLexport CAMLprim value ml_g_inet_address_mask_to_string(value self)
 CAMLparam1(self);
 
 gchar* result = g_inet_address_mask_to_string(GInetAddressMask_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_g_inet_address_mask_matches(value self, value arg1)

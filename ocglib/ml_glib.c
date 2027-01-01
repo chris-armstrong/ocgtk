@@ -279,6 +279,16 @@ CAMLprim value copy_string_g_free(char *str)
     CAMLreturn(res);
 }
 
+value copy_string_option_g_free(char *str)
+{
+    CAMLparam0();
+    CAMLlocal1(res);
+
+    res = Val_option_string(str);
+    g_free(str);
+    CAMLreturn(res);
+}
+
 /* Check if string is NULL and copy appropriately */
 value copy_string_check(const char *str)
 {

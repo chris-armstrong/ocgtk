@@ -104,7 +104,7 @@ CAMLexport CAMLprim value ml_gdk_content_formats_to_string(value self)
 CAMLparam1(self);
 
 char* result = gdk_content_formats_to_string(GdkContentFormats_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_formats_match_mime_type(value self, value arg1)

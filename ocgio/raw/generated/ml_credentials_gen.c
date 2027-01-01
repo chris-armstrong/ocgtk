@@ -31,7 +31,7 @@ CAMLexport CAMLprim value ml_g_credentials_to_string(value self)
 CAMLparam1(self);
 
 gchar* result = g_credentials_to_string(GCredentials_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_g_credentials_is_same_user(value self, value arg1)

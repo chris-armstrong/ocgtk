@@ -299,7 +299,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gchar* result = g_resolver_lookup_by_address_finish(GResolver_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(caml_copy_string(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(copy_string_g_free(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 #else
@@ -322,7 +322,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gchar* result = g_resolver_lookup_by_address(GResolver_val(self), GInetAddress_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(caml_copy_string(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(copy_string_g_free(result))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 #else
