@@ -139,10 +139,9 @@ module Idle : sig
   (** [add callback] adds a function to be called whenever there are no higher
       priority events pending in the main loop. The [callback] should return
       [true] to continue being called, or [false] to be removed. An exception in
-      the callback is logged as a GLib warning, and the callback is removed.
-
-      This function can be called from any thread or domain. The callback always
-      runs on the thread that runs the main loop.
+      the callback is logged as a GLib warning, and the callback is removed. Any
+      thread or domain can call [add]; the callback runs on the main loop's
+      thread.
 
       @param prio Optional priority (default: G_PRIORITY_DEFAULT_IDLE) *)
 

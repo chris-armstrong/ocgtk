@@ -1,6 +1,11 @@
-(** Tests that other domains can collect garbage while a main loop waits. All
-    domains take part in a collection, so one that doesn't respond stops the
-    others. *)
+(** Tests that other OCaml domains keep running while a GLib main loop waits for
+    events.
+
+    The other domain allocates, because that is when it could stop: all domains
+    take part in a garbage collection, and wait for one that doesn't respond.
+
+    This is a separate program because domains need OCaml 5. [Test_main_loop]
+    covers threads. *)
 
 open Alcotest
 open Main_loop_helpers

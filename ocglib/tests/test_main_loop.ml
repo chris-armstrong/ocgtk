@@ -1,5 +1,11 @@
-(** Tests for what the main loop does while it waits for events: other threads
-    run, Unix signals are handled, and exceptions don't leave it. *)
+(** Tests that a program keeps working while its GLib main loop waits for
+    events.
+
+    They cover other OCaml threads, Unix signals, callbacks that GDK runs during
+    the wait on macOS, and exceptions in callbacks.
+
+    [Test_main_loop_domains] covers other domains, because they need OCaml 5.
+    The tests of ocgtk cover the loop of an application. *)
 
 open Alcotest
 open Main_loop_helpers

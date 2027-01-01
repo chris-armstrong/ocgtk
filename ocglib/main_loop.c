@@ -12,12 +12,23 @@
 /**************************************************************************/
 
 
-/* Running the GLib main loop without stopping the rest of the program.
+/* Runs the GLib main loop so that other OCaml threads and domains can run while it
+ * waits for events.
  *
- * Other OCaml threads can only run while this one doesn't hold the OCaml runtime
- * lock, and the garbage collector of every domain waits for a domain that holds
- * its lock and runs C code. So the lock is released while GLib waits for events.
- * It is held again before GLib runs any callback. */
+ * The stubs that start a main loop call ml_run_main_loop or
+ * ml_run_main_loop_once. GApplication starts its own loop in C, so the first
+ * callback that ocglib runs there calls ml_release_lock_while_polling instead.
+ * Code that GLib calls back puts ml_enter_callback and ml_leave_callback around
+ * its use of OCaml. wrappers.h describes these functions.
+ *
+ * A thread needs the OCaml runtime lock to run OCaml code. While one thread holds
+ * it, no other thread of the same domain can run, and other domains can't finish
+ * a garbage collection if that thread is waiting in C code. GLib waits for events
+ * in a "poll function", which a program can replace. The one in this file
+ * releases the lock, waits, and takes the lock back.
+ *
+ * The lock is still held while GLib runs callbacks and while GTK draws. Blocking
+ * GIO calls don't use this loop, so they hold the lock until they return. */
 
 #include <errno.h>
 #include <caml/mlvalues.h>

@@ -1,6 +1,13 @@
-/* A poll function that behaves like the one that GDK installs on macOS: it runs
- * callbacks while the loop waits, and calls the poll function that it replaced
- * on a thread of its own. */
+/* C functions for the main loop tests, which imitate how GDK changes the GLib main
+ * loop on macOS.
+ *
+ * A test calls ml_test_poll_like_gdk_on_macos before it runs a loop, and
+ * ml_test_restore_poll afterwards.
+ *
+ * GLib waits for events in a "poll function", and GDK replaces it on macOS. GDK's
+ * function can run callbacks while it waits, and it calls the function that it
+ * replaced on a thread of its own. The one in this file does both, so that the
+ * tests can run on every system. It doesn't handle window events. */
 
 #include <glib.h>
 #include <caml/mlvalues.h>

@@ -1,8 +1,9 @@
-(** Tests that other OCaml threads run while an application waits for events.
+(** Tests that other OCaml threads keep running while a GTK application waits
+    for events.
 
-    [Application.run] enters the main loop in GIO's code instead of ocglib's, so
-    ocglib can only change how the loop waits once it is running. The tests of
-    ocglib cover the other ways to run a loop. *)
+    An application is a separate case because [Application.run] starts its main
+    loop in C code that ocgtk doesn't control. The tests of ocglib cover the
+    loops that OCaml code starts. *)
 
 open Alcotest
 open Ocgtk
