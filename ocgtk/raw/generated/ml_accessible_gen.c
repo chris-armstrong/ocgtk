@@ -177,10 +177,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_gtk_accessible_get_bounds(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
-int out3;
-int out4;
+int out1 = 0;
+int out2 = 0;
+int out3 = 0;
+int out4 = 0;
 
 gboolean result = gtk_accessible_get_bounds(GtkAccessible_val(self), &out1, &out2, &out3, &out4);
 CAMLlocal1(ret);

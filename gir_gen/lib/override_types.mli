@@ -53,6 +53,9 @@ type component_override = {
   requires : string option;
       (** [(requires f)], on methods only: the function follows the record's
           field [f] without checking it for [NULL]. *)
+  is_borrowed : bool;
+      (** [(transfer none)], on methods only: C keeps the result, although GIR
+          says that the caller owns it. *)
 }
 [@@deriving sexp, eq]
 (** Override for a sub-component of an entity (method, property, etc.).

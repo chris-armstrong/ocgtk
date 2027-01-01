@@ -74,7 +74,7 @@ CAMLexport CAMLprim value ml_pango_color_parse_with_alpha(value arg1)
 {
 CAMLparam1(arg1);
 PangoColor *instance = &(PangoColor){0};
-guint16 out1;
+guint16 out1 = 0;
 
 gboolean result = pango_color_parse_with_alpha(instance, &out1, String_val(arg1));
 

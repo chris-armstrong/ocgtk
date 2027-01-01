@@ -29,7 +29,7 @@ GError *error = NULL;
     for (int i = 0; i < arg1_length; i++) {
       c_arg1[i] = *GOutputVector_val(Field(arg1, i));
     }
-gsize out3;
+gsize out3 = 0;
 
 GPollableReturn result = g_pollable_output_stream_writev_nonblocking(GPollableOutputStream_val(self), c_arg1, arg1_length, &out3, Option_val(arg2, GCancellable_val, NULL), &error);
     g_free(c_arg1);
@@ -37,7 +37,7 @@ CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_GioPollableReturn(result));
     Store_field(ret, 1, Val_gsize(out3));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

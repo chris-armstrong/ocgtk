@@ -51,8 +51,8 @@ CAMLreturn(Val_GdkTouchpadGesturePhase(result));
 CAMLexport CAMLprim value ml_gdk_touchpad_event_get_deltas(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gdk_touchpad_event_get_deltas(GdkTouchpadEvent_val(self), &out1, &out2);
 CAMLlocal1(ret);

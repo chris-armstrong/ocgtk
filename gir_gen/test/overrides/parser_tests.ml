@@ -242,6 +242,17 @@ let test_borrows () =
     "requires" [ Some "layout" ]
     (List.map (fun (c : component_override) -> c.requires) r.methods)
 
+let test_transfer () =
+  let ov =
+    parse_ok
+      "(overrides (library \"Gtk\") (class DropTargetAsync (method get_formats \
+       (transfer none)) (method get_actions (version \"4.2\"))))"
+  in
+  let c = hd_exn "Expected one class" ov.classes in
+  Alcotest.(check (list bool))
+    "is_borrowed" [ true; false ]
+    (List.map (fun (m : component_override) -> m.is_borrowed) c.methods)
+
 let test_invalid_parameters () =
   List.iter
     (fun component ->
@@ -263,6 +274,8 @@ let test_invalid_parameters () =
       "(method f (borrows_from self twice))";
       "(property f (borrows_from self))";
       "(constructor f (requires layout))";
+      "(constructor f (transfer none))";
+      "(method f (transfer full))";
     ]
 
 let test_default_only_on_fields () =
@@ -803,6 +816,7 @@ let test_suite =
     ("unknown_ownership", `Quick, test_unknown_ownership);
     ("parameters", `Quick, test_parameters);
     ("borrows_from and requires", `Quick, test_borrows);
+    ("transfer", `Quick, test_transfer);
     ("invalid_parameters", `Quick, test_invalid_parameters);
     ("default_only_on_fields", `Quick, test_default_only_on_fields);
     ("enum_override", `Quick, test_enum_override);

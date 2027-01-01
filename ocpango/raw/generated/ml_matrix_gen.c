@@ -216,8 +216,8 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_matrix_get_font_scale_factors(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 pango_matrix_get_font_scale_factors(PangoMatrix_val(self), &out1, &out2);
 CAMLlocal1(ret);

@@ -28,7 +28,7 @@ CAMLexport CAMLprim value ml_gdk_content_deserializer_return_error(value self, v
 {
 CAMLparam2(self, arg1);
 
-gdk_content_deserializer_return_error(GdkContentDeserializer_val(self), GError_val(arg1));
+gdk_content_deserializer_return_error(GdkContentDeserializer_val(self), GError_copy_from_ml(arg1));
 CAMLreturn(Val_unit);
 }
 

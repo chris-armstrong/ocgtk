@@ -25,7 +25,7 @@ GError *error = NULL;
     
 GDBusProxy *obj = g_dbus_proxy_new_finish(GAsyncResult_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_proxy_new_for_bus_finish(value arg1)
 {
@@ -34,7 +34,7 @@ GError *error = NULL;
     
 GDBusProxy *obj = g_dbus_proxy_new_for_bus_finish(GAsyncResult_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_proxy_new_for_bus_sync_native(value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7)
 {
@@ -44,7 +44,7 @@ GError *error = NULL;
     
 GDBusProxy *obj = g_dbus_proxy_new_for_bus_sync(GioBusType_val(arg1), GioDBusProxyFlags_val(arg2), Option_val(arg3, GDBusInterfaceInfo_val, NULL), String_val(arg4), String_val(arg5), String_val(arg6), Option_val(arg7, GCancellable_val, NULL), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(Val_GError(error)));}
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_g_dbus_proxy_new_for_bus_sync_bytecode(value * argv, int argn)
 {
@@ -59,7 +59,7 @@ GError *error = NULL;
     
 GDBusProxy *obj = g_dbus_proxy_new_sync(GDBusConnection_val(arg1), GioDBusProxyFlags_val(arg2), Option_val(arg3, GDBusInterfaceInfo_val, NULL), String_option_val(arg4), String_val(arg5), String_val(arg6), Option_val(arg7, GCancellable_val, NULL), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(Val_GError(error)));}
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusProxy(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_g_dbus_proxy_new_sync_bytecode(value * argv, int argn)
 {
@@ -165,7 +165,7 @@ gchar** result = g_dbus_proxy_get_cached_property_names(GDBusProxy_val(self));
       ml_result_opt = Val_none;
     } else {
       int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, caml_copy_string(result[i]));
@@ -194,7 +194,7 @@ CAMLxparam1(arg5);
 GError *error = NULL;
 
 GVariant* result = g_dbus_proxy_call_sync(GDBusProxy_val(self), String_val(arg1), Option_val(arg2, GVariant_val, NULL), GioDBusCallFlags_val(arg3), Int_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GVariant(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
+if (error == NULL) CAMLreturn(Res_Ok(Val_GVariant(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_g_dbus_proxy_call_sync_bytecode(value * argv, int argn)
 {
@@ -207,7 +207,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GVariant* result = g_dbus_proxy_call_finish(GDBusProxy_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GVariant(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GVariant(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_d_bus_proxy_get_g_connection(value self)

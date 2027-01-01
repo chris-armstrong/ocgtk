@@ -67,6 +67,7 @@ CAMLexport CAMLprim value ml_gsk_gl_shader_node_get_args(value self)
 CAMLparam1(self);
 
 GBytes* result = gsk_gl_shader_node_get_args(GskGLShaderNode_val(self));
+if (result) g_bytes_ref(result);
 CAMLreturn(Val_GBytes(result));
 }
 

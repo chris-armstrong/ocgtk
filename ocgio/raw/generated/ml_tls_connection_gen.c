@@ -135,7 +135,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_tls_connection_handshake_finish(GTlsConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_connection_handshake(value self, value arg1)
@@ -144,7 +144,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_tls_connection_handshake(GTlsConnection_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_connection_get_use_system_certdb(value self)

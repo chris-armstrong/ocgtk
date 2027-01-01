@@ -57,10 +57,10 @@ CAMLreturn(graphene_point_t_copy_to_ml(result));
 CAMLexport CAMLprim value ml_gsk_linear_gradient_node_get_color_stops(value self)
 {
 CAMLparam1(self);
-gsize out1;
+gsize out1 = 0;
 
 const GskColorStop* result = gsk_linear_gradient_node_get_color_stops(GskLinearGradientNode_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

@@ -32,7 +32,7 @@ GError *error = NULL;
     
 GtkPageSetup *obj = gtk_page_setup_new_from_file(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GtkPageSetup(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GtkPageSetup(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_gtk_page_setup_new_from_gvariant(value arg1)
 {
@@ -57,7 +57,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_page_setup_to_file(GtkPageSetup_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_page_setup_set_top_margin(value self, value arg1, value arg2)
@@ -122,7 +122,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_page_setup_load_file(GtkPageSetup_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_page_setup_get_top_margin(value self, value arg1)

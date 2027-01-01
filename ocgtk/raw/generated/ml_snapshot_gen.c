@@ -268,7 +268,7 @@ CAMLexport CAMLprim value ml_gtk_snapshot_push_gl_shader(value self, value arg1,
 {
 CAMLparam4(self, arg1, arg2, arg3);
 
-gtk_snapshot_push_gl_shader(GtkSnapshot_val(self), GskGLShader_val(arg1), graphene_rect_t_val(arg2), GBytes_val(arg3));
+gtk_snapshot_push_gl_shader(GtkSnapshot_val(self), GskGLShader_val(arg1), graphene_rect_t_val(arg2), GBytes_ref_of_val(arg3));
 CAMLreturn(Val_unit);
 }
 

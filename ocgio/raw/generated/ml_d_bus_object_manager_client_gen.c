@@ -25,7 +25,7 @@ GError *error = NULL;
     
 GDBusObjectManagerClient *obj = g_dbus_object_manager_client_new_finish(GAsyncResult_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusObjectManagerClient(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusObjectManagerClient(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_object_manager_client_new_for_bus_finish(value arg1)
 {
@@ -34,7 +34,7 @@ GError *error = NULL;
     
 GDBusObjectManagerClient *obj = g_dbus_object_manager_client_new_for_bus_finish(GAsyncResult_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusObjectManagerClient(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusObjectManagerClient(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_object_manager_client_get_name_owner(value self)
 {

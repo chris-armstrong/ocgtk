@@ -185,9 +185,9 @@ CAMLreturn(Val_GdkDisplay(result));
 CAMLexport CAMLprim value ml_gdk_surface_get_device_position(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
-double out3;
-GdkModifierType out4;
+double out2 = 0;
+double out3 = 0;
+GdkModifierType out4 = 0;
 
 gboolean result = gdk_surface_get_device_position(GdkSurface_val(self), GdkDevice_val(arg1), &out2, &out3, &out4);
 CAMLlocal1(ret);
@@ -231,7 +231,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GdkVulkanContext* result = gdk_surface_create_vulkan_context(GdkSurface_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkVulkanContext(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkVulkanContext(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gdk_surface_create_similar_surface(value self, value arg1, value arg2, value arg3)
@@ -248,7 +248,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GdkGLContext* result = gdk_surface_create_gl_context(GdkSurface_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkGLContext(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkGLContext(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gdk_surface_create_cairo_context(value self)

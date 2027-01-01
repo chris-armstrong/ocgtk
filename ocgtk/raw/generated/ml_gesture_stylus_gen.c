@@ -81,10 +81,10 @@ CAMLexport CAMLprim value ml_gtk_gesture_stylus_get_backlog(value self)
 {
 CAMLparam1(self);
 GdkTimeCoord* out1 = NULL;
-guint out2;
+guint out2 = 0;
 
 gboolean result = gtk_gesture_stylus_get_backlog(GtkGestureStylus_val(self), &out1, &out2);
-    int out1_length = out2;
+    int out1_length = out1 == NULL ? 0 : out2;
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {
@@ -102,7 +102,7 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_gesture_stylus_get_axis(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
+double out2 = 0;
 
 gboolean result = gtk_gesture_stylus_get_axis(GtkGestureStylus_val(self), GdkAxisUse_val(arg1), &out2);
 CAMLlocal1(ret);

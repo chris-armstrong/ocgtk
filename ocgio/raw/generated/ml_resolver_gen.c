@@ -72,7 +72,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, GSrvTarget_adopt_to_ml((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -100,7 +100,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, GSrvTarget_adopt_to_ml((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -131,7 +131,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, Val_GVariant((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -159,7 +159,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, Val_GVariant((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -189,7 +189,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, Val_GInetAddress((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -217,7 +217,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, Val_GInetAddress((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -247,7 +247,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, Val_GInetAddress((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -275,7 +275,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, Val_GInetAddress((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -299,7 +299,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gchar* result = g_resolver_lookup_by_address_finish(GResolver_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(copy_string_g_free(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(copy_string_g_free(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -322,7 +322,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gchar* result = g_resolver_lookup_by_address(GResolver_val(self), GInetAddress_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(copy_string_g_free(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(copy_string_g_free(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

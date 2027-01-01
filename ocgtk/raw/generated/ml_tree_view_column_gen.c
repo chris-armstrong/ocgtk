@@ -401,10 +401,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_tree_view_column_cell_get_size(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
-int out3;
-int out4;
+int out1 = 0;
+int out2 = 0;
+int out3 = 0;
+int out4 = 0;
 
 gtk_tree_view_column_cell_get_size(GtkTreeViewColumn_val(self), &out1, &out2, &out3, &out4);
 CAMLlocal1(ret);
@@ -419,8 +419,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_tree_view_column_cell_get_position(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-int out2;
-int out3;
+int out2 = 0;
+int out3 = 0;
 
 gboolean result = gtk_tree_view_column_cell_get_position(GtkTreeViewColumn_val(self), GtkCellRenderer_val(arg1), &out2, &out3);
 CAMLlocal1(ret);

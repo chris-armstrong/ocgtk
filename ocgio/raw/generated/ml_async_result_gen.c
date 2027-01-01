@@ -24,7 +24,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_async_result_legacy_propagate_error(GAsyncResult_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

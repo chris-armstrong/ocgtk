@@ -85,7 +85,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_file_launcher_open_containing_folder_finish(GtkFileLauncher_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_file_launcher_launch_finish(value self, value arg1)
@@ -94,7 +94,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_file_launcher_launch_finish(GtkFileLauncher_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GTK_CHECK_VERSION(4,14,0)

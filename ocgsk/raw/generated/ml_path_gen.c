@@ -118,7 +118,7 @@ CAMLexport CAMLprim value ml_gsk_path_get_closest_point(value self, value arg1, 
 {
 CAMLparam3(self, arg1, arg2);
 GskPathPoint out3 = {0};
-float out4;
+float out4 = 0;
 
 gboolean result = gsk_path_get_closest_point(GskPath_val(self), graphene_point_t_val(arg1), Double_val(arg2), &out3, &out4);
 CAMLlocal1(ret);

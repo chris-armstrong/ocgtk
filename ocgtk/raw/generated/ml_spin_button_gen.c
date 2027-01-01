@@ -196,8 +196,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_spin_button_get_range(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gtk_spin_button_get_range(GtkSpinButton_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -218,8 +218,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_spin_button_get_increments(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gtk_spin_button_get_increments(GtkSpinButton_val(self), &out1, &out2);
 CAMLlocal1(ret);

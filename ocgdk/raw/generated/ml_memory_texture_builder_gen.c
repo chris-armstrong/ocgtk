@@ -242,6 +242,7 @@ CAMLexport CAMLprim value ml_gdk_memory_texture_builder_get_bytes(value self)
 CAMLparam1(self);
 
 GBytes* result = gdk_memory_texture_builder_get_bytes(GdkMemoryTextureBuilder_val(self));
+if (result) g_bytes_ref(result);
 CAMLreturn(Val_option(result, Val_GBytes));
 }
 

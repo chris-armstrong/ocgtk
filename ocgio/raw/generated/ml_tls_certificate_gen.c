@@ -25,7 +25,7 @@ GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_file(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #if GLIB_CHECK_VERSION(2,72,0)
 
@@ -36,7 +36,7 @@ GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_file_with_password(String_val(arg1), String_val(arg2), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -57,7 +57,7 @@ GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_files(String_val(arg1), String_val(arg2), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_tls_certificate_new_from_pem(value arg1)
 {
@@ -66,7 +66,7 @@ GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_pem(String_val(arg1), caml_string_length(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #if GLIB_CHECK_VERSION(2,68,0)
 
@@ -77,7 +77,7 @@ GError *error = NULL;
     
 GTlsCertificate *obj = g_tls_certificate_new_from_pkcs11_uris(String_val(arg1), String_option_val(arg2), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 

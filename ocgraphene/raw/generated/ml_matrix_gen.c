@@ -392,12 +392,12 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_matrix_to_2d(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
-double out3;
-double out4;
-double out5;
-double out6;
+double out1 = 0;
+double out2 = 0;
+double out3 = 0;
+double out4 = 0;
+double out5 = 0;
+double out6 = 0;
 
 bool result = graphene_matrix_to_2d(graphene_matrix_t_val(self), &out1, &out2, &out3, &out4, &out5, &out6);
 CAMLlocal1(ret);

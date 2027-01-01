@@ -196,7 +196,7 @@ CAMLparam1(self);
 
 const gchar* const* result = g_application_command_line_get_environ(GApplicationCommandLine_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -242,10 +242,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_g_application_command_line_get_arguments(value self)
 {
 CAMLparam1(self);
-int out1;
+int out1 = 0;
 
 gchar** result = g_application_command_line_get_arguments(GApplicationCommandLine_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

@@ -25,7 +25,7 @@ GError *error = NULL;
     
 GDebugControllerDBus *obj = g_debug_controller_dbus_new(GDBusConnection_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDebugControllerDBus(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDebugControllerDBus(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_debug_controller_dbus_stop(value self)
 {

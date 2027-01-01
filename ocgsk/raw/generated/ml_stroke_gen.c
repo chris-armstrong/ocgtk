@@ -154,14 +154,14 @@ CAMLreturn(caml_copy_double(result));
 CAMLexport CAMLprim value ml_gsk_stroke_get_dash(value self)
 {
 CAMLparam1(self);
-gsize out1;
+gsize out1 = 0;
 
 const float* result = gsk_stroke_get_dash(GskStroke_val(self), &out1);
     CAMLlocal2(ml_result, ml_result_opt);
     if (result == NULL) {
       ml_result_opt = Val_none;
     } else {
-      int result_length = out1;
+      int result_length = result == NULL ? 0 : out1;
       ml_result = caml_alloc_float_array(result_length);
       for (int i = 0; i < result_length; i++) {
         Store_double_array_field(ml_result, i, result[i]);

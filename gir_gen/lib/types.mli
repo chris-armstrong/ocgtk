@@ -419,6 +419,13 @@ and transfer_strategy =
   | Ts_plain_pointers
   | Ts_c_owned
   | Ts_gvariant
+  | Ts_gbytes
+      (** [GBytes]: ref-counted through an API of its own, like [GVariant]. A
+          borrowed value and a value that C takes over each need another
+          reference. *)
+  | Ts_gerror
+      (** [GError]: has no reference count, so a borrowed value and a value that
+          C takes over are both copied. *)
 
 type gir_namespace = {
   namespace_name : string;

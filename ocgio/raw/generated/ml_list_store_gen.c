@@ -138,7 +138,7 @@ return Val_unit;
 CAMLexport CAMLprim value ml_g_list_store_find(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-guint out2;
+guint out2 = 0;
 
 gboolean result = g_list_store_find(GListStore_val(self), GObject_ext_of_val(arg1), &out2);
 CAMLlocal1(ret);

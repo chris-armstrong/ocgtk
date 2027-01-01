@@ -402,3 +402,24 @@
  (flags
   (:standard -open Ocglib))
  (libraries ocglib ocgtk alcotest gtk_test_helpers))
+
+(test
+ (name test_transfers)
+ (package ocgtk)
+ (modules test_transfers)
+ (foreign_stubs
+  (language c)
+  (names test_transfers_stubs)
+  (flags
+   (:include %{project_root}/ocgtk/raw/cflag-gtk.sexp)))
+ (flags
+  (:standard -open Ocglib))
+ (libraries
+  ocglib
+  ocgtk
+  ocgdk
+  ocgio
+  ocgraphene
+  ocgsk
+  alcotest
+  gtk_test_helpers))

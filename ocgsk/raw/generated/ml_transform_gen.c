@@ -84,8 +84,8 @@ CAMLreturn(Val_option(result, GskTransform_adopt_to_ml));
 CAMLexport CAMLprim value ml_gsk_transform_to_translate(value self)
 {
 CAMLparam1(self);
-float out1;
-float out2;
+float out1 = 0;
+float out2 = 0;
 
 gsk_transform_to_translate(GskTransform_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -115,10 +115,10 @@ CAMLreturn(graphene_matrix_t_copy_to_ml(&out1));
 CAMLexport CAMLprim value ml_gsk_transform_to_affine(value self)
 {
 CAMLparam1(self);
-float out1;
-float out2;
-float out3;
-float out4;
+float out1 = 0;
+float out2 = 0;
+float out3 = 0;
+float out4 = 0;
 
 gsk_transform_to_affine(GskTransform_val(self), &out1, &out2, &out3, &out4);
 CAMLlocal1(ret);
@@ -135,13 +135,13 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gsk_transform_to_2d_components(value self)
 {
 CAMLparam1(self);
-float out1;
-float out2;
-float out3;
-float out4;
-float out5;
-float out6;
-float out7;
+float out1 = 0;
+float out2 = 0;
+float out3 = 0;
+float out4 = 0;
+float out5 = 0;
+float out6 = 0;
+float out7 = 0;
 
 gsk_transform_to_2d_components(GskTransform_val(self), &out1, &out2, &out3, &out4, &out5, &out6, &out7);
 CAMLlocal1(ret);
@@ -170,12 +170,12 @@ return Val_unit;
 CAMLexport CAMLprim value ml_gsk_transform_to_2d(value self)
 {
 CAMLparam1(self);
-float out1;
-float out2;
-float out3;
-float out4;
-float out5;
-float out6;
+float out1 = 0;
+float out2 = 0;
+float out3 = 0;
+float out4 = 0;
+float out5 = 0;
+float out6 = 0;
 
 gsk_transform_to_2d(GskTransform_val(self), &out1, &out2, &out3, &out4, &out5, &out6);
 CAMLlocal1(ret);

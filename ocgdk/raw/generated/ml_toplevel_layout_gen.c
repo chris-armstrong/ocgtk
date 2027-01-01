@@ -74,7 +74,7 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gdk_toplevel_layout_get_maximized(value self)
 {
 CAMLparam1(self);
-gboolean out1;
+gboolean out1 = 0;
 
 gboolean result = gdk_toplevel_layout_get_maximized(GdkToplevelLayout_val(self), &out1);
 CAMLlocal1(ret);
@@ -96,7 +96,7 @@ CAMLreturn(Val_option(result, Val_GdkMonitor));
 CAMLexport CAMLprim value ml_gdk_toplevel_layout_get_fullscreen(value self)
 {
 CAMLparam1(self);
-gboolean out1;
+gboolean out1 = 0;
 
 gboolean result = gdk_toplevel_layout_get_fullscreen(GdkToplevelLayout_val(self), &out1);
 CAMLlocal1(ret);

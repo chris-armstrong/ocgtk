@@ -30,7 +30,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 const GValue* result = gdk_drop_read_value_finish(GdkDrop_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GValue_copy(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GValue_copy(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gdk_drop_get_surface(value self)

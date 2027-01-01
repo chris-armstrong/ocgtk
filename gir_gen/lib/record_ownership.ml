@@ -176,14 +176,14 @@ let strategy_of_record ~ctx (record : gir_record) =
 let is_value = function
   | Ts_value _ | Ts_value_pointers -> true
   | Ts_none | Ts_string | Ts_gobject | Ts_boxed _ | Ts_plain_data
-  | Ts_plain_pointers | Ts_c_owned | Ts_gvariant ->
+  | Ts_plain_pointers | Ts_c_owned | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       false
 
 let needs_clearing (mapping : type_mapping) =
   match mapping.transfer_strategy with
   | Ts_value_pointers -> true
   | Ts_value _ | Ts_none | Ts_string | Ts_gobject | Ts_boxed _ | Ts_plain_data
-  | Ts_plain_pointers | Ts_c_owned | Ts_gvariant ->
+  | Ts_plain_pointers | Ts_c_owned | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       false
 
 let copy_expr ~get_type_func ~c_type pointer =
@@ -194,7 +194,7 @@ let copy_expr ~get_type_func ~c_type pointer =
 let can_copy = function
   | Ts_value _ | Ts_boxed _ | Ts_plain_data -> true
   | Ts_value_pointers | Ts_plain_pointers | Ts_c_owned | Ts_none | Ts_string
-  | Ts_gobject | Ts_gvariant ->
+  | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       false
 
 (* A [Ts_plain_pointers] record has no copy converter. Naming it anyway makes
@@ -202,7 +202,8 @@ let can_copy = function
 let borrowed_to_ml ~c_type = function
   | Ts_c_owned -> static_to_ml c_type
   | Ts_value _ | Ts_value_pointers | Ts_boxed _ | Ts_plain_data
-  | Ts_plain_pointers | Ts_none | Ts_string | Ts_gobject | Ts_gvariant ->
+  | Ts_plain_pointers | Ts_none | Ts_string | Ts_gobject | Ts_gvariant
+  | Ts_gbytes | Ts_gerror ->
       copy_to_ml c_type
 
 let is_owned = function
@@ -216,7 +217,9 @@ let c_to_ml_converter ~owned (mapping : type_mapping) =
       if owned then adopt_to_ml mapping.c_type
       else borrowed_to_ml ~c_type:mapping.c_type mapping.transfer_strategy
   | Ts_string when owned -> "copy_string_g_free"
-  | Ts_none | Ts_string | Ts_gobject | Ts_gvariant -> mapping.c_to_ml
+  | Ts_gerror when owned -> adopt_to_ml "GError"
+  | Ts_none | Ts_string | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
+      mapping.c_to_ml
 
 let element_to_ml ~owned (mapping : type_mapping) expr =
   let converter = c_to_ml_converter ~owned mapping in
@@ -225,8 +228,10 @@ let element_to_ml ~owned (mapping : type_mapping) expr =
   | Ts_string -> Fmt.str "%s(%s)" mapping.c_to_ml expr
   | Ts_gobject when not owned -> Fmt.str "%s(ml_object_ref(%s))" converter expr
   | Ts_gvariant when not owned -> Fmt.str "%s(g_variant_ref(%s))" converter expr
-  | Ts_gobject | Ts_gvariant | Ts_value _ | Ts_value_pointers | Ts_boxed _
-  | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_none ->
+  | Ts_gbytes when not owned -> Fmt.str "%s(g_bytes_ref(%s))" converter expr
+  | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror | Ts_value _
+  | Ts_value_pointers | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
+  | Ts_c_owned | Ts_none ->
       Fmt.str "%s(%s)" converter expr
 
 let ref_from_ml = "ml_object_ref_of_val"
@@ -236,6 +241,9 @@ let ml_to_c_converter ~consumed (mapping : type_mapping) =
   | (Ts_value _ | Ts_boxed _ | Ts_plain_data) when consumed ->
       copy_from_ml mapping.c_type
   | Ts_gobject when consumed -> ref_from_ml
+  | Ts_gbytes when consumed -> "GBytes_ref_of_val"
+  | Ts_gerror when consumed -> copy_from_ml "GError"
   | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_gobject | Ts_value_pointers
-  | Ts_plain_pointers | Ts_c_owned | Ts_none | Ts_string | Ts_gvariant ->
+  | Ts_plain_pointers | Ts_c_owned | Ts_none | Ts_string | Ts_gvariant
+  | Ts_gbytes | Ts_gerror ->
       mapping.ml_to_c

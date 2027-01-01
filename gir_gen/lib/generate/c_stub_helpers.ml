@@ -144,13 +144,13 @@ module Code_gen = struct
     | None, [] ->
         if throws then
           "if (error == NULL) CAMLreturn(Res_Ok(ValUnit)); else \
-           CAMLreturn(Res_Error(Val_GError(error)));"
+           CAMLreturn(Res_Error(GError_adopt_to_ml(error)));"
         else "CAMLreturn(Val_unit);"
     | Some v, [] ->
         if throws then
           Fmt.str
             "if (error == NULL) CAMLreturn(Res_Ok(%s)); else \
-             CAMLreturn(Res_Error(Val_GError(error)));"
+             CAMLreturn(Res_Error(GError_adopt_to_ml(error)));"
             v
         else Fmt.str "CAMLreturn(%s);" v
     | None, [ single ] ->
@@ -158,13 +158,13 @@ module Code_gen = struct
           "CAMLlocal1(ret);\n    ret = " ^ single
           ^ ";\n\
             \    if (error == NULL) CAMLreturn(Res_Ok(ret)); else \
-             CAMLreturn(Res_Error(Val_GError(error)));"
+             CAMLreturn(Res_Error(GError_adopt_to_ml(error)));"
         else Fmt.str "CAMLreturn(%s);" single
     | _, outs ->
         let return =
           if throws then
             "if (error == NULL) CAMLreturn(Res_Ok(ret)); else \
-             CAMLreturn(Res_Error(Val_GError(error)));"
+             CAMLreturn(Res_Error(GError_adopt_to_ml(error)));"
           else "CAMLreturn(ret);"
         in
         String.concat ~sep:"\n    "
@@ -280,7 +280,8 @@ let may_be_null ~(mapping : type_mapping) gir_type =
   match mapping.transfer_strategy with
   | Ts_gobject -> true
   | Ts_none | Ts_string | Ts_value _ | Ts_value_pointers | Ts_boxed _
-  | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_gvariant ->
+  | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_gvariant | Ts_gbytes
+  | Ts_gerror ->
       false
 
 (* Nullable conversion expressions - these depend on Type_analysis.analyze_property_type *)
@@ -321,10 +322,12 @@ let ref_statement ~var ~transfer (mapping : type_mapping) =
   match (mapping.transfer_strategy, transfer) with
   | Ts_gobject, (TransferNone | TransferFloating) -> call "ml_object_ref_sink"
   | Ts_gvariant, TransferNone -> call "g_variant_ref"
+  | Ts_gbytes, TransferNone -> call "g_bytes_ref"
   | Ts_gobject, (TransferFull | TransferContainer)
-  | Ts_gvariant, (TransferFull | TransferContainer | TransferFloating)
+  | ( (Ts_gvariant | Ts_gbytes),
+      (TransferFull | TransferContainer | TransferFloating) )
   | ( ( Ts_none | Ts_string | Ts_value _ | Ts_value_pointers | Ts_boxed _
-      | Ts_plain_data | Ts_plain_pointers | Ts_c_owned ),
+      | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_gerror ),
       _ ) ->
       ""
 

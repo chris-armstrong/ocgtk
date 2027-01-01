@@ -183,8 +183,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_scrolled_window_get_policy(value self)
 {
 CAMLparam1(self);
-GtkPolicyType out1;
-GtkPolicyType out2;
+GtkPolicyType out1 = 0;
+GtkPolicyType out2 = 0;
 
 gtk_scrolled_window_get_policy(GtkScrolledWindow_val(self), &out1, &out2);
 CAMLlocal1(ret);

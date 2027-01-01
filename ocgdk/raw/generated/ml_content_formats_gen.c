@@ -155,14 +155,14 @@ return Val_unit;
 CAMLexport CAMLprim value ml_gdk_content_formats_get_mime_types(value self)
 {
 CAMLparam1(self);
-gsize out1;
+gsize out1 = 0;
 
 const char* const* result = gdk_content_formats_get_mime_types(GdkContentFormats_val(self), &out1);
     CAMLlocal2(ml_result, ml_result_opt);
     if (result == NULL) {
       ml_result_opt = Val_none;
     } else {
-      int result_length = out1;
+      int result_length = result == NULL ? 0 : out1;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, caml_copy_string(result[i]));
@@ -175,14 +175,14 @@ CAMLreturn(ml_result_opt);
 CAMLexport CAMLprim value ml_gdk_content_formats_get_gtypes(value self)
 {
 CAMLparam1(self);
-gsize out1;
+gsize out1 = 0;
 
 const GType* result = gdk_content_formats_get_gtypes(GdkContentFormats_val(self), &out1);
     CAMLlocal2(ml_result, ml_result_opt);
     if (result == NULL) {
       ml_result_opt = Val_none;
     } else {
-      int result_length = out1;
+      int result_length = result == NULL ? 0 : out1;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, Val_GType(result[i]));

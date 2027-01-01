@@ -134,6 +134,51 @@ let test_inout_record_reads_back_the_struct () =
   | Some _ | None ->
       Alcotest.fail "expected a copy of the struct inout1 points to"
 
+let bytes ?transfer_ownership () =
+  make_gir_type ~name:"GLib.Bytes" ~c_type:"GBytes*" ?transfer_ownership ()
+
+let error ?transfer_ownership () =
+  make_gir_type ~name:"GLib.Error" ~c_type:"GError*" ?transfer_ownership ()
+
+let with_param param_type =
+  method_of ~parameters:[ make_gir_param ~param_name:"p" ~param_type () ] ()
+
+let test_bytes_follow_the_transfer () =
+  let full = TransferFull in
+  check_calls
+    (with_param (bytes ()))
+    [ ("GBytes_val", true); ("GBytes_ref_of_val", false) ];
+  check_calls
+    (with_param (bytes ~transfer_ownership:full ()))
+    [ ("GBytes_val", false); ("GBytes_ref_of_val", true) ];
+  let check_reference expected return_type =
+    let code =
+      Gir_gen_lib.Generate.C_stub_method.generate_c_method ~ctx
+        ~c_type:"GtkBoxed"
+        (method_of ~return_type ())
+        "Boxed"
+    in
+    (* The C parser doesn't read an if statement on one line. *)
+    Alcotest.(check bool)
+      "references the result" expected
+      (Helpers.string_contains code "g_bytes_ref(result);")
+  in
+  check_reference true (bytes ());
+  check_reference false (bytes ~transfer_ownership:full ())
+
+let test_errors_follow_the_transfer () =
+  let full = TransferFull in
+  check_calls
+    (with_param (error ()))
+    [ ("GError_val", true); ("GError_copy_from_ml", false) ];
+  check_calls
+    (with_param (error ~transfer_ownership:full ()))
+    [ ("GError_val", false); ("GError_copy_from_ml", true) ];
+  check_return_converter ~return_type:(error ()) "Val_GError";
+  check_return_converter
+    ~return_type:(error ~transfer_ownership:full ())
+    "GError_adopt_to_ml"
+
 let element_converter ~xfer record =
   Gir_gen_lib.C_stub_list_conv.element_converter_name ~ctx ~xfer
     (pointer_to record)
@@ -368,6 +413,10 @@ let tests =
       test_consuming_method_gets_a_copy_of_self;
     Alcotest.test_case "Consumed parameter gets a copy" `Quick
       test_consumed_parameter_gets_a_copy;
+    Alcotest.test_case "Bytes follow the transfer" `Quick
+      test_bytes_follow_the_transfer;
+    Alcotest.test_case "Errors follow the transfer" `Quick
+      test_errors_follow_the_transfer;
     Alcotest.test_case "Inout record reads back the struct" `Quick
       test_inout_record_reads_back_the_struct;
     Alcotest.test_case "List elements follow the transfer" `Quick

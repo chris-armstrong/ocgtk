@@ -566,8 +566,8 @@ CAMLreturn(Val_option(result, Val_GdkPaintable));
 CAMLexport CAMLprim value ml_gtk_tree_view_convert_widget_to_tree_coords(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gtk_tree_view_convert_widget_to_tree_coords(GtkTreeView_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -580,8 +580,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_tree_view_convert_widget_to_bin_window_coords(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gtk_tree_view_convert_widget_to_bin_window_coords(GtkTreeView_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -594,8 +594,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_tree_view_convert_tree_to_widget_coords(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gtk_tree_view_convert_tree_to_widget_coords(GtkTreeView_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -608,8 +608,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_tree_view_convert_tree_to_bin_window_coords(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gtk_tree_view_convert_tree_to_bin_window_coords(GtkTreeView_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -622,8 +622,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_tree_view_convert_bin_window_to_widget_coords(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gtk_tree_view_convert_bin_window_to_widget_coords(GtkTreeView_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -636,8 +636,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_tree_view_convert_bin_window_to_tree_coords(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gtk_tree_view_convert_bin_window_to_tree_coords(GtkTreeView_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);

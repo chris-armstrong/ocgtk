@@ -12,7 +12,8 @@ let is_boxed_pointer ~ctx (record : gir_record) =
   match Record_ownership.strategy_of_record ~ctx record with
   | Ts_boxed _ -> true
   | Ts_value _ | Ts_value_pointers | Ts_plain_data | Ts_plain_pointers
-  | Ts_c_owned | Ts_none | Ts_string | Ts_gobject | Ts_gvariant ->
+  | Ts_c_owned | Ts_none | Ts_string | Ts_gobject | Ts_gvariant | Ts_gbytes
+  | Ts_gerror ->
       false
 
 let is_ref_counted (record : gir_record) =

@@ -26,7 +26,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GTlsInteractionResult result = g_tls_interaction_request_certificate_finish(GTlsInteraction_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -49,7 +49,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 GTlsInteractionResult result = g_tls_interaction_request_certificate(GTlsInteraction_val(self), GTlsConnection_val(arg1), GioTlsCertificateRequestFlags_val(arg2), Option_val(arg3, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -74,7 +74,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 GTlsInteractionResult result = g_tls_interaction_invoke_request_certificate(GTlsInteraction_val(self), GTlsConnection_val(arg1), GioTlsCertificateRequestFlags_val(arg2), Option_val(arg3, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -97,7 +97,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 GTlsInteractionResult result = g_tls_interaction_invoke_ask_password(GTlsInteraction_val(self), GTlsPassword_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_interaction_ask_password_finish(value self, value arg1)
@@ -106,7 +106,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GTlsInteractionResult result = g_tls_interaction_ask_password_finish(GTlsInteraction_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_interaction_ask_password(value self, value arg1, value arg2)
@@ -115,7 +115,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 GTlsInteractionResult result = g_tls_interaction_ask_password(GTlsInteraction_val(self), GTlsPassword_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsInteractionResult(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType g_tls_interaction_get_type (void);

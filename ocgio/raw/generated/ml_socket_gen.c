@@ -25,7 +25,7 @@ GError *error = NULL;
     
 GSocket *obj = g_socket_new(GioSocketFamily_val(arg1), GioSocketType_val(arg2), GioSocketProtocol_val(arg3), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSocket(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSocket(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_socket_new_from_fd(value arg1)
 {
@@ -34,7 +34,7 @@ GError *error = NULL;
     
 GSocket *obj = g_socket_new_from_fd(Int_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSocket(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSocket(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_socket_speaks_ipv4(value self)
 {
@@ -50,7 +50,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gboolean result = g_socket_shutdown(GSocket_val(self), Bool_val(arg1), Bool_val(arg2), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -105,7 +105,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 gboolean result = g_socket_set_option(GSocket_val(self), Int_val(arg1), Int_val(arg2), Int_val(arg3), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -226,7 +226,7 @@ GError *error = NULL;
 
 gint result = g_socket_send_messages(GSocket_val(self), c_arg1, arg1_length, Int_val(arg2), Option_val(arg3, GCancellable_val, NULL), &error);
     g_free(c_arg1);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -266,7 +266,7 @@ GError *error = NULL;
           c_arg3[i] = GSocketControlMessage_val(Field(array, i));
         }
     }
-gsize out8;
+gsize out8 = 0;
 
 GPollableReturn result = g_socket_send_message_with_timeout(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, arg2_length, c_arg3, arg3_length, Int_val(arg4), Int64_val(arg5), &out8, Option_val(arg6, GCancellable_val, NULL), &error);
     g_free(c_arg2);
@@ -275,7 +275,7 @@ CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_GioPollableReturn(result));
     Store_field(ret, 1, Val_gsize(out8));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));}
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_g_socket_send_message_with_timeout_bytecode(value * argv, int argn)
 {
@@ -330,7 +330,7 @@ GError *error = NULL;
 gssize result = g_socket_send_message(GSocket_val(self), Option_val(arg1, GSocketAddress_val, NULL), c_arg2, arg2_length, c_arg3, arg3_length, Int_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
     g_free(c_arg2);
     if (c_arg3) g_free(c_arg3);
-if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
+if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_g_socket_send_message_bytecode(value * argv, int argn)
 {
@@ -351,7 +351,7 @@ GError *error = NULL;
 
 gint result = g_socket_receive_messages(GSocket_val(self), c_arg1, arg1_length, Int_val(arg2), Option_val(arg3, GCancellable_val, NULL), &error);
     g_free(c_arg1);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -376,7 +376,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 GBytes* result = g_socket_receive_bytes(GSocket_val(self), Gsize_val(arg1), Int64_val(arg2), Option_val(arg3, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GBytes(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GBytes(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -399,7 +399,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_socket_listen(GSocket_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,56,0)
@@ -410,7 +410,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 gboolean result = g_socket_leave_multicast_group_ssm(GSocket_val(self), GInetAddress_val(arg1), Option_val(arg2, GInetAddress_val, NULL), String_option_val(arg3), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -435,7 +435,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 gboolean result = g_socket_leave_multicast_group(GSocket_val(self), GInetAddress_val(arg1), Bool_val(arg2), String_option_val(arg3), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -460,7 +460,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 gboolean result = g_socket_join_multicast_group_ssm(GSocket_val(self), GInetAddress_val(arg1), Option_val(arg2, GInetAddress_val, NULL), String_option_val(arg3), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -485,7 +485,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 gboolean result = g_socket_join_multicast_group(GSocket_val(self), GInetAddress_val(arg1), Bool_val(arg2), String_option_val(arg3), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -574,7 +574,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GSocketAddress* result = g_socket_get_remote_address(GSocket_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSocketAddress(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSocketAddress(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_get_protocol(value self)
@@ -591,14 +591,14 @@ CAMLexport CAMLprim value ml_g_socket_get_option(value self, value arg1, value a
 {
 CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
-gint out3;
+gint out3 = 0;
 
 gboolean result = g_socket_get_option(GSocket_val(self), Int_val(arg1), Int_val(arg2), &out3, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, Val_int(out3));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -662,7 +662,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GSocketAddress* result = g_socket_get_local_address(GSocket_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSocketAddress(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSocketAddress(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_get_listen_backlog(value self)
@@ -705,7 +705,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GCredentials* result = g_socket_get_credentials(GSocket_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GCredentials(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GCredentials(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -783,7 +783,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gboolean result = g_socket_connect(GSocket_val(self), GSocketAddress_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_close(value self)
@@ -792,7 +792,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_socket_close(GSocket_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_check_connect_result(value self)
@@ -801,7 +801,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_socket_check_connect_result(GSocket_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_bind(value self, value arg1, value arg2)
@@ -810,7 +810,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gboolean result = g_socket_bind(GSocket_val(self), GSocketAddress_val(arg1), Bool_val(arg2), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_accept(value self, value arg1)
@@ -819,7 +819,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GSocket* result = g_socket_accept(GSocket_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSocket(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSocket(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_get_type(value self)

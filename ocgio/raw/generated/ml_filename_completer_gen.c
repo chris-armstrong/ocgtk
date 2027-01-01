@@ -38,7 +38,7 @@ CAMLparam2(self, arg1);
 
 char** result = g_filename_completer_get_completions(GFilenameCompleter_val(self), String_val(arg1));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

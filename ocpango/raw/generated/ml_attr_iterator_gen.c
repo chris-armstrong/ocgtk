@@ -34,8 +34,8 @@ PangoAttrIterator *PangoAttrIterator_copy_from_ml(value val) {
 CAMLexport CAMLprim value ml_pango_attr_iterator_range(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 pango_attr_iterator_range(PangoAttrIterator_val(self), &out1, &out2);
 CAMLlocal1(ret);

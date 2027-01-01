@@ -156,7 +156,7 @@ let handle_list_return ~ctx ~(meth : gir_method) ~c_name ~args
             "if (error == NULL) {\n\
             \        %s\n\
             \        CAMLreturn(Res_Ok(result));\n\
-            \    } else CAMLreturn(Res_Error(Val_GError(error)));"
+            \    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));"
             conv_code
         else
           Fmt.str "%s\n    CAMLreturn(%s);" conv_code

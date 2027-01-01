@@ -62,10 +62,10 @@ CAMLreturn(caml_copy_double(result));
 CAMLexport CAMLprim value ml_gtk_print_context_get_hard_margins(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
-double out3;
-double out4;
+double out1 = 0;
+double out2 = 0;
+double out3 = 0;
+double out4 = 0;
 
 gboolean result = gtk_print_context_get_hard_margins(GtkPrintContext_val(self), &out1, &out2, &out3, &out4);
 CAMLlocal1(ret);

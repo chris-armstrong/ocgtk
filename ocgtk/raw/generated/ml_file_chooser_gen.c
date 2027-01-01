@@ -39,7 +39,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_file_chooser_set_file(GtkFileChooser_val(self), GFile_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_file_chooser_set_current_name(value self, value arg1)
@@ -56,7 +56,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_file_chooser_set_current_folder(GtkFileChooser_val(self), Option_val(arg1, GFile_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_file_chooser_set_create_folders(value self, value arg1)
@@ -89,7 +89,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_file_chooser_remove_shortcut_folder(GtkFileChooser_val(self), GFile_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_file_chooser_remove_filter(value self, value arg1)
@@ -203,7 +203,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_file_chooser_add_shortcut_folder(GtkFileChooser_val(self), GFile_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_file_chooser_add_filter(value self, value arg1)

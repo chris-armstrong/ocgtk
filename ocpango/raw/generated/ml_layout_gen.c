@@ -27,8 +27,8 @@ CAMLreturn(Val_PangoLayout(obj));
 CAMLexport CAMLprim value ml_pango_layout_xy_to_index(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gboolean result = pango_layout_xy_to_index(PangoLayout_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -47,7 +47,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gboolean result = pango_layout_write_to_file(PangoLayout_val(self), PangoLayoutSerializeFlags_val(arg1), String_val(arg2), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -114,7 +114,7 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_pango_layout_set_markup_with_accel(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-gunichar out4;
+gunichar out4 = 0;
 
 pango_layout_set_markup_with_accel(PangoLayout_val(self), String_val(arg1), caml_string_length(arg1), Long_val(arg2), &out4);
 CAMLreturn(Val_long(out4));
@@ -303,8 +303,8 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_move_cursor_visually(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-int out5;
-int out6;
+int out5 = 0;
+int out6 = 0;
 
 pango_layout_move_cursor_visually(PangoLayout_val(self), Bool_val(arg1), Int_val(arg2), Int_val(arg3), Int_val(arg4), &out5, &out6);
 CAMLlocal1(ret);
@@ -368,8 +368,8 @@ CAMLreturn(PangoRectangle_copy_to_ml(&out2));
 CAMLexport CAMLprim value ml_pango_layout_index_to_line_x(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 pango_layout_index_to_line_x(PangoLayout_val(self), Int_val(arg1), Bool_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -443,8 +443,8 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_pango_layout_get_size(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 pango_layout_get_size(PangoLayout_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -486,8 +486,8 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_get_pixel_size(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 pango_layout_get_pixel_size(PangoLayout_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -516,10 +516,10 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_pango_layout_get_log_attrs_readonly(value self)
 {
 CAMLparam1(self);
-gint out1;
+gint out1 = 0;
 
 const PangoLogAttr* result = pango_layout_get_log_attrs_readonly(PangoLayout_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -543,10 +543,10 @@ CAMLexport CAMLprim value ml_pango_layout_get_log_attrs(value self)
 {
 CAMLparam1(self);
 PangoLogAttr* out1 = NULL;
-gint out2;
+gint out2 = 0;
 
 pango_layout_get_log_attrs(PangoLayout_val(self), &out1, &out2);
-    int out1_length = out2;
+    int out1_length = out1 == NULL ? 0 : out2;
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {

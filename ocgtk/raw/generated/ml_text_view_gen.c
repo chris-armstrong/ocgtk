@@ -38,8 +38,8 @@ CAMLreturn(Val_GtkTextView(obj));
 CAMLexport CAMLprim value ml_gtk_text_view_window_to_buffer_coords(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-int out4;
-int out5;
+int out4 = 0;
+int out5 = 0;
 
 gtk_text_view_window_to_buffer_coords(GtkTextView_val(self), GtkTextWindowType_val(arg1), Int_val(arg2), Int_val(arg3), &out4, &out5);
 CAMLlocal1(ret);
@@ -345,8 +345,8 @@ CAMLreturn(GdkRectangle_copy_to_ml(&out1));
 CAMLexport CAMLprim value ml_gtk_text_view_get_visible_offset(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gtk_text_view_get_visible_offset(GtkTextView_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -478,8 +478,8 @@ return Val_unit;
 CAMLexport CAMLprim value ml_gtk_text_view_get_line_yrange(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-int out2;
-int out3;
+int out2 = 0;
+int out3 = 0;
 
 gtk_text_view_get_line_yrange(GtkTextView_val(self), GtkTextIter_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
@@ -493,7 +493,7 @@ CAMLexport CAMLprim value ml_gtk_text_view_get_line_at_y(value self, value arg1)
 {
 CAMLparam2(self, arg1);
 GtkTextIter out1 = {0};
-int out3;
+int out3 = 0;
 
 gtk_text_view_get_line_at_y(GtkTextView_val(self), &out1, Int_val(arg1), &out3);
 CAMLlocal1(ret);
@@ -532,7 +532,7 @@ CAMLexport CAMLprim value ml_gtk_text_view_get_iter_at_position(value self, valu
 {
 CAMLparam3(self, arg1, arg2);
 GtkTextIter out1 = {0};
-int out2;
+int out2 = 0;
 
 gboolean result = gtk_text_view_get_iter_at_position(GtkTextView_val(self), &out1, &out2, Int_val(arg1), Int_val(arg2));
 CAMLlocal1(ret);
@@ -672,8 +672,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_view_buffer_to_window_coords(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-int out4;
-int out5;
+int out4 = 0;
+int out5 = 0;
 
 gtk_text_view_buffer_to_window_coords(GtkTextView_val(self), GtkTextWindowType_val(arg1), Int_val(arg2), Int_val(arg3), &out4, &out5);
 CAMLlocal1(ret);

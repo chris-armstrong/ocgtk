@@ -76,8 +76,8 @@ CAMLreturn(Val_GtkConstraintStrength(result));
 CAMLexport CAMLprim value ml_gtk_constraint_guide_get_nat_size(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_constraint_guide_get_nat_size(GtkConstraintGuide_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -98,8 +98,8 @@ CAMLreturn(Val_option_string(result));
 CAMLexport CAMLprim value ml_gtk_constraint_guide_get_min_size(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_constraint_guide_get_min_size(GtkConstraintGuide_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -112,8 +112,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_constraint_guide_get_max_size(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_constraint_guide_get_max_size(GtkConstraintGuide_val(self), &out1, &out2);
 CAMLlocal1(ret);

@@ -70,7 +70,7 @@ GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_file(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #if GDK_PIXBUF_CHECK_VERSION(2,6,0)
 
@@ -81,7 +81,7 @@ GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_file_at_scale(String_val(arg1), Int_val(arg2), Int_val(arg3), Bool_val(arg4), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -106,7 +106,7 @@ GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_file_at_size(String_val(arg1), Int_val(arg2), Int_val(arg3), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -130,7 +130,7 @@ GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_resource(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -152,7 +152,7 @@ GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_resource_at_scale(String_val(arg1), Int_val(arg2), Int_val(arg3), Bool_val(arg4), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -177,7 +177,7 @@ GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_stream(GInputStream_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -200,7 +200,7 @@ GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_stream_at_scale(GInputStream_val(arg1), Int_val(arg2), Int_val(arg3), Bool_val(arg4), Option_val(arg5, GCancellable_val, NULL), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -226,7 +226,7 @@ GError *error = NULL;
     
 GdkPixbuf *obj = gdk_pixbuf_new_from_stream_finish(GAsyncResult_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbuf(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -331,7 +331,7 @@ GError *error = NULL;
 gboolean result = gdk_pixbuf_savev(GdkPixbuf_val(self), String_val(arg1), String_val(arg2), c_arg3, c_arg4, &error);
     if (c_arg3) g_free(c_arg3);
     if (c_arg4) g_free(c_arg4);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GDK_PIXBUF_CHECK_VERSION(2,36,0)
@@ -369,7 +369,7 @@ GError *error = NULL;
 gboolean result = gdk_pixbuf_save_to_streamv(GdkPixbuf_val(self), GOutputStream_val(arg1), String_val(arg2), c_arg3, c_arg4, Option_val(arg5, GCancellable_val, NULL), &error);
     if (c_arg3) g_free(c_arg3);
     if (c_arg4) g_free(c_arg4);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_gdk_pixbuf_save_to_streamv_bytecode(value * argv, int argn)
 {

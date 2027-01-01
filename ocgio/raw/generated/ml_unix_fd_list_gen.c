@@ -69,10 +69,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_g_unix_fd_list_steal_fds(value self)
 {
 CAMLparam1(self);
-gint out1;
+gint out1 = 0;
 
 gint* result = g_unix_fd_list_steal_fds(GUnixFDList_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -98,10 +98,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_g_unix_fd_list_peek_fds(value self)
 {
 CAMLparam1(self);
-gint out1;
+gint out1 = 0;
 
 const gint* result = g_unix_fd_list_peek_fds(GUnixFDList_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -150,7 +150,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gint result = g_unix_fd_list_get(GUnixFDList_val(self), Int_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -173,7 +173,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gint result = g_unix_fd_list_append(GUnixFDList_val(self), Int_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

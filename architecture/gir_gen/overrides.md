@@ -180,6 +180,10 @@ Key parser decisions:
   field `f` to `NULL` once the record goes out of date, but the function uses it
   unchecked. The method then raises `Invalid_argument`:
   `(method index_to_x (requires layout))`.
+- **Methods accept `(transfer none)`** when GIR says that the caller owns the
+  result, but the C function returns a pointer that it keeps. OCaml then copies
+  the result or adds a reference to it:
+  `(method get_formats (transfer none))`. Loading warns when GIR already says so.
 - **`(ignore)` on a record field** also decides whether the record is an OCaml
   record, because it needs a type for every field that is left. An ignored field
   is zero in the struct that C gets.

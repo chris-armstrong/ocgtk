@@ -69,11 +69,10 @@ let has_out_param_decl f param_name expected_type =
   (* Suppress unused warning *)
   List.exists
     (function
-      | VarDecl (t, name, None) when String.starts_with ~prefix:"out" name ->
-          String.starts_with ~prefix:expected_type t
-      | VarDecl (t, name, Some _) when String.starts_with ~prefix:"inout" name
-        ->
-          (* InOut parameters are declared with initialization *)
+      | VarDecl (t, name, Some _)
+        when String.starts_with ~prefix:"out" name
+             || String.starts_with ~prefix:"inout" name ->
+          (* Out parameters have a value too, as C may not set them *)
           String.starts_with ~prefix:expected_type t
       | _ -> false)
     f.body
