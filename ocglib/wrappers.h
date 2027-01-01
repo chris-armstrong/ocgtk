@@ -269,8 +269,6 @@ extern int ml_closure_exception_flag;
 
 value copy_string_check(const char *str);
 value copy_string_g_free(char *str);
-/* The same for a string that can be NULL, which becomes None. */
-value copy_string_option_g_free(char *str);
 value copy_string_v(const gchar * const *v);
 
 /* Copy an OCaml string to a newly allocated mutable C string.

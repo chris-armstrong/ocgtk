@@ -88,7 +88,7 @@ CAMLexport CAMLprim value ml_gtk_combo_box_text_get_active_text(value self)
 CAMLparam1(self);
 
 char* result = gtk_combo_box_text_get_active_text(GtkComboBoxText_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_gtk_combo_box_text_append_text(value self, value arg1)

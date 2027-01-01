@@ -77,7 +77,7 @@ CAMLexport CAMLprim value ml_gtk_recent_info_get_uri_display(value self)
 CAMLparam1(self);
 
 char* result = gtk_recent_info_get_uri_display(GtkRecentInfo_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_gtk_recent_info_get_uri(value self)

@@ -39,7 +39,7 @@ CAMLexport CAMLprim value ml_g_file_output_stream_get_etag(value self)
 CAMLparam1(self);
 
 char* result = g_file_output_stream_get_etag(GFileOutputStream_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 GType g_file_output_stream_get_type (void);

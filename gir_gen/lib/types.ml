@@ -504,9 +504,12 @@ type type_mapping = {
     - [is_value_type_record = false] *)
 and transfer_strategy =
   | Ts_none
-      (** No special ownership action: primitives, strings, enums, bitfields,
-          and container types. The C value is copied or the OCaml runtime
-          manages the memory. *)
+      (** No special ownership action: primitives, enums, bitfields, and
+          container types. The C value is copied or the OCaml runtime manages
+          the memory. *)
+  | Ts_string
+      (** OCaml always gets a copy of a string. When the caller owns the C
+          string, it is freed after the copy. *)
   | Ts_gobject
       (** GObject class or interface: a borrowed value needs a reference of its
           own ([g_object_ref_sink] for a scalar return, [g_object_ref] for an

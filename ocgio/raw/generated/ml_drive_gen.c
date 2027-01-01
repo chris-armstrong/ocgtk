@@ -211,7 +211,7 @@ CAMLexport CAMLprim value ml_g_drive_get_identifier(value self, value arg1)
 CAMLparam2(self, arg1);
 
 char* result = g_drive_get_identifier(GDrive_val(self), String_val(arg1));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_drive_get_icon(value self)

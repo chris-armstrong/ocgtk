@@ -606,7 +606,7 @@ CAMLexport CAMLprim value ml_g_file_info_get_attribute_as_string(value self, val
 CAMLparam2(self, arg1);
 
 char* result = g_file_info_get_attribute_as_string(GFileInfo_val(self), String_val(arg1));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_info_dup(value self)

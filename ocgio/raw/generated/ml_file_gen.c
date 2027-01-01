@@ -789,7 +789,7 @@ CAMLexport CAMLprim value ml_g_file_get_uri_scheme(value self)
 CAMLparam1(self);
 
 char* result = g_file_get_uri_scheme(GFile_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_get_uri(value self)
@@ -805,7 +805,7 @@ CAMLexport CAMLprim value ml_g_file_get_relative_path(value self, value arg1)
 CAMLparam2(self, arg1);
 
 char* result = g_file_get_relative_path(GFile_val(self), GFile_val(arg1));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_get_path(value self)
@@ -813,7 +813,7 @@ CAMLexport CAMLprim value ml_g_file_get_path(value self)
 CAMLparam1(self);
 
 char* result = g_file_get_path(GFile_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_get_parse_name(value self)
@@ -854,7 +854,7 @@ CAMLexport CAMLprim value ml_g_file_get_basename(value self)
 CAMLparam1(self);
 
 char* result = g_file_get_basename(GFile_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_find_enclosing_mount_finish(value self, value arg1)

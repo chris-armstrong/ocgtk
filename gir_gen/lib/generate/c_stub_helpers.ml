@@ -279,8 +279,8 @@ let may_be_null ~(mapping : type_mapping) gir_type =
   ||
   match mapping.transfer_strategy with
   | Ts_gobject -> true
-  | Ts_none | Ts_value _ | Ts_value_pointers | Ts_boxed _ | Ts_plain_data
-  | Ts_plain_pointers | Ts_c_owned | Ts_gvariant ->
+  | Ts_none | Ts_string | Ts_value _ | Ts_value_pointers | Ts_boxed _
+  | Ts_plain_data | Ts_plain_pointers | Ts_c_owned | Ts_gvariant ->
       false
 
 (* Nullable conversion expressions - these depend on Type_analysis.analyze_property_type *)
@@ -304,24 +304,14 @@ let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
     | Out | InOut | In -> var
   in
   let owned =
-    match direction with
-    | In -> Record_ownership.is_owned gir_type.transfer_ownership
-    | Out | InOut -> not is_struct_record
+    Record_ownership.is_owned gir_type.transfer_ownership
+    && match direction with In -> true | Out | InOut -> not is_struct_record
   in
-  let is_string = is_string_type gir_type.c_type in
-  (* OCaml gets a copy of a string. If C gave us its own, it has to be freed. *)
-  let is_owned_string =
-    is_string && Record_ownership.is_owned gir_type.transfer_ownership
-  in
-  let converter =
-    if is_owned_string then "copy_string_g_free"
-    else Record_ownership.c_to_ml_converter ~owned mapping
-  in
+  let converter = Record_ownership.c_to_ml_converter ~owned mapping in
   if not gir_type.nullable then Fmt.str "%s(%s)" converter var_expr
   else
-    match gir_type with
-    | _ when is_owned_string -> Fmt.str "copy_string_option_g_free(%s)" var_expr
-    | _ when is_string -> Fmt.str "Val_option_string(%s)" var_expr
+    match mapping.transfer_strategy with
+    | Ts_string when not owned -> Fmt.str "Val_option_string(%s)" var_expr
     | _ when may_be_null ~mapping gir_type ->
         Fmt.str "Val_option(%s, %s)" var_expr converter
     | _ -> Fmt.str "%s(%s)" converter var_expr
@@ -333,8 +323,8 @@ let ref_statement ~var ~transfer (mapping : type_mapping) =
   | Ts_gvariant, TransferNone -> call "g_variant_ref"
   | Ts_gobject, (TransferFull | TransferContainer)
   | Ts_gvariant, (TransferFull | TransferContainer | TransferFloating)
-  | ( ( Ts_none | Ts_value _ | Ts_value_pointers | Ts_boxed _ | Ts_plain_data
-      | Ts_plain_pointers | Ts_c_owned ),
+  | ( ( Ts_none | Ts_string | Ts_value _ | Ts_value_pointers | Ts_boxed _
+      | Ts_plain_data | Ts_plain_pointers | Ts_c_owned ),
       _ ) ->
       ""
 

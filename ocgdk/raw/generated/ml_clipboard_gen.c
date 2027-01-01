@@ -65,7 +65,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 char* result = gdk_clipboard_read_text_finish(GdkClipboard_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(copy_string_option_g_free(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, copy_string_g_free))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
 
 CAMLexport CAMLprim value ml_gdk_clipboard_is_local(value self)

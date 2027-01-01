@@ -160,7 +160,7 @@ CAMLexport CAMLprim value ml_gtk_font_chooser_get_font(value self)
 CAMLparam1(self);
 
 char* result = gtk_font_chooser_get_font(GtkFontChooser_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 CAMLexport CAMLprim value ml_gtk_font_chooser_from_gobject(value obj)
 {

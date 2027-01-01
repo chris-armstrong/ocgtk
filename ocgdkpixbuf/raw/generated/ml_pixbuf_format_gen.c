@@ -134,7 +134,7 @@ CAMLexport CAMLprim value ml_gdk_pixbuf_format_get_name(value self)
 CAMLparam1(self);
 
 gchar* result = gdk_pixbuf_format_get_name(GdkPixbufFormat_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_gdk_pixbuf_format_get_mime_types(value self)
@@ -168,7 +168,7 @@ CAMLexport CAMLprim value ml_gdk_pixbuf_format_get_license(value self)
 CAMLparam1(self);
 
 gchar* result = gdk_pixbuf_format_get_license(GdkPixbufFormat_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 #else
@@ -211,7 +211,7 @@ CAMLexport CAMLprim value ml_gdk_pixbuf_format_get_description(value self)
 CAMLparam1(self);
 
 gchar* result = gdk_pixbuf_format_get_description(GdkPixbufFormat_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 GType gdk_pixbuf_format_get_type (void);

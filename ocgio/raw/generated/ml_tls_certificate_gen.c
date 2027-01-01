@@ -128,7 +128,7 @@ CAMLexport CAMLprim value ml_g_tls_certificate_get_subject_name(value self)
 CAMLparam1(self);
 
 gchar* result = g_tls_certificate_get_subject_name(GTlsCertificate_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 #else
@@ -149,7 +149,7 @@ CAMLexport CAMLprim value ml_g_tls_certificate_get_issuer_name(value self)
 CAMLparam1(self);
 
 gchar* result = g_tls_certificate_get_issuer_name(GTlsCertificate_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 #else

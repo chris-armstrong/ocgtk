@@ -233,10 +233,21 @@ let test_owned_string_is_freed () =
       Helpers.check_contains (stub ~c_type ~nullable transfer) [ expected ])
     [
       ("char*", false, TransferFull, "copy_string_g_free(result)");
-      ("char*", true, TransferFull, "copy_string_option_g_free(result)");
+      ("char*", true, TransferFull, "Val_option(result, copy_string_g_free)");
       ("const char*", false, TransferNone, "caml_copy_string(result)");
       ("const char*", true, TransferNone, "Val_option_string(result)");
     ]
+
+(* The stub frees the strings of an array itself, after converting them. *)
+let test_string_element_is_not_freed () =
+  let mapping =
+    make_type_mapping ~ocaml_type:"string" ~c_type:"gchar*"
+      ~c_to_ml:"caml_copy_string" ~ml_to_c:"String_val"
+      ~transfer_strategy:Ts_string ()
+  in
+  Alcotest.(check string)
+    "owned element" "caml_copy_string(s)"
+    (Gir_gen_lib.Record_ownership.element_to_ml ~owned:true mapping "s")
 
 let test_constructor_follows_transfer () =
   let has_reference ctor_transfer =
@@ -371,6 +382,8 @@ let tests =
       test_untyped_object_may_be_null;
     Alcotest.test_case "String that C made for the caller is freed" `Quick
       test_owned_string_is_freed;
+    Alcotest.test_case "String element is not freed" `Quick
+      test_string_element_is_not_freed;
     Alcotest.test_case "Constructor follows the transfer" `Quick
       test_constructor_follows_transfer;
     Alcotest.test_case "Embedded array elements are always copied" `Quick

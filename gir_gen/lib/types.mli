@@ -401,6 +401,9 @@ type type_mapping = {
 
 and transfer_strategy =
   | Ts_none
+  | Ts_string
+      (** OCaml always gets a copy of a string. When the caller owns the C
+          string, it is freed after the copy. *)
   | Ts_gobject
   | Ts_boxed of string
   | Ts_value of string option

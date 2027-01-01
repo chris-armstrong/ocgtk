@@ -23,7 +23,7 @@ CAMLexport CAMLprim value ml_g_icon_to_string(value self)
 CAMLparam1(self);
 
 gchar* result = g_icon_to_string(GIcon_val(self));
-CAMLreturn(copy_string_option_g_free(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 #else
