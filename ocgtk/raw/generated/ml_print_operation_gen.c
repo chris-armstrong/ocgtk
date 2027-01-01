@@ -225,7 +225,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gtk_print_operation_get_error(GtkPrintOperation_val(self), &error);
-CAMLreturn(Val_unit);
+if (error == NULL) CAMLreturn(Res_Ok(ValUnit)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_operation_get_embed_page_setup(value self)

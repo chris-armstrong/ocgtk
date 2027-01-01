@@ -207,16 +207,22 @@ let classify_gobject ~ctx ~gir_type ~namespace ~name : result =
            ~name)
     else Some (Module_paths.cross_ns_layer1_module ~ctx ~namespace name)
   in
+  (* GdkSurface::event passes its event as a G_TYPE_POINTER. *)
+  let getter =
+    match gir_type.c_type with
+    | Some "gpointer" -> "Gobject.Value.get_object_pointer"
+    | Some _ | None -> "Gobject.Value.get_object"
+  in
   if gir_type.nullable then
     Supported
       (make_marshaller ~ocaml_type:(base_type ^ " option")
-         ~getter_expr:"Gobject.Value.get_object v %GTYPE%"
+         ~getter_expr:(getter ^ " v %GTYPE%")
          ~setter_expr:"Gobject.Value.set_object v %GTYPE% x" ~l2_class
          ~is_same_ns_class ~nullable:true ~gtype_mod_path ())
   else
     Supported
       (make_marshaller ~ocaml_type:base_type
-         ~getter_expr:"Gobject.Value.get_object_exn v %GTYPE%"
+         ~getter_expr:(getter ^ "_exn v %GTYPE%")
          ~setter_expr:"Gobject.Value.set_object_exn v %GTYPE% x" ~l2_class
          ~is_same_ns_class ~nullable:false ~gtype_mod_path ())
 

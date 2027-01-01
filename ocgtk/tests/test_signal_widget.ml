@@ -132,6 +132,62 @@ let test_key_pressed_cross_namespace () =
   check bool "state contains SHIFT_MASK" true
     (List.mem `SHIFT_MASK !captured_state)
 
+(** {2 Signals with an event, which isn't a GObject} *)
+
+external emit_event : 'a Gobject.obj -> bool = "ml_test_emit_event"
+
+let test_event connect instance () =
+  let instance = instance () in
+  let event_type = ref None in
+  ignore
+    (connect instance ~callback:(fun ~event ->
+         event_type := Some (Ocgdk.Raw.Event.get_event_type event);
+         true));
+  check bool "handled" true (emit_event instance);
+  Gc.full_major ();
+  Gobject.release_collected ();
+  check bool "gets the event" true
+    (match !event_type with Some `DELETE -> true | Some _ | None -> false)
+
+let new_surface () =
+  Raw.Widget.get_display (Raw.Label.new_ None :> Raw.Widget.t)
+  |> Ocgdk.Raw.Surface.new_toplevel
+
+(** {2 Signals that GLib emits on a thread of its own} *)
+
+module Auth_observer = Ocgio.Raw.D_bus_auth_observer
+
+external allow_mechanism : Auth_observer.t -> unit = "ml_test_allow_mechanism"
+external allowed : unit -> int = "ml_test_allowed"
+
+(* Runs the main loop until the other thread is done, for 10 seconds at most. *)
+let wait_until_allowed () =
+  let deadline = Unix.gettimeofday () +. 10. in
+  while allowed () < 0 && Unix.gettimeofday () < deadline do
+    if not (Main.iteration false) then Unix.sleepf 0.001
+  done;
+  allowed ()
+
+let test_other_thread () =
+  let observer = Auth_observer.new_ () in
+  let calls = ref [] in
+  ignore
+    (Auth_observer.on_allow_mechanism observer ~callback:(fun ~mechanism ->
+         Gc.full_major ();
+         calls := mechanism :: !calls;
+         true));
+  allow_mechanism observer;
+  check int "result" 1 (wait_until_allowed ());
+  check (list string) "calls" [ "TEST" ] !calls
+
+let test_other_thread_exception () =
+  let observer = Auth_observer.new_ () in
+  ignore
+    (Auth_observer.on_allow_mechanism observer ~callback:(fun ~mechanism:_ ->
+         failwith "expected by the test"));
+  allow_mechanism observer;
+  check int "isn't allowed" 0 (wait_until_allowed ())
+
 let () =
   run "Signal Widget"
     [
@@ -156,5 +212,23 @@ let () =
         [
           test_case "key pressed cross-namespace" `Quick
             (require_gtk test_key_pressed_cross_namespace);
+        ] );
+      ( "any_event",
+        [
+          test_case "legacy controller" `Quick
+            (require_gtk
+               (test_event
+                  (Raw.Event_controller_legacy.on_event ?after:None)
+                  Raw.Event_controller_legacy.new_));
+          test_case "surface" `Quick
+            (require_gtk
+               (test_event (Ocgdk.Raw.Surface.on_event ?after:None) new_surface));
+        ] );
+      ( "other_thread",
+        [
+          test_case "handler runs in the main loop" `Quick
+            (require_gtk test_other_thread);
+          test_case "handler raises" `Quick
+            (require_gtk test_other_thread_exception);
         ] );
     ]

@@ -146,6 +146,19 @@ usable OCaml GTK 4 binding library.
   function of six or more arguments that the installed library lacks, such as
   `Gsk.Transform.matrix_2d` before GTK 4.20.
 
+### Fixed: signals and results that didn't work
+
+- **Handlers of signals that GLib emits on its own threads run in the main
+  loop.** The program aborted when such a signal had a handler, for example
+  `Gio.DebugControllerDBus.on_authorize` or
+  `Gio.DBusInterfaceSkeleton.on_g_authorize_method`. This needs OCaml 5. A
+  handler that blocks also blocks the main loop, although GIO's documentation
+  says that it may.
+- **`Gtk.EventControllerLegacy.on_event` and `Gdk.Surface.on_event` call their
+  handler.** They logged an exception instead.
+- **`Gtk.PrintOperation.get_error` returns the error.** Using its result
+  crashed.
+
 ### Fixed: errors, bytes and missing arrays
 
 - **An error given to C is copied.** `Gio.Task.return_error`,

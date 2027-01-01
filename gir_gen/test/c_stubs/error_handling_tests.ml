@@ -128,6 +128,21 @@ let test_error_is_adopted () =
        (make_gir_constructor ~ctor_name:"new_from_file"
           ~c_identifier:"gtk_widget_new_from_file" ~throws:true ()))
 
+let test_error_without_result () =
+  let code =
+    Gir_gen_lib.Generate.C_stub_method.generate_c_method
+      ~ctx:(Helpers.create_test_context ())
+      ~c_type:"GtkWidget"
+      (make_gir_method ~method_name:"get_error"
+         ~c_identifier:"gtk_widget_get_error" ~return_type:void_type
+         ~throws:true ())
+      "Widget"
+  in
+  List.iter
+    (fun result ->
+      Alcotest.(check bool) result true (Helpers.string_contains code result))
+    [ "Res_Ok(ValUnit)"; "Res_Error(GError_adopt_to_ml(error))" ]
+
 (* ========================================================================= *)
 (* Test Suite *)
 (* ========================================================================= *)
@@ -135,6 +150,8 @@ let test_error_is_adopted () =
 let tests =
   [
     Alcotest.test_case "Errors are adopted" `Quick test_error_is_adopted;
+    Alcotest.test_case "Error of a function without a result" `Quick
+      test_error_without_result;
     Alcotest.test_case "Method with throws declares GError" `Quick
       test_method_with_throws_declares_error;
     Alcotest.test_case "Error handling uses Res_Ok/Res_Error" `Quick
