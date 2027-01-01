@@ -28,11 +28,7 @@ val entity_kind_of_entity : entity -> entity_kind
 (* Returns true if OCaml programs shouldn't get this method. [entity_kind] says
    whether the method belongs to a class, an interface or a record.
 
-   Methods named [ref] and [unref] are always skipped. C programs call them to
-   say when they start and stop using an object, but in OCaml the garbage
-   collector does that.
-
-   For a record, methods that copy or free it are skipped too. The garbage
+   For a record, methods that copy or free it are skipped. The garbage
    collector frees the record, so a program that also freed it would free the
    same memory twice. *)
 val should_skip_method_binding :
