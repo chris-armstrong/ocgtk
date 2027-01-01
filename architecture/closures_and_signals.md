@@ -181,8 +181,10 @@ The `classify` function returns `Supported marshaller | Unsupported reason`:
 
 - **GLib.Variant**: `get_variant` / `set_variant`.
 
-- **Unsupported** (signal is skipped): arrays, boxed records other than
-  plain data types, callback types,
+- **Boxed records**: passed as the original or as a copy. See
+  [Handlers that Get a Boxed Record](#handlers-that-get-a-boxed-record).
+
+- **Unsupported** (signal is skipped): arrays, other boxed records, callback types,
   `gpointer`, and types not in the primitive table.
 
 ### Type rendering
@@ -330,23 +332,58 @@ Later writes raise `Failure`.
 
 ---
 
+## Handlers that Get a Boxed Record
+
+`GtkTextBuffer::insert-text` passes a pointer to a `GtkTextIter`, usually on the C
+stack. GTK's default handler inserts the text, and uses the same iterator. A handler that
+changes the buffer makes the iterator invalid, so it must update the iterator
+before it returns. Updating a copy would have no effect. The generated closure
+therefore gives the OCaml handler the original iterator:
+
+```ocaml
+let location = Gobject.Closure.borrow_record argv ~pos:1 in
+```
+
+`borrow_record` returns an OCaml value that points to GTK's struct. The value
+doesn't own the struct, so its finaliser doesn't free it.
+
+The struct may be gone once the handler has returned, so the value must not be
+used after that. `borrow_record` adds each value it creates to a list in `argv`.
+When the handler returns or raises, `ml_closure_marshal` clears the pointer in
+every value on the list. Any later use raises `Failure`. A handler that needs the
+record for longer calls the `copy` function of the record's module.
+
+`Record_fields.passing` decides whether a handler gets the original, a copy, or
+no record at all, in which case the signal is skipped:
+
+| Record | Example | Passed as |
+|--------|---------|-----------|
+| Boxed, has a `copy` method, and the GIR lists its fields | `GtkTextIter` | The original (`borrow_record`) |
+| Boxed, has a `copy` method, and is opaque | `GtkTreePath` | A copy (`Gobject.Value.get_boxed`) |
+| No `copy` method | `GdkEventSequence`, `GdkToplevelSize` | Not supported |
+
+Signals are also skipped if the record is nullable or comes from another
+namespace.
+
+---
+
 ## What Remains Unsupported
 
 The following signal parameter patterns are skipped (the signal is omitted from
 generated output). The counts below come from the signal-corpus regression
 baseline `gir_gen/test/corpus/signal_corpus_baseline.sexp` (464 signals across
-7 namespaces; 414 generated, 50 skipped):
+7 namespaces; 436 generated, 28 skipped):
 
 | Pattern | Count | Reason |
 |---------|------:|--------|
-| Boxed record types | 33 | Plain data types, such as `GdkRGBA`, are generated. For the others, `Gobject.Value.get_boxed` is available at runtime, but per-type ownership semantics require a dedicated safety review; intentionally deferred to a later milestone |
+| Boxed record types | 10 | `GdkEventSequence`, `CssSection`, `cairo.Region`, `ToplevelSize` and `DragSurfaceSize`: see [Handlers that Get a Boxed Record](#handlers-that-get-a-boxed-record) |
 | `GArray` / array types | 6 | Marshalling arrays through `GValue` for signal parameters is not yet implemented; intentionally deferred to a later milestone for safety (see [ROADMAP.md](../ROADMAP.md)) |
 | `GObject.Object` meta-type | 7 | Generic `GObject.Object` parameter/return lacks a concrete L2 class wrapper; needs design work |
 | Non-In direction parameters | 2 | Out/InOut signal parameters are not supported, except a plain data type that the handler fills in (see below) |
 | `GLib.Error` | 1 | Boxed record variant; deferred with other boxed records |
 | `GLib.VariantDict` | 1 | Variant-dict handling not yet wired for signal marshalling |
 | Callback parameters | 0 present in corpus | Deferred to Milestone 4 |
-| `gpointer` | 0 present in corpus | Opaque pointer with no OCaml representation |
+| `gpointer` | 1 | Opaque pointer with no OCaml representation |
 | `GdkEvent` subtypes | 0 present in corpus | Requires specialised union handling (most event signals are already generated because their parameters are primitive or GObject) |
 
 When a signal is skipped, it is silently absent from the generated `.ml` file.

@@ -22,6 +22,15 @@ let is_ref_counted (record : gir_record) =
   in
   has_method "ref" && has_method "unref"
 
+let has_copy_method (record : gir_record) =
+  List.exists record.methods ~f:(fun (meth : gir_method) ->
+      String.equal meth.method_name "copy")
+
+let passing ~ctx (record : gir_record) =
+  if not (is_boxed_pointer ~ctx record && has_copy_method record) then None
+  else if record.opaque then Some `Copied
+  else Some `Lent
+
 let is_mutable ~ctx (record : gir_record) =
   record.owns_pointers
   && is_boxed_pointer ~ctx record

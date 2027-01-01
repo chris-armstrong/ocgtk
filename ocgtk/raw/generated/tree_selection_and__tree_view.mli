@@ -709,6 +709,48 @@ and Tree_view : sig
       horizontally [GtkTreeView]::move-cursor does not reset the current
       selection. *)
 
+  val on_row_activated :
+    ?after:bool ->
+    t ->
+    callback:(path:Tree_path.t -> column:Tree_view_column.t option -> unit) ->
+    Gobject.Signal.handler_id
+  [@@ocaml.doc
+    "The \"row-activated\" signal is emitted when the method\n\
+    \  {{!Ocgtk.Raw.Tree_view.val-row_activated}[Gtk.TreeView.row_activated]} \
+     is called.\n\n\
+    \  This signal is emitted when the user double-clicks a treeview row with \
+     the\n\
+    \  \
+     {{!Ocgtk.Raw.Tree_view.val-get_activate_on_single_click}[Gtk.TreeView:activate-on-single-click]} \
+     property set to [false],\n\
+    \  or when the user single-clicks a row when that property set to [true].\n\n\
+    \  This signal is also emitted when a non-editable row is selected and one\n\
+    \  of the keys: <kbd>Space</kbd>, <kbd>Shift</kbd>+<kbd>Space</kbd>,\n\
+    \  <kbd>Return</kbd> or <kbd>Enter</kbd> is pressed.\n\n\
+    \  For selection handling refer to the\n\
+    \  tree widget conceptual overview\n\
+    \  as well as [GtkTreeSelection]."]
+
+  val on_row_collapsed :
+    ?after:bool ->
+    t ->
+    callback:(iter:Tree_iter.t -> path:Tree_path.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** The given row has been collapsed (child nodes are hidden).
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
+  val on_row_expanded :
+    ?after:bool ->
+    t ->
+    callback:(iter:Tree_iter.t -> path:Tree_path.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** The given row has been expanded (child nodes are shown).
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
   val on_select_all :
     ?after:bool -> t -> callback:(unit -> bool) -> Gobject.Signal.handler_id
 
@@ -723,6 +765,28 @@ and Tree_view : sig
 
   val on_start_interactive_search :
     ?after:bool -> t -> callback:(unit -> bool) -> Gobject.Signal.handler_id
+
+  val on_test_collapse_row :
+    ?after:bool ->
+    t ->
+    callback:(iter:Tree_iter.t -> path:Tree_path.t -> bool) ->
+    Gobject.Signal.handler_id
+  (** The given row is about to be collapsed (hide its children nodes). Use this
+      signal if you need to control the collapsibility of individual rows.
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
+  val on_test_expand_row :
+    ?after:bool ->
+    t ->
+    callback:(iter:Tree_iter.t -> path:Tree_path.t -> bool) ->
+    Gobject.Signal.handler_id
+  (** The given row is about to be expanded (show its children nodes). Use this
+      signal if you need to control the expandability of individual rows.
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_toggle_cursor_row :
     ?after:bool -> t -> callback:(unit -> bool) -> Gobject.Signal.handler_id

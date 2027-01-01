@@ -24,6 +24,21 @@ let taken_names ~ctx record =
   let names map = StringMap.bindings map |> List.map ~f:snd in
   names dm_methods @ names dm_constructors
 
+let is_signal_parameter ~ctx (record : gir_record) =
+  let passes_record (signal : gir_signal) =
+    List.exists signal.sig_parameters ~f:(fun (p : gir_param) ->
+        String.equal p.param_type.name record.record_name)
+  in
+  List.exists ctx.classes ~f:(fun (cls : gir_class) ->
+      List.exists cls.signals ~f:passes_record)
+  || List.exists ctx.interfaces ~f:(fun (intf : gir_interface) ->
+      List.exists intf.signals ~f:passes_record)
+
+let is_lent ~ctx record =
+  match Record_fields.passing ~ctx record with
+  | Some `Lent -> is_signal_parameter ~ctx record
+  | Some `Copied | None -> false
+
 let of_record ~ctx (record : gir_record) =
   let taken = taken_names ~ctx record in
   let is_free name = not (List.mem name ~set:taken) in
@@ -49,7 +64,7 @@ let of_record ~ctx (record : gir_record) =
   {
     accessors;
     has_update = is_mutable && is_free "update";
-    has_copy = is_mutable && is_free "copy";
+    has_copy = (is_mutable || is_lent ~ctx record) && is_free "copy";
     has_make =
       is_mutable && is_free "make"
       && List.compare_lengths settable record.fields = 0;

@@ -78,5 +78,5 @@ val update : ?offset:int -> ?length:int -> ?num_chars:int -> t -> unit
 (** Sets the fields that are given. *)
 
 external copy : t -> t = "ml_pango_item_field_copy"
-(** A new record with the same fields. Setting them doesn't change the original.
-*)
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)

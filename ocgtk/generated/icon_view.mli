@@ -61,6 +61,20 @@ class type icon_view_t = object
 
       The default bindings for this signal are Space, Return and Enter. *)
 
+  method on_item_activated :
+    ?after:bool ->
+    callback:(path:Raw.Tree_path.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  [@@ocaml.doc
+    "The ::item-activated signal is emitted when the method\n\
+     [gtk_icon_view_item_activated ()] is called, when the user double\n\
+     clicks an item with the \"activate-on-single-click\" property set\n\
+     to [false], or when the user single clicks an item when the\n\
+     \"activate-on-single-click\" property set to [true]. It is also\n\
+     emitted when a non-editable item is selected and one of the keys:\n\
+     Space, Return or Enter is pressed."]
+
   method on_move_cursor :
     ?after:bool ->
     callback:

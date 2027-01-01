@@ -16,3 +16,7 @@ external gtype : unit -> Gobject.Type.t = "ml_gtk_tree_iter_get_type"
 
 external stamp : t -> int = "ml_gtk_tree_iter_field_get_stamp"
 (** a unique stamp to catch invalid iterators *)
+
+external copy : t -> t = "ml_gtk_tree_iter_field_copy"
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)

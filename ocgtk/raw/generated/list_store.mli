@@ -20,7 +20,8 @@
  application writer to call \
  {{!Ocgtk.Raw.Tree_model.val-row_changed}[Gtk.TreeModel.row_changed]} to emit \
  the\n\
- [Gtk.TreeModel::row_changed] signal. This most commonly affects lists\n\
+ {{!Ocgtk.Raw.Tree_model.val-on_row_changed}[Gtk.TreeModel::row_changed]} \
+ signal. This most commonly affects lists\n\
  with {{!Ocgdk.Raw.Texture}[Gdk.Texture]}s stored.\n\n\
  An example for creating a simple list store:\n\n\
  {[\n\

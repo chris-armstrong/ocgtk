@@ -486,6 +486,19 @@ in the class and function layer.
 If a property specifies a specific accessor method, this is wrapped in preference
 to generating a property accessor.
 
+{2:signal_iterators Iterators in a signal handler}
+
+Some signals pass a [Text_iter] or a [Tree_iter]. The handler works on GTK's own iterator, not on a copy, so GTK sees any change that the handler makes to it. For example, a handler for [Gtk.TextView::extend-selection] chooses the selection by changing [~start] and [~end_] with [Text_iter.assign].
+
+The iterator is only valid until the handler returns. Using it after that raises [Failure]. If you need the position later, store a copy:
+
+{[
+buffer#on_mark_set ~callback:(fun ~location ~mark:_ ->
+    last_position := Some (Text_iter.copy location)) ()
+]}
+
+The copy follows the usual rules for iterators: a [Text_iter] becomes invalid when the text of its buffer changes. To remember a position across changes, use a [Text_mark].
+
 {1:mainloop The main loop and threads}
 
 GTK is event driven. Your program builds its widgets, hands control to a

@@ -725,3 +725,7 @@ external assign : t -> t -> unit = "ml_gtk_text_iter_assign"
     assigned with [GtkTextIter i = j;].
 
     The function is used by language bindings. *)
+
+external copy : t -> t = "ml_gtk_text_iter_field_copy"
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)
