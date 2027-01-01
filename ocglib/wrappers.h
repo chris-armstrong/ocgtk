@@ -65,6 +65,15 @@ CAMLexport value ml_gir_record_val_ptr(const void *src);
  * finalizer leaves it alone. */
 CAMLexport value ml_gir_record_val_static(const void *src);
 
+/* Make an OCaml value for a record that belongs to C and that C will free later.
+ * A signal handler gets such a record, for example. The garbage collector never
+ * frees it.
+ *
+ * Call ml_gir_record_expire before C frees the record. After that call, using
+ * the OCaml value raises Failure instead of reading freed memory. */
+value ml_gir_record_val_borrowed(GType type, void *ptr);
+void ml_gir_record_expire(value v);
+
 /* Copy a record's bytes into g_malloc'd memory. Only for records whose struct
  * holds no pointers. */
 CAMLexport void *ml_gir_record_dup(const void *src, size_t size);
@@ -85,8 +94,10 @@ CAMLexport GType ml_gir_record_gtype_val(value v);
  * freed with the last of them. */
 typedef struct ocgtk_owner ocgtk_owner;
 
-/* Keeps [v] itself, which is a GObject or a boxed record. The owner of a record
- * that has an owner itself holds on to that one too. */
+/* Keeps [v], a GObject or a boxed record, from being freed. If [v] is a record
+ * that keeps something else from being freed, that is kept too. If [v] is a
+ * record that belongs to C (see ml_gir_record_val_borrowed), this keeps a copy,
+ * because we can't stop C from freeing the original. */
 CAMLexport ocgtk_owner *ml_owner_of_value(value v);
 
 /* Keeps a private copy of [v], which is a boxed record or a string. For values
@@ -107,10 +118,16 @@ CAMLexport value ml_hold_owner(value result, ocgtk_owner *owner);
  * Returns [record]. */
 CAMLexport value ml_keep_object(value record, gpointer object);
 
-/* Call this after C has copied the contents of [source] into [record]. [record]
- * then keeps the same object alive as [source], and no longer keeps alive the one
- * it had before. */
-CAMLexport void ml_share_kept_object(value record, value source);
+/* For C functions that overwrite [record] with [source], such as
+ * gtk_text_iter_assign. An iterator is only usable while its buffer exists, so its
+ * OCaml value keeps the buffer from being freed. After the overwrite, [record] has
+ * to do that for the buffer of [source] instead of its old one.
+ *
+ * If [source] doesn't keep an object itself, [kept_object] is called to find it.
+ * That happens for the iterators that GTK passes to a signal handler.
+ * [kept_object] may return NULL if there is no object. */
+CAMLexport void ml_share_kept_object(value record, value source,
+                                     gpointer (*kept_object)(gconstpointer));
 
 /* ==================================================================== */
 /* Value records: structs that are OCaml records                        */

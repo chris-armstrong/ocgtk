@@ -705,7 +705,7 @@ implemented by walking the parent chain.
 | C FFI Generation | ✓ Working | 90% (arrays, out params implemented) |
 | Low-Level OCaml Bindings | ✓ Working | 90% (see [ROADMAP.md](../ROADMAP.md)) |
 | High-Level Class Wrappers | ⚠ Basic | 65% (no specializations) |
-| Signal Handling | ✓ Working | 90% (primitive/enum/bitfield/GObject params + primitive returns; boxed records/GArray/callbacks remain) |
+| Signal Handling | ✓ Working | 90% (primitive/enum/bitfield/GObject params + primitive returns; plain data and iterator records; other boxed records/GArray/callbacks remain) |
 | Enum/Bitfield Support | ✓ Complete | 95% (same + cross-namespace) |
 | Cross-Namespace Types | ✓ Working | 95% (classes, records, enums, bitfields) |
 | Factory Functions | ✗ Missing | 0% |
@@ -725,7 +725,7 @@ implemented by walking the parent chain.
 The original design plan outlined a comprehensive multi-phase implementation. The current implementation has achieved:
 
 - **Phase 1 (Type System):** ✓ Complete - Polymorphic variants, hierarchy types, accessor methods all implemented
-- **Phase 2 (Signals):** ✓ Complete - Per-class L1 signal connectors and L2 method forwarders are generated for parameterless, primitive-param, and primitive/enum/bitfield/GObject class/interface-param signals, including non-void primitive returns. Remaining skips are boxed records, `GArray`, callbacks, non-In parameters, and the `GObject.Object` meta-type, tracked by the signal-corpus baseline.
+- **Phase 2 (Signals):** ✓ Complete - Per-class L1 signal connectors and L2 method forwarders are generated for parameterless, primitive-param, and primitive/enum/bitfield/GObject class/interface-param signals, including non-void primitive returns. Signals that pass plain data records, or boxed records with a `copy` method such as `GtkTextIter`, are generated too. Remaining skips are other boxed records, `GArray`, callbacks, non-In parameters, and the `GObject.Object` meta-type, tracked by the signal-corpus baseline.
 - **Phase 3 (High-Level Classes):** ⚠ Partial - Skeleton/concrete classes generated, out/inout parameter support added, specializations still missing. See [ROADMAP.md](../ROADMAP.md).
 - **Phase 4 (Factory Functions):** ✗ Not Started - See [ROADMAP.md](../ROADMAP.md).
 - **Phase 5 (Containers):** ✗ Not Started - No special handling
@@ -739,7 +739,7 @@ The original design plan outlined a comprehensive multi-phase implementation. Th
 4. Add widget-specific patterns (complete Phase 7)
 5. Add callback type support
 6. Generate field accessors for boxed and reference-counted records
-7. Add boxed record / `GArray` signal parameter support to close remaining signal gaps
+7. Add nullable and reference counted record / `GArray` signal parameter support to close remaining signal gaps
 
 ---
 

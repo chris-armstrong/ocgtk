@@ -273,9 +273,9 @@ module Closure : sig
   (** Closure invocation context. Fully self-contained: every GValue it carries
       is an OCaml-owned deep copy of the invocation's parameters, so reading the
       fields is safe at any time — including after the callback has returned, if
-      argv is retained. Only the [set_closure_arg] of a record module writes to
-      an original parameter, and it raises [Failure] once the callback has
-      returned. *)
+      argv is retained. The exceptions are {!borrow_record} and the
+      [set_closure_arg] function of a record module. They work on the original
+      parameter, and raise [Failure] once the callback has returned. *)
 
   val create : (argv -> unit) -> t
   (** Create a closure from an OCaml callback. The callback receives an argv
@@ -297,6 +297,22 @@ module Closure : sig
 
   val set_result : argv -> g_value -> unit
   (** Set the result value *)
+
+  val borrow_record : argv -> pos:int -> 'a record
+  (** Get the nth argument, which must be a record, without copying it. If the
+      callback changes the record, the code that emitted the signal sees the
+      change.
+
+      The record can only be used until the callback returns, because C may free
+      it after that. Using it later raises [Failure]. To keep the record, copy
+      it with the [copy] function of its module.
+
+      You choose the record type of the result, and nothing checks that it is
+      the right one. Use the type that the documentation of the signal gives.
+
+      Raises [Invalid_argument] if there is no argument at [pos], or if it isn't
+      a record. Raises [Failure] if the argument is NULL, or if the callback has
+      already returned. *)
 end
 
 (** {2 Signals} *)

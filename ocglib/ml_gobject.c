@@ -852,10 +852,20 @@ static void ml_closure_invalidate(gpointer data, GClosure *closure)
  * returns, even though the marshaller's borrowed param_values array is dead
  * by then, so callbacks may retain it freely.
  *
- * The args array ends with one more element, the emission: a block the GC does
- * not scan. It points to param_values while the callback runs, and is cleared
- * when the callback returns. ml_closure_boxed_arg uses it to reach a struct
- * that the emitter reads back. */
+ * The args array has two more elements after the parameters:
+ *
+ * 1. A pointer to GLib's original parameters. The array itself only has copies,
+ *    but some callbacks have to change the original. The pointer is stored in a
+ *    block that the garbage collector doesn't look inside.
+ * 2. A list of the records that ml_g_closure_borrow_record gave to the callback.
+ *    Each one points to GLib's original record, not to a copy.
+ *
+ * GLib can free the originals once the callback has returned, and the callback
+ * may have saved a record somewhere. So when it returns, we clear the pointer in
+ * (1) and in every record in (2). Using them after that raises an exception
+ * instead of reading freed memory. */
+#define EXTRA_ARGS 2
+
 typedef struct {
     const GValue *param_values;
 } closure_emission;
@@ -864,14 +874,27 @@ typedef struct {
 
 static value emission_of_args(value args)
 {
-    return Field(args, Wosize_val(args) - 1);
+    return Field(args, Wosize_val(args) - EXTRA_ARGS);
+}
+
+static mlsize_t borrowed_index(value args)
+{
+    return Wosize_val(args) - 1;
+}
+
+static void expire_borrowed_records(value args)
+{
+    mlsize_t index = borrowed_index(args);
+    for (value list = Field(args, index); Is_block(list); list = Field(list, 1))
+        ml_gir_record_expire(Field(list, 0));
+    Store_field(args, index, Val_emptylist);
 }
 
 /* The index [pos] of a parameter in the args array */
 static int arg_index(value args, value pos, const char *error)
 {
     int index = Int_val(pos);
-    if (index < 0 || index >= (int)Wosize_val(args) - 1)
+    if (index < 0 || index >= (int)Wosize_val(args) - EXTRA_ARGS)
         caml_invalid_argument(error);
     return index;
 }
@@ -909,7 +932,7 @@ static void ml_closure_marshal(GClosure *closure,
 
     /* args - deep copies of all params, owned by OCaml. Copying is eager so
        no borrowed GLib pointer ever outlives the marshal call. */
-    args_val = caml_alloc(n_params + 1, 0);
+    args_val = caml_alloc(n_params + EXTRA_ARGS, 0);
     for (guint i = 0; i < n_params; i++) {
         value param_copy = ml_g_value_new();
         ml_gvalue *copy_gv = (ml_gvalue *)Data_custom_val(param_copy);
@@ -922,15 +945,21 @@ static void ml_closure_marshal(GClosure *closure,
         Abstract_tag);
     Emission_val(emission)->param_values = param_values;
     Store_field(args_val, n_params, emission);
+    Store_field(args_val, n_params + 1, Val_emptylist);
     Store_field(argv_val, 2, args_val);
 
     /* Call OCaml callback with exception handling */
     result = caml_callback_exn(callback_val, argv_val);
     Emission_val(emission)->param_values = NULL;
+    expire_borrowed_records(args_val);
 
     /* Check for exceptions */
     if (Is_exception_result(result)) {
         exn = Extract_exception(result);
+        /* The garbage collector looks at [result] whenever it runs, and it can
+           run during the calls below. What a failed callback returns isn't a
+           normal OCaml value and could crash it, so replace it first. */
+        result = Val_unit;
         ml_closure_exception_flag = 1;
         /* Format and log the exception so closure failures are visible */
         const value *exn_to_string = caml_named_value("Printexc.to_string");
@@ -995,7 +1024,9 @@ CAMLprim value ml_g_closure_get_arg(value argv_val, value pos)
     CAMLreturn(Field(args_val, index));
 }
 
-CAMLexport void *ml_closure_boxed_arg(value argv, value pos, GType type)
+/* GLib's original parameter, not our copy of it. Raises Failure once the
+ * callback has returned, because GLib may have freed the original by then. */
+static const GValue *emitted_arg(value argv, value pos)
 {
     value args = Field(argv, 2);
     int index =
@@ -1004,10 +1035,34 @@ CAMLexport void *ml_closure_boxed_arg(value argv, value pos, GType type)
 
     if (param_values == NULL)
         caml_failwith("closure argument: the signal handler has returned");
-    void *boxed = (void *)boxed_ptr_of_type(&param_values[index], type);
+    return &param_values[index];
+}
+
+CAMLexport void *ml_closure_boxed_arg(value argv, value pos, GType type)
+{
+    void *boxed = (void *)boxed_ptr_of_type(emitted_arg(argv, pos), type);
     if (boxed == NULL)
         caml_failwith("closure argument: NULL boxed pointer");
     return boxed;
+}
+
+CAMLprim value ml_g_closure_borrow_record(value argv, value pos)
+{
+    CAMLparam2(argv, pos);
+    CAMLlocal2(record, borrowed);
+
+    const GValue *gv = unwrap_nested_gvalue(emitted_arg(argv, pos));
+    if (!G_VALUE_HOLDS_BOXED(gv))
+        caml_invalid_argument("closure argument: not a boxed value");
+    void *ptr = ml_closure_boxed_arg(argv, pos, G_VALUE_TYPE(gv));
+
+    record = ml_gir_record_val_borrowed(G_VALUE_TYPE(gv), ptr);
+    borrowed = caml_alloc(2, Tag_cons);
+    value args = Field(argv, 2);
+    Store_field(borrowed, 0, record);
+    Store_field(borrowed, 1, Field(args, borrowed_index(args)));
+    Store_field(args, borrowed_index(args), borrowed);
+    CAMLreturn(record);
 }
 
 CAMLprim value ml_g_closure_get_result(value argv_val)

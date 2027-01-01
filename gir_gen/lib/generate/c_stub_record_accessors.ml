@@ -130,7 +130,9 @@ let stubs ~ctx (entity : entity) : C_stub_helpers.fixed_stub list =
       C_stub_helpers.ml_name = copy_stub_name ~ctx ~class_name;
       params = [ "self" ];
       body =
-        lazy (Fmt.str "  CAMLreturn(%s(%s_val(self)));\n" copy_to_ml c_type);
+        lazy
+          (Type_mappings.find_record_by_c_type ~ctx c_type
+          |> Option.fold ~none:"" ~some:C_stub_borrow.copy_body);
     }
   in
   let zero =

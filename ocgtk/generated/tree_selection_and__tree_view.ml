@@ -107,6 +107,47 @@ and tree_view_t = object
       [gtk_tree_view_set_cursor_on_cell ()] when moving horizontally
       [GtkTreeView]::move-cursor does not reset the current selection. *)
 
+  method on_row_activated :
+    ?after:bool ->
+    callback:
+      (path:Raw.Tree_path.t ->
+      column:Tree_view_column.tree_view_column_t option ->
+      unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  [@@ocaml.doc
+    "The \"row-activated\" signal is emitted when the method\n\
+     [Gtk.TreeView.row_activated] is called.\n\n\
+     This signal is emitted when the user double-clicks a treeview row with the\n\
+     [Gtk.TreeView:activate-on-single-click] property set to [false],\n\
+     or when the user single-clicks a row when that property set to [true].\n\n\
+     This signal is also emitted when a non-editable row is selected and one\n\
+     of the keys: <kbd>Space</kbd>, <kbd>Shift</kbd>+<kbd>Space</kbd>,\n\
+     <kbd>Return</kbd> or <kbd>Enter</kbd> is pressed.\n\n\
+     For selection handling refer to the\n\
+     tree widget conceptual overview\n\
+     as well as [GtkTreeSelection]."]
+
+  method on_row_collapsed :
+    ?after:bool ->
+    callback:(iter:Raw.Tree_iter.t -> path:Raw.Tree_path.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** The given row has been collapsed (child nodes are hidden).
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
+  method on_row_expanded :
+    ?after:bool ->
+    callback:(iter:Raw.Tree_iter.t -> path:Raw.Tree_path.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** The given row has been expanded (child nodes are shown).
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
   method on_select_all :
     ?after:bool -> callback:(unit -> bool) -> unit -> Gobject.Signal.handler_id
 
@@ -121,6 +162,28 @@ and tree_view_t = object
 
   method on_start_interactive_search :
     ?after:bool -> callback:(unit -> bool) -> unit -> Gobject.Signal.handler_id
+
+  method on_test_collapse_row :
+    ?after:bool ->
+    callback:(iter:Raw.Tree_iter.t -> path:Raw.Tree_path.t -> bool) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** The given row is about to be collapsed (hide its children nodes). Use this
+      signal if you need to control the collapsibility of individual rows.
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
+  method on_test_expand_row :
+    ?after:bool ->
+    callback:(iter:Raw.Tree_iter.t -> path:Raw.Tree_path.t -> bool) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** The given row is about to be expanded (show its children nodes). Use this
+      signal if you need to control the expandability of individual rows.
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_toggle_cursor_row :
     ?after:bool -> callback:(unit -> bool) -> unit -> Gobject.Signal.handler_id
@@ -582,6 +645,21 @@ and tree_view (obj : Raw.Tree_view.t) : tree_view_t =
     method on_move_cursor ?(after = false) ~callback () =
       Raw.Tree_view.on_move_cursor ~after self#as_tree_view ~callback
 
+    method on_row_activated ?(after = false) ~callback () =
+      Raw.Tree_view.on_row_activated ~after self#as_tree_view
+        ~callback:(fun ~path ~column ->
+          callback ~path
+            ~column:
+              (Option.map
+                 (fun w -> new Tree_view_column.tree_view_column w)
+                 column))
+
+    method on_row_collapsed ?(after = false) ~callback () =
+      Raw.Tree_view.on_row_collapsed ~after self#as_tree_view ~callback
+
+    method on_row_expanded ?(after = false) ~callback () =
+      Raw.Tree_view.on_row_expanded ~after self#as_tree_view ~callback
+
     method on_select_all ?(after = false) ~callback () =
       Raw.Tree_view.on_select_all ~after self#as_tree_view ~callback
 
@@ -594,6 +672,12 @@ and tree_view (obj : Raw.Tree_view.t) : tree_view_t =
     method on_start_interactive_search ?(after = false) ~callback () =
       Raw.Tree_view.on_start_interactive_search ~after self#as_tree_view
         ~callback
+
+    method on_test_collapse_row ?(after = false) ~callback () =
+      Raw.Tree_view.on_test_collapse_row ~after self#as_tree_view ~callback
+
+    method on_test_expand_row ?(after = false) ~callback () =
+      Raw.Tree_view.on_test_expand_row ~after self#as_tree_view ~callback
 
     method on_toggle_cursor_row ?(after = false) ~callback () =
       Raw.Tree_view.on_toggle_cursor_row ~after self#as_tree_view ~callback

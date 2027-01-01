@@ -206,13 +206,16 @@ external row_inserted : t -> Tree_path.t -> Tree_iter.t -> unit
   = "ml_gtk_tree_model_row_inserted"
 (** Emits the ::row-inserted signal on [tree_model].
 
-    See [Gtk.TreeModel::row-inserted]. *)
+    See
+    {{!Ocgtk.Raw.Tree_model.val-on_row_inserted}[Gtk.TreeModel::row-inserted]}.
+*)
 
 external row_has_child_toggled : t -> Tree_path.t -> Tree_iter.t -> unit
   = "ml_gtk_tree_model_row_has_child_toggled"
 (** Emits the ::row-has-child-toggled signal on [tree_model].
 
-    See [Gtk.TreeModel::row-has-child-toggled].
+    See
+    {{!Ocgtk.Raw.Tree_model.val-on_row_has_child_toggled}[Gtk.TreeModel::row-has-child-toggled]}.
 
     This should be called by models after the child state of a node changes. *)
 
@@ -220,7 +223,8 @@ external row_deleted : t -> Tree_path.t -> unit
   = "ml_gtk_tree_model_row_deleted"
 (** Emits the ::row-deleted signal on [tree_model].
 
-    See [Gtk.TreeModel::row-deleted].
+    See
+    {{!Ocgtk.Raw.Tree_model.val-on_row_deleted}[Gtk.TreeModel::row-deleted]}.
 
     This should be called by models after a row has been removed. The location
     pointed to by [path] should be the location that the row previously was at.
@@ -233,7 +237,8 @@ external row_changed : t -> Tree_path.t -> Tree_iter.t -> unit
   = "ml_gtk_tree_model_row_changed"
 (** Emits the ::row-changed signal on [tree_model].
 
-    See [Gtk.TreeModel::row-changed]. *)
+    See
+    {{!Ocgtk.Raw.Tree_model.val-on_row_changed}[Gtk.TreeModel::row-changed]}. *)
 
 external ref_node : t -> Tree_iter.t -> unit = "ml_gtk_tree_model_ref_node"
 (** Lets the tree ref the node.
@@ -365,3 +370,52 @@ external filter_new : t -> Tree_path.t option -> t
   = "ml_gtk_tree_model_filter_new"
 (** Creates a new [GtkTreeModel], with [child_model] as the child_model and
     [root] as the virtual root. *)
+
+val on_row_changed :
+  ?after:bool ->
+  t ->
+  callback:(path:Tree_path.t -> iter:Tree_iter.t -> unit) ->
+  Gobject.Signal.handler_id
+(** This signal is emitted when a row in the model has changed.
+
+    [iter] is only valid until the handler returns. Using it after that raises
+    [Failure]. To keep it, use the [copy] function of its module. *)
+
+val on_row_deleted :
+  ?after:bool ->
+  t ->
+  callback:(path:Tree_path.t -> unit) ->
+  Gobject.Signal.handler_id
+(** This signal is emitted when a row has been deleted.
+
+    Note that no iterator is passed to the signal handler, since the row is
+    already deleted.
+
+    This should be called by models after a row has been removed. The location
+    pointed to by [path] should be the location that the row previously was at.
+    It may not be a valid location anymore. *)
+
+val on_row_has_child_toggled :
+  ?after:bool ->
+  t ->
+  callback:(path:Tree_path.t -> iter:Tree_iter.t -> unit) ->
+  Gobject.Signal.handler_id
+(** This signal is emitted when a row has gotten the first child row or lost its
+    last child row.
+
+    [iter] is only valid until the handler returns. Using it after that raises
+    [Failure]. To keep it, use the [copy] function of its module. *)
+
+val on_row_inserted :
+  ?after:bool ->
+  t ->
+  callback:(path:Tree_path.t -> iter:Tree_iter.t -> unit) ->
+  Gobject.Signal.handler_id
+(** This signal is emitted when a new row has been inserted in the model.
+
+    Note that the row may still be empty at this point, since it is a common
+    pattern to first insert an empty row, and then fill it with the desired
+    values.
+
+    [iter] is only valid until the handler returns. Using it after that raises
+    [Failure]. To keep it, use the [copy] function of its module. *)

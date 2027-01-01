@@ -157,6 +157,9 @@ Key parser decisions:
   - Whenever a stub converts such a record to OCaml, it calls `m` and adds a
     reference to the object. The reference is released when the OCaml value is
     garbage collected.
+  - A signal handler can get GTK's own record, which is only valid until the
+    handler returns. That one has no reference to the object, but a copy of it
+    does.
   - Some methods overwrite the record with a copy of another one, such as
     `Gtk.TextIter.assign`. The OCaml value then keeps the other record's object
     alive instead of its own.

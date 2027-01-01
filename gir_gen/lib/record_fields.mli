@@ -34,6 +34,21 @@ val is_boxed_pointer : ctx:Types.generation_context -> Types.gir_record -> bool
 
 val is_ref_counted : Types.gir_record -> bool
 
+val passing :
+  ctx:Types.generation_context -> Types.gir_record -> [ `Copied | `Lent ] option
+(** Whether a signal handler is given the original record or a copy of it.
+
+    - [`Lent]: the original. The handler may only use it until it returns. We do
+      this when the GIR file lists the record's fields, as it does for
+      [GtkTextIter]. GTK often lets handlers change such a record, and reads the
+      changes afterwards. Changes to a copy would be lost.
+    - [`Copied]: a copy, which the handler can keep. We do this when the GIR
+      file doesn't list the fields, as for [GtkTreePath]. Handlers don't change
+      these records.
+    - [None]: neither. Some records become plain OCaml records, which are
+      handled elsewhere. Others have no [copy] method in the GIR file, so we
+      don't know that they can be copied safely. *)
+
 val is_mutable : ctx:Types.generation_context -> Types.gir_record -> bool
 (** Whether the record's fields can have setters. *)
 

@@ -755,6 +755,48 @@ and Tree_view : sig
       horizontally [GtkTreeView]::move-cursor does not reset the current
       selection. *)
 
+  val on_row_activated :
+    ?after:bool ->
+    t ->
+    callback:(path:Tree_path.t -> column:Tree_view_column.t option -> unit) ->
+    Gobject.Signal.handler_id
+  [@@ocaml.doc
+    "The \"row-activated\" signal is emitted when the method\n\
+    \  {{!Ocgtk.Raw.Tree_view.val-row_activated}[Gtk.TreeView.row_activated]} \
+     is called.\n\n\
+    \  This signal is emitted when the user double-clicks a treeview row with \
+     the\n\
+    \  \
+     {{!Ocgtk.Raw.Tree_view.val-get_activate_on_single_click}[Gtk.TreeView:activate-on-single-click]} \
+     property set to [false],\n\
+    \  or when the user single-clicks a row when that property set to [true].\n\n\
+    \  This signal is also emitted when a non-editable row is selected and one\n\
+    \  of the keys: <kbd>Space</kbd>, <kbd>Shift</kbd>+<kbd>Space</kbd>,\n\
+    \  <kbd>Return</kbd> or <kbd>Enter</kbd> is pressed.\n\n\
+    \  For selection handling refer to the\n\
+    \  tree widget conceptual overview\n\
+    \  as well as [GtkTreeSelection]."]
+
+  val on_row_collapsed :
+    ?after:bool ->
+    t ->
+    callback:(iter:Tree_iter.t -> path:Tree_path.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** The given row has been collapsed (child nodes are hidden).
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
+  val on_row_expanded :
+    ?after:bool ->
+    t ->
+    callback:(iter:Tree_iter.t -> path:Tree_path.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** The given row has been expanded (child nodes are shown).
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
   val on_select_all :
     ?after:bool -> t -> callback:(unit -> bool) -> Gobject.Signal.handler_id
 
@@ -769,6 +811,28 @@ and Tree_view : sig
 
   val on_start_interactive_search :
     ?after:bool -> t -> callback:(unit -> bool) -> Gobject.Signal.handler_id
+
+  val on_test_collapse_row :
+    ?after:bool ->
+    t ->
+    callback:(iter:Tree_iter.t -> path:Tree_path.t -> bool) ->
+    Gobject.Signal.handler_id
+  (** The given row is about to be collapsed (hide its children nodes). Use this
+      signal if you need to control the collapsibility of individual rows.
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
+  val on_test_expand_row :
+    ?after:bool ->
+    t ->
+    callback:(iter:Tree_iter.t -> path:Tree_path.t -> bool) ->
+    Gobject.Signal.handler_id
+  (** The given row is about to be expanded (show its children nodes). Use this
+      signal if you need to control the expandability of individual rows.
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_toggle_cursor_row :
     ?after:bool -> t -> callback:(unit -> bool) -> Gobject.Signal.handler_id
@@ -1392,6 +1456,48 @@ end = struct
     Gobject.Signal.connect obj ~name:"move-cursor" ~callback:closure
       ~after:(Option.value after ~default:false)
 
+  let on_row_activated ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let path =
+            let v = Gobject.Closure.nth argv ~pos:1 in
+            Gobject.Value.get_boxed v
+          in
+          let column =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_object v (Tree_view_column.gtype ())
+          in
+          callback ~path ~column)
+    in
+    Gobject.Signal.connect obj ~name:"row-activated" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
+  let on_row_collapsed ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let iter = Gobject.Closure.borrow_record argv ~pos:1 in
+          let path =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_boxed v
+          in
+          callback ~iter ~path)
+    in
+    Gobject.Signal.connect obj ~name:"row-collapsed" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
+  let on_row_expanded ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let iter = Gobject.Closure.borrow_record argv ~pos:1 in
+          let path =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_boxed v
+          in
+          callback ~iter ~path)
+    in
+    Gobject.Signal.connect obj ~name:"row-expanded" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
   let on_select_all ?after obj ~callback =
     let closure =
       Gobject.Closure.create (fun argv ->
@@ -1439,6 +1545,38 @@ end = struct
     in
     Gobject.Signal.connect obj ~name:"start-interactive-search"
       ~callback:closure
+      ~after:(Option.value after ~default:false)
+
+  let on_test_collapse_row ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let iter = Gobject.Closure.borrow_record argv ~pos:1 in
+          let path =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_boxed v
+          in
+          let result = callback ~iter ~path in
+          let v = Gobject.Closure.result argv in
+          let x = result in
+          Gobject.Value.set_boolean v x)
+    in
+    Gobject.Signal.connect obj ~name:"test-collapse-row" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
+  let on_test_expand_row ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let iter = Gobject.Closure.borrow_record argv ~pos:1 in
+          let path =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_boxed v
+          in
+          let result = callback ~iter ~path in
+          let v = Gobject.Closure.result argv in
+          let x = result in
+          Gobject.Value.set_boolean v x)
+    in
+    Gobject.Signal.connect obj ~name:"test-expand-row" ~callback:closure
       ~after:(Option.value after ~default:false)
 
   let on_toggle_cursor_row ?after obj ~callback =

@@ -49,3 +49,9 @@ CAMLprim value ml_gtk_tree_iter_field_get_stamp(value self)
   result = Val_int(ptr->stamp);
   CAMLreturn(result);
 }
+
+CAMLprim value ml_gtk_tree_iter_field_copy(value self)
+{
+  CAMLparam1(self);
+  CAMLreturn(GtkTreeIter_copy_to_ml(GtkTreeIter_val(self)));
+}

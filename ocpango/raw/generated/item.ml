@@ -80,5 +80,5 @@ let update ?offset ?length ?num_chars self =
   match num_chars with None -> () | Some value -> set_num_chars self value
 
 external copy : t -> t = "ml_pango_item_field_copy"
-(** A new record with the same fields. Setting them doesn't change the original.
-*)
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)

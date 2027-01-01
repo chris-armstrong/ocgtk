@@ -77,3 +77,16 @@ external set_text_column : t -> int -> unit
 
     [GtkCellRendererCombo] automatically adds a text cell renderer for this
     column to its combo box. *)
+
+let on_changed ?after obj ~callback =
+  let closure =
+    Gobject.Closure.create (fun argv ->
+        let path_string =
+          let v = Gobject.Closure.nth argv ~pos:1 in
+          Gobject.Value.get_string v
+        in
+        let new_iter = Gobject.Closure.borrow_record argv ~pos:2 in
+        callback ~path_string ~new_iter)
+  in
+  Gobject.Signal.connect obj ~name:"changed" ~callback:closure
+    ~after:(Option.value after ~default:false)

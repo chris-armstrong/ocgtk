@@ -403,6 +403,21 @@ module rec Cell_area : sig
   (** Indicates that editing has started on [renderer] and that [editable]
       should be added to the owning cell-layouting widget at [cell_area]. *)
 
+  val on_apply_attributes :
+    ?after:bool ->
+    t ->
+    callback:
+      (model:Tree_model.t ->
+      iter:Tree_iter.t ->
+      is_expander:bool ->
+      is_expanded:bool ->
+      unit) ->
+    Gobject.Signal.handler_id
+  (** This signal is emitted whenever applying attributes to [area] from [model]
+
+      [iter] is only valid until the handler returns. Using it after that raises
+      [Failure]. To keep it, use the [copy] function of its module. *)
+
   val on_focus_changed :
     ?after:bool ->
     t ->

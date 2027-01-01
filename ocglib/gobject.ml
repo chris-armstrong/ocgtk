@@ -167,6 +167,9 @@ module Closure = struct
   external get_result_type : argv -> g_type = "ml_g_closure_get_result_type"
   external get_type : argv -> pos:int -> g_type = "ml_g_closure_get_arg_type"
   external set_result : argv -> g_value -> unit = "ml_g_closure_set_result"
+
+  external borrow_record : argv -> pos:int -> 'a record
+    = "ml_g_closure_borrow_record"
 end
 
 (** {2 Signals} *)
