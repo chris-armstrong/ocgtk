@@ -163,7 +163,7 @@ return Val_unit;
 CAMLexport CAMLprim value ml_gdk_texture_downloader_download_bytes(value self)
 {
 CAMLparam1(self);
-gsize out1;
+gsize out1 = 0;
 
 GBytes* result = gdk_texture_downloader_download_bytes(GdkTextureDownloader_val(self), &out1);
 CAMLlocal1(ret);

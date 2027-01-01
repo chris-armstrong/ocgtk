@@ -35,8 +35,8 @@ CAMLreturn(Val_option(result, GdkFrameTimings_copy_to_ml));
 CAMLexport CAMLprim value ml_gdk_frame_clock_get_refresh_info(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-gint64 out2;
-gint64 out3;
+gint64 out2 = 0;
+gint64 out3 = 0;
 
 gdk_frame_clock_get_refresh_info(GdkFrameClock_val(self), Int64_val(arg1), &out2, &out3);
 CAMLlocal1(ret);

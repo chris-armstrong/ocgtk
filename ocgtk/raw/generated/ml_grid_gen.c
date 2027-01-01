@@ -101,10 +101,10 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_gtk_grid_query_child(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-int out2;
-int out3;
-int out4;
-int out5;
+int out2 = 0;
+int out3 = 0;
+int out4 = 0;
+int out5 = 0;
 
 gtk_grid_query_child(GtkGrid_val(self), GtkWidget_val(arg1), &out2, &out3, &out4, &out5);
 CAMLlocal1(ret);

@@ -151,8 +151,8 @@ CAMLreturn(Val_GtkSizeRequestMode(result));
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_preferred_width_for_height(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gtk_cell_renderer_get_preferred_width_for_height(GtkCellRenderer_val(self), GtkWidget_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -165,8 +165,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_preferred_width(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-int out2;
-int out3;
+int out2 = 0;
+int out3 = 0;
 
 gtk_cell_renderer_get_preferred_width(GtkCellRenderer_val(self), GtkWidget_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
@@ -193,8 +193,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_preferred_height_for_width(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
+int out3 = 0;
+int out4 = 0;
 
 gtk_cell_renderer_get_preferred_height_for_width(GtkCellRenderer_val(self), GtkWidget_val(arg1), Int_val(arg2), &out3, &out4);
 CAMLlocal1(ret);
@@ -207,8 +207,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_preferred_height(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-int out2;
-int out3;
+int out2 = 0;
+int out3 = 0;
 
 gtk_cell_renderer_get_preferred_height(GtkCellRenderer_val(self), GtkWidget_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
@@ -221,8 +221,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_padding(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_cell_renderer_get_padding(GtkCellRenderer_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -251,8 +251,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_fixed_size(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_cell_renderer_get_fixed_size(GtkCellRenderer_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -265,8 +265,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_renderer_get_alignment(value self)
 {
 CAMLparam1(self);
-float out1;
-float out2;
+float out1 = 0;
+float out2 = 0;
 
 gtk_cell_renderer_get_alignment(GtkCellRenderer_val(self), &out1, &out2);
 CAMLlocal1(ret);

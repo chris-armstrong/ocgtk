@@ -35,12 +35,12 @@ let out_argument ~param_index ~base_type ~(mapping : type_mapping option)
       }
   | Some _ -> variable " = NULL"
   | None ->
-      (* A record is zeroed because it is copied after the call even if the
-         function left it unset. *)
+      (* The variable is converted after the call even if the function left it
+         unset. *)
       let is_record =
         Option.exists (fun (m : type_mapping) -> m.is_value_type_record) mapping
       in
-      variable (if is_record then " = {0}" else "")
+      variable (if is_record then " = {0}" else " = 0")
 
 (* The mapping says so for a record of another namespace, and the analysis for
    one of the current namespace. *)

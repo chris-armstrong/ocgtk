@@ -46,7 +46,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_app_info_set_as_last_used_for_type(GAppInfo_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_app_info_set_as_default_for_type(value self, value arg1)
@@ -55,7 +55,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_app_info_set_as_default_for_type(GAppInfo_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_app_info_set_as_default_for_extension(value self, value arg1)
@@ -64,7 +64,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_app_info_set_as_default_for_extension(GAppInfo_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_app_info_remove_supports_type(value self, value arg1)
@@ -73,7 +73,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_app_info_remove_supports_type(GAppInfo_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,60,0)
@@ -84,7 +84,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_app_info_launch_uris_finish(GAppInfo_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -108,7 +108,7 @@ GError *error = NULL;
 
 gboolean result = g_app_info_launch_uris(GAppInfo_val(self), arg1_list, Option_val(arg2, GAppLaunchContext_val, NULL), &error);
     g_list_free(arg1_list);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_app_info_launch(value self, value arg1, value arg2)
@@ -120,7 +120,7 @@ GError *error = NULL;
 
 gboolean result = g_app_info_launch(GAppInfo_val(self), arg1_list, Option_val(arg2, GAppLaunchContext_val, NULL), &error);
     g_list_free(arg1_list);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,34,0)
@@ -131,7 +131,7 @@ CAMLparam1(self);
 
 const char** result = g_app_info_get_supported_types(GAppInfo_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -306,7 +306,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_app_info_add_supports_type(GAppInfo_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_gio_app_info_from_gobject(value obj)
 {

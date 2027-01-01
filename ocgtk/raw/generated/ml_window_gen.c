@@ -493,8 +493,8 @@ CAMLreturn(Val_option(result, Val_GtkWidget));
 CAMLexport CAMLprim value ml_gtk_window_get_default_size(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_window_get_default_size(GtkWindow_val(self), &out1, &out2);
 CAMLlocal1(ret);

@@ -94,6 +94,7 @@ type qualifiers = {
   parameters : parameter_override list;  (** In reverse order. *)
   borrows_from : Types.borrow option;
   requires : string option;
+  is_borrowed : bool;
 }
 
 let no_qualifiers =
@@ -108,6 +109,7 @@ let no_qualifiers =
     parameters = [];
     borrows_from = None;
     requires = None;
+    is_borrowed = false;
   }
 
 let unknown_qualifier ~comp_name name =
@@ -120,7 +122,7 @@ let unknown_qualifier ~comp_name name =
              "Unknown qualifier '%s'; expected ignore, version, os, not_os, on \
               a record field, default, non_null, readonly or length, or, on a \
               method or constructor, parameter or borrows_from, or, on a \
-              method, requires"
+              method, requires or transfer"
              name;
        })
 
@@ -176,7 +178,7 @@ let parse_borrow ~comp_name args : (Types.borrow, parse_error) result =
 (** Parse optional qualifiers from a component body: (ignore), (version ...),
     (os "..."), (not_os "..."), on a record field, (default ...), (non_null),
     (readonly) and (length ...), on a method or constructor, (parameter ...) and
-    (borrows_from ...), and on a method, (requires ...). *)
+    (borrows_from ...), and on a method, (requires ...) and (transfer none). *)
 let parse_component_qualifiers ~comp_kind ~comp_name body =
   let add acc = function
     | Sexp.Atom "ignore" | Sexp.List [ Sexp.Atom "ignore" ] ->
@@ -209,6 +211,9 @@ let parse_component_qualifiers ~comp_kind ~comp_name body =
     | Sexp.List [ Sexp.Atom "requires"; Sexp.Atom field ]
       when String.equal comp_kind "method" ->
         Ok { acc with requires = Some field }
+    | Sexp.List [ Sexp.Atom "transfer"; Sexp.Atom "none" ]
+      when String.equal comp_kind "method" ->
+        Ok { acc with is_borrowed = true }
     | Sexp.List (Sexp.Atom name :: _) -> unknown_qualifier ~comp_name name
     | Sexp.Atom _ | Sexp.List _ -> Ok acc
   in
@@ -236,6 +241,7 @@ let parse_component ~entity_name sexp =
        parameters = [];
        borrows_from = None;
        requires = None;
+       is_borrowed = false;
       } ->
           Error
             (Invalid_format
@@ -256,6 +262,7 @@ let parse_component ~entity_name sexp =
        parameters;
        borrows_from;
        requires;
+       is_borrowed;
       } ->
           let* os =
             build_os_filter ~context:comp_name (List.rev os_names)
@@ -273,6 +280,7 @@ let parse_component ~entity_name sexp =
                parameters = List.rev parameters;
                borrows_from;
                requires;
+               is_borrowed;
              }
               : component_override))
   | _ ->

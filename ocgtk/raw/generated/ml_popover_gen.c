@@ -146,8 +146,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_popover_get_offset(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_popover_get_offset(GtkPopover_val(self), &out1, &out2);
 CAMLlocal1(ret);

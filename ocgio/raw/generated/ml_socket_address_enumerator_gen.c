@@ -22,7 +22,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GSocketAddress* result = g_socket_address_enumerator_next_finish(GSocketAddressEnumerator_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GSocketAddress))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GSocketAddress))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_address_enumerator_next(value self, value arg1)
@@ -31,7 +31,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GSocketAddress* result = g_socket_address_enumerator_next(GSocketAddressEnumerator_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GSocketAddress))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GSocketAddress))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType g_socket_address_enumerator_get_type (void);

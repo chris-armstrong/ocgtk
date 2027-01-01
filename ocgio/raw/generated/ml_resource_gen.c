@@ -42,7 +42,7 @@ GError *error = NULL;
     
 GResource *obj = g_resource_new_from_data(GBytes_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(GResource_adopt_to_ml(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GResource_adopt_to_ml(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_resource_open_stream(value self, value arg1, value arg2)
 {
@@ -50,7 +50,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 GInputStream* result = g_resource_open_stream(GResource_val(self), String_val(arg1), GioResourceLookupFlags_val(arg2), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GInputStream(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GInputStream(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_resource_lookup_data(value self, value arg1, value arg2)
@@ -59,7 +59,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 GBytes* result = g_resource_lookup_data(GResource_val(self), String_val(arg1), GioResourceLookupFlags_val(arg2), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GBytes(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GBytes(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,84,0)
@@ -88,8 +88,8 @@ CAMLexport CAMLprim value ml_g_resource_get_info(value self, value arg1, value a
 {
 CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
-gsize out3;
-guint32 out4;
+gsize out3 = 0;
+guint32 out4 = 0;
 
 gboolean result = g_resource_get_info(GResource_val(self), String_val(arg1), GioResourceLookupFlags_val(arg2), &out3, &out4, &error);
 CAMLlocal1(ret);
@@ -97,7 +97,7 @@ CAMLlocal1(ret);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, Val_gsize(out3));
     Store_field(ret, 2, Val_uint32(out4));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_resource_enumerate_children(value self, value arg1, value arg2)
@@ -107,7 +107,7 @@ GError *error = NULL;
 
 char** result = g_resource_enumerate_children(GResource_val(self), String_val(arg1), GioResourceLookupFlags_val(arg2), &error);
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -117,7 +117,7 @@ char** result = g_resource_enumerate_children(GResource_val(self), String_val(ar
       g_free((gpointer)result[i]);
     }
     g_free(result);
-if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_resources_unregister(value self)

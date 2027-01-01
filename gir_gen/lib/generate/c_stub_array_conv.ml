@@ -85,25 +85,26 @@ module Array_conv = struct
       length_var length_var
       (set_element ~consumed element_tm ~c_array:c_array_var ~deref_prefix var)
 
-  (** Generate length code when length is explicitly provided. *)
-  let length_code_explicit ~length_var ~expr =
-    Fmt.str "int %s = %s;" length_var expr
+  (** Generate length code when length is explicitly provided. A function that
+      fails can leave the array unset, whatever it says about the length. *)
+  let length_code_explicit ~length_var ~var ~expr =
+    Fmt.str "int %s = %s == NULL ? 0 : %s;" length_var var expr
 
   (** Generate length code for zero-terminated pointer arrays. *)
   let length_code_for_zero_terminated_pointer ~length_var ~var =
-    Fmt.str "int %s = 0;\n    while (%s[%s] != NULL) %s++;" length_var var
-      length_var length_var
+    Fmt.str "int %s = 0;\n    while (%s != NULL && %s[%s] != NULL) %s++;"
+      length_var var var length_var length_var
 
   (** Generate length code for zero-terminated non-pointer arrays. *)
   let length_code_for_zero_terminated_nonpointer ~length_var ~var
       ~element_c_type =
-    Fmt.str "int %s = 0;\n    while (%s[%s] != (%s)0) %s++;" length_var var
-      length_var element_c_type length_var
+    Fmt.str "int %s = 0;\n    while (%s != NULL && %s[%s] != (%s)0) %s++;"
+      length_var var var length_var element_c_type length_var
 
   (** Generate length code for string arrays (NULL-terminated). *)
   let length_code_for_string_array ~length_var ~var =
-    Fmt.str "int %s = 0;\n    while (%s[%s] != NULL) %s++;" length_var var
-      length_var length_var
+    Fmt.str "int %s = 0;\n    while (%s != NULL && %s[%s] != NULL) %s++;"
+      length_var var var length_var length_var
 
   (** Generate cleanup code for string arrays (frees each string and then the
       container). *)
@@ -360,7 +361,7 @@ module Array_conv = struct
             (* Regular array *)
             let lcode =
               match length_expr with
-              | Some expr -> length_code_explicit ~length_var ~expr
+              | Some expr -> length_code_explicit ~length_var ~var ~expr
               | None ->
                   length_code_for_array ~var ~length_var ~array_info
                     ~is_pointer_array ~element_c_type

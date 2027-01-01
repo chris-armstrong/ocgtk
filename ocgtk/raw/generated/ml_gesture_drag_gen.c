@@ -28,8 +28,8 @@ CAMLreturn(Val_GtkGestureDrag(obj));
 CAMLexport CAMLprim value ml_gtk_gesture_drag_get_start_point(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gboolean result = gtk_gesture_drag_get_start_point(GtkGestureDrag_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -43,8 +43,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_gesture_drag_get_offset(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gboolean result = gtk_gesture_drag_get_offset(GtkGestureDrag_val(self), &out1, &out2);
 CAMLlocal1(ret);

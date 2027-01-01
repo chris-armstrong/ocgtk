@@ -24,7 +24,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GTlsCertificateFlags result = g_tls_database_verify_chain_finish(GTlsDatabase_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsCertificateFlags(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsCertificateFlags(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_database_verify_chain_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6)
@@ -34,7 +34,7 @@ CAMLxparam2(arg5, arg6);
 GError *error = NULL;
 
 GTlsCertificateFlags result = g_tls_database_verify_chain(GTlsDatabase_val(self), GTlsCertificate_val(arg1), String_val(arg2), Option_val(arg3, GSocketConnectable_val, NULL), Option_val(arg4, GTlsInteraction_val, NULL), GioTlsDatabaseVerifyFlags_val(arg5), Option_val(arg6, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsCertificateFlags(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
+if (error == NULL) CAMLreturn(Res_Ok(Val_GioTlsCertificateFlags(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_g_tls_database_verify_chain_bytecode(value * argv, int argn)
 {
@@ -52,7 +52,7 @@ if (error == NULL) {
         Val_GList_with(c_result, result, item, cell, Val_GTlsCertificate((gpointer)_tmp->data));
     g_list_free(c_result);
         CAMLreturn(Res_Ok(result));
-    } else CAMLreturn(Res_Error(Val_GError(error)));
+    } else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_database_lookup_certificate_issuer_finish(value self, value arg1)
@@ -61,7 +61,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GTlsCertificate* result = g_tls_database_lookup_certificate_issuer_finish(GTlsDatabase_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_database_lookup_certificate_issuer(value self, value arg1, value arg2, value arg3, value arg4)
@@ -70,7 +70,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 GError *error = NULL;
 
 GTlsCertificate* result = g_tls_database_lookup_certificate_issuer(GTlsDatabase_val(self), GTlsCertificate_val(arg1), Option_val(arg2, GTlsInteraction_val, NULL), GioTlsDatabaseLookupFlags_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_database_lookup_certificate_for_handle_finish(value self, value arg1)
@@ -79,7 +79,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GTlsCertificate* result = g_tls_database_lookup_certificate_for_handle_finish(GTlsDatabase_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GTlsCertificate(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_database_lookup_certificate_for_handle(value self, value arg1, value arg2, value arg3, value arg4)
@@ -88,7 +88,7 @@ CAMLparam5(self, arg1, arg2, arg3, arg4);
 GError *error = NULL;
 
 GTlsCertificate* result = g_tls_database_lookup_certificate_for_handle(GTlsDatabase_val(self), String_val(arg1), Option_val(arg2, GTlsInteraction_val, NULL), GioTlsDatabaseLookupFlags_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GTlsCertificate))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GTlsCertificate))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_tls_database_create_certificate_handle(value self, value arg1)

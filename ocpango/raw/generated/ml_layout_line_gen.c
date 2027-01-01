@@ -34,8 +34,8 @@ PangoLayoutLine *PangoLayoutLine_copy_from_ml(value val) {
 CAMLexport CAMLprim value ml_pango_layout_line_x_to_index(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-int out2;
-int out3;
+int out2 = 0;
+int out3 = 0;
 if (PangoLayoutLine_val(self)->layout == NULL)
   caml_invalid_argument("pango_layout_line_x_to_index: the layout of the PangoLayoutLine is NULL");
 
@@ -72,7 +72,7 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_line_index_to_x(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
+int out3 = 0;
 if (PangoLayoutLine_val(self)->layout == NULL)
   caml_invalid_argument("pango_layout_line_index_to_x: the layout of the PangoLayoutLine is NULL");
 
@@ -84,12 +84,12 @@ CAMLexport CAMLprim value ml_pango_layout_line_get_x_ranges(value self, value ar
 {
 CAMLparam3(self, arg1, arg2);
 int* out3 = NULL;
-int out4;
+int out4 = 0;
 if (PangoLayoutLine_val(self)->layout == NULL)
   caml_invalid_argument("pango_layout_line_get_x_ranges: the layout of the PangoLayoutLine is NULL");
 
 pango_layout_line_get_x_ranges(PangoLayoutLine_val(self), Int_val(arg1), Int_val(arg2), &out3, &out4);
-    int out3_length = 2 * out4;
+    int out3_length = out3 == NULL ? 0 : 2 * out4;
     CAMLlocal1(ml_out3);
     ml_out3 = caml_alloc(out3_length, 0);
     for (int i = 0; i < out3_length; i++) {
@@ -184,7 +184,7 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_line_get_height(value self)
 {
 CAMLparam1(self);
-int out1;
+int out1 = 0;
 if (PangoLayoutLine_val(self)->layout == NULL)
   caml_invalid_argument("pango_layout_line_get_height: the layout of the PangoLayoutLine is NULL");
 

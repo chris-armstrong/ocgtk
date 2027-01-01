@@ -57,7 +57,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gdk_content_provider_write_mime_type_finish(GdkContentProvider_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_provider_ref_storable_formats(value self)
@@ -87,7 +87,7 @@ CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, Val_GValue_copy(&out1));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gdk_content_provider_content_changed(value self)

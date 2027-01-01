@@ -55,6 +55,7 @@ CAMLexport CAMLprim value ml_gtk_builder_list_item_factory_get_bytes(value self)
 CAMLparam1(self);
 
 GBytes* result = gtk_builder_list_item_factory_get_bytes(GtkBuilderListItemFactory_val(self));
+if (result) g_bytes_ref(result);
 CAMLreturn(Val_GBytes(result));
 }
 

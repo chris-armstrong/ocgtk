@@ -30,7 +30,7 @@ GError *error = NULL;
 
 gint result = g_datagram_based_send_messages(GDatagramBased_val(self), c_arg1, arg1_length, Int_val(arg2), Int64_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
     g_free(c_arg1);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_datagram_based_receive_messages(value self, value arg1, value arg2, value arg3, value arg4)
@@ -45,7 +45,7 @@ GError *error = NULL;
 
 gint result = g_datagram_based_receive_messages(GDatagramBased_val(self), c_arg1, arg1_length, Int_val(arg2), Int64_val(arg3), Option_val(arg4, GCancellable_val, NULL), &error);
     g_free(c_arg1);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_gio_datagram_based_from_gobject(value obj)
 {

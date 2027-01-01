@@ -56,8 +56,8 @@ CAMLreturn(Val_GdkScrollDirection(result));
 CAMLexport CAMLprim value ml_gdk_scroll_event_get_deltas(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gdk_scroll_event_get_deltas(GdkScrollEvent_val(self), &out1, &out2);
 CAMLlocal1(ret);

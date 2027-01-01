@@ -162,7 +162,7 @@ char** result = gtk_icon_theme_get_search_path(GtkIconTheme_val(self));
       ml_result_opt = Val_none;
     } else {
       int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, caml_copy_string(result[i]));
@@ -186,7 +186,7 @@ char** result = gtk_icon_theme_get_resource_path(GtkIconTheme_val(self));
       ml_result_opt = Val_none;
     } else {
       int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, caml_copy_string(result[i]));
@@ -206,7 +206,7 @@ CAMLparam1(self);
 
 char** result = gtk_icon_theme_get_icon_names(GtkIconTheme_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

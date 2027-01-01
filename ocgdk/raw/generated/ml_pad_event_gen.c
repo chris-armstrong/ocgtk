@@ -19,8 +19,8 @@
 CAMLexport CAMLprim value ml_gdk_pad_event_get_group_mode(value self)
 {
 CAMLparam1(self);
-guint out1;
-guint out2;
+guint out1 = 0;
+guint out2 = 0;
 
 gdk_pad_event_get_group_mode(GdkPadEvent_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -41,8 +41,8 @@ CAMLreturn(Val_int(result));
 CAMLexport CAMLprim value ml_gdk_pad_event_get_axis_value(value self)
 {
 CAMLparam1(self);
-guint out1;
-double out2;
+guint out1 = 0;
+double out2 = 0;
 
 gdk_pad_event_get_axis_value(GdkPadEvent_val(self), &out1, &out2);
 CAMLlocal1(ret);

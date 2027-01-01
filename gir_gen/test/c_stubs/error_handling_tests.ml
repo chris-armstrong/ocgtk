@@ -108,12 +108,33 @@ let test_constructor_with_throws () =
     "Constructor with throws has error handling" true
     (C_validation.has_error_handling func)
 
+(* A copy of the error would leak the original. *)
+let test_error_is_adopted () =
+  let ctx = Helpers.create_test_context () in
+  let check name code =
+    Helpers.log_generated_c_code name code;
+    Alcotest.(check bool)
+      name true
+      (Helpers.string_contains code "Res_Error(GError_adopt_to_ml(error))")
+  in
+  check "method"
+    (Gir_gen_lib.Generate.C_stub_method.generate_c_method ~ctx
+       ~c_type:"GtkWidget"
+       (make_gir_method ~method_name:"load" ~c_identifier:"gtk_widget_load"
+          ~return_type:gboolean_type ~throws:true ())
+       "Widget");
+  check "constructor"
+    (generate_c_constructor ~ctx ~c_type:"GtkWidget" ~class_name:"Widget"
+       (make_gir_constructor ~ctor_name:"new_from_file"
+          ~c_identifier:"gtk_widget_new_from_file" ~throws:true ()))
+
 (* ========================================================================= *)
 (* Test Suite *)
 (* ========================================================================= *)
 
 let tests =
   [
+    Alcotest.test_case "Errors are adopted" `Quick test_error_is_adopted;
     Alcotest.test_case "Method with throws declares GError" `Quick
       test_method_with_throws_declares_error;
     Alcotest.test_case "Error handling uses Res_Ok/Res_Error" `Quick

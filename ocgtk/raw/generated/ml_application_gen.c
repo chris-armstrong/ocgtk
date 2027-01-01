@@ -70,7 +70,7 @@ CAMLparam1(self);
 
 char** result = gtk_application_list_action_descriptions(GtkApplication_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -143,7 +143,7 @@ CAMLparam2(self, arg1);
 
 char** result = gtk_application_get_actions_for_accel(GtkApplication_val(self), String_val(arg1));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -162,7 +162,7 @@ CAMLparam2(self, arg1);
 
 char** result = gtk_application_get_accels_for_action(GtkApplication_val(self), String_val(arg1));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

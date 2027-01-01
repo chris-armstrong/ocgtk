@@ -11,7 +11,7 @@ let emit_declarations ~buf ~c_type (strategy : transfer_strategy) =
   | Ts_value_pointers ->
       bprintf buf "void %s(%s *ptr);\n" (Record_ownership.clear c_type) c_type
   | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned
-  | Ts_none | Ts_gobject | Ts_gvariant ->
+  | Ts_none | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       bprintf buf "#define %s_val(val) %s((val), &(%s){0})\n" c_type fill c_type
 
 (* What an error message calls the record *)
@@ -275,7 +275,7 @@ let emit_converters ~ctx ~buf (record : gir_record) =
   match Record_ownership.strategy_of_record ~ctx record with
   | Ts_value_pointers -> emit_clear ~ctx ~buf record fields
   | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned
-  | Ts_none | Ts_gobject | Ts_gvariant ->
+  | Ts_none | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       emit_ownership_converters ~buf record
 
 (* ========== GValue stubs ========== *)

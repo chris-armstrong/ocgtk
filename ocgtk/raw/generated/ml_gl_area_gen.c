@@ -123,8 +123,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_gl_area_get_required_version(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_gl_area_get_required_version(GtkGLArea_val(self), &out1, &out2);
 CAMLlocal1(ret);

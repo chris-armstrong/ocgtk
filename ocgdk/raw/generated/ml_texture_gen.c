@@ -33,7 +33,7 @@ GError *error = NULL;
     
 GdkTexture *obj = gdk_texture_new_from_bytes(GBytes_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkTexture(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkTexture(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -53,7 +53,7 @@ GError *error = NULL;
     
 GdkTexture *obj = gdk_texture_new_from_file(GFile_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkTexture(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkTexture(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #if GTK_CHECK_VERSION(4,6,0)
 
@@ -64,7 +64,7 @@ GError *error = NULL;
     
 GdkTexture *obj = gdk_texture_new_from_filename(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkTexture(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkTexture(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 

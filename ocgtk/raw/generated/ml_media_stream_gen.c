@@ -288,7 +288,7 @@ CAMLexport CAMLprim value ml_gtk_media_stream_gerror(value self, value arg1)
 {
 CAMLparam2(self, arg1);
 
-gtk_media_stream_gerror(GtkMediaStream_val(self), GError_val(arg1));
+gtk_media_stream_gerror(GtkMediaStream_val(self), GError_copy_from_ml(arg1));
 CAMLreturn(Val_unit);
 }
 

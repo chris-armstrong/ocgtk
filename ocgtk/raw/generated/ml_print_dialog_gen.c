@@ -33,7 +33,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GtkPrintSetup* result = gtk_print_dialog_setup_finish(GtkPrintDialog_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(GtkPrintSetup_adopt_to_ml(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(GtkPrintSetup_adopt_to_ml(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_dialog_set_title(value self, value arg1)
@@ -82,7 +82,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GOutputStream* result = gtk_print_dialog_print_finish(GtkPrintDialog_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GOutputStream(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GOutputStream(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_dialog_print_file_finish(value self, value arg1)
@@ -91,7 +91,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_print_dialog_print_file_finish(GtkPrintDialog_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_dialog_get_title(value self)

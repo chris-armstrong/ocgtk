@@ -117,8 +117,8 @@ CAMLreturn(caml_copy_string(result));
 CAMLexport CAMLprim value ml_gtk_editable_get_selection_bounds(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gboolean result = gtk_editable_get_selection_bounds(GtkEditable_val(self), &out1, &out2);
 CAMLlocal1(ret);

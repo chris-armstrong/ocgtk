@@ -25,7 +25,7 @@ GError *error = NULL;
 
 gchar** result = g_proxy_resolver_lookup_finish(GProxyResolver_val(self), GAsyncResult_val(arg1), &error);
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -35,7 +35,7 @@ gchar** result = g_proxy_resolver_lookup_finish(GProxyResolver_val(self), GAsync
       g_free((gpointer)result[i]);
     }
     g_free(result);
-if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_proxy_resolver_lookup(value self, value arg1, value arg2)
@@ -45,7 +45,7 @@ GError *error = NULL;
 
 gchar** result = g_proxy_resolver_lookup(GProxyResolver_val(self), String_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -55,7 +55,7 @@ gchar** result = g_proxy_resolver_lookup(GProxyResolver_val(self), String_val(ar
       g_free((gpointer)result[i]);
     }
     g_free(result);
-if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_proxy_resolver_is_supported(value self)

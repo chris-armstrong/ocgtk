@@ -22,7 +22,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gssize result = g_input_stream_skip_finish(GInputStream_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_input_stream_skip(value self, value arg1, value arg2)
@@ -31,7 +31,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gssize result = g_input_stream_skip(GInputStream_val(self), Gsize_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_input_stream_set_pending(value self)
@@ -40,7 +40,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_input_stream_set_pending(GInputStream_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_input_stream_read_finish(value self, value arg1)
@@ -49,7 +49,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gssize result = g_input_stream_read_finish(GInputStream_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,34,0)
@@ -60,7 +60,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GBytes* result = g_input_stream_read_bytes_finish(GInputStream_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GBytes(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GBytes(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -83,7 +83,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 GBytes* result = g_input_stream_read_bytes(GInputStream_val(self), Gsize_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GBytes(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GBytes(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -105,14 +105,14 @@ CAMLexport CAMLprim value ml_g_input_stream_read_all_finish(value self, value ar
 {
 CAMLparam2(self, arg1);
 GError *error = NULL;
-gsize out2;
+gsize out2 = 0;
 
 gboolean result = g_input_stream_read_all_finish(GInputStream_val(self), GAsyncResult_val(arg1), &out2, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, Val_gsize(out2));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -149,7 +149,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_input_stream_close_finish(GInputStream_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_input_stream_close(value self, value arg1)
@@ -158,7 +158,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_input_stream_close(GInputStream_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_input_stream_clear_pending(value self)

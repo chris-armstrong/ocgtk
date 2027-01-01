@@ -732,6 +732,46 @@ let test_parameter_length_of () =
     ([ "text"; "len" ], 1)
     ~string:"text" ~parameter_name:"nothing"
 
+let apply_transfer_none transfer_ownership =
+  let return_type =
+    Type_factory.make_gir_type ~name:"Gdk.ContentFormats"
+      ~c_type:"GdkContentFormats*" ~transfer_ownership ()
+  in
+  let cls =
+    make_class ~name:"DropTargetAsync" ~version:None
+      ~methods:
+        [ { (make_method ~name:"get_formats" ~version:None) with return_type } ]
+      ~constructors:[] ~properties:[] ~signals:[]
+  in
+  let overrides =
+    make_library_overrides ~name:"Gtk"
+      ~classes:
+        [
+          make_class_override ~name:"DropTargetAsync"
+            ~methods:[ make_component ~is_borrowed:true ~name:"get_formats" () ]
+            ();
+        ]
+      ()
+  in
+  let result =
+    Gir_gen_lib.Override_apply.apply_overrides ~overrides ~classes:[ cls ]
+      ~interfaces:[] ~enums:[] ~bitfields:[] ~records:[] ~functions:[]
+  in
+  let cls = hd_exn "Expected one class" result.classes in
+  let meth = hd_exn "Expected one method" cls.methods in
+  ( Gir_gen_lib.Record_ownership.is_owned meth.return_type.transfer_ownership,
+    List.length result.warnings )
+
+let test_transfer_none () =
+  let check name expected transfer =
+    Alcotest.(check (pair bool int))
+      name expected
+      (apply_transfer_none transfer)
+  in
+  check "corrects GIR" (false, 0) Gir_gen_lib.Types.TransferFull;
+  check "warns if GIR is right already" (false, 1)
+    Gir_gen_lib.Types.TransferNone
+
 let test_class_ignore_no_component_warnings () =
   (* When a class is ignored, component overrides under it should be silently
      skipped — no warnings for unknown components on an ignored class. *)
@@ -829,6 +869,7 @@ let test_suite =
     ("unknown class warning", `Quick, test_unknown_class_warning);
     ("unknown component warning", `Quick, test_unknown_component_warning);
     ("parameter length of a string", `Quick, test_parameter_length_of);
+    ("transfer none", `Quick, test_transfer_none);
     ( "class ignore no component warnings",
       `Quick,
       test_class_ignore_no_component_warnings );

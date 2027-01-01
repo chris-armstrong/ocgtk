@@ -23,7 +23,7 @@ GError *error = NULL;
     
 GdkPixbufAnimation *obj = gdk_pixbuf_animation_new_from_file(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbufAnimation(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbufAnimation(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #if GDK_PIXBUF_CHECK_VERSION(2,28,0)
 
@@ -34,7 +34,7 @@ GError *error = NULL;
     
 GdkPixbufAnimation *obj = gdk_pixbuf_animation_new_from_resource(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbufAnimation(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbufAnimation(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -56,7 +56,7 @@ GError *error = NULL;
     
 GdkPixbufAnimation *obj = gdk_pixbuf_animation_new_from_stream(GInputStream_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbufAnimation(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbufAnimation(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 
@@ -79,7 +79,7 @@ GError *error = NULL;
     
 GdkPixbufAnimation *obj = gdk_pixbuf_animation_new_from_stream_finish(GAsyncResult_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbufAnimation(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkPixbufAnimation(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 

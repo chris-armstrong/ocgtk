@@ -76,7 +76,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = gdk_gl_context_realize(GdkGLContext_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gdk_gl_context_make_current(value self)
@@ -120,8 +120,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gdk_gl_context_get_version(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gdk_gl_context_get_version(GdkGLContext_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -160,8 +160,8 @@ CAMLreturn(Val_option(result, Val_GdkGLContext));
 CAMLexport CAMLprim value ml_gdk_gl_context_get_required_version(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gdk_gl_context_get_required_version(GdkGLContext_val(self), &out1, &out2);
 CAMLlocal1(ret);

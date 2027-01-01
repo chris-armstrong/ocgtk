@@ -45,7 +45,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_mount_unmount_with_operation_finish(GMount_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -66,7 +66,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_mount_unmount_finish(GMount_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,20,0)
@@ -96,7 +96,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_mount_remount_finish(GMount_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,20,0)
@@ -129,7 +129,7 @@ GError *error = NULL;
 
 gchar** result = g_mount_guess_content_type_sync(GMount_val(self), Bool_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -139,7 +139,7 @@ gchar** result = g_mount_guess_content_type_sync(GMount_val(self), Bool_val(arg1
       g_free((gpointer)result[i]);
     }
     g_free(result);
-if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -164,7 +164,7 @@ GError *error = NULL;
 
 gchar** result = g_mount_guess_content_type_finish(GMount_val(self), GAsyncResult_val(arg1), &error);
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -174,7 +174,7 @@ gchar** result = g_mount_guess_content_type_finish(GMount_val(self), GAsyncResul
       g_free((gpointer)result[i]);
     }
     g_free(result);
-if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(ml_result)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -295,7 +295,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_mount_eject_with_operation_finish(GMount_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -316,7 +316,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_mount_eject_finish(GMount_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_mount_can_unmount(value self)

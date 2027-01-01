@@ -61,10 +61,10 @@ CAMLexport CAMLprim value ml_pango_font_map_list_families(value self)
 {
 CAMLparam1(self);
 PangoFontFamily** out1 = NULL;
-int out2;
+int out2 = 0;
 
 pango_font_map_list_families(PangoFontMap_val(self), &out1, &out2);
-    int out1_length = out2;
+    int out1_length = out1 == NULL ? 0 : out2;
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {
@@ -169,7 +169,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = pango_font_map_add_font_file(PangoFontMap_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

@@ -49,10 +49,10 @@ return Val_unit;
 CAMLexport CAMLprim value ml_gtk_text_child_anchor_get_widgets(value self)
 {
 CAMLparam1(self);
-guint out1;
+guint out1 = 0;
 
 GtkWidget** result = gtk_text_child_anchor_get_widgets(GtkTextChildAnchor_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

@@ -30,8 +30,8 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_gtk_section_model_get_section(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-guint out2;
-guint out3;
+guint out2 = 0;
+guint out3 = 0;
 
 gtk_section_model_get_section(GtkSectionModel_val(self), Int_val(arg1), &out2, &out3);
 CAMLlocal1(ret);

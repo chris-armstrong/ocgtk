@@ -54,7 +54,7 @@ CAMLexport CAMLprim value ml_gtk_drop_target_async_get_formats(value self)
 CAMLparam1(self);
 
 GdkContentFormats* result = gtk_drop_target_async_get_formats(GtkDropTargetAsync_val(self));
-CAMLreturn(Val_option(result, GdkContentFormats_adopt_to_ml));
+CAMLreturn(Val_option(result, GdkContentFormats_copy_to_ml));
 }
 
 CAMLexport CAMLprim value ml_gtk_drop_target_async_get_actions(value self)

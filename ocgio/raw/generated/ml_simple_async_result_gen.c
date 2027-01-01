@@ -76,7 +76,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_simple_async_result_propagate_error(GSimpleAsyncResult_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_simple_async_result_get_op_res_gssize(value self)

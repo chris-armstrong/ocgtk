@@ -40,7 +40,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_credentials_is_same_user(GCredentials_val(self), GCredentials_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType g_credentials_get_type (void);

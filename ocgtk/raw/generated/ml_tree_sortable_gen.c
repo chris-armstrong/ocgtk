@@ -44,8 +44,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_tree_sortable_get_sort_column_id(value self)
 {
 CAMLparam1(self);
-int out1;
-GtkSortType out2;
+int out1 = 0;
+GtkSortType out2 = 0;
 
 gboolean result = gtk_tree_sortable_get_sort_column_id(GtkTreeSortable_val(self), &out1, &out2);
 CAMLlocal1(ret);

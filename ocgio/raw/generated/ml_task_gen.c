@@ -197,7 +197,7 @@ CAMLexport CAMLprim value ml_g_task_return_error(value self, value arg1)
 {
 CAMLparam2(self, arg1);
 
-g_task_return_error(GTask_val(self), GError_val(arg1));
+g_task_return_error(GTask_val(self), GError_copy_from_ml(arg1));
 CAMLreturn(Val_unit);
 }
 
@@ -248,7 +248,7 @@ CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, Val_GValue_copy(&out1));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -270,7 +270,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gssize result = g_task_propagate_int(GTask_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -292,7 +292,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_task_propagate_boolean(GTask_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

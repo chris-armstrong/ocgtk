@@ -117,10 +117,10 @@ CAMLreturn(Val_GdkGravity(result));
 CAMLexport CAMLprim value ml_gdk_popup_layout_get_shadow_width(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
-int out3;
-int out4;
+int out1 = 0;
+int out2 = 0;
+int out3 = 0;
+int out4 = 0;
 
 gdk_popup_layout_get_shadow_width(GdkPopupLayout_val(self), &out1, &out2, &out3, &out4);
 CAMLlocal1(ret);
@@ -154,8 +154,8 @@ CAMLreturn(Val_GdkGravity(result));
 CAMLexport CAMLprim value ml_gdk_popup_layout_get_offset(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gdk_popup_layout_get_offset(GdkPopupLayout_val(self), &out1, &out2);
 CAMLlocal1(ret);

@@ -46,14 +46,14 @@ CAMLexport CAMLprim value ml_g_data_input_stream_read_upto_finish(value self, va
 {
 CAMLparam2(self, arg1);
 GError *error = NULL;
-gsize out2;
+gsize out2 = 0;
 
 char* result = g_data_input_stream_read_upto_finish(GDataInputStream_val(self), GAsyncResult_val(arg1), &out2, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, caml_copy_string(result));
     Store_field(ret, 1, Val_gsize(out2));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -74,14 +74,14 @@ CAMLexport CAMLprim value ml_g_data_input_stream_read_upto(value self, value arg
 {
 CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
-gsize out3;
+gsize out3 = 0;
 
 char* result = g_data_input_stream_read_upto(GDataInputStream_val(self), String_val(arg1), caml_string_length(arg1), &out3, Option_val(arg2, GCancellable_val, NULL), &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, caml_copy_string(result));
     Store_field(ret, 1, Val_gsize(out3));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -103,14 +103,14 @@ CAMLexport CAMLprim value ml_g_data_input_stream_read_until_finish(value self, v
 {
 CAMLparam2(self, arg1);
 GError *error = NULL;
-gsize out2;
+gsize out2 = 0;
 
 char* result = g_data_input_stream_read_until_finish(GDataInputStream_val(self), GAsyncResult_val(arg1), &out2, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, caml_copy_string(result));
     Store_field(ret, 1, Val_gsize(out2));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -129,14 +129,14 @@ CAMLexport CAMLprim value ml_g_data_input_stream_read_until(value self, value ar
 {
 CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
-gsize out2;
+gsize out2 = 0;
 
 char* result = g_data_input_stream_read_until(GDataInputStream_val(self), String_val(arg1), &out2, Option_val(arg2, GCancellable_val, NULL), &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, caml_copy_string(result));
     Store_field(ret, 1, Val_gsize(out2));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_data_input_stream_read_uint64(value self, value arg1)
@@ -145,7 +145,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 guint64 result = g_data_input_stream_read_uint64(GDataInputStream_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(integers_copy_uint64(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(integers_copy_uint64(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_data_input_stream_read_uint32(value self, value arg1)
@@ -154,7 +154,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 guint32 result = g_data_input_stream_read_uint32(GDataInputStream_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_uint32(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_uint32(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_data_input_stream_read_uint16(value self, value arg1)
@@ -163,7 +163,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 guint16 result = g_data_input_stream_read_uint16(GDataInputStream_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_uint16(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_uint16(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,30,0)
@@ -172,14 +172,14 @@ CAMLexport CAMLprim value ml_g_data_input_stream_read_line_utf8(value self, valu
 {
 CAMLparam2(self, arg1);
 GError *error = NULL;
-gsize out1;
+gsize out1 = 0;
 
 char* result = g_data_input_stream_read_line_utf8(GDataInputStream_val(self), &out1, Option_val(arg1, GCancellable_val, NULL), &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_option_string(result));
     Store_field(ret, 1, Val_gsize(out1));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -200,14 +200,14 @@ CAMLexport CAMLprim value ml_g_data_input_stream_read_line_finish_utf8(value sel
 {
 CAMLparam2(self, arg1);
 GError *error = NULL;
-gsize out2;
+gsize out2 = 0;
 
 char* result = g_data_input_stream_read_line_finish_utf8(GDataInputStream_val(self), GAsyncResult_val(arg1), &out2, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_option_string(result));
     Store_field(ret, 1, Val_gsize(out2));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -228,7 +228,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gint64 result = g_data_input_stream_read_int64(GDataInputStream_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(caml_copy_int64(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(caml_copy_int64(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_data_input_stream_read_int32(value self, value arg1)
@@ -237,7 +237,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gint32 result = g_data_input_stream_read_int32(GDataInputStream_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int32_bounded(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int32_bounded(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_data_input_stream_read_int16(value self, value arg1)
@@ -246,7 +246,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gint16 result = g_data_input_stream_read_int16(GDataInputStream_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int16(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int16(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_data_input_stream_get_newline_type(value self)

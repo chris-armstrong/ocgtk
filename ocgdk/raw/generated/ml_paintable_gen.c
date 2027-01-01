@@ -83,8 +83,8 @@ CAMLreturn(Val_GdkPaintable(result));
 CAMLexport CAMLprim value ml_gdk_paintable_compute_concrete_size(value self, value arg1, value arg2, value arg3, value arg4)
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
-double out5;
-double out6;
+double out5 = 0;
+double out6 = 0;
 
 gdk_paintable_compute_concrete_size(GdkPaintable_val(self), Double_val(arg1), Double_val(arg2), Double_val(arg3), Double_val(arg4), &out5, &out6);
 CAMLlocal1(ret);
