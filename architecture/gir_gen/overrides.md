@@ -145,11 +145,17 @@ Key parser decisions:
   - `(borrows_from text copy)` does the same for a string. The collector can move
     a string, so `copy` is required. `Pango.ScriptIter.new` has it.
 
-  A method that returns a copy of a record, or a reference to it, needs
-  `(borrows_from self)` if the record itself has `borrows_from`. Loading fails
-  if the function can fail, has other results, or returns something other than a
-  boxed record or a list of them. A record that is stored in a `GValue` and read
-  back no longer keeps the other value alive.
+  Some records already depend on another value because of `borrows_from`. If a
+  method returns a copy of such a record, the copy depends on that value too, so
+  the method also needs `(borrows_from self)`.
+
+  The generator stops with an error if you put `borrows_from` on a function that:
+  - can fail,
+  - has more than one result, or
+  - returns anything other than a boxed record or a list of them.
+
+  There is one gap. If a program stores such a record in a `GValue` and reads it
+  back, the new record no longer keeps the other value alive.
 - **Boxed records accept `(keeps_alive m)`** when a record is only valid while
   some object exists, and the record's method `m` returns that object. For
   example, a `GtkTextIter` points into its `GtkTextBuffer`, so the override is

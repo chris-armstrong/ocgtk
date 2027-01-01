@@ -220,11 +220,13 @@ usable OCaml GTK 4 binding library.
   record that cannot be copied safely.
 - `Pango.Attribute.destroy` and `Pango.AttrIterator.destroy`. The garbage
   collector frees these, so calling them freed the memory twice.
-- The `ref` and `unref` functions of all records and classes, such as
-  `Gtk.Bitset` and `Gtk.Expression`. OCaml programs don't need them, because every
-  OCaml value already owns a reference and releases it when it is garbage
-  collected. Where you called `ref`, use the original value instead. Remove calls
-  to `unref`.
+- All `ref` and `unref` functions, such as `Gtk.Bitset.ref` and
+  `Gtk.Expression.unref`. In C, you call these to say when you start and stop
+  using an object. In OCaml you don't have to. An object stays in memory for as
+  long as you use it, and the garbage collector cleans up afterwards. To update
+  your code:
+  - Replace `ref x` with `x`.
+  - Delete calls to `unref`.
 
 ## [0.1~preview3] — 2026-10-30
 

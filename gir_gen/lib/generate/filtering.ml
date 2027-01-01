@@ -174,8 +174,8 @@ let is_free_method (meth : gir_method) =
   || private_ends_with ~suffix:"_unref" lower_cid
   || private_ends_with ~suffix:"_destroy" lower_cid
 
-(* Only matches the exact names. Methods such as [ref_formats] return a different
-   object, so they are still needed. *)
+(* The whole name has to match. [ref_formats] also starts with "ref", but it does
+   something else, and programs need it. *)
 let is_reference_method (meth : gir_method) =
   List.mem (String.lowercase_ascii meth.method_name) ~set:[ "ref"; "unref" ]
 
@@ -238,8 +238,9 @@ let should_skip_method_binding ~ctx ~entity_kind (meth : gir_method) =
     | Record -> is_copy_or_free meth
     | Class | Interface -> false
   in
-  (* OCaml code never needs to add or release a reference, because every value
-     already owns one and its finalizer releases it. *)
+  (* In C, programs call [ref] and [unref] to say when they start and stop using
+     an object. OCaml programs don't have to, because the garbage collector
+     already keeps track of that. *)
   let is_reference = is_reference_method meth in
   let has_uncopyable_record = returns_uncopyable_record ~ctx meth in
   Logs.debug (fun m ->
