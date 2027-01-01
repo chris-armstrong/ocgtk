@@ -1,4 +1,4 @@
-(** Who owns a value, and which converter follows from it.
+(** Who owns a record, and which converter follows from it.
 
     A record reaches OCaml as a custom block holding a C pointer, or, when it is
     a value record, as an OCaml record holding its fields. Three converters
@@ -90,26 +90,3 @@ val fill_from_ml : string -> string
 
 val borrowed_to_ml : c_type:string -> Types.transfer_strategy -> string
 (** The converter for a borrowed record pointer. *)
-
-val is_owned : Types.transfer_ownership -> bool
-(** Whether a scalar value with this annotation belongs to the receiver. *)
-
-val c_to_ml_converter : owned:bool -> Types.type_mapping -> string
-(** The converter for a value of any type. For a record or a string it depends
-    on the ownership: an owned string is freed once OCaml has its copy. *)
-
-val element_to_ml : owned:bool -> Types.type_mapping -> string -> string
-(** [element_to_ml ~owned mapping expr] converts an array or list element. The
-    finaliser of a GObject or [GVariant] drops a reference, so a borrowed one
-    gets its own. A string is never freed here, because the code that frees the
-    array frees its strings too. *)
-
-val ml_to_c_converter : consumed:bool -> Types.type_mapping -> string
-(** The C function that converts an argument. [consumed] says that the C
-    function being called takes ownership of the argument. C then gets a copy of
-    a record or a new reference to an object, because the OCaml value still owns
-    the original and its finalizer will free it. *)
-
-val ref_from_ml : string
-(** The C function that converts an object argument and adds a reference for the
-    C function being called to own. *)

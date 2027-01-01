@@ -20,7 +20,7 @@ module Array_conv = struct
   let is_string_array = Filtering.is_string_array
 
   let element_from_ml ~consumed (element_tm : type_mapping) =
-    let converter = Record_ownership.ml_to_c_converter ~consumed element_tm in
+    let converter = Value_ownership.ml_to_c_converter ~consumed element_tm in
     C_float_array.get
       ~is_float:(C_float_array.is_float element_tm)
       ~convert:(Fmt.str "%s(%s)" converter)
@@ -196,11 +196,7 @@ module Array_conv = struct
         let is_pointer_array = String.contains elem_type_alloc '*' in
 
         let consumed =
-          is_pointer_array
-          &&
-          match transfer_ownership with
-          | TransferFull -> true
-          | TransferNone | TransferContainer | TransferFloating -> false
+          is_pointer_array && Value_ownership.is_consumed transfer_ownership
         in
 
         (* Determine if this array should be zero-terminated *)
@@ -404,10 +400,7 @@ module Array_conv = struct
            borrowed whatever the transfer. *)
         let is_element_owned =
           is_pointer_array
-          &&
-          match transfer_ownership with
-          | Types.TransferFull | Types.TransferFloating -> true
-          | Types.TransferNone | Types.TransferContainer -> false
+          && Value_ownership.are_elements_owned transfer_ownership
         in
         let is_float =
           C_float_array.is_float element_tm && not is_pointer_array
@@ -419,7 +412,7 @@ module Array_conv = struct
           |> fun element ->
           if is_float then element
           else
-            Record_ownership.element_to_ml ~owned:is_element_owned element_tm
+            Value_ownership.element_to_ml ~owned:is_element_owned element_tm
               element
         in
 

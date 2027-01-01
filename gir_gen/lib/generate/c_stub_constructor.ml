@@ -109,7 +109,7 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
     in
     Type_mappings.find_type_mapping_for_gir_type ~ctx result_type
     |> Option.map_or ~default:""
-         (C_stub_helpers.ref_statement ~var:var_name
+         (Value_ownership.ref_statement ~var:var_name
             ~transfer:ctor.ctor_transfer)
   in
 

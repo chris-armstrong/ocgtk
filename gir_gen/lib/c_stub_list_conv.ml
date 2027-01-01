@@ -28,11 +28,7 @@ let c_type_of_list_kind = function `GList -> "GList*" | `GSList -> "GSList*"
     along with it. *)
 let element_converter_name ~(ctx : generation_context)
     ~(xfer : transfer_ownership) (elem_type : gir_type) : string option =
-  let owned =
-    match xfer with
-    | TransferFull | TransferFloating -> true
-    | TransferNone | TransferContainer -> false
-  in
+  let owned = Value_ownership.are_elements_owned xfer in
   match elem_type.name with
   | "utf8" | "filename" | "gchararray" | "gchar*" | "const gchar*" ->
       Some "caml_copy_string((const char*)_tmp->data)"
@@ -46,7 +42,7 @@ let element_converter_name ~(ctx : generation_context)
           else
             Fmt.str "(%s)_tmp->data"
               (Option.value ~default:"gpointer" elem_type.c_type)
-            |> Record_ownership.element_to_ml ~owned tm)
+            |> Value_ownership.element_to_ml ~owned tm)
 
 (** Generate cleanup code for a GList based on transfer_ownership.
 

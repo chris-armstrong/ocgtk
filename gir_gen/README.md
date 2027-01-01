@@ -37,7 +37,8 @@ GIR XML (e.g., Gtk-4.0.gir)
 | `types.ml` | AST for GIR elements (classes, methods, types, enums, records, signals) |
 | `parse/gir_parser.ml` | XML parsing → AST |
 | `method_instance.ml` | Whether a record's method reads, changes or fills in its record, and the arguments and result that follow |
-| `record_ownership.ml` | Which converters a record has, and which one fits a given transfer |
+| `record_ownership.ml` | How a record is laid out, and which converters it has |
+| `value_ownership.ml` | Who has to free a value of any type, and the converter that follows |
 | `record_fields.ml` | Which fields of a record that is a C pointer have accessors |
 | `type_mappings.ml` | Maps C types to OCaml types (`gint` → `int`, etc.) + cross-namespace resolution |
 | `override_types.ml` / `override_parser.ml` / `override_apply.ml` | Override sexp parsing and application |
@@ -338,7 +339,7 @@ The tool produces a **four-layer binding system** from GIR introspection data:
 ### Layer 1: C FFI Bindings (`ml_*_gen.c`)
 - Type-safe C stubs for all GTK4 classes, interfaces, and records
 - Polymorphic variant converters using `caml_hash_variant` (see `generate/enum_code.ml`)
-- Record converters chosen from the GIR's ownership annotations (see `record_ownership.ml` and [Record ownership](../architecture/FFI_GUIDELINES.md#record-ownership))
+- Record converters chosen from the GIR's ownership annotations (see `value_ownership.ml` and [Record ownership](../architecture/FFI_GUIDELINES.md#record-ownership))
 - Property getters/setters via GValue marshalling
 - Per-library `<ns>_decls.h` headers with type converter declarations; dependent libraries include them
 - Proper CAMLparam/CAMLreturn macros throughout

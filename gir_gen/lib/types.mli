@@ -367,7 +367,7 @@ type type_mapping = {
           ["Val_PangoAlignment"]. Primitives: ["Val_int"], ["caml_copy_double"],
           ["caml_copy_string"]. For records this is the converter for a borrowed
           pointer (["GdkRGBA_copy_to_ml"]); use
-          [Record_ownership.c_to_ml_converter] to pick one by ownership. *)
+          [Value_ownership.c_to_ml_converter] to pick one by ownership. *)
   ml_to_c : string;
       (** C macro/function that converts an OCaml [value] to a C value.
           Same-namespace: ["GtkWidget_val"], ["GtkBitset_val"]. Cross-namespace:
@@ -396,7 +396,7 @@ type type_mapping = {
   transfer_strategy : transfer_strategy;
       (** How values of the type are copied, referenced and freed. Together with
           a value's GIR transfer annotation it selects the converter; see
-          [Record_ownership]. *)
+          [Value_ownership]. *)
 }
 
 and transfer_strategy =

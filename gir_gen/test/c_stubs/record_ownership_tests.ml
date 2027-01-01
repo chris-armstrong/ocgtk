@@ -292,7 +292,34 @@ let test_string_element_is_not_freed () =
   in
   Alcotest.(check string)
     "owned element" "caml_copy_string(s)"
-    (Gir_gen_lib.Record_ownership.element_to_ml ~owned:true mapping "s")
+    (Gir_gen_lib.Value_ownership.element_to_ml ~owned:true mapping "s")
+
+let test_string_that_c_takes_over_is_copied () =
+  let stub ~nullable transfer_ownership =
+    Gir_gen_lib.Generate.C_stub_method.generate_c_method ~ctx
+      ~c_type:"GtkWidget"
+      (make_gir_method ~method_name:"set_name" ~c_identifier:"gtk_set_name"
+         ~return_type:(make_gir_type ~name:"none" ~c_type:"void" ())
+         ~parameters:
+           [
+             make_gir_param ~param_name:"name"
+               ~param_type:
+                 (make_gir_type ~name:"utf8" ~c_type:"char*" ~nullable
+                    ~transfer_ownership ())
+               ();
+           ]
+         ())
+      "Widget"
+  in
+  List.iter
+    (fun (nullable, transfer, expected) ->
+      Helpers.check_contains (stub ~nullable transfer) [ expected ])
+    [
+      (false, TransferFull, "String_copy(arg1)");
+      (true, TransferFull, "Option_val(arg1, String_copy, NULL)");
+      (false, TransferNone, "String_val(arg1)");
+      (true, TransferNone, "String_option_val(arg1)");
+    ]
 
 let test_constructor_follows_transfer () =
   let has_reference ctor_transfer =
@@ -431,6 +458,8 @@ let tests =
       test_untyped_object_may_be_null;
     Alcotest.test_case "String that C made for the caller is freed" `Quick
       test_owned_string_is_freed;
+    Alcotest.test_case "String that C takes over is copied" `Quick
+      test_string_that_c_takes_over_is_copied;
     Alcotest.test_case "String element is not freed" `Quick
       test_string_element_is_not_freed;
     Alcotest.test_case "Constructor follows the transfer" `Quick
