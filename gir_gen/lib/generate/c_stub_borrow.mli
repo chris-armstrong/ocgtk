@@ -41,16 +41,21 @@ val kept_object_function : Types.gir_record -> string
     the object from a record. Empty if the record doesn't have the override. *)
 
 val copy_body : Types.gir_record -> string
-(** The C body of the stub behind a record's [copy] function.
+(** The C code for a record's [copy] function.
 
-    With a [(keeps_alive ...)] override, the copy keeps the same object alive as
-    the original. The stub takes that object from the original OCaml value where
-    it can, rather than asking C for it. C can't always tell: once a buffer has
-    changed, [gtk_text_iter_get_buffer] returns [NULL] for its old iterators. *)
+    Some records are only usable while another object exists. An iterator needs
+    its text buffer, for example, so the OCaml value of an iterator also keeps
+    the buffer from being freed. A copy has to do the same.
+
+    The code finds the buffer by looking at what the original OCaml value keeps.
+    It only asks GTK if the original keeps nothing, because GTK can't always
+    answer: once the text has changed, [gtk_text_iter_get_buffer] returns [NULL]
+    for iterators made before the change. *)
 
 val share_kept :
   ctx:Types.generation_context -> c_type:string -> Types.gir_method -> string
-(** The extra statement in the stub of a method that copies another record of
-    the same type into [self], such as [gtk_text_iter_assign]. It makes [self]
-    keep the other record's object alive. Empty for any other method, and for a
-    record without a [(keeps_alive ...)] override. *)
+(** Extra C code for a method that overwrites one record with another, such as
+    [gtk_text_iter_assign]. Afterwards, the overwritten iterator belongs to the
+    other iterator's buffer, so its OCaml value has to keep that buffer from
+    being freed instead of its old one. Empty for every other method, and for
+    records that don't depend on another object. *)

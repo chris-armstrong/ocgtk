@@ -231,12 +231,12 @@ let value_record_module ~ctx gir_type =
       String.chop_suffix ~suf:".t" ocaml_type
   | Some _ | None -> None
 
-(** Whether a handler gets the original record or a copy, and the record's OCaml
-    type. [None] if the record can't be passed.
+(** Whether a signal handler is given the original record or a copy of it, and
+    the record's OCaml type. [None] if handlers can't be given this record.
 
-    {!Record_fields.passing} looks at the record's methods. The reference files
-    of other namespaces don't list those, so this only finds records of the
-    current namespace. *)
+    This only works for records of the library being generated. The choice
+    depends on which methods a record has, and we don't have that information
+    for records of other libraries. *)
 let passed_record ~ctx gir_type =
   let ( let* ) = Option.bind in
   let* mapping = Type_mappings.find_type_mapping_for_gir_type ~ctx gir_type in

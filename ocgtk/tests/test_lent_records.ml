@@ -41,8 +41,8 @@ let check_expired name use =
   | exception Failure message ->
       check bool name true (String.starts_with ~prefix:"this record" message)
 
-(* Inserts "new" at offset 2 of [buffer]. An [insert-text] handler calls [make]
-   with the iterator it gets, and the result of [make] is returned. *)
+(* Inserts "new" at offset 2 of [buffer]. This emits [insert-text], and [make] is
+   called with the iterator that the handler gets. Returns what [make] returned. *)
 let from_handler buffer make =
   let made = ref None in
   let id =
@@ -70,10 +70,10 @@ let test_arguments () =
     [ (2, "new", 3); (5, "new", 3) ]
     (List.rev !seen)
 
-(* The handler inserts "<" at [location], which updates [location] and
-   invalidates every other iterator of the buffer. The default handler then
-   inserts "new" at GTK's own iterator. If [location] were a copy, GTK's iterator
-   would be invalid by then. *)
+(* The handler inserts "<" at [location]. GTK then moves [location] past the "<",
+   and no other iterator of this buffer can be used any more. After the handler,
+   GTK inserts "new" at its own iterator. That only works if the handler was given
+   that same iterator, and not a copy. *)
 let test_emitter_sees_changes () =
   let buffer = new_buffer "abcd" in
   let nested = ref false in
@@ -167,9 +167,10 @@ let[@inline never] assigned () =
       Text_iter.assign iter location;
       iter)
 
-(* [make] returns an iterator that is the only thing keeping its buffer alive. The text inserted
-   after the handler returned has made it invalid, so its position can't be
-   checked. Instead, check that it can still be assigned a new one. *)
+(* Each iterator from [make] is the only thing that keeps its buffer from being
+   freed. The text has changed since the iterator was made, so GTK no longer
+   accepts its position. We can still give it a new position, which shows that the
+   iterator itself is intact. *)
 let test_keeps_buffer make () =
   let iters = List.init 20 (fun _ -> make ()) in
   collect ();

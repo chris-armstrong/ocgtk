@@ -852,15 +852,18 @@ static void ml_closure_invalidate(gpointer data, GClosure *closure)
  * returns, even though the marshaller's borrowed param_values array is dead
  * by then, so callbacks may retain it freely.
  *
- * Two extra elements follow the parameters in the args array:
- * - The emission: a block that the GC does not scan, which points to the original
- *   param_values. Through it, ml_closure_boxed_arg finds the original struct, so
- *   that the callback can change it. The pointer is cleared when the callback
- *   returns.
- * - The borrowed records: an OCaml list of the values that
- *   ml_g_closure_borrow_record created. They point to original structs too, and
- *   the callback may have stored them somewhere, so the pointer in each of them
- *   is cleared when the callback returns. */
+ * The args array has two more elements after the parameters:
+ *
+ * 1. A pointer to GLib's original parameters. The array itself only has copies,
+ *    but some callbacks have to change the original. The pointer is stored in a
+ *    block that the garbage collector doesn't look inside.
+ * 2. A list of the records that ml_g_closure_borrow_record gave to the callback.
+ *    Each one points to GLib's original record, not to a copy.
+ *
+ * GLib can free the originals once the callback has returned, and the callback
+ * may have saved a record somewhere. So when it returns, we clear the pointer in
+ * (1) and in every record in (2). Using them after that raises an exception
+ * instead of reading freed memory. */
 #define EXTRA_ARGS 2
 
 typedef struct {
@@ -953,8 +956,9 @@ static void ml_closure_marshal(GClosure *closure,
     /* Check for exceptions */
     if (Is_exception_result(result)) {
         exn = Extract_exception(result);
-        /* result is a GC root, but an encoded exception is not a valid OCaml
-           value. Replace it before calling OCaml, which can run the GC. */
+        /* The garbage collector looks at [result] whenever it runs, and it can
+           run during the calls below. What a failed callback returns isn't a
+           normal OCaml value and could crash it, so replace it first. */
         result = Val_unit;
         ml_closure_exception_flag = 1;
         /* Format and log the exception so closure failures are visible */
@@ -1020,8 +1024,8 @@ CAMLprim value ml_g_closure_get_arg(value argv_val, value pos)
     CAMLreturn(Field(args_val, index));
 }
 
-/* The original GValue of a parameter, not the copy in the args array. Raises
- * Failure once the callback has returned. */
+/* GLib's original parameter, not our copy of it. Raises Failure once the
+ * callback has returned, because GLib may have freed the original by then. */
 static const GValue *emitted_arg(value argv, value pos)
 {
     value args = Field(argv, 2);

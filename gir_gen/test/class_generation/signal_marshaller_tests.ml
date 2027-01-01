@@ -135,8 +135,8 @@ let boxed_record ?(opaque = false) ?(copy = true) name =
     ~methods:(if copy then [ method_ "copy" ] else [ method_ "ref" ])
     ()
 
-(** Gtk context with a boxed record that lists its fields, an opaque one, and
-    one without a [copy] method. *)
+(** A Gtk namespace with three records: one that lists its fields, one that
+    doesn't, and one that also has no [copy] method. *)
 let gtk_ctx_with_records () =
   Type_factory.make_generation_context
     ~namespace:

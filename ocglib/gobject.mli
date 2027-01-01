@@ -299,21 +299,20 @@ module Closure : sig
   (** Set the result value *)
 
   val borrow_record : argv -> pos:int -> 'a record
-  (** Get the nth argument, which must be a boxed record, without copying it.
-      The result refers to the C struct that was passed to the signal, so the
-      code that emitted the signal sees any change the callback makes to it.
+  (** Get the nth argument, which must be a record, without copying it. If the
+      callback changes the record, the code that emitted the signal sees the
+      change.
 
-      The result is only valid until the callback returns, because C may free
-      the struct after that. Using it later raises [Failure]. To keep the
-      record, make a copy with the [copy] function of its module.
+      The record can only be used until the callback returns, because C may free
+      it after that. Using it later raises [Failure]. To keep the record, copy
+      it with the [copy] function of its module.
 
-      The return type is ['a record], and nothing checks which record type you
-      choose. Give the result the type that the signal passes, as with
-      {!Value.get_boxed}.
+      You choose the record type of the result, and nothing checks that it is
+      the right one. Use the type that the documentation of the signal gives.
 
-      Raises [Invalid_argument] if the argument is not a boxed value or [pos] is
-      out of bounds. Raises [Failure] if the argument is NULL or the callback
-      has already returned. *)
+      Raises [Invalid_argument] if there is no argument at [pos], or if it isn't
+      a record. Raises [Failure] if the argument is NULL, or if the callback has
+      already returned. *)
 end
 
 (** {2 Signals} *)
