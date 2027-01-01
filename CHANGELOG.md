@@ -191,11 +191,12 @@ usable OCaml GTK 4 binding library.
   program.** An example is a widget with an `on_destroy` handler. The object was
   freed during the collection, so its handler ran at a point where OCaml code
   isn't allowed to run. The object is now freed shortly after the collection, the
-  next time the main loop is idle. A program without a main loop frees it at the
+  next time the main loop runs. A program without a main loop frees it at the
   end of a later major collection.
-- **Objects are always freed on the thread that uses GTK.** In a program with
-  several domains, any domain could free an object while GTK was using it, which
-  corrupted memory.
+- **Widgets are always freed on the thread that uses GTK**, whichever domain that
+  is. In a program with several domains, any domain could free an object while GTK
+  was using it, which corrupted memory. `Gobject.release_on_this_thread` chooses
+  the thread for a program that doesn't call `Main.init` or run a main loop.
 - **`Gobject.release_collected` is new.** It immediately frees the objects that
   are waiting to be freed.
 

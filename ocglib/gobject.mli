@@ -67,12 +67,21 @@ val release_collected : unit -> unit
     handlers such as [on_destroy].
 
     You rarely need to call this, because it happens automatically the next time
-    the main loop is idle. In a program without a main loop, it happens at the
-    end of a later major collection. It can't happen during the collection
-    itself, because signal handlers can't run then.
+    the main loop runs. In a program without a main loop, it happens at the end
+    of a later major collection. It can't happen during the collection itself,
+    because signal handlers can't run then.
 
     To free unused objects at a known point, call [Gc.full_major ()] and then
     this function. Only call it on the thread that uses GTK. *)
+
+val release_on_this_thread : unit -> unit
+(** Makes the calling thread the one that releases objects in a program without
+    a main loop. It is the thread that the program started on until you call
+    this.
+
+    [Ocgtk.Main.init] calls this for you, because GTK only works on the thread
+    that initialised it. A main loop always releases objects on the thread that
+    runs it. *)
 
 (** {2 Type System} *)
 

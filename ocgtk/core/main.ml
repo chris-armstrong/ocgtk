@@ -29,7 +29,10 @@ let init ?(setlocale = true) () =
     (* For now, just ignore this option - it's rarely used *)
     ();
 
-  try gtk_init_check Sys.argv
+  try
+    let argv = gtk_init_check Sys.argv in
+    Ocglib.Gobject.release_on_this_thread ();
+    argv
   with Failure msg -> raise (Error ("GTK initialization failed: " ^ msg))
 
 (** Start main loop *)

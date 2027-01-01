@@ -39,13 +39,19 @@ external coerce : 'a obj -> unit obj = "%identity"
 external same : 'a obj -> 'b obj -> bool = "ml_gobject_same"
 external get_ref_count : 'a obj -> int = "ml_g_object_get_ref_count"
 external release_collected : unit -> unit = "ml_release_collected"
-external release_alarm_init : unit -> unit = "ml_release_alarm_init"
+external set_release_thread : unit -> unit = "ml_release_on_this_thread"
 external release_alarm : unit -> unit = "ml_release_alarm"
 
-let () =
-  release_alarm_init ();
-  let (_ : Gc.alarm) = Gc.create_alarm release_alarm in
-  ()
+let current_alarm = Atomic.make None
+
+(* An alarm only runs on the domain that created it, so a change of thread needs
+   a new one. *)
+let release_on_this_thread () =
+  set_release_thread ();
+  Atomic.exchange current_alarm (Some (Gc.create_alarm release_alarm))
+  |> Option.iter Gc.delete_alarm
+
+let () = release_on_this_thread ()
 
 (** {2 Type System} *)
 

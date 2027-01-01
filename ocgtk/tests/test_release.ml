@@ -54,6 +54,46 @@ let test_no_main_loop () =
   done;
   check int "handlers" count !destroyed
 
+(* Runs [callback] in a main loop until it returns [false]. The loop always has
+   something to do, because the timeout is due again at once. *)
+let run_busy_loop callback =
+  let (_ : Glib.Timeout.id) =
+    Glib.Timeout.add ~ms:0
+      ~callback:(fun () ->
+        let continue = callback () in
+        if not continue then Ocgtk.Main.quit ();
+        continue)
+      ()
+  in
+  Ocgtk.Main.main ()
+
+let test_busy_main_loop () =
+  let destroyed = ref 0 in
+  let rounds = ref 0 in
+  run_busy_loop (fun () ->
+      if Int.equal !rounds 0 then begin
+        drop_labels destroyed;
+        Gc.full_major ()
+      end;
+      incr rounds;
+      !rounds < 100 && !destroyed < count);
+  check int "handlers" count !destroyed
+
+let test_not_during_callback () =
+  let destroyed = ref 0 in
+  let during_callback = ref 0 in
+  let rounds = ref 0 in
+  run_busy_loop (fun () ->
+      incr rounds;
+      let before = !destroyed in
+      drop_labels destroyed;
+      Gc.full_major ();
+      Gc.full_major ();
+      during_callback := !during_callback + !destroyed - before;
+      !rounds < 5);
+  check int "during a callback" 0 !during_callback;
+  check bool "between callbacks" true (!destroyed > 0)
+
 (* After [hold] returns, only the GValue has a reference to the label. *)
 let test_value () =
   let destroyed = ref 0 in
@@ -136,6 +176,8 @@ let () =
         [
           case "on request" test_release_collected;
           case "in the main loop" test_main_loop;
+          case "in a busy main loop" test_busy_main_loop;
+          case "but not during another callback" test_not_during_callback;
           case "without a main loop" test_no_main_loop;
           case "for an object in a GValue" test_value;
           case "when a handler makes another object unreachable"

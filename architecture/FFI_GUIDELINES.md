@@ -383,9 +383,11 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
   finalizers in `wrappers.c` do. This applies to boxed records too, because a
   record can contain references to objects.
 - `ml_release_later` adds the value to a queue. The values in the queue are
-  released on the main loop's thread, the next time the main loop is idle. In a
-  program without a main loop, they are released at the end of a later major
-  collection.
+  released on the main loop's thread, the next time the loop runs, and never in
+  the middle of another callback. In a program without a main loop, they are
+  released at the end of a later major collection, on the thread that called
+  `Main.init`. This works with any number of domains, and GTK can run on any one
+  of them.
 - A test that checks whether an object was freed has to call
   `Gobject.release_collected ()` after `Gc.full_major ()`. This empties the queue
   immediately.
