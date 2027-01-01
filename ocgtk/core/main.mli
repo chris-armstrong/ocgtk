@@ -37,8 +37,7 @@
     callbacks and signals run on the same default GLib main context whichever of
     [Ocgtk.Main], [Glib.Main] or [Ocgtk.Application] runs the loop.
 
-    None of these functions release the OCaml runtime lock while waiting for
-    events, so other OCaml threads are starved while the loop runs. See the
+    Other OCaml threads and domains run while the loop waits for events. See the
     threads section of the conventions page. *)
 
 (** {2 Initialization} *)
@@ -63,7 +62,8 @@ val main : unit -> unit
 
     Unlike [Ocgtk.Application], nothing quits automatically when the last window
     closes. Call {!quit} yourself, for example from a [close-request] handler.
-*)
+
+    @raise Failure if another thread is running a main loop. *)
 
 val quit : unit -> unit
 (** Stop the loop started by {!main}, which then returns. Typically called from
@@ -77,4 +77,6 @@ val iteration : bool -> bool
     @param may_block
       If [true], wait for an event when none is ready. If [false], return
       immediately.
-    @return [true] if any events were dispatched. *)
+    @return [true] if any events were dispatched.
+    @raise Failure
+      if [may_block] is [true] and another thread is running a main loop. *)

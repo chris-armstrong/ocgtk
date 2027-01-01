@@ -483,4 +483,31 @@ CAMLexport value Val_GBytes(GBytes *bytes);
 
 typedef gchar utf8;
 
+/* ==================================================================== */
+/* Main loop                                                            */
+/* ==================================================================== */
+
+/* Run the default main context until [loop] quits, or for a single pass. The
+ * OCaml runtime lock is released while waiting for events. Raise Failure if
+ * another thread is running the main loop and the call would have to wait for
+ * it. */
+CAMLexport void ml_run_main_loop(GMainLoop *loop);
+CAMLexport gboolean ml_run_main_loop_once(gboolean may_block);
+
+/* Makes the default main context release the lock while it waits. Call it on the
+ * thread that runs the loop. GDK replaces the poll function on macOS when it
+ * opens the display, so this has to be called again after that. */
+CAMLexport void ml_release_lock_while_polling(void);
+
+/* A callback that GLib calls must run between these two if it uses the OCaml
+ * runtime in any way. GDK on macOS can run callbacks while the loop waits, when
+ * the lock is released. ml_enter_callback then takes it back, and
+ * ml_leave_callback releases it again. Pass it the result of the first. */
+CAMLexport gboolean ml_enter_callback(void);
+CAMLexport void ml_leave_callback(gboolean entered);
+
+/* Logs an exception that an OCaml callback raised as a GLib warning. It can't be
+ * raised again, because it would jump over GLib's C code. */
+CAMLexport void ml_log_exception(const char *source, value exn);
+
 #endif /* _gtk4_wrappers_ */

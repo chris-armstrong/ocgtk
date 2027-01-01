@@ -1,0 +1,166 @@
+/**************************************************************************/
+/*                ocgtk - OCaml bindings for GTK4                         */
+/*                                                                        */
+/*    This program is free software; you can redistribute it              */
+/*    and/or modify it under the terms of the GNU Library General         */
+/*    Public License version 2, as published by the           */
+/*    Free Software Foundation with the exception described in file       */
+/*    COPYING which comes with the library.                               */
+/*                                                                        */
+/*    Based on lablgtk3 /https://github.com/garrigue/lablgtk/             */
+/*                                                                        */
+/**************************************************************************/
+
+
+/* Running the GLib main loop without stopping the rest of the program.
+ *
+ * Other OCaml threads can only run while this one doesn't hold the OCaml runtime
+ * lock, and the garbage collector of every domain waits for a domain that holds
+ * its lock and runs C code. So the lock is released while GLib waits for events.
+ * It is held again before GLib runs any callback. */
+
+#include <errno.h>
+#include <caml/mlvalues.h>
+#include <caml/callback.h>
+#include <caml/fail.h>
+#include <caml/signals.h>
+#include <caml/threads.h>
+#include <caml/version.h>
+#include <glib.h>
+
+#include "wrappers.h"
+
+/* TRUE on a thread that has run the main loop from OCaml. GDK on macOS also
+ * calls the poll function on a thread of its own, which OCaml doesn't know. */
+static __thread gboolean runs_main_loop = FALSE;
+/* TRUE while this thread waits for events without the lock. */
+static __thread gboolean lock_released = FALSE;
+/* TRUE while this thread is inside [wrapped_poll]. */
+static __thread gboolean is_polling = FALSE;
+/* TRUE if the last pass of the loop has run the pending actions. An action can
+ * stay pending, such as a signal that this thread blocks. Without this, the loop
+ * would never wait. */
+static __thread gboolean actions_done = FALSE;
+
+/* The poll function that [poll_without_lock] replaced. */
+static GPollFunc wrapped_poll = NULL;
+
+CAMLexport gboolean ml_enter_callback(void) {
+    if (!lock_released) return FALSE;
+    caml_acquire_runtime_system();
+    lock_released = FALSE;
+    return TRUE;
+}
+
+static void release_lock(void) {
+    lock_released = TRUE;
+    /* caml_release_runtime_system would run OCaml signal handlers first. An
+     * exception from one of them would jump over GLib's C code. */
+    caml_enter_blocking_section_no_pending();
+}
+
+CAMLexport void ml_leave_callback(gboolean entered) {
+    if (entered) release_lock();
+}
+
+/* Runs OCaml signal handlers and other work that the runtime has put off. */
+static gboolean run_pending_actions(gpointer data) {
+    (void)data;
+    gboolean entered = ml_enter_callback();
+    actions_done = TRUE;
+    value result = caml_process_pending_actions_exn();
+    if (Is_exception_result(result))
+        ml_log_exception("signal handler", Extract_exception(result));
+    ml_leave_callback(entered);
+    return G_SOURCE_REMOVE;
+}
+
+static gboolean holds_lock(void) {
+#if OCAML_VERSION >= 50000
+    return Caml_state_opt != NULL;
+#else
+    /* There is no way to ask before OCaml 5. */
+    return TRUE;
+#endif
+}
+
+static gint call_wrapped_poll(GPollFD *fds, guint count, gint timeout) {
+    is_polling = TRUE;
+    gint ready = wrapped_poll(fds, count, timeout);
+    is_polling = FALSE;
+    return ready;
+}
+
+static gint poll_without_lock(GPollFD *fds, guint count, gint timeout) {
+    /* GDK's poll function on macOS calls the one that it replaced, which can be
+     * this one. Calling [wrapped_poll] would then never end. */
+    if (!runs_main_loop || is_polling) return g_poll(fds, count, timeout);
+    if (timeout == 0 || !holds_lock())
+        return call_wrapped_poll(fds, count, timeout);
+
+    /* Handlers can't run here, because they could run the loop again while GLib
+     * is in the middle of a pass. */
+    gboolean has_actions = caml_check_pending_actions() && !actions_done;
+    actions_done = FALSE;
+    if (has_actions) {
+        g_idle_add_full(G_PRIORITY_HIGH, run_pending_actions, NULL, NULL);
+        return call_wrapped_poll(fds, count, 0);
+    }
+
+    /* Another thread can keep the lock for 50 ms once it has it, so only release
+     * it if there is nothing to do. Other poll functions can also remove events
+     * from a queue, and must not be called twice. */
+    if (wrapped_poll == g_poll) {
+        gint ready = g_poll(fds, count, 0);
+        if (ready != 0) return ready;
+    }
+
+    release_lock();
+    gint ready = call_wrapped_poll(fds, count, timeout);
+    int error = errno; /* GLib reads it */
+    ml_enter_callback();
+    errno = error;
+    return ready;
+}
+
+CAMLexport void ml_release_lock_while_polling(void) {
+    runs_main_loop = TRUE;
+    GPollFunc current = g_main_context_get_poll_func(NULL);
+    if (current == poll_without_lock) return;
+    wrapped_poll = current;
+    g_main_context_set_poll_func(NULL, poll_without_lock);
+}
+
+/* Returns what end_loop needs. The loop can be a nested one, in a callback that
+ * runs while the outer loop polls. */
+static gboolean start_loop(void) {
+    /* GLib would wait for the other thread while holding the lock, which that
+     * thread needs to continue. */
+    if (!g_main_context_acquire(NULL))
+        caml_failwith("another thread is already running the main loop");
+    ml_release_lock_while_polling();
+    gboolean was_polling = is_polling;
+    is_polling = FALSE;
+    return was_polling;
+}
+
+static void end_loop(gboolean was_polling) {
+    is_polling = was_polling;
+    g_main_context_release(NULL);
+}
+
+CAMLexport void ml_run_main_loop(GMainLoop *loop) {
+    gboolean was_polling = start_loop();
+    g_main_loop_run(loop);
+    end_loop(was_polling);
+}
+
+CAMLexport gboolean ml_run_main_loop_once(gboolean may_block) {
+    if (!may_block) return g_main_context_iteration(NULL, FALSE);
+    /* Otherwise this pass could end early to run them. */
+    caml_process_pending_actions();
+    gboolean was_polling = start_loop();
+    gboolean dispatched = g_main_context_iteration(NULL, TRUE);
+    end_loop(was_polling);
+    return dispatched;
+}
