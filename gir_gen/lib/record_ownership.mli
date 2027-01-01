@@ -1,4 +1,10 @@
-(** Who owns a record, and which converter follows from it.
+(** Works out how generated code copies and frees each C struct, which GIR calls
+    a record.
+
+    [Type_mappings] calls {!strategy_of_record} to sort a record into a kind.
+    The generators of stubs then use the functions named after a converter, such
+    as {!adopt_to_ml}, to write or call that C function. {!Value_ownership}
+    chooses between the converters for an argument or a result.
 
     A record reaches OCaml as a custom block holding a C pointer, or, when it is
     a value record, as an OCaml record holding its fields. Three converters

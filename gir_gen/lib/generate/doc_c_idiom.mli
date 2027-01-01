@@ -1,9 +1,15 @@
-(* Doc_c_idiom — the C idioms of GIR docs that have a fixed OCaml reading: the
-   literals [TRUE], [FALSE] and [NULL], primitive type sigils such as
-   [#gboolean], and sentences telling C callers how to free a returned value or
-   keep one that they pass.
-   None of them needs a symbol index, so [Doc_parse] applies them directly.
-   Pure: no I/O, no global state, deterministic. *)
+(** Rewrites or removes the parts of GTK's documentation that only make sense in
+    C.
+
+    [Doc_parse] calls this while it reads the documentation in a GIR file, and
+    [Doc_render] and [Entity_doc] call it to write names as OCaml ones.
+
+    It covers the constants [TRUE], [FALSE] and [NULL], primitive types such as
+    [#gboolean], and sentences that tell C callers how to free a result or keep
+    an argument.
+
+    Names of functions, classes and other symbols are not handled here, because
+    they need an index of every symbol. *)
 
 open Doc_ast
 

@@ -1,10 +1,22 @@
-(** Who has to free a value that passes between C and OCaml, for a value of any
-    type.
+(** Chooses the C functions that generated code uses to convert a value between
+    C and OCaml, so that the value is freed exactly once.
 
-    The answer depends on the kind of type ({!Types.transfer_strategy}) and on
-    the ownership annotation in the GIR. From these, this module picks the C
-    function that converts the value, and the reference to add if one is needed.
-    {!Record_ownership} names the converters of a record. *)
+    The modules that generate stubs call this for each argument and result. They
+    call {!c_to_ml_converter} for a result, {!element_to_ml} for an item of an
+    array or list, and {!ml_to_c_converter} for an argument. For a result they
+    also write {!ref_statement} before the conversion.
+
+    Each GIR value says whether its receiver has to free it. The functions here
+    take that as [owned], for a value that OCaml receives, or [consumed], for
+    one that C receives. {!is_owned}, {!are_elements_owned} and {!is_consumed}
+    read it from the GIR.
+
+    When the receiver may not free the original, a record is copied and an
+    object gets another reference. OCaml always copies a string, and frees the
+    original if it is [owned].
+
+    The names of a record's converters are in {!Record_ownership}. Freeing an
+    array or a list is up to [C_stub_array_conv] and [C_stub_list_conv]. *)
 
 val is_owned : Types.transfer_ownership -> bool
 (** Whether a scalar value with this annotation belongs to the receiver. *)
@@ -17,32 +29,23 @@ val is_consumed : Types.transfer_ownership -> bool
 (** Whether C takes over an argument with this annotation. *)
 
 val c_to_ml_converter : owned:bool -> Types.type_mapping -> string
-(** The converter for a value of any type. For a record or a string it depends
-    on the ownership: an owned string is freed once OCaml has its copy. *)
+(** The C function that converts a value to OCaml. *)
 
 val element_to_ml : owned:bool -> Types.type_mapping -> string -> string
-(** [element_to_ml ~owned mapping expr] converts an array or list element. The
-    finaliser of a GObject or [GVariant] drops a reference, so a borrowed one
-    gets its own. A string is never freed here, because the code that frees the
-    array frees its strings too. *)
+(** [element_to_ml ~owned mapping expr] is the C expression that converts an
+    array or list element. It never frees a string, because the code that frees
+    the array does. *)
 
 val ml_to_c_converter : consumed:bool -> Types.type_mapping -> string
-(** The C function that converts an argument. [consumed] says that the C
-    function being called takes ownership of the argument. C then gets a copy of
-    a record or a string, or a new reference to an object, because the OCaml
-    value still owns the original. *)
+(** The C function that converts an argument. *)
 
 val ref_from_ml : string
-(** The C function that converts an object argument and adds a reference for the
-    C function being called to own. *)
+(** The {!ml_to_c_converter} for an object that C takes over. *)
 
 val ref_statement :
   var:string ->
   transfer:Types.transfer_ownership ->
   Types.type_mapping ->
   string
-(** The C statement that adds a reference to the object in [var] before it is
-    converted to OCaml. The OCaml value needs a reference of its own, because
-    its finalizer releases one. Empty if C already gave the caller a reference,
-    and for a record, because its converter copies it or takes ownership of it.
-*)
+(** The C statement that adds a reference to the object in [var] for the OCaml
+    value to release, or nothing if C already gave us one. *)
