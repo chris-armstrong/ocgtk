@@ -80,8 +80,9 @@ val release_on_this_thread : unit -> unit
     this.
 
     [Ocgtk.Main.init] calls this for you, because GTK only works on the thread
-    that initialised it. A main loop always releases objects on the thread that
-    runs it. *)
+    that initialised it. On macOS that has to be the thread that the program
+    started on. A main loop always releases objects on the thread that runs it.
+*)
 
 (** {2 Type System} *)
 

@@ -329,8 +329,11 @@
  (name test_release_domains)
  (package ocgtk)
  (modules test_release_domains)
+ ; macOS only lets the first thread of a program use its windowing system.
  (enabled_if
-  (>= %{ocaml_version} 5.0))
+  (and
+   (>= %{ocaml_version} 5.0)
+   (<> %{system} macosx)))
  (flags
   (:standard -open Ocglib))
  (libraries ocglib ocgtk alcotest))
