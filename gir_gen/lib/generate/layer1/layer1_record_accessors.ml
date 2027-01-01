@@ -93,7 +93,7 @@ let setters ~ctx ~output_mode ~class_name ~buf
   if has_copy then
     bprintf buf
       "external copy : t -> t = %S\n\
-       (** A new record with the same fields. Setting them doesn't change the \
+       (** A new record with the same contents. Changing it doesn't change the \
        original. *)\n\n"
       (C_stub_record_accessors.copy_stub_name ~ctx ~class_name);
   if has_make then make ~ctx ~output_mode ~class_name ~buf fields

@@ -146,6 +146,20 @@ usable OCaml GTK 4 binding library.
   function of six or more arguments that the installed library lacks, such as
   `Gsk.Transform.matrix_2d` before GTK 4.20.
 
+### Added: signals that pass iterators
+
+- **Signals that pass a `Gtk.TextIter`, `Gtk.TreeIter` or `Gtk.TreePath` are now
+  available**, such as `Text_buffer.on_insert_text`,
+  `Text_view.on_extend_selection` and `Tree_model.on_row_changed`.
+- **Iterators in a handler are only valid until the handler returns.** The
+  handler works on GTK's own iterator rather than a copy, so GTK sees any change
+  the handler makes to it. Using the iterator after the handler has returned
+  raises `Failure`.
+- **`Text_iter.copy` and `Tree_iter.copy`** make a copy that can be used after
+  the handler has returned.
+- **`Gobject.Closure.borrow_record`** gives access to GTK's own record in a
+  handler that you write with `Gobject.Closure.create`.
+
 ### Fixed: Pango iterators and lines
 
 - **`Pango.Attr_iterator` and `Pango.Script_iter` have their own copy of what
@@ -191,11 +205,12 @@ usable OCaml GTK 4 binding library.
   program.** An example is a widget with an `on_destroy` handler. The object was
   freed during the collection, so its handler ran at a point where OCaml code
   isn't allowed to run. The object is now freed shortly after the collection, the
-  next time the main loop is idle. A program without a main loop frees it at the
+  next time the main loop runs. A program without a main loop frees it at the
   end of a later major collection.
-- **Objects are always freed on the thread that uses GTK.** In a program with
-  several domains, any domain could free an object while GTK was using it, which
-  corrupted memory.
+- **Widgets are always freed on the thread that uses GTK**, whichever domain that
+  is. In a program with several domains, any domain could free an object while GTK
+  was using it, which corrupted memory. `Gobject.release_on_this_thread` chooses
+  the thread for a program that doesn't call `Main.init` or run a main loop.
 - **`Gobject.release_collected` is new.** It immediately frees the objects that
   are waiting to be freed.
 

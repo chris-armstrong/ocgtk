@@ -181,6 +181,7 @@ let test_kept_object () =
     (Gir_gen_lib.Generate.C_stub_record.generate_record_c_code ~ctx
        (record ctx "Cursor"))
     [
+      "static gpointer GtkCursor_kept_object(gconstpointer record)";
       "return gtk_cursor_get_page(ptr);";
       "return \
        ml_keep_object(ml_gir_record_val_ptr_with_type(gtk_cursor_get_type(), \
@@ -189,7 +190,8 @@ let test_kept_object () =
     ];
   let stub name =
     record_stub "(keeps_alive get_page)" "Cursor" name |> fun code ->
-    Helpers.string_contains code "ml_share_kept_object(self, arg1)"
+    Helpers.string_contains code
+      "ml_share_kept_object(self, arg1, GtkCursor_kept_object)"
   in
   check Alcotest.bool "assign" true (stub "assign");
   check Alcotest.bool "advance" false (stub "advance")

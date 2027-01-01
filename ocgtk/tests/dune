@@ -326,6 +326,16 @@
  (libraries ocglib ocgtk alcotest gtk_test_helpers))
 
 (test
+ (name test_release_domains)
+ (package ocgtk)
+ (modules test_release_domains)
+ (enabled_if
+  (>= %{ocaml_version} 5.0))
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgtk alcotest))
+
+(test
  (name test_object_ownership)
  (package ocgtk)
  (modules test_object_ownership)
@@ -375,3 +385,11 @@
   alcotest
   gtk_test_helpers
   list_order_stubs))
+
+(test
+ (name test_lent_records)
+ (package ocgtk)
+ (modules test_lent_records)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgtk alcotest gtk_test_helpers))

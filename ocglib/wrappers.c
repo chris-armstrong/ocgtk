@@ -42,7 +42,27 @@ static GMutex pending_lock;
 static pending_release *pending_first = NULL;
 static pending_release *pending_last = NULL;
 static gboolean pending_scheduled = FALSE;
-static GThread *alarm_thread = NULL;
+/* The thread that may release values. Owns a reference, so that a later thread
+ * can't get the same address. */
+static GThread *release_thread = NULL;
+
+static void release_on_this_thread(void) {
+    GThread *thread = g_thread_self();
+    g_mutex_lock(&pending_lock);
+    if (release_thread != thread) {
+        if (release_thread != NULL) g_thread_unref(release_thread);
+        release_thread = g_thread_ref(thread);
+    }
+    g_mutex_unlock(&pending_lock);
+}
+
+static gboolean is_release_thread(void) {
+    GThread *thread = g_thread_self();
+    g_mutex_lock(&pending_lock);
+    gboolean result = release_thread == thread;
+    g_mutex_unlock(&pending_lock);
+    return result;
+}
 
 /* Releases values in the order they were queued, because a record has to be freed
  * before the object it points into. Signal handlers that run here can cause more
@@ -61,13 +81,26 @@ static void release_pending(void) {
     }
 }
 
-static gboolean release_when_idle(gpointer data) {
+static gboolean release_in_main_loop(gpointer data) {
     (void)data;
+    release_on_this_thread();
     g_mutex_lock(&pending_lock);
     pending_scheduled = FALSE;
     g_mutex_unlock(&pending_lock);
     release_pending();
     return G_SOURCE_REMOVE;
+}
+
+static void schedule_release(void) {
+    g_mutex_lock(&pending_lock);
+    gboolean schedule = !pending_scheduled;
+    pending_scheduled = TRUE;
+    g_mutex_unlock(&pending_lock);
+
+    /* A lower priority would never get its turn in a main loop that always has
+     * something to do. */
+    if (schedule)
+        g_idle_add_full(G_PRIORITY_DEFAULT, release_in_main_loop, NULL, NULL);
 }
 
 /* True for types such as numbers, strings and variants. Unsetting a GValue of
@@ -93,12 +126,8 @@ CAMLexport void ml_release_later(GValue *value) {
     if (pending_last == NULL) pending_first = pending;
     else pending_last->next = pending;
     pending_last = pending;
-    gboolean schedule = !pending_scheduled;
-    pending_scheduled = TRUE;
     g_mutex_unlock(&pending_lock);
-
-    if (schedule)
-        g_idle_add_full(G_PRIORITY_HIGH_IDLE, release_when_idle, NULL, NULL);
+    schedule_release();
 }
 
 static void release_pointer_later(GType type, gpointer pointer) {
@@ -118,17 +147,22 @@ CAMLprim value ml_release_collected(value unit) {
     CAMLreturn(Val_unit);
 }
 
-CAMLprim value ml_release_alarm_init(value unit) {
-    alarm_thread = g_thread_self();
+CAMLprim value ml_release_on_this_thread(value unit) {
+    release_on_this_thread();
+    /* Even with an empty queue, this records which thread runs the main loop. A
+     * GtkApplication initialises GTK there without calling Main.init. */
+    schedule_release();
     return unit;
 }
 
 /* Called at the end of every major collection, for programs that don't run a main
- * loop. It only releases values on the thread that the program started on, and
- * only if no other thread is running the main loop. */
+ * loop. While a main loop runs, the loop releases the values, even if this thread
+ * is the one that runs it. Otherwise signal handlers would interrupt the
+ * callback that started the collection. */
 CAMLprim value ml_release_alarm(value unit) {
     CAMLparam1(unit);
-    if (g_thread_self() == alarm_thread && g_main_context_acquire(NULL)) {
+    if (is_release_thread() && !g_main_context_is_owner(NULL) &&
+        g_main_context_acquire(NULL)) {
         release_pending();
         g_main_context_release(NULL);
     }
@@ -264,8 +298,13 @@ CAMLexport value ml_gir_record_val_ptr(const void *src) {
 static const gir_record_box *gir_record_box_val(value v, const char *function,
                                                 const char *type_name) {
     if (Is_block(v) && Tag_val(v) == Custom_tag &&
-        Custom_ops_val(v) == &ocgtk_gir_record_ops)
-        return (const gir_record_box *)Data_custom_val(v);
+        Custom_ops_val(v) == &ocgtk_gir_record_ops) {
+        const gir_record_box *box = (const gir_record_box *)Data_custom_val(v);
+        if (box->ptr == NULL)
+            caml_failwith("this record was only valid until its signal handler "
+                          "returned; copy it to keep it");
+        return box;
+    }
 
     const char *actual = "non-custom block";
     if (Is_long(v)) actual = "None (C returned NULL)";
@@ -279,15 +318,19 @@ static const gir_record_box *gir_record_box_val(value v, const char *function,
 }
 
 CAMLexport const void *ml_gir_record_ptr_val(value v, const char *type_name) {
-    const gir_record_box *box =
-        gir_record_box_val(v, "ml_gir_record_ptr_val", type_name);
-    if (box->ptr == NULL)
-        caml_failwith("ml_gir_record_ptr_val: NULL record pointer");
-    return box->ptr;
+    return gir_record_box_val(v, "ml_gir_record_ptr_val", type_name)->ptr;
 }
 
 CAMLexport GType ml_gir_record_gtype_val(value v) {
     return gir_record_box_val(v, "ml_gir_record_gtype_val", "any record")->type;
+}
+
+value ml_gir_record_val_borrowed(GType type, void *ptr) {
+    return alloc_gir_record(type, ptr, FALSE);
+}
+
+void ml_gir_record_expire(value v) {
+    ((gir_record_box *)Data_custom_val(v))->ptr = NULL;
 }
 
 /* ==================================================================== */
@@ -306,7 +349,7 @@ static ocgtk_owner *new_owner(GType type, void *ptr, ocgtk_owner *next) {
 static gir_record_box *boxed_record_box(value v, const char *function) {
     gir_record_box *box =
         (gir_record_box *)gir_record_box_val(v, function, "a boxed record");
-    if (box->ptr == NULL || !G_TYPE_IS_BOXED(box->type))
+    if (!G_TYPE_IS_BOXED(box->type))
         caml_failwith("expected a boxed record");
     return box;
 }
@@ -323,6 +366,10 @@ CAMLexport ocgtk_owner *ml_owner_of_value(value v) {
         box->owner = new_owner(box->type, box->ptr, box->owner);
         box->owned = FALSE;
     }
+    /* C still owns this record and may free it while the result is in use, so
+       keep a copy of it instead. */
+    if (box->owner == NULL || box->owner->ptr != box->ptr)
+        return ml_owner_of_copy(v);
     return owner_ref(box->owner);
 }
 
@@ -369,10 +416,17 @@ CAMLexport value ml_keep_object(value record, gpointer object) {
                          new_owner(G_TYPE_OBJECT, ml_object_ref(object), NULL));
 }
 
-CAMLexport void ml_share_kept_object(value record, value source) {
+CAMLexport void ml_share_kept_object(value record, value source,
+                                     gpointer (*kept_object)(gconstpointer)) {
     gir_record_box *box = boxed_record_box(record, "ml_share_kept_object");
-    ocgtk_owner *owner =
-        owner_ref(boxed_record_box(source, "ml_share_kept_object")->owner);
+    const gir_record_box *source_box =
+        boxed_record_box(source, "ml_share_kept_object");
+    ocgtk_owner *owner = owner_ref(source_box->owner);
+    if (owner == NULL) {
+        gpointer object = kept_object(source_box->ptr);
+        if (object != NULL)
+            owner = new_owner(G_TYPE_OBJECT, ml_object_ref(object), NULL);
+    }
     owner_unref(box->owner);
     box->owner = owner;
 }

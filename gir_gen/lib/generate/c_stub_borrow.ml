@@ -62,13 +62,33 @@ let kept_object_function (record : gir_record) =
       Fmt.str
         "/* If every byte is zero, C never filled in the record, and it has no \
          object. */\n\
-         static gpointer %s(const %s *ptr) {\n\
+         static gpointer %s(gconstpointer record) {\n\
+        \  const %s *ptr = record;\n\
         \  static const %s unset = {0};\n\
         \  if (memcmp(ptr, &unset, sizeof unset) == 0) return NULL;\n\
         \  return %s(ptr);\n\
          }\n\n"
         (kept_object c_type) c_type c_type getter.c_identifier)
     getter
+
+let share ~c_type ~record ~source =
+  Fmt.str "ml_share_kept_object(%s, %s, %s);\n" record source
+    (kept_object c_type)
+
+let copy_body (record : gir_record) =
+  let c_type = record.c_type in
+  if Option.is_none record.keeps_alive then
+    Fmt.str "  CAMLreturn(%s(%s_val(self)));\n"
+      (Record_ownership.copy_to_ml c_type)
+      c_type
+  else
+    Fmt.str
+      "  CAMLlocal1(result);\n\
+      \  result = ml_gir_record_val_ptr_with_type(ml_gir_record_gtype_val(self),\n\
+      \      %s(self));\n\
+      \  %s  CAMLreturn(result);\n"
+      (Record_ownership.copy_from_ml c_type)
+      (share ~c_type ~record:"result" ~source:"self")
 
 let share_kept ~ctx ~c_type (meth : gir_method) =
   let keeps_object =
@@ -82,7 +102,7 @@ let share_kept ~ctx ~c_type (meth : gir_method) =
          && Utils.is_void_return_type meth.return_type
          && (not meth.instance_is_const)
          && String.equal source (Fmt.str "const %s*" c_type) ->
-      "ml_share_kept_object(self, arg1);\n"
+      share ~c_type ~record:"self" ~source:"arg1"
   | [] | _ :: _ -> ""
 
 let check_required ~c_type (meth : gir_method) =

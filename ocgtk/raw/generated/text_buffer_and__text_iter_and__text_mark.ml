@@ -149,8 +149,9 @@ module rec Text_buffer : sig
     = "ml_gtk_text_buffer_move_mark"
   (** Moves [mark] to the new location [where].
 
-      Emits the [Gtk.TextBuffer::mark-set] signal as notification of the move.
-  *)
+      Emits the
+      {{!Ocgtk.Raw.Text_buffer.val-on_mark_set}[Gtk.TextBuffer::mark-set]}
+      signal as notification of the move. *)
 
   external insert_range_interactive :
     t -> Text_iter.t -> Text_iter.t -> Text_iter.t -> bool -> bool
@@ -198,9 +199,11 @@ module rec Text_buffer : sig
   (** Inserts the text in [markup] at position [iter].
 
       [markup] will be inserted in its entirety and must be nul-terminated and
-      valid UTF-8. Emits the [Gtk.TextBuffer::insert-text] signal, possibly
-      multiple times; insertion actually occurs in the default handler for the
-      signal. [iter] will point to the end of the inserted text on return. *)
+      valid UTF-8. Emits the
+      {{!Ocgtk.Raw.Text_buffer.val-on_insert_text}[Gtk.TextBuffer::insert-text]}
+      signal, possibly multiple times; insertion actually occurs in the default
+      handler for the signal. [iter] will point to the end of the inserted text
+      on return. *)
 
   external insert_interactive_at_cursor : t -> string -> bool -> bool
     = "ml_gtk_text_buffer_insert_interactive_at_cursor"
@@ -559,8 +562,9 @@ module rec Text_buffer : sig
       [GtkTextMark], so you can ignore the return value if you like. Marks are
       owned by the buffer and go away when the buffer does.
 
-      Emits the [Gtk.TextBuffer::mark-set] signal as notification of the mark's
-      initial placement. *)
+      Emits the
+      {{!Ocgtk.Raw.Text_buffer.val-on_mark_set}[Gtk.TextBuffer::mark-set]}
+      signal as notification of the mark's initial placement. *)
 
   external create_child_anchor : t -> Text_iter.t -> Text_child_anchor.t
     = "ml_gtk_text_buffer_create_child_anchor"
@@ -669,8 +673,9 @@ module rec Text_buffer : sig
       [None] then there must not be another mark in the buffer with the same
       name.
 
-      Emits the [Gtk.TextBuffer::mark-set] signal as notification of the mark's
-      initial placement. *)
+      Emits the
+      {{!Ocgtk.Raw.Text_buffer.val-on_mark_set}[Gtk.TextBuffer::mark-set]}
+      signal as notification of the mark's initial placement. *)
 
   (* Properties *)
 
@@ -680,6 +685,27 @@ module rec Text_buffer : sig
 
       This is an offset from the beginning of the buffer. It is useful for
       getting notified when the cursor moves. *)
+
+  val on_apply_tag :
+    ?after:bool ->
+    t ->
+    callback:(tag:Text_tag.t -> start:Text_iter.t -> end_:Text_iter.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** Emitted to apply a tag to a range of text in a [GtkTextBuffer].
+
+      Applying actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [start] and [end] iters (or has to revalidate them).
+
+      See also:
+      {{!Ocgtk.Raw.Text_buffer.val-apply_tag}[Gtk.TextBuffer.apply_tag]},
+      [Gtk.TextBuffer.insert_with_tags],
+      {{!Ocgtk.Raw.Text_buffer.val-insert_range}[Gtk.TextBuffer.insert_range]}.
+
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   val on_begin_user_action :
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
@@ -699,6 +725,26 @@ module rec Text_buffer : sig
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
   (** Emitted when the content of a [GtkTextBuffer] has changed. *)
 
+  val on_delete_range :
+    ?after:bool ->
+    t ->
+    callback:(start:Text_iter.t -> end_:Text_iter.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** Emitted to delete a range from a [GtkTextBuffer].
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [start] and [end] iters (or has to revalidate them). The
+      default signal handler revalidates the [start] and [end] iters to both
+      point to the location where text was deleted. Handlers which run after the
+      default handler (see [g_signal_connect_after ()]) do not have access to
+      the deleted text.
+
+      See also: {{!Ocgtk.Raw.Text_buffer.val-delete}[Gtk.TextBuffer.delete]}.
+
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
+
   val on_end_user_action :
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
   (** Emitted at the end of a single user-visible operation on the
@@ -713,6 +759,63 @@ module rec Text_buffer : sig
       {{!Ocgtk.Raw.Text_buffer.val-delete_selection}[Gtk.TextBuffer.delete_selection]},
       {{!Ocgtk.Raw.Text_buffer.val-backspace}[Gtk.TextBuffer.backspace]}. *)
 
+  val on_insert_child_anchor :
+    ?after:bool ->
+    t ->
+    callback:(location:Text_iter.t -> anchor:Text_child_anchor.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** Emitted to insert a [GtkTextChildAnchor] in a [GtkTextBuffer].
+
+      Insertion actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [location] iter (or has to revalidate it). The default
+      signal handler revalidates it to be placed after the inserted [anchor].
+
+      See also:
+      {{!Ocgtk.Raw.Text_buffer.val-insert_child_anchor}[Gtk.TextBuffer.insert_child_anchor]}.
+
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
+
+  val on_insert_paintable :
+    ?after:bool ->
+    t ->
+    callback:(location:Text_iter.t -> paintable:Ocgdk_raw.Paintable.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** Emitted to insert a [GdkPaintable] in a [GtkTextBuffer].
+
+      Insertion actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [location] iter (or has to revalidate it). The default
+      signal handler revalidates it to be placed after the inserted [paintable].
+
+      See also:
+      {{!Ocgtk.Raw.Text_buffer.val-insert_paintable}[Gtk.TextBuffer.insert_paintable]}.
+
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
+
+  val on_insert_text :
+    ?after:bool ->
+    t ->
+    callback:(location:Text_iter.t -> text:string -> len:int -> unit) ->
+    Gobject.Signal.handler_id
+  (** Emitted to insert text in a [GtkTextBuffer].
+
+      Insertion actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [location] iter (or has to revalidate it). The default
+      signal handler revalidates it to point to the end of the inserted text.
+
+      See also: {{!Ocgtk.Raw.Text_buffer.val-insert}[Gtk.TextBuffer.insert]},
+      {{!Ocgtk.Raw.Text_buffer.val-insert_range}[Gtk.TextBuffer.insert_range]}.
+
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
+
   val on_mark_deleted :
     ?after:bool ->
     t ->
@@ -722,6 +825,20 @@ module rec Text_buffer : sig
 
       See also:
       {{!Ocgtk.Raw.Text_buffer.val-delete_mark}[Gtk.TextBuffer.delete_mark]}. *)
+
+  val on_mark_set :
+    ?after:bool ->
+    t ->
+    callback:(location:Text_iter.t -> mark:Text_mark.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** Emitted as notification after a [GtkTextMark] is set.
+
+      See also:
+      {{!Ocgtk.Raw.Text_buffer.val-create_mark}[Gtk.TextBuffer.create_mark]},
+      {{!Ocgtk.Raw.Text_buffer.val-move_mark}[Gtk.TextBuffer.move_mark]}.
+
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   val on_modified_changed :
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
@@ -747,6 +864,26 @@ module rec Text_buffer : sig
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
   (** Emitted when a request has been made to redo the previously undone
       operation. *)
+
+  val on_remove_tag :
+    ?after:bool ->
+    t ->
+    callback:(tag:Text_tag.t -> start:Text_iter.t -> end_:Text_iter.t -> unit) ->
+    Gobject.Signal.handler_id
+  (** Emitted to remove all occurrences of [tag] from a range of text in a
+      [GtkTextBuffer].
+
+      Removal actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [start] and [end] iters (or has to revalidate them).
+
+      See also:
+      {{!Ocgtk.Raw.Text_buffer.val-remove_tag}[Gtk.TextBuffer.remove_tag]}.
+
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   val on_undo :
     ?after:bool -> t -> callback:(unit -> unit) -> Gobject.Signal.handler_id
@@ -900,8 +1037,9 @@ end = struct
     = "ml_gtk_text_buffer_move_mark"
   (** Moves [mark] to the new location [where].
 
-      Emits the [Gtk.TextBuffer::mark-set] signal as notification of the move.
-  *)
+      Emits the
+      {{!Ocgtk.Raw.Text_buffer.val-on_mark_set}[Gtk.TextBuffer::mark-set]}
+      signal as notification of the move. *)
 
   external insert_range_interactive :
     t -> Text_iter.t -> Text_iter.t -> Text_iter.t -> bool -> bool
@@ -949,9 +1087,11 @@ end = struct
   (** Inserts the text in [markup] at position [iter].
 
       [markup] will be inserted in its entirety and must be nul-terminated and
-      valid UTF-8. Emits the [Gtk.TextBuffer::insert-text] signal, possibly
-      multiple times; insertion actually occurs in the default handler for the
-      signal. [iter] will point to the end of the inserted text on return. *)
+      valid UTF-8. Emits the
+      {{!Ocgtk.Raw.Text_buffer.val-on_insert_text}[Gtk.TextBuffer::insert-text]}
+      signal, possibly multiple times; insertion actually occurs in the default
+      handler for the signal. [iter] will point to the end of the inserted text
+      on return. *)
 
   external insert_interactive_at_cursor : t -> string -> bool -> bool
     = "ml_gtk_text_buffer_insert_interactive_at_cursor"
@@ -1310,8 +1450,9 @@ end = struct
       [GtkTextMark], so you can ignore the return value if you like. Marks are
       owned by the buffer and go away when the buffer does.
 
-      Emits the [Gtk.TextBuffer::mark-set] signal as notification of the mark's
-      initial placement. *)
+      Emits the
+      {{!Ocgtk.Raw.Text_buffer.val-on_mark_set}[Gtk.TextBuffer::mark-set]}
+      signal as notification of the mark's initial placement. *)
 
   external create_child_anchor : t -> Text_iter.t -> Text_child_anchor.t
     = "ml_gtk_text_buffer_create_child_anchor"
@@ -1420,8 +1561,9 @@ end = struct
       [None] then there must not be another mark in the buffer with the same
       name.
 
-      Emits the [Gtk.TextBuffer::mark-set] signal as notification of the mark's
-      initial placement. *)
+      Emits the
+      {{!Ocgtk.Raw.Text_buffer.val-on_mark_set}[Gtk.TextBuffer::mark-set]}
+      signal as notification of the mark's initial placement. *)
 
   (* Properties *)
 
@@ -1432,6 +1574,20 @@ end = struct
       This is an offset from the beginning of the buffer. It is useful for
       getting notified when the cursor moves. *)
 
+  let on_apply_tag ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let tag =
+            let v = Gobject.Closure.nth argv ~pos:1 in
+            Gobject.Value.get_object_exn v (Text_tag.gtype ())
+          in
+          let start = Gobject.Closure.borrow_record argv ~pos:2 in
+          let end_ = Gobject.Closure.borrow_record argv ~pos:3 in
+          callback ~tag ~start ~end_)
+    in
+    Gobject.Signal.connect obj ~name:"apply-tag" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
   let on_begin_user_action ?after obj ~callback =
     Gobject.Signal.connect_simple obj ~name:"begin-user-action" ~callback
       ~after:(Option.value after ~default:false)
@@ -1440,8 +1596,61 @@ end = struct
     Gobject.Signal.connect_simple obj ~name:"changed" ~callback
       ~after:(Option.value after ~default:false)
 
+  let on_delete_range ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let start = Gobject.Closure.borrow_record argv ~pos:1 in
+          let end_ = Gobject.Closure.borrow_record argv ~pos:2 in
+          callback ~start ~end_)
+    in
+    Gobject.Signal.connect obj ~name:"delete-range" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
   let on_end_user_action ?after obj ~callback =
     Gobject.Signal.connect_simple obj ~name:"end-user-action" ~callback
+      ~after:(Option.value after ~default:false)
+
+  let on_insert_child_anchor ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let location = Gobject.Closure.borrow_record argv ~pos:1 in
+          let anchor =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_object_exn v (Text_child_anchor.gtype ())
+          in
+          callback ~location ~anchor)
+    in
+    Gobject.Signal.connect obj ~name:"insert-child-anchor" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
+  let on_insert_paintable ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let location = Gobject.Closure.borrow_record argv ~pos:1 in
+          let paintable =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_object_exn v (Ocgdk_raw.Paintable.gtype ())
+          in
+          callback ~location ~paintable)
+    in
+    Gobject.Signal.connect obj ~name:"insert-paintable" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
+  let on_insert_text ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let location = Gobject.Closure.borrow_record argv ~pos:1 in
+          let text =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_string v
+          in
+          let len =
+            let v = Gobject.Closure.nth argv ~pos:3 in
+            Gobject.Value.get_int v
+          in
+          callback ~location ~text ~len)
+    in
+    Gobject.Signal.connect obj ~name:"insert-text" ~callback:closure
       ~after:(Option.value after ~default:false)
 
   let on_mark_deleted ?after obj ~callback =
@@ -1454,6 +1663,19 @@ end = struct
           callback ~mark)
     in
     Gobject.Signal.connect obj ~name:"mark-deleted" ~callback:closure
+      ~after:(Option.value after ~default:false)
+
+  let on_mark_set ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let location = Gobject.Closure.borrow_record argv ~pos:1 in
+          let mark =
+            let v = Gobject.Closure.nth argv ~pos:2 in
+            Gobject.Value.get_object_exn v (Text_mark.gtype ())
+          in
+          callback ~location ~mark)
+    in
+    Gobject.Signal.connect obj ~name:"mark-set" ~callback:closure
       ~after:(Option.value after ~default:false)
 
   let on_modified_changed ?after obj ~callback =
@@ -1474,6 +1696,20 @@ end = struct
 
   let on_redo ?after obj ~callback =
     Gobject.Signal.connect_simple obj ~name:"redo" ~callback
+      ~after:(Option.value after ~default:false)
+
+  let on_remove_tag ?after obj ~callback =
+    let closure =
+      Gobject.Closure.create (fun argv ->
+          let tag =
+            let v = Gobject.Closure.nth argv ~pos:1 in
+            Gobject.Value.get_object_exn v (Text_tag.gtype ())
+          in
+          let start = Gobject.Closure.borrow_record argv ~pos:2 in
+          let end_ = Gobject.Closure.borrow_record argv ~pos:3 in
+          callback ~tag ~start ~end_)
+    in
+    Gobject.Signal.connect obj ~name:"remove-tag" ~callback:closure
       ~after:(Option.value after ~default:false)
 
   let on_undo ?after obj ~callback =
@@ -2225,6 +2461,10 @@ and Text_iter : sig
       assigned with [GtkTextIter i = j;].
 
       The function is used by language bindings. *)
+
+  external copy : t -> t = "ml_gtk_text_iter_field_copy"
+  (** A new record with the same contents. Changing it doesn't change the
+      original. *)
 end = struct
   type t = [ `gtk_text_iter ] Gobject.record
 
@@ -2969,6 +3209,10 @@ end = struct
       assigned with [GtkTextIter i = j;].
 
       The function is used by language bindings. *)
+
+  external copy : t -> t = "ml_gtk_text_iter_field_copy"
+  (** A new record with the same contents. Changing it doesn't change the
+      original. *)
 end
 
 and Text_mark : sig

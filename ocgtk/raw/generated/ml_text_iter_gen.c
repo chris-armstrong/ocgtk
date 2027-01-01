@@ -17,7 +17,8 @@
 #include "gtk_decls.h"
 
 /* If every byte is zero, C never filled in the record, and it has no object. */
-static gpointer GtkTextIter_kept_object(const GtkTextIter *ptr) {
+static gpointer GtkTextIter_kept_object(gconstpointer record) {
+  const GtkTextIter *ptr = record;
   static const GtkTextIter unset = {0};
   if (memcmp(ptr, &unset, sizeof unset) == 0) return NULL;
   return gtk_text_iter_get_buffer(ptr);
@@ -748,7 +749,7 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_text_iter_assign(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-ml_share_kept_object(self, arg1);
+ml_share_kept_object(self, arg1, GtkTextIter_kept_object);
 
 gtk_text_iter_assign(GtkTextIter_val(self), GtkTextIter_val(arg1));
 CAMLreturn(Val_unit);
@@ -761,4 +762,14 @@ CAMLprim value ml_gtk_text_iter_get_type(value unit)
 {
   CAMLparam1(unit);
   CAMLreturn(Val_long(gtk_text_iter_get_type()));
+}
+
+CAMLprim value ml_gtk_text_iter_field_copy(value self)
+{
+  CAMLparam1(self);
+  CAMLlocal1(result);
+  result = ml_gir_record_val_ptr_with_type(ml_gir_record_gtype_val(self),
+      GtkTextIter_copy_from_ml(self));
+  ml_share_kept_object(result, self, GtkTextIter_kept_object);
+  CAMLreturn(result);
 }

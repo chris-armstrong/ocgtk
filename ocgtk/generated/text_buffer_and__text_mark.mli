@@ -16,6 +16,29 @@
 class type text_buffer_t = object
   (** {2:signals Signals} *)
 
+  method on_apply_tag :
+    ?after:bool ->
+    callback:
+      (tag:Text_tag.text_tag_t ->
+      start:Raw.Text_iter.t ->
+      end_:Raw.Text_iter.t ->
+      unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted to apply a tag to a range of text in a [GtkTextBuffer].
+
+      Applying actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [start] and [end] iters (or has to revalidate them).
+
+      See also: [Gtk.TextBuffer.apply_tag], [Gtk.TextBuffer.insert_with_tags],
+      [Gtk.TextBuffer.insert_range].
+
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
+
   method on_begin_user_action :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
   (** Emitted at the beginning of a single user-visible operation on a
@@ -31,6 +54,26 @@ class type text_buffer_t = object
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
   (** Emitted when the content of a [GtkTextBuffer] has changed. *)
 
+  method on_delete_range :
+    ?after:bool ->
+    callback:(start:Raw.Text_iter.t -> end_:Raw.Text_iter.t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted to delete a range from a [GtkTextBuffer].
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [start] and [end] iters (or has to revalidate them). The
+      default signal handler revalidates the [start] and [end] iters to both
+      point to the location where text was deleted. Handlers which run after the
+      default handler (see [g_signal_connect_after ()]) do not have access to
+      the deleted text.
+
+      See also: [Gtk.TextBuffer.delete].
+
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
+
   method on_end_user_action :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
   (** Emitted at the end of a single user-visible operation on the
@@ -42,6 +85,66 @@ class type text_buffer_t = object
       [Gtk.TextBuffer.delete_interactive], [Gtk.TextBuffer.backspace],
       [Gtk.TextBuffer.delete_selection], [Gtk.TextBuffer.backspace]. *)
 
+  method on_insert_child_anchor :
+    ?after:bool ->
+    callback:
+      (location:Raw.Text_iter.t ->
+      anchor:Text_child_anchor.text_child_anchor_t ->
+      unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted to insert a [GtkTextChildAnchor] in a [GtkTextBuffer].
+
+      Insertion actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [location] iter (or has to revalidate it). The default
+      signal handler revalidates it to be placed after the inserted [anchor].
+
+      See also: [Gtk.TextBuffer.insert_child_anchor].
+
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
+
+  method on_insert_paintable :
+    ?after:bool ->
+    callback:
+      (location:Raw.Text_iter.t ->
+      paintable:Ocgdk.Paintable.paintable_t ->
+      unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted to insert a [GdkPaintable] in a [GtkTextBuffer].
+
+      Insertion actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [location] iter (or has to revalidate it). The default
+      signal handler revalidates it to be placed after the inserted [paintable].
+
+      See also: [Gtk.TextBuffer.insert_paintable].
+
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
+
+  method on_insert_text :
+    ?after:bool ->
+    callback:(location:Raw.Text_iter.t -> text:string -> len:int -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted to insert text in a [GtkTextBuffer].
+
+      Insertion actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [location] iter (or has to revalidate it). The default
+      signal handler revalidates it to point to the end of the inserted text.
+
+      See also: [Gtk.TextBuffer.insert], [Gtk.TextBuffer.insert_range].
+
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
+
   method on_mark_deleted :
     ?after:bool ->
     callback:(mark:text_mark_t -> unit) ->
@@ -50,6 +153,18 @@ class type text_buffer_t = object
   (** Emitted as notification after a [GtkTextMark] is deleted.
 
       See also: [Gtk.TextBuffer.delete_mark]. *)
+
+  method on_mark_set :
+    ?after:bool ->
+    callback:(location:Raw.Text_iter.t -> mark:text_mark_t -> unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted as notification after a [GtkTextMark] is set.
+
+      See also: [Gtk.TextBuffer.create_mark], [Gtk.TextBuffer.move_mark].
+
+      [location] is only valid until the handler returns. Using it after that
+      raises [Failure]. To keep it, use the [copy] function of its module. *)
 
   method on_modified_changed :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
@@ -71,6 +186,29 @@ class type text_buffer_t = object
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id
   (** Emitted when a request has been made to redo the previously undone
       operation. *)
+
+  method on_remove_tag :
+    ?after:bool ->
+    callback:
+      (tag:Text_tag.text_tag_t ->
+      start:Raw.Text_iter.t ->
+      end_:Raw.Text_iter.t ->
+      unit) ->
+    unit ->
+    Gobject.Signal.handler_id
+  (** Emitted to remove all occurrences of [tag] from a range of text in a
+      [GtkTextBuffer].
+
+      Removal actually occurs in the default handler.
+
+      Note that if your handler runs before the default handler it must not
+      invalidate the [start] and [end] iters (or has to revalidate them).
+
+      See also: [Gtk.TextBuffer.remove_tag].
+
+      [start] and [end_] are only valid until the handler returns. Using them
+      after that raises [Failure]. To keep one, use the [copy] function of its
+      module. *)
 
   method on_undo :
     ?after:bool -> callback:(unit -> unit) -> unit -> Gobject.Signal.handler_id

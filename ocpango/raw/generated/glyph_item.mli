@@ -110,8 +110,8 @@ val update :
 (** Sets the fields that are given. *)
 
 external copy : t -> t = "ml_pango_glyph_item_field_copy"
-(** A new record with the same fields. Setting them doesn't change the original.
-*)
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)
 
 val make :
   item:Item.t ->

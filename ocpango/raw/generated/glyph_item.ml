@@ -111,8 +111,8 @@ let update ?item ?glyphs ?y_offset ?start_x_offset ?end_x_offset self =
   | Some value -> set_end_x_offset self value
 
 external copy : t -> t = "ml_pango_glyph_item_field_copy"
-(** A new record with the same fields. Setting them doesn't change the original.
-*)
+(** A new record with the same contents. Changing it doesn't change the
+    original. *)
 
 external zero : unit -> t = "ml_pango_glyph_item_field_zero"
 

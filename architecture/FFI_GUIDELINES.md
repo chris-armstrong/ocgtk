@@ -89,6 +89,18 @@ each kind:
     function that hands one over would use `<X>_adopt_to_ml`, whose finaliser
     calls `g_free`; no bound function does at present.
 
+### Records that are only valid during a callback
+
+C sometimes passes a callback a pointer to a struct that it frees soon after the
+callback returns. The `GtkTextIter` that a signal handler gets is an example: it
+is usually on the C stack.
+
+1. Wrap the pointer with `ml_gir_record_val_borrowed(type, ptr)`. The OCaml value
+   points to C's struct and doesn't own it, so its finaliser frees nothing.
+2. Call `ml_gir_record_expire(v)` as soon as the callback has returned or raised.
+   This clears the pointer in the OCaml value. Any later use raises `Failure`
+   instead of reading freed memory.
+
 ### Records that point into another value
 
 Some records are only valid while the value they came from is, such as a
@@ -383,9 +395,11 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
   finalizers in `wrappers.c` do. This applies to boxed records too, because a
   record can contain references to objects.
 - `ml_release_later` adds the value to a queue. The values in the queue are
-  released on the main loop's thread, the next time the main loop is idle. In a
-  program without a main loop, they are released at the end of a later major
-  collection.
+  released on the main loop's thread, the next time the loop runs, and never in
+  the middle of another callback. In a program without a main loop, they are
+  released at the end of a later major collection, on the thread that called
+  `Main.init`. This works with any number of domains, and GTK can run on any one
+  of them.
 - A test that checks whether an object was freed has to call
   `Gobject.release_collected ()` after `Gc.full_major ()`. This empties the queue
   immediately.
