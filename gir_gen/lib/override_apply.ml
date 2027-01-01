@@ -192,6 +192,29 @@ let requires ~overrides ~name =
   Option.bind (find_component_override ~overrides ~name)
     (fun (c : component_override) -> c.requires)
 
+let is_borrowed ~overrides ~name =
+  find_component_override ~overrides ~name
+  |> Option.fold ~none:false ~some:(fun (c : component_override) ->
+      c.is_borrowed)
+
+let correct_transfer ~overrides (m : gir_method) =
+  if is_borrowed ~overrides ~name:m.method_name then
+    { m.return_type with transfer_ownership = TransferNone }
+  else m.return_type
+
+let warn_needless_transfers ~entity_name ~overrides
+    ~(warnings : string list ref) methods =
+  List.iter
+    (fun (m : gir_method) ->
+      match m.return_type.transfer_ownership with
+      | TransferNone when is_borrowed ~overrides ~name:m.method_name ->
+          warnings :=
+            Fmt.str "GIR already says that '%s' in '%s' has (transfer none)"
+              m.method_name entity_name
+            :: !warnings
+      | TransferNone | TransferFull | TransferContainer | TransferFloating -> ())
+    methods
+
 let apply_methods ~overrides methods =
   apply_components_by_name ~get_name:method_name ~set_version:method_set_version
     ~set_os:method_set_os ~overrides methods
@@ -202,6 +225,7 @@ let apply_methods ~overrides methods =
           apply_parameters ~overrides ~name:m.method_name m.parameters;
         borrows_from = borrows_from ~overrides ~name:m.method_name;
         requires = requires ~overrides ~name:m.method_name;
+        return_type = correct_transfer ~overrides m;
       })
 
 let apply_constructors ~overrides constructors =
@@ -221,7 +245,8 @@ let check_methods ~entity_name ~entity_kind ~components ~overrides ~warnings =
     ~get_name:method_name ~components ~overrides ~warnings;
   warn_unknown_parameters ~entity_name ~get_name:method_name
     ~get_parameters:(fun (m : gir_method) -> m.parameters)
-    ~components ~overrides ~warnings
+    ~components ~overrides ~warnings;
+  warn_needless_transfers ~entity_name ~overrides ~warnings components
 
 let check_constructors ~entity_name ~entity_kind ~components ~overrides
     ~warnings =

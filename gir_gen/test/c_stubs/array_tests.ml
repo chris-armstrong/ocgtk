@@ -666,8 +666,9 @@ let test_pointer_array_without_length_uses_null_termination () =
      present. String search is the only available mechanism for this particular
      structural pattern. This is an acknowledged exception for this one check. *)
   Alcotest.(check bool)
-    "Uses NULL-termination for pointer array" true
-    (Helpers.string_contains c_code "!= NULL")
+    "Counts up to NULL, unless there is no array" true
+    (Helpers.string_contains c_code
+       "while (result != NULL && result[result_length] != NULL)")
 
 (* =================================================================== *)
 (* generate_methods Skips Failing Method Tests (c_stub_helpers.ml fix) *)
@@ -782,7 +783,10 @@ let test_non_nullable_length_linked_array_return_no_val_none () =
     (Helpers.string_contains c_code "Val_some");
   Alcotest.(check bool)
     "Non-nullable array return still allocates OCaml array" true
-    (Helpers.string_contains c_code "caml_alloc")
+    (Helpers.string_contains c_code "caml_alloc");
+  Alcotest.(check bool)
+    "An array that C doesn't return has no elements" true
+    (Helpers.string_contains c_code "int result_length = result == NULL ? 0 : ")
 
 let tests =
   [

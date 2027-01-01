@@ -115,10 +115,10 @@ CAMLreturn(caml_copy_string(result));
 CAMLexport CAMLprim value ml_gtk_recent_info_get_groups(value self)
 {
 CAMLparam1(self);
-gsize out1;
+gsize out1 = 0;
 
 char** result = gtk_recent_info_get_groups(GtkRecentInfo_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -158,10 +158,10 @@ CAMLreturn(caml_copy_string(result));
 CAMLexport CAMLprim value ml_gtk_recent_info_get_applications(value self)
 {
 CAMLparam1(self);
-gsize out1;
+gsize out1 = 0;
 
 char** result = gtk_recent_info_get_applications(GtkRecentInfo_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -196,7 +196,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GAppInfo* result = gtk_recent_info_create_app_info(GtkRecentInfo_val(self), String_option_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GAppInfo))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_option(result, Val_GAppInfo))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType gtk_recent_info_get_type (void);

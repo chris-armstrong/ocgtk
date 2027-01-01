@@ -32,7 +32,7 @@ GError *error = NULL;
 GSubprocess *obj = g_subprocess_newv(c_arg1, GioSubprocessFlags_val(arg2), &error);
 
     g_free(c_arg1);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSubprocess(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSubprocess(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_subprocess_wait_finish(value self, value arg1)
 {
@@ -40,7 +40,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_subprocess_wait_finish(GSubprocess_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_subprocess_wait_check_finish(value self, value arg1)
@@ -49,7 +49,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_subprocess_wait_check_finish(GSubprocess_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_subprocess_wait_check(value self, value arg1)
@@ -58,7 +58,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_subprocess_wait_check(GSubprocess_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_subprocess_wait(value self, value arg1)
@@ -67,7 +67,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_subprocess_wait(GSubprocess_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if !(defined(_WIN32))

@@ -22,7 +22,7 @@ let generate_constructor_return_stmt ~throws ~borrows_from ~val_macro ~var_name
   if throws then
     Fmt.str
       "if (error == NULL) CAMLreturn(Res_Ok(%s(%s))); else \
-       CAMLreturn(Res_Error(Val_GError(error)));"
+       CAMLreturn(Res_Error(GError_adopt_to_ml(error)));"
       val_macro var_name
   else
     Fmt.str "CAMLreturn(%s);"

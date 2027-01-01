@@ -132,7 +132,7 @@ const char* const* result = gtk_alert_dialog_get_buttons(GtkAlertDialog_val(self
       ml_result_opt = Val_none;
     } else {
       int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, caml_copy_string(result[i]));
@@ -148,7 +148,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 int result = gtk_alert_dialog_choose_finish(GtkAlertDialog_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType gtk_alert_dialog_get_type (void);

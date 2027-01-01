@@ -425,7 +425,11 @@ value Res_Error(value v);
 /* GError custom block — defined in wrappers.c */
 extern struct custom_operations ocgtk_gerror_ops;
 value Val_GError(const GError *error);
+/* Takes over the error instead of copying it. */
+value GError_adopt_to_ml(GError *error);
 #define GError_val(v) (*((GError**)Data_custom_val(v)))
+/* A copy, for a C function that takes ownership of the error. */
+#define GError_copy_from_ml(v) g_error_copy(GError_val(v))
 
 /* ==================================================================== */
 /* GValue */
@@ -474,6 +478,8 @@ CAMLexport value Val_GVariantType(const GVariantType *type);
 /* Defined in ml_glib_bytes.c - wrap/unwrap GBytes with ref counting */
 CAMLexport value Val_GBytes(GBytes *bytes);
 #define GBytes_val(val) (*((GBytes**)Data_custom_val(val)))
+/* A new reference, for a C function that takes ownership of the bytes. */
+#define GBytes_ref_of_val(val) g_bytes_ref(GBytes_val(val))
 
 typedef gchar utf8;
 

@@ -20,10 +20,10 @@ CAMLexport CAMLprim value ml_pango_font_family_list_faces(value self)
 {
 CAMLparam1(self);
 PangoFontFace** out1 = NULL;
-int out2;
+int out2 = 0;
 
 pango_font_family_list_faces(PangoFontFamily_val(self), &out1, &out2);
-    int out1_length = out2;
+    int out1_length = out1 == NULL ? 0 : out2;
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc(out1_length, 0);
     for (int i = 0; i < out1_length; i++) {

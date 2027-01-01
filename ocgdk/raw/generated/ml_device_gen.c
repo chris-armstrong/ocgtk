@@ -56,8 +56,8 @@ return Val_unit;
 CAMLexport CAMLprim value ml_gdk_device_get_surface_at_position(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 GdkSurface* result = gdk_device_get_surface_at_position(GdkDevice_val(self), &out1, &out2);
 if (result) ml_object_ref_sink(result);
@@ -146,7 +146,7 @@ gchar** result = gdk_device_get_layout_names(GdkDevice_val(self));
       ml_result_opt = Val_none;
     } else {
       int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, caml_copy_string(result[i]));

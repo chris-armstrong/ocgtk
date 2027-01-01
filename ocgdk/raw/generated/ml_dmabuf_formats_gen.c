@@ -46,8 +46,8 @@ CAMLreturn(Val_gsize(result));
 CAMLexport CAMLprim value ml_gdk_dmabuf_formats_get_format(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-guint32 out2;
-guint64 out3;
+guint32 out2 = 0;
+guint64 out3 = 0;
 
 gdk_dmabuf_formats_get_format(GdkDmabufFormats_val(self), Gsize_val(arg1), &out2, &out3);
 CAMLlocal1(ret);

@@ -24,7 +24,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dtls_connection_shutdown_finish(GDtlsConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dtls_connection_shutdown(value self, value arg1, value arg2, value arg3)
@@ -33,7 +33,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 gboolean result = g_dtls_connection_shutdown(GDtlsConnection_val(self), Bool_val(arg1), Bool_val(arg2), Option_val(arg3, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dtls_connection_set_require_close_notify(value self, value arg1)
@@ -117,7 +117,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dtls_connection_handshake_finish(GDtlsConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dtls_connection_handshake(value self, value arg1)
@@ -126,7 +126,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dtls_connection_handshake(GDtlsConnection_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dtls_connection_get_require_close_notify(value self)
@@ -266,7 +266,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dtls_connection_close_finish(GDtlsConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dtls_connection_close(value self, value arg1)
@@ -275,7 +275,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dtls_connection_close(GDtlsConnection_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dtls_connection_get_base_socket(value self)

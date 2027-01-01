@@ -20,10 +20,10 @@
 CAMLexport CAMLprim value ml_gtk_layout_manager_measure(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-int out4;
-int out5;
-int out6;
-int out7;
+int out4 = 0;
+int out5 = 0;
+int out6 = 0;
+int out7 = 0;
 
 gtk_layout_manager_measure(GtkLayoutManager_val(self), GtkWidget_val(arg1), GtkOrientation_val(arg2), Int_val(arg3), &out4, &out5, &out6, &out7);
 CAMLlocal1(ret);

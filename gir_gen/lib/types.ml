@@ -537,6 +537,8 @@ and transfer_strategy =
       (** Opaque record with no registered type, so no way to copy or free it. C
           owns it for the life of the program and OCaml never frees it. *)
   | Ts_gvariant
+  | Ts_gbytes
+  | Ts_gerror
       (** [GVariant]: emit [g_variant_ref(result)] for transfer-none returns.
           GVariant is ref-counted but uses its own API rather than the generic
           boxed interface. *)

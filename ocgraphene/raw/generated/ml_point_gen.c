@@ -139,8 +139,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_graphene_point_distance(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-float out2;
-float out3;
+float out2 = 0;
+float out3 = 0;
 
 float result = graphene_point_distance(graphene_point_t_val(self), graphene_point_t_val(arg1), &out2, &out3);
 CAMLlocal1(ret);

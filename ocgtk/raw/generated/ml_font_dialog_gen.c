@@ -115,7 +115,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 PangoFontDescription* result = gtk_font_dialog_choose_font_finish(GtkFontDialog_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(PangoFontDescription_adopt_to_ml(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(PangoFontDescription_adopt_to_ml(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_font_dialog_choose_family_finish(value self, value arg1)
@@ -124,7 +124,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 PangoFontFamily* result = gtk_font_dialog_choose_family_finish(GtkFontDialog_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_PangoFontFamily(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_PangoFontFamily(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_font_dialog_choose_face_finish(value self, value arg1)
@@ -133,7 +133,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 PangoFontFace* result = gtk_font_dialog_choose_face_finish(GtkFontDialog_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_PangoFontFace(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_PangoFontFace(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType gtk_font_dialog_get_type (void);

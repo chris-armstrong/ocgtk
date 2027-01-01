@@ -322,7 +322,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "GBytes*";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_gbytes;
       } );
     (* GLib.Error — GError* custom block; Val_GError/GError_val defined in wrappers.h *)
     ( "GLib.Error",
@@ -333,7 +333,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "GError*";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_gerror;
       } );
     (* GLib/GObject primitive integer types — not generated from GIR, mapped to
        standard OCaml C API converters. All c:type values match the GIR name

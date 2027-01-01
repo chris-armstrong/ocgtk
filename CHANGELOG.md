@@ -146,6 +146,21 @@ usable OCaml GTK 4 binding library.
   function of six or more arguments that the installed library lacks, such as
   `Gsk.Transform.matrix_2d` before GTK 4.20.
 
+### Fixed: errors, bytes and missing arrays
+
+- **An error given to C is copied.** `Gio.Task.return_error`,
+  `Gtk.MediaStream.gerror` and `return_error` in `Gdk.ContentSerializer` and
+  `Gdk.ContentDeserializer` freed it twice.
+- **An error returned by a function is freed.** Every failed call leaked one.
+- **`GLib.Bytes` are referenced according to their GIR annotations.**
+  `Gtk.Snapshot.push_gl_shader`, `Gio.BytesIcon.get_bytes` and
+  `Gsk.GLShader.get_source`, among others, released bytes that C still used.
+- **An array that C doesn't return is empty.** `Gdk.Event.get_axes` crashed for
+  events without axes, as did functions that return an array of strings, such as
+  `Gio.ProxyResolver.lookup`, when they failed.
+- **`Gtk.DropTargetAsync.get_formats` copies the formats**, which the drop
+  target still uses.
+
 ### Added: signals that pass iterators
 
 - **Signals that pass a `Gtk.TextIter`, `Gtk.TreeIter` or `Gtk.TreePath` are now

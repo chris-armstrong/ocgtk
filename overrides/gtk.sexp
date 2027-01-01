@@ -58,6 +58,10 @@
   ;; with the buffer, so the iterator has to keep the buffer alive.
   (record TextIter (keeps_alive get_buffer))
 
+  ;; The comment in GTK's source doesn't say who owns the result, so GIR gets
+  ;; the default for a non-const pointer. The function returns its own pointer.
+  (class DropTargetAsync (method get_formats (transfer none)))
+
   ;; Migrated from exclude_list.ml variadic_function_exclude_list
   ;; These are class methods (matched by GIR method name, not c_identifier)
   ;; GIR does not say that [len] is the length of a string.

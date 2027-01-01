@@ -106,7 +106,7 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_ray_intersect_triangle(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-float out2;
+float out2 = 0;
 
 graphene_ray_intersection_kind_t result = graphene_ray_intersect_triangle(graphene_ray_t_val(self), graphene_triangle_t_val(arg1), &out2);
 CAMLlocal1(ret);
@@ -133,7 +133,7 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_ray_intersect_sphere(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-float out2;
+float out2 = 0;
 
 graphene_ray_intersection_kind_t result = graphene_ray_intersect_sphere(graphene_ray_t_val(self), graphene_sphere_t_val(arg1), &out2);
 CAMLlocal1(ret);
@@ -160,7 +160,7 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_ray_intersect_box(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-float out2;
+float out2 = 0;
 
 graphene_ray_intersection_kind_t result = graphene_ray_intersect_box(graphene_ray_t_val(self), graphene_box_t_val(arg1), &out2);
 CAMLlocal1(ret);

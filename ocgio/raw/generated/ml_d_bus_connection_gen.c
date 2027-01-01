@@ -25,7 +25,7 @@ GError *error = NULL;
     
 GDBusConnection *obj = g_dbus_connection_new_finish(GAsyncResult_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_connection_new_for_address_finish(value arg1)
 {
@@ -34,7 +34,7 @@ GError *error = NULL;
     
 GDBusConnection *obj = g_dbus_connection_new_for_address_finish(GAsyncResult_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_connection_new_for_address_sync(value arg1, value arg2, value arg3, value arg4)
 {
@@ -43,7 +43,7 @@ GError *error = NULL;
     
 GDBusConnection *obj = g_dbus_connection_new_for_address_sync(String_val(arg1), GioDBusConnectionFlags_val(arg2), Option_val(arg3, GDBusAuthObserver_val, NULL), Option_val(arg4, GCancellable_val, NULL), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_connection_new_sync(value arg1, value arg2, value arg3, value arg4, value arg5)
 {
@@ -52,7 +52,7 @@ GError *error = NULL;
     
 GDBusConnection *obj = g_dbus_connection_new_sync(GIOStream_val(arg1), String_option_val(arg2), GioDBusConnectionFlags_val(arg3), Option_val(arg4, GDBusAuthObserver_val, NULL), Option_val(arg5, GCancellable_val, NULL), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusConnection(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_connection_unregister_subtree(value self, value arg1)
 {
@@ -142,14 +142,14 @@ CAMLexport CAMLprim value ml_g_dbus_connection_send_message_with_reply_sync(valu
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 GError *error = NULL;
-volatile guint32 out4;
+volatile guint32 out4 = 0;
 
 GDBusMessage* result = g_dbus_connection_send_message_with_reply_sync(GDBusConnection_val(self), GDBusMessage_val(arg1), GioDBusSendMessageFlags_val(arg2), Int_val(arg3), &out4, Option_val(arg4, GCancellable_val, NULL), &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_GDBusMessage(result));
     Store_field(ret, 1, Val_uint32(out4));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_connection_send_message_with_reply_finish(value self, value arg1)
@@ -158,21 +158,21 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GDBusMessage* result = g_dbus_connection_send_message_with_reply_finish(GDBusConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusMessage(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusMessage(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_connection_send_message(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
-volatile guint32 out3;
+volatile guint32 out3 = 0;
 
 gboolean result = g_dbus_connection_send_message(GDBusConnection_val(self), GDBusMessage_val(arg1), GioDBusSendMessageFlags_val(arg2), &out3, &error);
 CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, Val_uint32(out3));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_connection_remove_filter(value self, value arg1)
@@ -289,7 +289,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dbus_connection_flush_sync(GDBusConnection_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_connection_flush_finish(value self, value arg1)
@@ -298,7 +298,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dbus_connection_flush_finish(GDBusConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -309,7 +309,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 guint result = g_dbus_connection_export_menu_model(GDBusConnection_val(self), String_val(arg1), GMenuModel_val(arg2), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -333,7 +333,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 guint result = g_dbus_connection_export_action_group(GDBusConnection_val(self), String_val(arg1), GActionGroup_val(arg2), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -356,7 +356,7 @@ CAMLxparam1(arg5);
 GError *error = NULL;
 
 gboolean result = g_dbus_connection_emit_signal(GDBusConnection_val(self), String_option_val(arg1), String_val(arg2), String_val(arg3), String_val(arg4), Option_val(arg5, GVariant_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_g_dbus_connection_emit_signal_bytecode(value * argv, int argn)
 {
@@ -369,7 +369,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dbus_connection_close_sync(GDBusConnection_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_connection_close_finish(value self, value arg1)
@@ -378,7 +378,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_dbus_connection_close_finish(GDBusConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_dbus_connection_call_sync_native(value self, value arg1, value arg2, value arg3, value arg4, value arg5, value arg6, value arg7, value arg8, value arg9)
@@ -388,7 +388,7 @@ CAMLxparam5(arg5, arg6, arg7, arg8, arg9);
 GError *error = NULL;
 
 GVariant* result = g_dbus_connection_call_sync(GDBusConnection_val(self), String_option_val(arg1), String_val(arg2), String_val(arg3), String_val(arg4), Option_val(arg5, GVariant_val, NULL), Option_val(arg6, GVariantType_val, NULL), GioDBusCallFlags_val(arg7), Int_val(arg8), Option_val(arg9, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GVariant(result))); else CAMLreturn(Res_Error(Val_GError(error)));}
+if (error == NULL) CAMLreturn(Res_Ok(Val_GVariant(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));}
 
 CAMLexport CAMLprim value ml_g_dbus_connection_call_sync_bytecode(value * argv, int argn)
 {
@@ -401,7 +401,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GVariant* result = g_dbus_connection_call_finish(GDBusConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GVariant(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GVariant(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType g_dbus_connection_get_type (void);

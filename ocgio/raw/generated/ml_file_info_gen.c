@@ -293,7 +293,7 @@ char** result = g_file_info_list_attributes(GFileInfo_val(self), String_option_v
       ml_result_opt = Val_none;
     } else {
       int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, caml_copy_string(result[i]));
@@ -500,7 +500,7 @@ char** result = g_file_info_get_attribute_stringv(GFileInfo_val(self), String_va
       ml_result_opt = Val_none;
     } else {
       int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, caml_copy_string(result[i]));

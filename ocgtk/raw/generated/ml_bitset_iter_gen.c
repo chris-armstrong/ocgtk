@@ -35,7 +35,7 @@ GtkBitsetIter *GtkBitsetIter_copy_from_ml(value val) {
 CAMLexport CAMLprim value ml_gtk_bitset_iter_previous(value self)
 {
 CAMLparam1(self);
-guint out1;
+guint out1 = 0;
 
 gboolean result = gtk_bitset_iter_previous(GtkBitsetIter_val(self), &out1);
 CAMLlocal1(ret);
@@ -48,7 +48,7 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_bitset_iter_next(value self)
 {
 CAMLparam1(self);
-guint out1;
+guint out1 = 0;
 
 gboolean result = gtk_bitset_iter_next(GtkBitsetIter_val(self), &out1);
 CAMLlocal1(ret);

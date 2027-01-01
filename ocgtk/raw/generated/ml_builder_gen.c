@@ -60,7 +60,7 @@ CAMLlocal1(ret);
     ret = caml_alloc(2, 0);
     Store_field(ret, 0, Val_bool(result));
     Store_field(ret, 1, Val_GValue_copy(&out3));
-    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(Val_GError(error)));
+    if (error == NULL) CAMLreturn(Res_Ok(ret)); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_builder_set_translation_domain(value self, value arg1)
@@ -147,7 +147,7 @@ CAMLparam4(self, arg1, arg2, arg3);
 GError *error = NULL;
 
 gboolean result = gtk_builder_extend_with_template(GtkBuilder_val(self), GObject_ext_of_val(arg1), GType_val(arg2), String_val(arg3), caml_string_length(arg3), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_builder_expose_object(value self, value arg1, value arg2)
@@ -171,7 +171,7 @@ GError *error = NULL;
 
 gboolean result = gtk_builder_add_objects_from_string(GtkBuilder_val(self), String_val(arg1), caml_string_length(arg1), c_arg2, &error);
     g_free(c_arg2);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_builder_add_objects_from_resource(value self, value arg1, value arg2)
@@ -187,7 +187,7 @@ GError *error = NULL;
 
 gboolean result = gtk_builder_add_objects_from_resource(GtkBuilder_val(self), String_val(arg1), c_arg2, &error);
     g_free(c_arg2);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_builder_add_objects_from_file(value self, value arg1, value arg2)
@@ -203,7 +203,7 @@ GError *error = NULL;
 
 gboolean result = gtk_builder_add_objects_from_file(GtkBuilder_val(self), String_val(arg1), c_arg2, &error);
     g_free(c_arg2);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_builder_add_from_string(value self, value arg1)
@@ -212,7 +212,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_builder_add_from_string(GtkBuilder_val(self), String_val(arg1), caml_string_length(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_builder_add_from_resource(value self, value arg1)
@@ -221,7 +221,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_builder_add_from_resource(GtkBuilder_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_builder_add_from_file(value self, value arg1)
@@ -230,7 +230,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_builder_add_from_file(GtkBuilder_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType gtk_builder_get_type (void);

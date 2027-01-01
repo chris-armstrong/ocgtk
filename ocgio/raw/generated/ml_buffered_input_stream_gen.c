@@ -46,7 +46,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 int result = g_buffered_input_stream_read_byte(GBufferedInputStream_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_buffered_input_stream_get_buffer_size(value self)
@@ -71,7 +71,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gssize result = g_buffered_input_stream_fill_finish(GBufferedInputStream_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_buffered_input_stream_fill(value self, value arg1, value arg2)
@@ -80,7 +80,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gssize result = g_buffered_input_stream_fill(GBufferedInputStream_val(self), Long_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_long(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType g_buffered_input_stream_get_type (void);

@@ -61,6 +61,7 @@ CAMLexport CAMLprim value ml_gsk_gl_shader_get_source(value self)
 CAMLparam1(self);
 
 GBytes* result = gsk_gl_shader_get_source(GskGLShader_val(self));
+if (result) g_bytes_ref(result);
 CAMLreturn(Val_GBytes(result));
 }
 
@@ -166,7 +167,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gsk_gl_shader_compile(GskGLShader_val(self), GskRenderer_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType gsk_gl_shader_get_type (void);

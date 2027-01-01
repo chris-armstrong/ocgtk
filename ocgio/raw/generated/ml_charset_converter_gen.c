@@ -25,7 +25,7 @@ GError *error = NULL;
     
 GCharsetConverter *obj = g_charset_converter_new(String_val(arg1), String_val(arg2), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GCharsetConverter(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GCharsetConverter(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 #else
 

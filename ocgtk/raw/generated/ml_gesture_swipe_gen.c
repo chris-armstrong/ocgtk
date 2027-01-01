@@ -28,8 +28,8 @@ CAMLreturn(Val_GtkGestureSwipe(obj));
 CAMLexport CAMLprim value ml_gtk_gesture_swipe_get_velocity(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gboolean result = gtk_gesture_swipe_get_velocity(GtkGestureSwipe_val(self), &out1, &out2);
 CAMLlocal1(ret);

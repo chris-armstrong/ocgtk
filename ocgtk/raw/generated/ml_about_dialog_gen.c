@@ -254,7 +254,7 @@ CAMLparam1(self);
 
 const char* const* result = gtk_about_dialog_get_documenters(GtkAboutDialog_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -285,7 +285,7 @@ CAMLparam1(self);
 
 const char* const* result = gtk_about_dialog_get_authors(GtkAboutDialog_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -300,7 +300,7 @@ CAMLparam1(self);
 
 const char* const* result = gtk_about_dialog_get_artists(GtkAboutDialog_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

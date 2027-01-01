@@ -312,7 +312,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_application_register(GApplication_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,32,0)

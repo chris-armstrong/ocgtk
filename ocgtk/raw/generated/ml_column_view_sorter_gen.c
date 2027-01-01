@@ -39,7 +39,7 @@ CAMLreturn(Val_option(result, Val_GtkColumnViewColumn));
 CAMLexport CAMLprim value ml_gtk_column_view_sorter_get_nth_sort_column(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-GtkSortType out2;
+GtkSortType out2 = 0;
 
 GtkColumnViewColumn* result = gtk_column_view_sorter_get_nth_sort_column(GtkColumnViewSorter_val(self), Int_val(arg1), &out2);
 if (result) ml_object_ref_sink(result);

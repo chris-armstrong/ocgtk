@@ -54,7 +54,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GSocketAddress* result = g_socket_connection_get_remote_address(GSocketConnection_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSocketAddress(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSocketAddress(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_connection_get_local_address(value self)
@@ -63,7 +63,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GSocketAddress* result = g_socket_connection_get_local_address(GSocketConnection_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSocketAddress(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSocketAddress(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -74,7 +74,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_socket_connection_connect_finish(GSocketConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -97,7 +97,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gboolean result = g_socket_connection_connect(GSocketConnection_val(self), GSocketAddress_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

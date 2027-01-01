@@ -140,7 +140,7 @@ GError *error = NULL;
 
 GSubprocess* result = g_subprocess_launcher_spawnv(GSubprocessLauncher_val(self), c_arg1, &error);
     g_free(c_arg1);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GSubprocess(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GSubprocess(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_subprocess_launcher_setenv(value self, value arg1, value arg2, value arg3)

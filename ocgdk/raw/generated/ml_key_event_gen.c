@@ -35,8 +35,8 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gdk_key_event_get_match(value self)
 {
 CAMLparam1(self);
-guint out1;
-GdkModifierType out2;
+guint out1 = 0;
+GdkModifierType out2 = 0;
 
 gboolean result = gdk_key_event_get_match(GdkKeyEvent_val(self), &out1, &out2);
 CAMLlocal1(ret);

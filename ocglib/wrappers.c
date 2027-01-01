@@ -649,18 +649,21 @@ struct custom_operations ocgtk_gerror_ops = {
     custom_fixed_length_default
 };
 
+value GError_adopt_to_ml(GError *error) {
+    if (error == NULL)
+        caml_failwith("GError_adopt_to_ml: NULL error");
+
+    value v = caml_alloc_custom(&ocgtk_gerror_ops, sizeof(GError*), 0, 1);
+    *((GError**)Data_custom_val(v)) = error;
+    return v;
+}
+
 /* Val_GError: copy a GError into a custom block that owns the copy. */
 value Val_GError(const GError *error) {
-    CAMLparam0();
-    CAMLlocal1(v);
-
     if (error == NULL)
         caml_failwith("Val_GError: NULL error");
 
-    v = caml_alloc_custom(&ocgtk_gerror_ops, sizeof(GError*), 0, 1);
-    *((GError**)Data_custom_val(v)) = g_error_copy(error);
-
-    CAMLreturn(v);
+    return GError_adopt_to_ml(g_error_copy(error));
 }
 
 CAMLprim value ml_gerror_message(value v) {

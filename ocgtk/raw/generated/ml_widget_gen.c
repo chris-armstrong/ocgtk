@@ -60,8 +60,8 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_gtk_widget_translate_coordinates(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-double out4;
-double out5;
+double out4 = 0;
+double out5 = 0;
 
 gboolean result = gtk_widget_translate_coordinates(GtkWidget_val(self), GtkWidget_val(arg1), Double_val(arg2), Double_val(arg3), &out4, &out5);
 CAMLlocal1(ret);
@@ -505,10 +505,10 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_widget_measure(value self, value arg1, value arg2)
 {
 CAMLparam3(self, arg1, arg2);
-int out3;
-int out4;
-int out5;
-int out6;
+int out3 = 0;
+int out4 = 0;
+int out5 = 0;
+int out6 = 0;
 
 gtk_widget_measure(GtkWidget_val(self), GtkOrientation_val(arg1), Int_val(arg2), &out3, &out4, &out5, &out6);
 CAMLlocal1(ret);
@@ -760,8 +760,8 @@ CAMLreturn(Val_GtkStateFlags(result));
 CAMLexport CAMLprim value ml_gtk_widget_get_size_request(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_widget_get_size_request(GtkWidget_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -1148,7 +1148,7 @@ CAMLparam1(self);
 
 char** result = gtk_widget_get_css_classes(GtkWidget_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

@@ -88,14 +88,14 @@ CAMLreturn(Val_bool(result));
 CAMLexport CAMLprim value ml_gtk_drop_target_get_gtypes(value self)
 {
 CAMLparam1(self);
-gsize out1;
+gsize out1 = 0;
 
 const GType* result = gtk_drop_target_get_gtypes(GtkDropTarget_val(self), &out1);
     CAMLlocal2(ml_result, ml_result_opt);
     if (result == NULL) {
       ml_result_opt = Val_none;
     } else {
-      int result_length = out1;
+      int result_length = result == NULL ? 0 : out1;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, Val_GType(result[i]));

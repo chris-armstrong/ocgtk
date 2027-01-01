@@ -19,10 +19,10 @@
 CAMLexport CAMLprim value ml_gdk_display_translate_key(value self, value arg1, value arg2, value arg3)
 {
 CAMLparam4(self, arg1, arg2, arg3);
-guint out4;
-int out5;
-int out6;
-GdkModifierType out7;
+guint out4 = 0;
+int out5 = 0;
+int out6 = 0;
+GdkModifierType out7 = 0;
 
 gboolean result = gdk_display_translate_key(GdkDisplay_val(self), Int_val(arg1), GdkModifierType_val(arg2), Int_val(arg3), &out4, &out5, &out6, &out7);
 CAMLlocal1(ret);
@@ -88,7 +88,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = gdk_display_prepare_gl(GdkDisplay_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -114,10 +114,10 @@ CAMLexport CAMLprim value ml_gdk_display_map_keyval(value self, value arg1)
 {
 CAMLparam2(self, arg1);
 GdkKeymapKey* out2 = NULL;
-int out3;
+int out3 = 0;
 
 gboolean result = gdk_display_map_keyval(GdkDisplay_val(self), Int_val(arg1), &out2, &out3);
-    int out2_length = out3;
+    int out2_length = out2 == NULL ? 0 : out3;
     CAMLlocal1(ml_out2);
     ml_out2 = caml_alloc(out2_length, 0);
     for (int i = 0; i < out2_length; i++) {
@@ -137,16 +137,16 @@ CAMLexport CAMLprim value ml_gdk_display_map_keycode(value self, value arg1)
 CAMLparam2(self, arg1);
 GdkKeymapKey* out2 = NULL;
 guint* out3 = NULL;
-int out4;
+int out4 = 0;
 
 gboolean result = gdk_display_map_keycode(GdkDisplay_val(self), Int_val(arg1), &out2, &out3, &out4);
-    int out2_length = out4;
+    int out2_length = out2 == NULL ? 0 : out4;
     CAMLlocal1(ml_out2);
     ml_out2 = caml_alloc(out2_length, 0);
     for (int i = 0; i < out2_length; i++) {
       Store_field(ml_out2, i, GdkKeymapKey_copy_to_ml(&out2[i]));
     }
-    int out3_length = out4;
+    int out3_length = out3 == NULL ? 0 : out4;
     CAMLlocal1(ml_out3);
     ml_out3 = caml_alloc(out3_length, 0);
     for (int i = 0; i < out3_length; i++) {
@@ -320,7 +320,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GdkGLContext* result = gdk_display_create_gl_context(GdkDisplay_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GdkGLContext(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GdkGLContext(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

@@ -53,8 +53,8 @@ CAMLreturn(Val_option(result, Val_GdkSeat));
 CAMLexport CAMLprim value ml_gdk_event_get_position(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gboolean result = gdk_event_get_position(GdkEvent_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -84,14 +84,14 @@ CAMLreturn(Val_GdkModifierType(result));
 CAMLexport CAMLprim value ml_gdk_event_get_history(value self)
 {
 CAMLparam1(self);
-guint out1;
+guint out1 = 0;
 
 GdkTimeCoord* result = gdk_event_get_history(GdkEvent_val(self), &out1);
     CAMLlocal2(ml_result, ml_result_opt);
     if (result == NULL) {
       ml_result_opt = Val_none;
     } else {
-      int result_length = out1;
+      int result_length = result == NULL ? 0 : out1;
       ml_result = caml_alloc(result_length, 0);
       for (int i = 0; i < result_length; i++) {
         Store_field(ml_result, i, GdkTimeCoord_copy_to_ml(&result[i]));
@@ -148,7 +148,7 @@ CAMLreturn(Val_option(result, Val_GdkDevice));
 CAMLexport CAMLprim value ml_gdk_event_get_axis(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
+double out2 = 0;
 
 gboolean result = gdk_event_get_axis(GdkEvent_val(self), GdkAxisUse_val(arg1), &out2);
 CAMLlocal1(ret);
@@ -162,10 +162,10 @@ CAMLexport CAMLprim value ml_gdk_event_get_axes(value self)
 {
 CAMLparam1(self);
 double* out1 = NULL;
-guint out2;
+guint out2 = 0;
 
 gboolean result = gdk_event_get_axes(GdkEvent_val(self), &out1, &out2);
-    int out1_length = out2;
+    int out1_length = out1 == NULL ? 0 : out2;
     CAMLlocal1(ml_out1);
     ml_out1 = caml_alloc_float_array(out1_length);
     for (int i = 0; i < out1_length; i++) {
@@ -182,7 +182,7 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gdk_events_get_distance(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
+double out2 = 0;
 
 gboolean result = gdk_events_get_distance(GdkEvent_val(self), GdkEvent_val(arg1), &out2);
 CAMLlocal1(ret);
@@ -195,8 +195,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gdk_events_get_center(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
-double out3;
+double out2 = 0;
+double out3 = 0;
 
 gboolean result = gdk_events_get_center(GdkEvent_val(self), GdkEvent_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
@@ -210,7 +210,7 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gdk_events_get_angle(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
+double out2 = 0;
 
 gboolean result = gdk_events_get_angle(GdkEvent_val(self), GdkEvent_val(arg1), &out2);
 CAMLlocal1(ret);

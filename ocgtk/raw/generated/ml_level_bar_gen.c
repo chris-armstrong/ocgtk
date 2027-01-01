@@ -94,7 +94,7 @@ CAMLreturn(caml_copy_double(result));
 CAMLexport CAMLprim value ml_gtk_level_bar_get_offset_value(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
+double out2 = 0;
 
 gboolean result = gtk_level_bar_get_offset_value(GtkLevelBar_val(self), String_option_val(arg1), &out2);
 CAMLlocal1(ret);

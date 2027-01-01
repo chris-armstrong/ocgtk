@@ -36,8 +36,8 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_gtk_native_get_surface_transform(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gtk_native_get_surface_transform(GtkNative_val(self), &out1, &out2);
 CAMLlocal1(ret);

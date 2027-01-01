@@ -30,7 +30,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_cancellable_set_error_if_cancelled(GCancellable_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_cancellable_reset(value self)

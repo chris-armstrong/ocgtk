@@ -26,7 +26,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gboolean result = g_unix_connection_send_fd(GUnixConnection_val(self), Int_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -37,7 +37,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_unix_connection_send_credentials_finish(GUnixConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -60,7 +60,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_unix_connection_send_credentials(GUnixConnection_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -81,7 +81,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gint result = g_unix_connection_receive_fd(GUnixConnection_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_int(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,32,0)
@@ -92,7 +92,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GCredentials* result = g_unix_connection_receive_credentials_finish(GUnixConnection_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GCredentials(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GCredentials(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -115,7 +115,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 GCredentials* result = g_unix_connection_receive_credentials(GUnixConnection_val(self), Option_val(arg1, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GCredentials(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GCredentials(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

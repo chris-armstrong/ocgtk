@@ -78,8 +78,8 @@ CAMLreturn(Val_GtkPositionType(result));
 CAMLexport CAMLprim value ml_gtk_scale_get_layout_offsets(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_scale_get_layout_offsets(GtkScale_val(self), &out1, &out2);
 CAMLlocal1(ret);

@@ -48,7 +48,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 gboolean result = g_dbus_message_to_gerror(GDBusMessage_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if !(defined(_WIN32))
@@ -414,7 +414,7 @@ CAMLparam1(self);
 GError *error = NULL;
 
 GDBusMessage* result = g_dbus_message_copy(GDBusMessage_val(self), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusMessage(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GDBusMessage(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 GType g_dbus_message_get_type (void);

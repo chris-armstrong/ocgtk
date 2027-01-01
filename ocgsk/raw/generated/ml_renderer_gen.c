@@ -56,7 +56,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gsk_renderer_realize_for_display(GskRenderer_val(self), GdkDisplay_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -77,7 +77,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gsk_renderer_realize(GskRenderer_val(self), Option_val(arg1, GdkSurface_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gsk_renderer_is_realized(value self)

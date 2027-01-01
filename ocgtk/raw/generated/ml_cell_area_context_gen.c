@@ -44,8 +44,8 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_gtk_cell_area_context_get_preferred_width_for_height(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-int out2;
-int out3;
+int out2 = 0;
+int out3 = 0;
 
 gtk_cell_area_context_get_preferred_width_for_height(GtkCellAreaContext_val(self), Int_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
@@ -58,8 +58,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_area_context_get_preferred_width(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_cell_area_context_get_preferred_width(GtkCellAreaContext_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -72,8 +72,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_area_context_get_preferred_height_for_width(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-int out2;
-int out3;
+int out2 = 0;
+int out3 = 0;
 
 gtk_cell_area_context_get_preferred_height_for_width(GtkCellAreaContext_val(self), Int_val(arg1), &out2, &out3);
 CAMLlocal1(ret);
@@ -86,8 +86,8 @@ CAMLlocal1(ret);
 CAMLexport CAMLprim value ml_gtk_cell_area_context_get_preferred_height(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_cell_area_context_get_preferred_height(GtkCellAreaContext_val(self), &out1, &out2);
 CAMLlocal1(ret);
@@ -109,8 +109,8 @@ CAMLreturn(Val_GtkCellArea(result));
 CAMLexport CAMLprim value ml_gtk_cell_area_context_get_allocation(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 gtk_cell_area_context_get_allocation(GtkCellAreaContext_val(self), &out1, &out2);
 CAMLlocal1(ret);

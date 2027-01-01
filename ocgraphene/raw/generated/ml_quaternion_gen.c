@@ -49,9 +49,9 @@ CAMLreturn(graphene_vec4_t_copy_to_ml(&out1));
 CAMLexport CAMLprim value ml_graphene_quaternion_to_radians(value self)
 {
 CAMLparam1(self);
-float out1;
-float out2;
-float out3;
+float out1 = 0;
+float out2 = 0;
+float out3 = 0;
 
 graphene_quaternion_to_radians(graphene_quaternion_t_val(self), &out1, &out2, &out3);
 CAMLlocal1(ret);
@@ -87,9 +87,9 @@ CAMLreturn(graphene_matrix_t_copy_to_ml(&out1));
 CAMLexport CAMLprim value ml_graphene_quaternion_to_angles(value self)
 {
 CAMLparam1(self);
-float out1;
-float out2;
-float out3;
+float out1 = 0;
+float out2 = 0;
+float out3 = 0;
 
 graphene_quaternion_to_angles(graphene_quaternion_t_val(self), &out1, &out2, &out3);
 CAMLlocal1(ret);
@@ -114,7 +114,7 @@ return Val_unit;
 CAMLexport CAMLprim value ml_graphene_quaternion_to_angle_vec3(value self)
 {
 CAMLparam1(self);
-float out1;
+float out1 = 0;
 graphene_vec3_t out2 = {0};
 
 graphene_quaternion_to_angle_vec3(graphene_quaternion_t_val(self), &out1, &out2);

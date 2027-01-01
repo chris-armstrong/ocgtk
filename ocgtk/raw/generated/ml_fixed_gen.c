@@ -69,8 +69,8 @@ CAMLreturn(Val_option(result, GskTransform_copy_to_ml));
 CAMLexport CAMLprim value ml_gtk_fixed_get_child_position(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
-double out3;
+double out2 = 0;
+double out3 = 0;
 
 gtk_fixed_get_child_position(GtkFixed_val(self), GtkWidget_val(arg1), &out2, &out3);
 CAMLlocal1(ret);

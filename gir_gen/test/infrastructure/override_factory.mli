@@ -14,6 +14,7 @@ val make_component :
   ?parameters:Gir_gen_lib.Override_types.parameter_override list ->
   ?borrows_from:Gir_gen_lib.Types.borrow ->
   ?requires:string ->
+  ?is_borrowed:bool ->
   name:string ->
   unit ->
   Gir_gen_lib.Override_types.component_override

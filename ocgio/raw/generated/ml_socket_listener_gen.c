@@ -48,7 +48,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gboolean result = g_socket_listener_add_socket(GSocketListener_val(self), GSocket_val(arg1), Option_val(arg2, GObject_ext_of_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_socket_listener_add_inet_port(value self, value arg1, value arg2)
@@ -57,7 +57,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 gboolean result = g_socket_listener_add_inet_port(GSocketListener_val(self), UInt16_val(arg1), Option_val(arg2, GObject_ext_of_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #if GLIB_CHECK_VERSION(2,24,0)
@@ -68,7 +68,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 guint16 result = g_socket_listener_add_any_inet_port(GSocketListener_val(self), Option_val(arg1, GObject_ext_of_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_uint16(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_uint16(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

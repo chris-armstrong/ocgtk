@@ -101,8 +101,8 @@ return Val_unit;
 CAMLexport CAMLprim value ml_pango_layout_iter_get_line_yrange(value self)
 {
 CAMLparam1(self);
-int out1;
-int out2;
+int out1 = 0;
+int out2 = 0;
 
 pango_layout_iter_get_line_yrange(PangoLayoutIter_val(self), &out1, &out2);
 CAMLlocal1(ret);

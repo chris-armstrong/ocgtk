@@ -112,6 +112,7 @@ CAMLexport CAMLprim value ml_gtk_css_section_get_bytes(value self)
 CAMLparam1(self);
 
 GBytes* result = gtk_css_section_get_bytes(GtkCssSection_val(self));
+if (result) g_bytes_ref(result);
 CAMLreturn(Val_option(result, Val_GBytes));
 }
 

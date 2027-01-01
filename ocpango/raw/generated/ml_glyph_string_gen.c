@@ -43,8 +43,8 @@ CAMLexport CAMLprim value ml_pango_glyph_string_x_to_index(value self, value arg
 {
 CAMLparam4(self, arg1, arg2, arg3);
     PangoAnalysis c_arg2 = {0};
-int out5;
-int out6;
+int out5 = 0;
+int out6 = 0;
 
 pango_glyph_string_x_to_index(PangoGlyphString_val(self), String_val(arg1), caml_string_length(arg1), PangoAnalysis_from_ml(arg2, &c_arg2), Int_val(arg3), &out5, &out6);
     PangoAnalysis_clear(&c_arg2);
@@ -70,7 +70,7 @@ CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x_full_native(value sel
 CAMLparam5(self, arg1, arg2, arg3, arg4);
 CAMLxparam1(arg5);
     PangoAnalysis c_arg2 = {0};
-int out7;
+int out7 = 0;
 
 pango_glyph_string_index_to_x_full(PangoGlyphString_val(self), String_val(arg1), caml_string_length(arg1), PangoAnalysis_from_ml(arg2, &c_arg2), Option_val(arg3, PangoLogAttr_val, NULL), Int_val(arg4), Bool_val(arg5), &out7);
     PangoAnalysis_clear(&c_arg2);
@@ -107,7 +107,7 @@ CAMLexport CAMLprim value ml_pango_glyph_string_index_to_x(value self, value arg
 {
 CAMLparam5(self, arg1, arg2, arg3, arg4);
     PangoAnalysis c_arg2 = {0};
-int out6;
+int out6 = 0;
 
 pango_glyph_string_index_to_x(PangoGlyphString_val(self), String_val(arg1), caml_string_length(arg1), PangoAnalysis_from_ml(arg2, &c_arg2), Int_val(arg3), Bool_val(arg4), &out6);
     PangoAnalysis_clear(&c_arg2);

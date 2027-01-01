@@ -145,8 +145,8 @@ CAMLreturn(Val_unit);
 CAMLexport CAMLprim value ml_pango_tab_array_get_tab(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-PangoTabAlign out2;
-gint out3;
+PangoTabAlign out2 = 0;
+gint out3 = 0;
 
 pango_tab_array_get_tab(PangoTabArray_val(self), Int_val(arg1), &out2, &out3);
 CAMLlocal1(ret);

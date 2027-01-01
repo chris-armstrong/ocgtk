@@ -32,7 +32,7 @@ GError *error = NULL;
     
 GtkPrintSettings *obj = gtk_print_settings_new_from_file(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(Val_GtkPrintSettings(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_GtkPrintSettings(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_gtk_print_settings_new_from_gvariant(value arg1)
 {
@@ -65,7 +65,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_print_settings_to_file(GtkPrintSettings_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_settings_set_use_color(value self, value arg1)
@@ -320,7 +320,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = gtk_print_settings_load_file(GtkPrintSettings_val(self), String_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_gtk_print_settings_has_key(value self, value arg1)
@@ -446,10 +446,10 @@ CAMLreturn(Val_GtkPageSet(result));
 CAMLexport CAMLprim value ml_gtk_print_settings_get_page_ranges(value self)
 {
 CAMLparam1(self);
-int out1;
+int out1 = 0;
 
 GtkPageRange* result = gtk_print_settings_get_page_ranges(GtkPrintSettings_val(self), &out1);
-    int result_length = out1;
+    int result_length = result == NULL ? 0 : out1;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {

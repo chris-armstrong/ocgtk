@@ -23,7 +23,8 @@ module Array_conv : sig
     deref_prefix:string ->
     string
 
-  val length_code_explicit : length_var:string -> expr:string -> string
+  val length_code_explicit :
+    length_var:string -> var:string -> expr:string -> string
 
   val length_code_for_zero_terminated_pointer :
     length_var:string -> var:string -> string

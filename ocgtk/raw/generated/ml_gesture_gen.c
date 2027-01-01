@@ -103,8 +103,8 @@ CAMLreturn(Val_GtkEventSequenceState(result));
 CAMLexport CAMLprim value ml_gtk_gesture_get_point(value self, value arg1)
 {
 CAMLparam2(self, arg1);
-double out2;
-double out3;
+double out2 = 0;
+double out3 = 0;
 
 gboolean result = gtk_gesture_get_point(GtkGesture_val(self), Option_val(arg1, GdkEventSequence_val, NULL), &out2, &out3);
 CAMLlocal1(ret);
@@ -155,8 +155,8 @@ CAMLreturn(Val_option(result, Val_GdkDevice));
 CAMLexport CAMLprim value ml_gtk_gesture_get_bounding_box_center(value self)
 {
 CAMLparam1(self);
-double out1;
-double out2;
+double out1 = 0;
+double out2 = 0;
 
 gboolean result = gtk_gesture_get_bounding_box_center(GtkGesture_val(self), &out1, &out2);
 CAMLlocal1(ret);

@@ -30,7 +30,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_volume_mount_finish(GVolume_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_volume_get_uuid(value self)
@@ -150,7 +150,7 @@ CAMLparam1(self);
 
 char** result = g_volume_enumerate_identifiers(GVolume_val(self));
     int result_length = 0;
-    while (result[result_length] != NULL) result_length++;
+    while (result != NULL && result[result_length] != NULL) result_length++;
     CAMLlocal1(ml_result);
     ml_result = caml_alloc(result_length, 0);
     for (int i = 0; i < result_length; i++) {
@@ -171,7 +171,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_volume_eject_with_operation_finish(GVolume_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else
@@ -192,7 +192,7 @@ CAMLparam2(self, arg1);
 GError *error = NULL;
 
 gboolean result = g_volume_eject_finish(GVolume_val(self), GAsyncResult_val(arg1), &error);
-if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(Val_GError(error)));
+if (error == NULL) CAMLreturn(Res_Ok(Val_bool(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 CAMLexport CAMLprim value ml_g_volume_can_mount(value self)
