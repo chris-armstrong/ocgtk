@@ -129,6 +129,9 @@ module Value = struct
   external set_boxed : t -> 'a record -> unit = "ml_g_value_set_boxed"
   external get_object : t -> g_type -> 'a obj option = "ml_g_value_get_object"
 
+  external get_object_pointer : t -> g_type -> 'a obj option
+    = "ml_g_value_get_object_pointer"
+
   external set_object_internal : t -> 'a obj -> g_type -> unit
     = "ml_g_value_set_object"
 
@@ -146,6 +149,11 @@ module Value = struct
     match get_object v expected_type with
     | Some obj -> obj
     | None -> failwith "g_value_get_object: NULL object"
+
+  let get_object_pointer_exn v expected_type =
+    match get_object_pointer v expected_type with
+    | Some obj -> obj
+    | None -> failwith "g_value_get_object_pointer: NULL object"
 
   let set_object_exn v expected_type obj =
     set_object_internal v obj expected_type

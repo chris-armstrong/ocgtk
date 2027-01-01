@@ -5,6 +5,7 @@ val ( let* ) : 'a option -> ('a -> 'b option) -> 'b option
 module Log : Logs.LOG
 
 val handle_void_return :
+  throws:bool ->
   c_name:string ->
   args:string ->
   out_array_conv_code:string ->

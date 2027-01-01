@@ -181,7 +181,7 @@
    (:include %{project_root}/ocgtk/raw/cflag-gtk.sexp)))
  (flags
   (:standard -open Ocglib))
- (libraries ocglib ocgtk ocgdk alcotest gtk_test_helpers))
+ (libraries ocglib ocgtk ocgdk ocgio unix alcotest gtk_test_helpers))
 
 (test
  (name test_gobject_stress)

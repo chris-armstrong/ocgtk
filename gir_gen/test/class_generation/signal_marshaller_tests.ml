@@ -341,6 +341,23 @@ let test_same_ns_gobject_class () =
   Alcotest.(check string)
     "setter_expr" "Gobject.Value.set_object_exn v %GTYPE% x" m.setter_expr
 
+let test_gobject_class_as_pointer () =
+  let ctx = gtk_ctx_with_widget () in
+  let getter ~nullable =
+    let gir_type =
+      Type_factory.make_gir_type ~name:"Widget" ~c_type:"gpointer" ~nullable ()
+    in
+    match classify ~ctx ~gir_type with
+    | Supported m -> m.getter_expr
+    | Unsupported reason -> Alcotest.fail reason
+  in
+  Alcotest.(check string)
+    "getter" "Gobject.Value.get_object_pointer_exn v %GTYPE%"
+    (getter ~nullable:false);
+  Alcotest.(check string)
+    "nullable getter" "Gobject.Value.get_object_pointer v %GTYPE%"
+    (getter ~nullable:true)
+
 let test_same_ns_gobject_class_nullable () =
   let ctx = gtk_ctx_with_widget () in
   let gir_type =
@@ -512,6 +529,8 @@ let tests =
       test_cross_ns_bitfield_modifiertype;
     Alcotest.test_case "GLib.Variant maps to Gvariant.t" `Quick
       test_glib_variant_maps_to_gvariant;
+    Alcotest.test_case "GObject class as gpointer" `Quick
+      test_gobject_class_as_pointer;
     Alcotest.test_case "same-ns GObject class -> Widget.t" `Quick
       test_same_ns_gobject_class;
     Alcotest.test_case "same-ns GObject class nullable -> Widget.t option"

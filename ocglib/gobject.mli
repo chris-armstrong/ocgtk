@@ -256,6 +256,14 @@ module Value : sig
       this when the GIR declares the parameter non-nullable. The [g_type]
       argument is validated like [get_object]. *)
 
+  val get_object_pointer : t -> g_type -> 'a obj option
+  (** Like [get_object], for a GValue that holds an object as a plain pointer
+      ([G_TYPE_POINTER]), such as the event of [GdkSurface::event]. The pointer
+      must be to a live object, which can't be checked. *)
+
+  val get_object_pointer_exn : t -> g_type -> 'a obj
+  (** Like [get_object_pointer], raising [Failure] if the pointer is NULL. *)
+
   val set_object_exn : t -> g_type -> 'a obj -> unit
   (** Set a non-nullable GObject on a GValue, validated like [set_object]. *)
 end
