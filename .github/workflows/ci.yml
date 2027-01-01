@@ -201,6 +201,8 @@ jobs:
       - name: Run tests (opam-ci-style, TERM=dumb)
         env:
           TERM: dumb
+        # Naming bash turns on pipefail. Without it, tee hides a failed test.
+        shell: bash
         run: |
           opam exec -- dune test gir_gen/ 2>&1 | tee test-output-gir-gen.log
           opam exec -- dune test 2>&1 | tee test-output.log
@@ -208,6 +210,8 @@ jobs:
       - name: Run tests again with TERM=xterm-256color (CLI help regression check)
         env:
           TERM: xterm-256color
+        # Naming bash turns on pipefail. Without it, tee hides a failed test.
+        shell: bash
         run: |
           opam exec -- dune test --force ocgtk/ 2>&1 | tee test-output-xterm.log
 
