@@ -32,6 +32,7 @@
 #include <caml/callback.h>
 #include <caml/fail.h>
 #include <caml/custom.h>
+#include <caml/version.h>
 
 #include "wrappers.h"
 #include "value_kinds.h"
@@ -384,43 +385,62 @@ CAMLprim value ml_g_value_set_double(value val, value d)
     CAMLreturn(Val_unit);
 }
 
-CAMLprim value ml_g_value_get_object(value val, value expected_type)
+/* Some classes, such as GdkEvent, don't inherit from GObject. */
+static gboolean holds_instance(const GValue *gv)
 {
-    CAMLparam2(val, expected_type);
-    CAMLlocal2(result, wrapped);
-    GValue *gv = GValue_val(val);
-    GType expected = GType_val(expected_type);
-    if (!G_VALUE_HOLDS_OBJECT(gv))
-        caml_invalid_argument("g_value_get_object: not an object");
+    return G_VALUE_HOLDS_OBJECT(gv) || G_TYPE_IS_INSTANTIATABLE(G_VALUE_TYPE(gv));
+}
 
-    GObject *obj = g_value_get_object(gv);
+static value instance_of_gvalue(const GValue *gv, GType expected)
+{
+    CAMLparam0();
+    CAMLlocal2(result, wrapped);
+
+    gpointer obj = g_value_peek_pointer(gv);
     if (obj == NULL)
         CAMLreturn(Val_int(0)); /* None */
 
     /* The phantom type on the OCaml side is erased at runtime, so the stored
        object's concrete GType is the only check callers actually get. Reject
        a mismatch here instead of handing back a block the caller will misuse. */
-    if (!g_type_is_a(G_OBJECT_TYPE(obj), expected)) {
+    if (!g_type_is_a(G_TYPE_FROM_INSTANCE(obj), expected)) {
         char msg[256];
         snprintf(msg, sizeof(msg),
             "g_value_get_object: stored object type '%s' is not a subtype of expected type '%s'",
-            G_OBJECT_TYPE_NAME(obj), g_type_name(expected));
+            g_type_name(G_TYPE_FROM_INSTANCE(obj)), g_type_name(expected));
         caml_invalid_argument(msg);
     }
 
-    /* g_value_get_object returns a borrowed (transfer-none) pointer, but
-       ml_gobject_val_of_ext's finalizer unconditionally g_object_unrefs
-       whatever it wraps once the OCaml wrapper is collected. Without this
-       ref, that unref has no matching ref of its own: it silently steals
-       one from whoever else owns the object (e.g. the widget's parent),
-       eventually destroying a still-live, still-displayed widget out from
-       under the running UI. */
-    g_object_ref(obj);
+    /* The pointer is borrowed from the GValue, but ml_gobject_val_of_ext's
+       finalizer unconditionally unrefs whatever it wraps once the OCaml
+       wrapper is collected. Without this ref, that unref has no matching ref
+       of its own: it silently steals one from whoever else owns the object
+       (e.g. the widget's parent), eventually destroying a still-live,
+       still-displayed widget out from under the running UI. */
+    ml_object_ref(obj);
 
     result = ml_gobject_val_of_ext(obj);
     wrapped = caml_alloc(1, 0); /* Some */
     Store_field(wrapped, 0, result);
     CAMLreturn(wrapped);
+}
+
+CAMLprim value ml_g_value_get_object(value val, value expected_type)
+{
+    CAMLparam2(val, expected_type);
+    const GValue *gv = GValue_val(val);
+    if (!holds_instance(gv))
+        caml_invalid_argument("g_value_get_object: not an object");
+    CAMLreturn(instance_of_gvalue(gv, GType_val(expected_type)));
+}
+
+CAMLprim value ml_g_value_get_object_pointer(value val, value expected_type)
+{
+    CAMLparam2(val, expected_type);
+    const GValue *gv = GValue_val(val);
+    if (!holds_instance(gv) && !G_VALUE_HOLDS_POINTER(gv))
+        caml_invalid_argument("g_value_get_object_pointer: not a pointer");
+    CAMLreturn(instance_of_gvalue(gv, GType_val(expected_type)));
 }
 
 CAMLprim value ml_g_value_set_object(value val, value obj, value expected_type)
@@ -899,12 +919,10 @@ static int arg_index(value args, value pos, const char *error)
     return index;
 }
 
-static void ml_closure_marshal(GClosure *closure,
-                                 GValue *return_value,
-                                 guint n_params,
-                                 const GValue *param_values,
-                                 gpointer invocation_hint,
-                                 gpointer marshal_data)
+static void call_ocaml_closure(GClosure *closure,
+                               GValue *return_value,
+                               guint n_params,
+                               const GValue *param_values)
 {
     CAMLparam0();
     CAMLlocal5(argv_val, result_val, callback_val, result, exn);
@@ -984,6 +1002,67 @@ static void ml_closure_marshal(GClosure *closure,
     }
 
     CAMLreturn0;
+}
+
+/* GLib emits some signals on threads of its own, such as
+ * GDBusInterfaceSkeleton::g-authorize-method. OCaml doesn't know these threads,
+ * so OCaml code can't run on them. The main loop makes the call instead, while
+ * the thread waits for it. This also means that every handler runs on the thread
+ * that GTK works on. */
+typedef struct {
+    GClosure *closure;
+    GValue *return_value;
+    guint n_params;
+    const GValue *param_values;
+    gboolean done;
+} waiting_call;
+
+static GMutex waiting_lock;
+static GCond waiting_cond;
+
+static gboolean make_waiting_call(gpointer data)
+{
+    waiting_call *call = data;
+    call_ocaml_closure(call->closure, call->return_value, call->n_params,
+                       call->param_values);
+    /* [call] is on the stack of the waiting thread, so it is gone after this. */
+    g_mutex_lock(&waiting_lock);
+    call->done = TRUE;
+    g_cond_broadcast(&waiting_cond);
+    g_mutex_unlock(&waiting_lock);
+    return G_SOURCE_REMOVE;
+}
+
+/* Before OCaml 5, there is no way to ask. */
+static gboolean can_run_ocaml(void)
+{
+#if OCAML_VERSION >= 50000
+    return Caml_state_opt != NULL;
+#else
+    return TRUE;
+#endif
+}
+
+static void ml_closure_marshal(GClosure *closure,
+                                 GValue *return_value,
+                                 guint n_params,
+                                 const GValue *param_values,
+                                 gpointer invocation_hint,
+                                 gpointer marshal_data)
+{
+    (void)invocation_hint;
+    (void)marshal_data;
+    if (can_run_ocaml()) {
+        call_ocaml_closure(closure, return_value, n_params, param_values);
+        return;
+    }
+    waiting_call call = { closure, return_value, n_params, param_values, FALSE };
+    /* g_main_context_invoke would make the call on this thread if no main loop
+     * is running at the moment. */
+    g_idle_add_full(G_PRIORITY_DEFAULT, make_waiting_call, &call, NULL);
+    g_mutex_lock(&waiting_lock);
+    while (!call.done) g_cond_wait(&waiting_cond, &waiting_lock);
+    g_mutex_unlock(&waiting_lock);
 }
 
 CAMLprim value ml_g_closure_new(value callback_val)

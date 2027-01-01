@@ -15,19 +15,19 @@ module Log =
          (Logs.Src.create "gir_gen.c_stub_method"
             ~doc:"C stub code generation for method support"))
 
-(* [handle_void_return ~c_name ~args ~out_array_conv_code ~out_array_cleanup_list]
+(* [handle_void_return ~throws ~c_name ~args ~out_array_conv_code ~out_array_cleanup_list]
    generates the C call, return statement, and cleanup list for void return functions.
    If out_array_conv_code is non-empty, inserts it after the C call. Returns a tuple of
    (c_call_code, return_statement, cleanup_list). *)
-let handle_void_return ~c_name ~args ~out_array_conv_code ~out_conversions
-    ~out_array_cleanup_list =
+let handle_void_return ~throws ~c_name ~args ~out_array_conv_code
+    ~out_conversions ~out_array_cleanup_list =
   let c_call_with_conv =
     if String.length out_array_conv_code > 0 then
       Fmt.str "%s(%s);\n%s" c_name args out_array_conv_code
     else Fmt.str "%s(%s);" c_name args
   in
   ( c_call_with_conv,
-    C_stub_helpers.build_return_statement ~throws:false None out_conversions,
+    C_stub_helpers.build_return_statement ~throws None out_conversions,
     out_array_cleanup_list )
 
 (* [handle_optional_return] is for a function that fills in a record and returns
@@ -207,11 +207,11 @@ let build_return_conversion ~ctx ~(meth : gir_method) ~c_name ~args ~ret_type
       handle_optional_return ~c_name ~args ~out_array_conv_code ~out_conversions
         ~out_array_cleanup_list
   | _ when Method_instance.is_filled meth ->
-      handle_void_return ~c_name ~args ~out_array_conv_code ~out_conversions
-        ~out_array_cleanup_list
+      handle_void_return ~throws:meth.throws ~c_name ~args ~out_array_conv_code
+        ~out_conversions ~out_array_cleanup_list
   | Some "void" | None ->
-      handle_void_return ~c_name ~args ~out_array_conv_code ~out_conversions
-        ~out_array_cleanup_list
+      handle_void_return ~throws:meth.throws ~c_name ~args ~out_array_conv_code
+        ~out_conversions ~out_array_cleanup_list
   | Some ret_type ->
       handle_non_void_return ~ctx ~meth ~c_name ~args ~ret_type
         ~out_array_conv_code ~out_conversions ~out_array_cleanup_list

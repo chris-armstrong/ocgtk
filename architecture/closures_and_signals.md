@@ -91,6 +91,21 @@ static void ml_closure_marshal(GClosure *closure,
 }
 ```
 
+**Emissions on other threads.** GLib emits a few signals on threads of its own,
+such as `GDBusInterfaceSkeleton::g-authorize-method`. OCaml code can't run on a
+thread that OCaml doesn't know about. So when such a thread reaches
+`ml_closure_marshal`, it adds the call to the default main context and waits for
+the result. The handler then runs on the thread that runs the main loop, like
+every other handler. This has two consequences:
+
+- The emission waits for as long as no main loop runs.
+- A handler on the main thread must not wait for the emitting thread, for
+  example with a synchronous D-Bus call to an object in the same program. That
+  is a deadlock.
+
+OCaml 4.14 has no way to ask whether the current thread can run OCaml code, so
+there the handler is still called on GLib's thread.
+
 **`ml_g_closure_get_arg`** reads a single parameter from `argv.args`:
 
 ```c

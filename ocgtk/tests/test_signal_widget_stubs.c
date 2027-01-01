@@ -69,3 +69,43 @@ CAMLprim value ml_test_emit_key_pressed_signal(value ctrl_val,
 
     CAMLreturn(Val_bool(result));
 }
+
+/* Emits "event" with an event that has no device. GTK has no public function
+ * that creates an event. */
+CAMLprim value ml_test_emit_event(value instance)
+{
+    CAMLparam1(instance);
+    gpointer event = g_type_create_instance(gdk_delete_event_get_type());
+    gboolean handled = FALSE;
+    g_signal_emit_by_name(ml_gobject_ext_of_val(instance), "event", event,
+                          &handled);
+    gdk_event_unref(event);
+    CAMLreturn(Val_bool(handled));
+}
+
+static gint allowed = -1;
+
+static gpointer allow_mechanism(gpointer observer)
+{
+    gboolean result = g_dbus_auth_observer_allow_mechanism(observer, "TEST");
+    g_object_unref(observer);
+    g_atomic_int_set(&allowed, result);
+    return NULL;
+}
+
+/* Emits "allow-mechanism" on a thread that OCaml doesn't know about. */
+CAMLprim value ml_test_allow_mechanism(value observer)
+{
+    CAMLparam1(observer);
+    g_atomic_int_set(&allowed, -1);
+    g_thread_unref(g_thread_new("emitter", allow_mechanism,
+                                g_object_ref(ml_gobject_ext_of_val(observer))));
+    CAMLreturn(Val_unit);
+}
+
+/* What the emission returned: 0 or 1, or -1 while it isn't done. */
+CAMLprim value ml_test_allowed(value unit)
+{
+    (void)unit;
+    return Val_int(g_atomic_int_get(&allowed));
+}

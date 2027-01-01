@@ -2899,7 +2899,7 @@ end = struct
       Gobject.Closure.create (fun argv ->
           let event =
             let v = Gobject.Closure.nth argv ~pos:1 in
-            Gobject.Value.get_object_exn v (Event.gtype ())
+            Gobject.Value.get_object_pointer_exn v (Event.gtype ())
           in
           let result = callback ~event in
           let v = Gobject.Closure.result argv in

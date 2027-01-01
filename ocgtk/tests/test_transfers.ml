@@ -70,6 +70,20 @@ let test_returned_error () =
   collect ();
   check int "all freed" 0 (live_errors ())
 
+(* [get_error] has no result of its own, only the error. *)
+let test_print_error () =
+  let get_error = Raw.Print_operation.get_error in
+  let operation = Raw.Print_operation.new_ () in
+  check bool "no error yet" true (Result.is_ok (get_error operation));
+  Raw.Print_operation.set_n_pages operation 1;
+  Raw.Print_operation.set_export_filename operation "/nonexistent/file.pdf";
+  check bool "can't print" true
+    (Result.is_error (Raw.Print_operation.run operation `EXPORT None));
+  match get_error operation with
+  | Ok () -> Alcotest.fail "expected an error"
+  | Error error ->
+      check bool "has a message" false (String.equal "" (GError.message error))
+
 (* ========== Bytes ========== *)
 
 (* [use bytes] passes [bytes] to C or gets them from C, and drops whatever else
@@ -137,6 +151,7 @@ let () =
           case "given to a task" (test_given_error give_to_task);
           case "given to a media stream" (test_given_error give_to_stream);
           case "returned by a function" test_returned_error;
+          case "of a print operation" test_print_error;
         ] );
       ( "Bytes",
         [
