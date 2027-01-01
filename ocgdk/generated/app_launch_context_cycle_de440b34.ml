@@ -636,9 +636,6 @@ and event_t = object
       Not all events have timestamps. In that case, this function returns
       [GDK_CURRENT_TIME]. *)
 
-  method ref : unit -> event_t
-  (** Increase the ref count of [event]. *)
-
   method triggers_context_menu : unit -> bool
   (** Returns whether a [GdkEvent] should trigger a context menu, according to
       platform conventions.
@@ -651,11 +648,6 @@ and event_t = object
       {[
       event->button == GDK_BUTTON_SECONDARY
       ]} *)
-
-  method unref : unit -> unit
-  (** Decrease the ref count of [event].
-
-      If the last reference is dropped, the structure is freed. *)
 
   (** {2:conversions Conversions} *)
 
@@ -1512,12 +1504,10 @@ and event (obj : Raw.Event.t) : event_t =
         Option.map (fun ret -> new surface ret) (Raw.Event.get_surface obj)
 
     method get_time : unit -> UInt32.t = fun () -> Raw.Event.get_time obj
-    method ref : unit -> event_t = fun () -> new event (Raw.Event.ref obj)
 
     method triggers_context_menu : unit -> bool =
       fun () -> Raw.Event.triggers_context_menu obj
 
-    method unref : unit -> unit = fun () -> Raw.Event.unref obj
     method as_event = obj
   end
 

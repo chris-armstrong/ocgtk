@@ -810,11 +810,6 @@ and Event : sig
 
   (* Methods *)
 
-  external unref : t -> unit = "ml_gdk_event_unref"
-  (** Decrease the ref count of [event].
-
-      If the last reference is dropped, the structure is freed. *)
-
   external triggers_context_menu : t -> bool
     = "ml_gdk_event_triggers_context_menu"
   (** Returns whether a [GdkEvent] should trigger a context menu, according to
@@ -828,9 +823,6 @@ and Event : sig
       {[
       event->button == GDK_BUTTON_SECONDARY
       ]} *)
-
-  external ref : t -> t = "ml_gdk_event_ref"
-  (** Increase the ref count of [event]. *)
 
   external get_time : t -> UInt32.t = "ml_gdk_event_get_time"
   (** Returns the timestamp of [event].

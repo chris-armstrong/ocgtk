@@ -174,6 +174,11 @@ let is_free_method (meth : gir_method) =
   || private_ends_with ~suffix:"_unref" lower_cid
   || private_ends_with ~suffix:"_destroy" lower_cid
 
+(* The whole name has to match. [ref_formats] also starts with "ref", but it does
+   something else, and programs need it. *)
+let is_reference_method (meth : gir_method) =
+  List.mem (String.lowercase_ascii meth.method_name) ~set:[ "ref"; "unref" ]
+
 let is_copy_or_free meth = is_copy_method meth || is_free_method meth
 
 (* ========== Records that cannot be copied ========== *)
@@ -233,6 +238,10 @@ let should_skip_method_binding ~ctx ~entity_kind (meth : gir_method) =
     | Record -> is_copy_or_free meth
     | Class | Interface -> false
   in
+  (* In C, programs call [ref] and [unref] to say when they start and stop using
+     an object. OCaml programs don't have to, because the garbage collector
+     already keeps track of that. *)
+  let is_reference = is_reference_method meth in
   let has_uncopyable_record = returns_uncopyable_record ~ctx meth in
   Logs.debug (fun m ->
       m "should_skip_method_binding: %s -> %b %b %b %b %b %b %b\n"
@@ -242,7 +251,7 @@ let should_skip_method_binding ~ctx ~entity_kind (meth : gir_method) =
 
   is_variadic || has_unknown_type || is_not_introspectable
   || has_unsupported_out_arrays || has_unsupported_arrays
-  || is_record_destructor || has_uncopyable_record
+  || is_record_destructor || is_reference || has_uncopyable_record
 
 let constructor_has_varargs (ctor : gir_constructor) =
   List.exists ctor.ctor_parameters ~f:(fun p -> p.varargs)

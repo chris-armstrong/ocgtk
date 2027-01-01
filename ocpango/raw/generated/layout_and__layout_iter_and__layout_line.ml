@@ -1581,12 +1581,6 @@ and Layout_line : sig
 
       @raise Invalid_argument if the record's [layout] is gone. *)
 
-  external ref : t -> t option = "ml_pango_layout_line_ref"
-  (** Increase the reference count of a [PangoLayoutLine] by one.
-
-      The result holds on to what it needs, so OCaml code doesn't have to keep
-      the value it came from. *)
-
   external is_paragraph_start : t -> bool
     = "ml_pango_layout_line_is_paragraph_start"
   (** Returns whether this is the first line of the paragraph. *)
@@ -1691,12 +1685,6 @@ end = struct
       line.
 
       @raise Invalid_argument if the record's [layout] is gone. *)
-
-  external ref : t -> t option = "ml_pango_layout_line_ref"
-  (** Increase the reference count of a [PangoLayoutLine] by one.
-
-      The result holds on to what it needs, so OCaml code doesn't have to keep
-      the value it came from. *)
 
   external is_paragraph_start : t -> bool
     = "ml_pango_layout_line_is_paragraph_start"

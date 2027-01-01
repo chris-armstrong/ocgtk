@@ -19,9 +19,6 @@ external unwatch : t -> unit = "ml_gtk_expression_watch_unwatch"
 
     See [Gtk.Expression.watch] for how the watch was established. *)
 
-external ref : t -> t = "ml_gtk_expression_watch_ref"
-(** Acquires a reference on the given [GtkExpressionWatch]. *)
-
 external evaluate : t -> Gobject.Value.t -> bool
   = "ml_gtk_expression_watch_evaluate"
 (** Evaluates the watched expression and on success stores the result in

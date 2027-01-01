@@ -128,14 +128,6 @@ gboolean result = gtk_bitset_remove(GtkBitset_val(self), Int_val(arg1));
 CAMLreturn(Val_bool(result));
 }
 
-CAMLexport CAMLprim value ml_gtk_bitset_ref(value self)
-{
-CAMLparam1(self);
-
-GtkBitset* result = gtk_bitset_ref(GtkBitset_val(self));
-CAMLreturn(GtkBitset_copy_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gtk_bitset_is_empty(value self)
 {
 CAMLparam1(self);

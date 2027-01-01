@@ -36,14 +36,6 @@ GtkPrintSetup *GtkPrintSetup_copy_from_ml(value val) {
 #if GTK_CHECK_VERSION(4,14,0)
 
 
-CAMLexport CAMLprim value ml_gtk_print_setup_ref(value self)
-{
-CAMLparam1(self);
-
-GtkPrintSetup* result = gtk_print_setup_ref(GtkPrintSetup_val(self));
-CAMLreturn(GtkPrintSetup_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gtk_print_setup_get_print_settings(value self)
 {
 CAMLparam1(self);
@@ -84,15 +76,6 @@ return Val_unit;
 
 
 CAMLexport CAMLprim value ml_gtk_print_setup_get_print_settings(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("PrintSetup requires GTK >= 4.14");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_gtk_print_setup_ref(value self)
 {
 CAMLparam1(self);
 (void)self;

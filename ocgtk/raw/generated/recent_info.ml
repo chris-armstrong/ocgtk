@@ -12,9 +12,6 @@ external gtype : unit -> Gobject.Type.t = "ml_gtk_recent_info_get_type"
 
 (* Methods *)
 
-external ref : t -> t = "ml_gtk_recent_info_ref"
-(** Increases the reference count of [recent_info] by one. *)
-
 external match_ : t -> t -> bool = "ml_gtk_recent_info_match"
 (** Checks whether two [GtkRecentInfo] point to the same resource. *)
 

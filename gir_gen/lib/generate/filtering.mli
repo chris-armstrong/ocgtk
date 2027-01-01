@@ -25,11 +25,12 @@ type entity_kind = Class | Interface | Record
 (* Convenience: project a Types.entity to its kind. *)
 val entity_kind_of_entity : entity -> entity_kind
 
-(* Check if a method should be skipped. [entity_kind] tells the predicate
-   which entity flavour the method belongs to. For [Record] entities the
-   predicate additionally returns true for copy/free/unref methods, since
-   the gir_record custom-block finalizer already owns the wrapped pointer
-   and exposing those would race the GC. *)
+(* Returns true if OCaml programs shouldn't get this method. [entity_kind] says
+   whether the method belongs to a class, an interface or a record.
+
+   For a record, methods that copy or free it are skipped. The garbage
+   collector frees the record, so a program that also freed it would free the
+   same memory twice. *)
 val should_skip_method_binding :
   ctx:generation_context -> entity_kind:entity_kind -> gir_method -> bool
 

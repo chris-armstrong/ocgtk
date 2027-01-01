@@ -171,11 +171,6 @@ external new_from_data : Glib_bytes.t -> (t, GError.t) result
 
 (* Methods *)
 
-external ref : t -> t = "ml_g_resource_ref"
-(** Atomically increments the reference count of [resource] by one.
-
-    This function is threadsafe and may be called from any thread. *)
-
 external open_stream :
   t ->
   string ->

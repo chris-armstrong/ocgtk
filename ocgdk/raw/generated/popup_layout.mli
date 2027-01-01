@@ -91,9 +91,6 @@ external set_anchor_hints : t -> Ocgdk_enums.anchorhints -> unit
     replace [GDK_GRAVITY_NORTH_WEST] with [GDK_GRAVITY_NORTH_EAST] and vice
     versa if [surface] extends beyond the left or right edges of the monitor. *)
 
-external ref : t -> t = "ml_gdk_popup_layout_ref"
-(** Increases the reference count of [value]. *)
-
 external get_surface_anchor : t -> Ocgdk_enums.gravity
   = "ml_gdk_popup_layout_get_surface_anchor"
 (** Returns the anchor position on the popup surface. *)

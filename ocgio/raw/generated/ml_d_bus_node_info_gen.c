@@ -44,14 +44,6 @@ GDBusNodeInfo *obj = g_dbus_node_info_new_for_xml(String_val(arg1), &error);
 
 if (error == NULL) CAMLreturn(Res_Ok(GDBusNodeInfo_adopt_to_ml(obj))); else CAMLreturn(Res_Error(Val_GError(error)));
 }
-CAMLexport CAMLprim value ml_g_dbus_node_info_ref(value self)
-{
-CAMLparam1(self);
-
-GDBusNodeInfo* result = g_dbus_node_info_ref(GDBusNodeInfo_val(self));
-CAMLreturn(GDBusNodeInfo_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_g_dbus_node_info_lookup_interface(value self, value arg1)
 {
 CAMLparam2(self, arg1);
@@ -134,15 +126,6 @@ CAMLexport CAMLprim value ml_g_dbus_node_info_lookup_interface(value self, value
 CAMLparam2(self, arg1);
 (void)self;
 (void)arg1;
-caml_failwith("DBusNodeInfo requires GLib >= 2.26");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_g_dbus_node_info_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
 caml_failwith("DBusNodeInfo requires GLib >= 2.26");
 return Val_unit;
 }

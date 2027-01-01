@@ -35,14 +35,6 @@ GdkColorState *GdkColorState_copy_from_ml(value val) {
 #if GTK_CHECK_VERSION(4,16,0)
 
 
-CAMLexport CAMLprim value ml_gdk_color_state_ref(value self)
-{
-CAMLparam1(self);
-
-GdkColorState* result = gdk_color_state_ref(GdkColorState_val(self));
-CAMLreturn(GdkColorState_adopt_to_ml(result));
-}
-
 #if GTK_CHECK_VERSION(4,20,0)
 
 CAMLexport CAMLprim value ml_gdk_color_state_equivalent(value self, value arg1)
@@ -117,15 +109,6 @@ CAMLexport CAMLprim value ml_gdk_color_state_equivalent(value self, value arg1)
 CAMLparam2(self, arg1);
 (void)self;
 (void)arg1;
-caml_failwith("ColorState requires GTK >= 4.16");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_gdk_color_state_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
 caml_failwith("ColorState requires GTK >= 4.16");
 return Val_unit;
 }

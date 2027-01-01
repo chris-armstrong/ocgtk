@@ -28,12 +28,6 @@ external to_formats : t -> Content_formats.t
     This function is intended primarily for bindings. C code should use
     [Gdk.ContentFormatsBuilder.free_to_formats]. *)
 
-external ref : t -> t = "ml_gdk_content_formats_builder_ref"
-(** Acquires a reference on the given [builder].
-
-    This function is intended primarily for bindings. [GdkContentFormatsBuilder]
-    objects should not be kept around. *)
-
 external add_mime_type : t -> string -> unit
   = "ml_gdk_content_formats_builder_add_mime_type"
 (** Appends [mime_type] to [builder] if it has not already been added. *)

@@ -72,14 +72,6 @@ char* result = gtk_css_section_to_string(GtkCssSection_val(self));
 CAMLreturn(caml_copy_string(result));
 }
 
-CAMLexport CAMLprim value ml_gtk_css_section_ref(value self)
-{
-CAMLparam1(self);
-
-GtkCssSection* result = gtk_css_section_ref(GtkCssSection_val(self));
-CAMLreturn(GtkCssSection_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gtk_css_section_get_start_location(value self)
 {
 CAMLparam1(self);

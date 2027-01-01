@@ -19,9 +19,6 @@ type t = Raw.Print_setup.t
 
 external gtype : unit -> Gobject.Type.t = "ml_gtk_print_setup_get_type"
 
-external ref : t -> t = "ml_gtk_print_setup_ref"
-(** Increase the reference count of [setup]. *)
-
 val get_print_settings : t -> Print_settings.print_settings_t
 (** Returns the print settings of [setup].
 

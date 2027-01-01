@@ -52,9 +52,6 @@ external subtract : t -> t option -> t option
     when the matcher matches everything. This is a limitation of the current
     implementation, but may be fixed in the future. *)
 
-external ref : t -> t = "ml_g_file_attribute_matcher_ref"
-(** References a file attribute matcher. *)
-
 external matches_only : t -> string -> bool
   = "ml_g_file_attribute_matcher_matches_only"
 [@@ocaml.doc

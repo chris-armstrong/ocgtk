@@ -31,14 +31,6 @@ GdkFrameTimings *GdkFrameTimings_copy_from_ml(value val) {
 
 
 
-CAMLexport CAMLprim value ml_gdk_frame_timings_ref(value self)
-{
-CAMLparam1(self);
-
-GdkFrameTimings* result = gdk_frame_timings_ref(GdkFrameTimings_val(self));
-CAMLreturn(GdkFrameTimings_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gdk_frame_timings_get_refresh_interval(value self)
 {
 CAMLparam1(self);

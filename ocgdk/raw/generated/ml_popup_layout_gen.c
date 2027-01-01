@@ -104,14 +104,6 @@ gdk_popup_layout_set_anchor_hints(GdkPopupLayout_val(self), GdkAnchorHints_val(a
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gdk_popup_layout_ref(value self)
-{
-CAMLparam1(self);
-
-GdkPopupLayout* result = gdk_popup_layout_ref(GdkPopupLayout_val(self));
-CAMLreturn(GdkPopupLayout_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gdk_popup_layout_get_surface_anchor(value self)
 {
 CAMLparam1(self);

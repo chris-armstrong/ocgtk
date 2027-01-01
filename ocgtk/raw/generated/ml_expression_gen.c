@@ -17,22 +17,6 @@
 #include "gtk_decls.h"
 
 
-CAMLexport CAMLprim value ml_gtk_expression_unref(value self)
-{
-CAMLparam1(self);
-
-gtk_expression_unref(ml_object_ref_of_val(self));
-CAMLreturn(Val_unit);
-}
-
-CAMLexport CAMLprim value ml_gtk_expression_ref(value self)
-{
-CAMLparam1(self);
-
-GtkExpression* result = gtk_expression_ref(GtkExpression_val(self));
-CAMLreturn(Val_GtkExpression(result));
-}
-
 CAMLexport CAMLprim value ml_gtk_expression_is_static(value self)
 {
 CAMLparam1(self);

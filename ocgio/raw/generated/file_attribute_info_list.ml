@@ -17,9 +17,6 @@ external new_ : unit -> t = "ml_g_file_attribute_info_list_new"
 
 (* Methods *)
 
-external ref : t -> t = "ml_g_file_attribute_info_list_ref"
-(** References a file attribute info list. *)
-
 external lookup : t -> string -> File_attribute_info.t
   = "ml_g_file_attribute_info_list_lookup"
 (** Gets the file attribute with the name [name] from [list]. *)

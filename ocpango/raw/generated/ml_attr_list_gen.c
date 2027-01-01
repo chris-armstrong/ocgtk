@@ -92,27 +92,6 @@ pango_attr_list_splice(PangoAttrList_val(self), PangoAttrList_val(arg1), Int_val
 CAMLreturn(Val_unit);
 }
 
-#if PANGO_VERSION_CHECK(1,10,0)
-
-CAMLexport CAMLprim value ml_pango_attr_list_ref(value self)
-{
-CAMLparam1(self);
-
-PangoAttrList* result = pango_attr_list_ref(PangoAttrList_val(self));
-CAMLreturn(PangoAttrList_adopt_to_ml(result));
-}
-
-#else
-
-CAMLexport CAMLprim value ml_pango_attr_list_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("AttrList requires Pango >= 1.10");
-return Val_unit;
-}
-#endif
-
 CAMLexport CAMLprim value ml_pango_attr_list_insert_before(value self, value arg1)
 {
 CAMLparam2(self, arg1);

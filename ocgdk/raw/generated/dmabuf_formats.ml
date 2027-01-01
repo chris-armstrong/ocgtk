@@ -30,9 +30,6 @@ external gtype : unit -> Gobject.Type.t = "ml_gdk_dmabuf_formats_get_type"
 
 (* Methods *)
 
-external ref : t -> t = "ml_gdk_dmabuf_formats_ref"
-(** Increases the reference count of [formats]. *)
-
 external get_n_formats : t -> Gsize.t = "ml_gdk_dmabuf_formats_get_n_formats"
 (** Returns the number of formats that the [formats] object contains.
 

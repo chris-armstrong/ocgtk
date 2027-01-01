@@ -32,14 +32,6 @@ GtkRecentInfo *GtkRecentInfo_copy_from_ml(value val) {
 
 
 
-CAMLexport CAMLprim value ml_gtk_recent_info_ref(value self)
-{
-CAMLparam1(self);
-
-GtkRecentInfo* result = gtk_recent_info_ref(GtkRecentInfo_val(self));
-CAMLreturn(GtkRecentInfo_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gtk_recent_info_match(value self, value arg1)
 {
 CAMLparam2(self, arg1);

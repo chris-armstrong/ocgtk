@@ -16,9 +16,6 @@ type t = Raw.Color_state.t
 
 external gtype : unit -> Gobject.Type.t = "ml_gdk_color_state_get_type"
 
-external ref : t -> t = "ml_gdk_color_state_ref"
-(** Increase the reference count of [self]. *)
-
 external equivalent : t -> t -> bool = "ml_gdk_color_state_equivalent"
 (** Compares two [GdkColorStates] for equivalence.
 

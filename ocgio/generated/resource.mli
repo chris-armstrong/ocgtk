@@ -169,11 +169,6 @@ external new_from_data : Glib_bytes.t -> (t, GError.t) result
     {{!Ocgio.Enums.type-resourceerror.constructor-INTERNAL}[G_RESOURCE_ERROR_INTERNAL]}
     will be returned. *)
 
-external ref : t -> t = "ml_g_resource_ref"
-(** Atomically increments the reference count of [resource] by one.
-
-    This function is threadsafe and may be called from any thread. *)
-
 val open_stream :
   t ->
   string ->

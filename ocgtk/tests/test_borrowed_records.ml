@@ -101,7 +101,6 @@ let line_sources =
       fun layout -> Layout_iter.get_line (Layout.get_iter layout) );
     ( "Layout_iter.get_line_readonly",
       fun layout -> Layout_iter.get_line_readonly (Layout.get_iter layout) );
-    ("ref", fun layout -> Option.bind (Layout.get_line layout 0) Layout_line.ref);
   ]
 
 let[@inline never] orphan_line get_line =
@@ -120,7 +119,6 @@ let test_line_of_changed_layout () =
   let line = present "line" (Layout.get_line layout 0) in
   Layout.set_text layout "";
   check int "length" 9 (Layout_line.get_length line);
-  check bool "ref" true (Option.is_some (Layout_line.ref line));
   let raises name f =
     check_raises name
       (Invalid_argument

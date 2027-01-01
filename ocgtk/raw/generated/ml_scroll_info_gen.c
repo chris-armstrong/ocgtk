@@ -60,14 +60,6 @@ gtk_scroll_info_set_enable_horizontal(GtkScrollInfo_val(self), Bool_val(arg1));
 CAMLreturn(Val_unit);
 }
 
-CAMLexport CAMLprim value ml_gtk_scroll_info_ref(value self)
-{
-CAMLparam1(self);
-
-GtkScrollInfo* result = gtk_scroll_info_ref(GtkScrollInfo_val(self));
-CAMLreturn(GtkScrollInfo_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gtk_scroll_info_get_enable_vertical(value self)
 {
 CAMLparam1(self);
@@ -115,15 +107,6 @@ return Val_unit;
 
 
 CAMLexport CAMLprim value ml_gtk_scroll_info_get_enable_vertical(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("ScrollInfo requires GTK >= 4.12");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_gtk_scroll_info_ref(value self)
 {
 CAMLparam1(self);
 (void)self;

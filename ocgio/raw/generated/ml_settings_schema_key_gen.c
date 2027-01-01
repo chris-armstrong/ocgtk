@@ -33,27 +33,6 @@ GSettingsSchemaKey *GSettingsSchemaKey_copy_from_ml(value val) {
 
 #if GLIB_CHECK_VERSION(2,40,0)
 
-CAMLexport CAMLprim value ml_g_settings_schema_key_ref(value self)
-{
-CAMLparam1(self);
-
-GSettingsSchemaKey* result = g_settings_schema_key_ref(GSettingsSchemaKey_val(self));
-CAMLreturn(GSettingsSchemaKey_adopt_to_ml(result));
-}
-
-#else
-
-CAMLexport CAMLprim value ml_g_settings_schema_key_ref(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("SettingsSchemaKey requires GLib >= 2.40");
-return Val_unit;
-}
-#endif
-
-#if GLIB_CHECK_VERSION(2,40,0)
-
 CAMLexport CAMLprim value ml_g_settings_schema_key_range_check(value self, value arg1)
 {
 CAMLparam2(self, arg1);

@@ -90,9 +90,6 @@ external to_string : t -> string = "ml_gdk_content_formats_to_string"
     This is a small wrapper around [Gdk.ContentFormats.print] to help when
     debugging. *)
 
-external ref : t -> t = "ml_gdk_content_formats_ref"
-(** Increases the reference count of a [GdkContentFormats] by one. *)
-
 external match_mime_type : t -> t -> string option
   = "ml_gdk_content_formats_match_mime_type"
 (** Finds the first mime type from [first] that is also contained in [second].

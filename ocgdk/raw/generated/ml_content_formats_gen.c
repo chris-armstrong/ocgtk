@@ -107,14 +107,6 @@ char* result = gdk_content_formats_to_string(GdkContentFormats_val(self));
 CAMLreturn(caml_copy_string(result));
 }
 
-CAMLexport CAMLprim value ml_gdk_content_formats_ref(value self)
-{
-CAMLparam1(self);
-
-GdkContentFormats* result = gdk_content_formats_ref(GdkContentFormats_val(self));
-CAMLreturn(GdkContentFormats_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gdk_content_formats_match_mime_type(value self, value arg1)
 {
 CAMLparam2(self, arg1);

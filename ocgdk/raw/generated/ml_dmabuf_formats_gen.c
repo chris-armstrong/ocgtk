@@ -35,14 +35,6 @@ GdkDmabufFormats *GdkDmabufFormats_copy_from_ml(value val) {
 #if GTK_CHECK_VERSION(4,14,0)
 
 
-CAMLexport CAMLprim value ml_gdk_dmabuf_formats_ref(value self)
-{
-CAMLparam1(self);
-
-GdkDmabufFormats* result = gdk_dmabuf_formats_ref(GdkDmabufFormats_val(self));
-CAMLreturn(GdkDmabufFormats_adopt_to_ml(result));
-}
-
 CAMLexport CAMLprim value ml_gdk_dmabuf_formats_get_n_formats(value self)
 {
 CAMLparam1(self);
@@ -125,15 +117,6 @@ return Val_unit;
 
 
 CAMLexport CAMLprim value ml_gdk_dmabuf_formats_get_n_formats(value self)
-{
-CAMLparam1(self);
-(void)self;
-caml_failwith("DmabufFormats requires GTK >= 4.14");
-return Val_unit;
-}
-
-
-CAMLexport CAMLprim value ml_gdk_dmabuf_formats_ref(value self)
 {
 CAMLparam1(self);
 (void)self;

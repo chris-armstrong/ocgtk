@@ -100,9 +100,6 @@ and Color_state : sig
 
   (* Methods *)
 
-  external ref : t -> t = "ml_gdk_color_state_ref"
-  (** Increase the reference count of [self]. *)
-
   external equivalent : t -> t -> bool = "ml_gdk_color_state_equivalent"
   (** Compares two [GdkColorStates] for equivalence.
 

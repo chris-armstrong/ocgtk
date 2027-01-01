@@ -231,7 +231,6 @@
   ;; results unset.
   (record LayoutLine
     (ownership deep)
-    (method ref (borrows_from self))
     (method index_to_x (requires layout))
     (method x_to_index (requires layout))
     (method get_x_ranges

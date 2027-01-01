@@ -92,9 +92,6 @@ external remove_all : t -> unit = "ml_gtk_bitset_remove_all"
 external remove : t -> int -> bool = "ml_gtk_bitset_remove"
 (** Removes [value] from [self] if it was part of it before. *)
 
-external ref : t -> t = "ml_gtk_bitset_ref"
-(** Acquires a reference on the given [GtkBitset]. *)
-
 external is_empty : t -> bool = "ml_gtk_bitset_is_empty"
 (** Check if no value is contained in bitset. *)
 
