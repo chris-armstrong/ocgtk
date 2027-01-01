@@ -25,6 +25,151 @@
 #include "value_kinds.h"
 
 /* ==================================================================== */
+/* Releasing objects after garbage collection                           */
+/* ==================================================================== */
+
+/* Releasing the last reference to an object runs its signal handlers, which can
+ * be OCaml code. A finalizer can't do that, for two reasons. It runs during
+ * garbage collection, when OCaml code must not run. It can also run on any
+ * domain, but GTK only works on one thread. So finalizers add the value to this
+ * queue, and it is released later on the right thread. */
+typedef struct pending_release {
+    GValue value; /* owns the object reference or the boxed record */
+    struct pending_release *next;
+} pending_release;
+
+static GMutex pending_lock;
+static pending_release *pending_first = NULL;
+static pending_release *pending_last = NULL;
+static gboolean pending_scheduled = FALSE;
+/* The thread that may release values. Owns a reference, so that a later thread
+ * can't get the same address. */
+static GThread *release_thread = NULL;
+
+static void release_on_this_thread(void) {
+    GThread *thread = g_thread_self();
+    g_mutex_lock(&pending_lock);
+    if (release_thread != thread) {
+        if (release_thread != NULL) g_thread_unref(release_thread);
+        release_thread = g_thread_ref(thread);
+    }
+    g_mutex_unlock(&pending_lock);
+}
+
+static gboolean is_release_thread(void) {
+    GThread *thread = g_thread_self();
+    g_mutex_lock(&pending_lock);
+    gboolean result = release_thread == thread;
+    g_mutex_unlock(&pending_lock);
+    return result;
+}
+
+/* Releases values in the order they were queued, because a record has to be freed
+ * before the object it points into. Signal handlers that run here can cause more
+ * values to be queued. Those are released by the next call. */
+static void release_pending(void) {
+    g_mutex_lock(&pending_lock);
+    pending_release *pending = pending_first;
+    pending_first = pending_last = NULL;
+    g_mutex_unlock(&pending_lock);
+
+    while (pending != NULL) {
+        pending_release *next = pending->next;
+        g_value_unset(&pending->value);
+        g_free(pending);
+        pending = next;
+    }
+}
+
+static gboolean release_in_main_loop(gpointer data) {
+    (void)data;
+    release_on_this_thread();
+    g_mutex_lock(&pending_lock);
+    pending_scheduled = FALSE;
+    g_mutex_unlock(&pending_lock);
+    release_pending();
+    return G_SOURCE_REMOVE;
+}
+
+static void schedule_release(void) {
+    g_mutex_lock(&pending_lock);
+    gboolean schedule = !pending_scheduled;
+    pending_scheduled = TRUE;
+    g_mutex_unlock(&pending_lock);
+
+    /* A lower priority would never get its turn in a main loop that always has
+     * something to do. */
+    if (schedule)
+        g_idle_add_full(G_PRIORITY_DEFAULT, release_in_main_loop, NULL, NULL);
+}
+
+/* True for types such as numbers, strings and variants. Unsetting a GValue of
+ * such a type can't release an object, so no signal handler can run, and a
+ * finalizer can do it directly. */
+static gboolean is_plain_value(GType type) {
+    GType fundamental = G_TYPE_FUNDAMENTAL(type);
+    return type == 0 || fundamental == G_TYPE_PARAM ||
+           fundamental == G_TYPE_VARIANT ||
+           (fundamental >= G_TYPE_CHAR && fundamental <= G_TYPE_POINTER);
+}
+
+CAMLexport void ml_release_later(GValue *value) {
+    if (is_plain_value(G_VALUE_TYPE(value))) {
+        g_value_unset(value);
+        return;
+    }
+    pending_release *pending = g_new(pending_release, 1);
+    pending->value = *value;
+    pending->next = NULL;
+
+    g_mutex_lock(&pending_lock);
+    if (pending_last == NULL) pending_first = pending;
+    else pending_last->next = pending;
+    pending_last = pending;
+    g_mutex_unlock(&pending_lock);
+    schedule_release();
+}
+
+static void release_pointer_later(GType type, gpointer pointer) {
+    GValue value = G_VALUE_INIT;
+    g_value_init(&value, type);
+    value.data[0].v_pointer = pointer;
+    ml_release_later(&value);
+}
+
+static void release_object_later(gpointer object) {
+    release_pointer_later(G_TYPE_FROM_INSTANCE(object), object);
+}
+
+CAMLprim value ml_release_collected(value unit) {
+    CAMLparam1(unit);
+    release_pending();
+    CAMLreturn(Val_unit);
+}
+
+CAMLprim value ml_release_on_this_thread(value unit) {
+    release_on_this_thread();
+    /* Even with an empty queue, this records which thread runs the main loop. A
+     * GtkApplication initialises GTK there without calling Main.init. */
+    schedule_release();
+    return unit;
+}
+
+/* Called at the end of every major collection, for programs that don't run a main
+ * loop. While a main loop runs, the loop releases the values, even if this thread
+ * is the one that runs it. Otherwise signal handlers would interrupt the
+ * callback that started the collection. */
+CAMLprim value ml_release_alarm(value unit) {
+    CAMLparam1(unit);
+    if (is_release_thread() && !g_main_context_is_owner(NULL) &&
+        g_main_context_acquire(NULL)) {
+        release_pending();
+        g_main_context_release(NULL);
+    }
+    CAMLreturn(Val_unit);
+}
+
+/* ==================================================================== */
 /* GIR record helpers                                                   */
 /* ==================================================================== */
 
@@ -32,7 +177,7 @@
  * type == 0 means "no registered GType" — the finalizer falls back to
  * g_free, preserving the historical behaviour for plain (non-boxed)
  * records. When type is set and registered as a boxed type, the
- * finalizer dispatches to g_boxed_free so per-type destructors run
+ * finalizer dispatches to the type's free function so per-type destructors run
  * (e.g. gtk_tree_path_free, not g_free). */
 typedef struct {
     GType type;
@@ -69,18 +214,6 @@ CAMLexport gpointer ml_object_ref_sink(gpointer object) {
                                : ml_object_ref(object);
 }
 
-static void object_unref(gpointer object) {
-    if (G_IS_OBJECT(object)) {
-        g_object_unref(object);
-        return;
-    }
-    GValue reference = G_VALUE_INIT;
-    g_value_init(&reference, G_TYPE_FROM_INSTANCE(object));
-    /* Set directly, because g_value_set_instance would add a reference. */
-    reference.data[0].v_pointer = object;
-    g_value_unset(&reference);
-}
-
 CAMLexport gpointer ml_object_ref_of_val(value v) {
     return ml_object_ref((gpointer)ml_gobject_ext_of_val(v));
 }
@@ -95,8 +228,8 @@ static void owner_unref(ocgtk_owner *owner) {
         ocgtk_owner *next = owner->next;
         if (owner->type == 0) g_free(owner->ptr);
         else if (G_TYPE_IS_BOXED(owner->type))
-            g_boxed_free(owner->type, owner->ptr);
-        else object_unref(owner->ptr);
+            release_pointer_later(owner->type, owner->ptr);
+        else release_object_later(owner->ptr);
         g_free(owner);
         owner = next;
     }
@@ -106,7 +239,7 @@ static void finalize_gir_record(value v) {
     gir_record_box *box = (gir_record_box*)Data_custom_val(v);
     if (box->ptr != NULL && box->owned) {
         if (box->type != 0 && G_TYPE_IS_BOXED(box->type)) {
-            g_boxed_free(box->type, box->ptr);
+            release_pointer_later(box->type, box->ptr);
         } else {
             g_free(box->ptr);
         }
@@ -355,7 +488,7 @@ CAMLexport void ml_raise_null_record(const char *record) {
 
 static void finalize_gobject(value v) {
     void *ptr = *((void**)Data_custom_val(v));
-    if (ptr != NULL) object_unref(ptr);
+    if (ptr != NULL) release_object_later(ptr);
 }
 
 /* Pointer-identity compare for Gobject custom blocks. Two values compare

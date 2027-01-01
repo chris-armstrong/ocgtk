@@ -168,6 +168,13 @@ CAMLnoreturn_end;
 /* GObject helpers with automatic reference counting                   */
 /* ==================================================================== */
 
+/* Queues [value] to be unset later, on the main loop's thread. Finalizers must use
+ * this to release an object or a boxed record, because releasing the last
+ * reference to an object can run signal handlers, and OCaml code must not run
+ * during garbage collection. Takes ownership of the contents of [value], so the
+ * caller must not unset it. */
+CAMLexport void ml_release_later(GValue *value);
+
 /* Like g_object_ref and g_object_ref_sink, but these also accept instances of
  * classes that don't inherit from GObject: GtkExpression, GskRenderNode and
  * GdkEvent. */
@@ -179,7 +186,8 @@ CAMLexport gpointer ml_object_ref_sink(gpointer object);
  * OCaml value keeps its own reference. */
 CAMLexport gpointer ml_object_ref_of_val(value v);
 
-/* Wrap an object in a custom block whose finalizer releases one reference.
+/* Wrap an object in a custom block whose finalizer releases one reference
+ * by calling ml_release_later.
  * IMPORTANT: This function does NOT modify refcount - caller must handle
  * refcounting based on transfer-ownership attribute:
  *   - transfer-ownership="none": call ml_object_ref_sink() before wrapping

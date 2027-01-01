@@ -382,6 +382,29 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
   `g_object_ref_sink`. They also work for `GtkExpression`, `GskRenderNode` and
   `GdkEvent`, which are reference counted but aren't GObjects.
 
+### Finalizers
+
+- **A finalizer must not call `g_object_unref` or `g_boxed_free`.** If that
+  releases the last reference to an object, GTK runs the object's signal
+  handlers, which can be OCaml code. This isn't safe in a finalizer, for two
+  reasons:
+  - Finalizers run during garbage collection, and running OCaml code then crashes
+    the program.
+  - Finalizers can run on any domain, but GTK only works on one thread.
+- **Pass the value to `ml_release_later` instead**, wrapped in a `GValue`, as the
+  finalizers in `wrappers.c` do. This applies to boxed records too, because a
+  record can contain references to objects.
+- `ml_release_later` adds the value to a queue. The values in the queue are
+  released on the main loop's thread, the next time the loop runs, and never in
+  the middle of another callback. In a program without a main loop, they are
+  released at the end of a later major collection, on the thread that called
+  `Main.init`. This works with any number of domains. GTK can run on any one of
+  them, except on macOS, where it has to run on the thread that the program
+  started on.
+- A test that checks whether an object was freed has to call
+  `Gobject.release_collected ()` after `Gc.full_major ()`. This empties the queue
+  immediately.
+
 ### Callback Safety
 
 - **Use caml_callback_exn and check Is_exception_result**: log or handle

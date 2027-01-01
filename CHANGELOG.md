@@ -199,6 +199,21 @@ usable OCaml GTK 4 binding library.
   `Expression.bind` and `Constraint.new_`, which take such an object as an
   argument, crashed.
 
+### Fixed: signal handlers during garbage collection
+
+- **Garbage collecting an object that has a signal handler no longer crashes the
+  program.** An example is a widget with an `on_destroy` handler. The object was
+  freed during the collection, so its handler ran at a point where OCaml code
+  isn't allowed to run. The object is now freed shortly after the collection, the
+  next time the main loop runs. A program without a main loop frees it at the
+  end of a later major collection.
+- **Widgets are always freed on the thread that uses GTK**, whichever domain that
+  is. In a program with several domains, any domain could free an object while GTK
+  was using it, which corrupted memory. `Gobject.release_on_this_thread` chooses
+  the thread for a program that doesn't call `Main.init` or run a main loop.
+- **`Gobject.release_collected` is new.** It immediately frees the objects that
+  are waiting to be freed.
+
 ### Removed
 
 - `Gio.DBusInterfaceSkeleton.get_vtable`, which returns a pointer into another

@@ -184,7 +184,7 @@ static void finalize_gvalue(value val)
        value (if any)" and is a no-op when g_type is 0. Calling it
        unconditionally is what keeps GLib-initialized values from leaking
        their contents (copied strings, boxed copies, object references). */
-    g_value_unset(&mlgv->gvalue);
+    ml_release_later(&mlgv->gvalue);
 }
 
 struct custom_operations ocgtk_gvalue_ops = {

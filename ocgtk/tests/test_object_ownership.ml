@@ -20,7 +20,9 @@ let references = Gobject.get_ref_count
 
 let collect () =
   Gc.full_major ();
-  Gc.full_major ()
+  Gobject.release_collected ();
+  Gc.full_major ();
+  Gobject.release_collected ()
 
 (* Runs a collection, then allocates objects that are likely to reuse any memory
    it freed. Reading a freed object then gives wrong results instead of its old
