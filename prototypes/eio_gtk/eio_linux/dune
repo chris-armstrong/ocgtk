@@ -1,0 +1,29 @@
+; Eio 1.7's io_uring backend with one change: another event loop can drive its
+; scheduler. See ../eio_linux.patch for the difference from upstream.
+
+(library
+ (name eio_linux_driven)
+ (optional)
+ (enabled_if
+  (= %{system} "linux"))
+ (flags
+  (:standard -w -a))
+ (foreign_stubs
+  (language c)
+  (flags :standard -D_LARGEFILE64_SOURCE)
+  (names eio_stubs))
+ (libraries
+  eio
+  eio.core
+  eio.utils
+  eio.unix
+  uring
+  fmt
+  unix
+  threads.posix
+  cstruct
+  optint
+  mtime
+  mtime.clock.os
+  lwt-dllist
+  domain-local-await))

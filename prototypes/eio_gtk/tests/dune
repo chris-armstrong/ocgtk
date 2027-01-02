@@ -1,0 +1,20 @@
+(test
+ (name test_eio_gtk)
+ (modules test_eio_gtk)
+ (enabled_if %{lib-available:eio_gtk})
+ (flags
+  (:standard -open Ocglib))
+ (libraries
+  eio_gtk
+  eio
+  eio.unix
+  cstruct
+  unix
+  threads.posix
+  mtime
+  mtime.clock.os
+  ocglib
+  ocgio
+  ocgtk
+  alcotest
+  gtk_test_helpers))

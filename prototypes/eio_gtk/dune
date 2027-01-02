@@ -1,0 +1,16 @@
+; Prototype of an Eio backend that shares GTK's domain. Only built if Eio is
+; installed.
+
+(library
+ (name eio_gtk)
+ (optional)
+ (foreign_stubs
+  (language c)
+  (names eio_gtk_stubs)
+  (flags
+   (:standard
+    -Wall
+    -Wextra
+    -I%{project_root}/ocglib
+    (:include %{project_root}/ocglib/cflag-glib.sexp))))
+ (libraries eio eio.unix eio_linux_driven ocglib unix))

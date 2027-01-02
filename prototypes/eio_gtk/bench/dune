@@ -1,0 +1,15 @@
+(executable
+ (name bench)
+ (optional)
+ (flags
+  (:standard -open Ocglib))
+ (libraries
+  eio_gtk
+  eio_linux_driven
+  eio
+  eio.unix
+  unix
+  cstruct
+  ocglib
+  ocgdk
+  ocgtk))

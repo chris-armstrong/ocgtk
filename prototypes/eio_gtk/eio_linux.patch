@@ -1,0 +1,358 @@
+--- a/lib_eio_linux/sched.ml
++++ b/lib_eio_linux/sched.ml
+@@ -156,91 +156,12 @@
+     Trace.log "submit_pending_io";
+     fn st
+ 
+-(* Switch control to the next ready continuation.
+-   If none is ready, wait until we get an event to wake one and then switch.
+-   Returns only if there is nothing to do and no queued operations. *)
+-let rec schedule ({run_q; sleep_q; mem_q; uring; _} as st) : [`Exit_scheduler] =
+-  (* This is not a fair scheduler *)
+-  (* Wakeup any paused fibers *)
+-  match Lf_queue.pop run_q with
+-  | None -> assert false    (* We should always have an IO job, at least *)
+-  | Some Thread (k, v) ->   (* We already have a runnable task *)
+-    Fiber_context.clear_cancel_fn k.fiber;
+-    Suspended.continue k v
+-  | Some Failed_thread (k, ex) ->
+-    Fiber_context.clear_cancel_fn k.fiber;
+-    Suspended.discontinue k ex
+-  | Some IO -> (* Note: be sure to re-inject the IO task before continuing! *)
+-    (* This is not a fair scheduler: timers always run before all other IO *)
+-    let now = Mtime_clock.now () in
+-    match Zzz.pop ~now sleep_q with
+-    | `Due k ->
+-      (* A sleeping task is now due *)
+-      Lf_queue.push run_q IO;                   (* Re-inject IO job in the run queue *)
+-      begin match k with
+-        | Fiber k -> Suspended.continue k ()
+-        | Fn fn -> fn (); schedule st
+-      end
+-    | `Wait_until _ | `Nothing as next_due ->
+-      (* Handle any pending events before submitting. This is faster. *)
+-      match Uring.get_cqe_nonblocking uring with
+-      | Some { data = runnable; result } ->
+-        Lf_queue.push run_q IO;                   (* Re-inject IO job in the run queue *)
+-        handle_complete st ~runnable result
+-      | None ->
+-        let timeout =
+-          match next_due with
+-          | `Wait_until time ->
+-            let time = Mtime.to_uint64_ns time in
+-            let now = Mtime.to_uint64_ns now in
+-            let diff_ns = Int64.sub time now |> Int64.to_float in
+-            Some (diff_ns /. 1e9)
+-          | `Nothing -> None
+-        in
+-        if not (Lf_queue.is_empty st.run_q) then (
+-          ignore (submit uring : int);
+-          Lf_queue.push run_q IO;                   (* Re-inject IO job in the run queue *)
+-          schedule st
+-        ) else if timeout = None && Uring.active_ops uring = 0 then (
+-          (* Nothing further can happen at this point.
+-             If there are no events in progress but also still no memory available, something has gone wrong! *)
+-          assert (Lwt_dllist.length mem_q = 0);
+-          Lf_queue.close st.run_q;      (* Just to catch bugs if something tries to enqueue later *)
+-          `Exit_scheduler
+-        ) else (
+-          Atomic.set st.need_wakeup true;
+-          if Lf_queue.is_empty st.run_q then (
+-            (* At this point we're not going to check [run_q] again before sleeping.
+-               If [need_wakeup] is still [true], this is fine because we don't promise to do that.
+-               If [need_wakeup = false], a wake-up event will arrive and wake us up soon. *)
+-            Trace.suspend_domain Begin;
+-            let result =
+-              (* Hack: liburing automatically retries [io_uring_enter] if an
+-                 interrupt is received and no timeout is set. However, we need
+-                 to return to OCaml mode so any pending signal handlers can
+-                 run. See: https://github.com/ocaml-multicore/eio/issues/732 *)
+-              let timeout = Option.value timeout ~default:1e9 in
+-              Uring.wait ~timeout uring
+-            in
+-            Trace.suspend_domain End;
+-            Atomic.set st.need_wakeup false;
+-            Lf_queue.push run_q IO;                   (* Re-inject IO job in the run queue *)
+-            match result with
+-            | None ->
+-              (* Woken by a timeout, which is now due, or by a signal. *)
+-              schedule st
+-            | Some { data = runnable; result } ->
+-              handle_complete st ~runnable result
+-          ) else (
+-            (* Someone added a new job while we were setting [need_wakeup] to [true].
+-               They might or might not have seen that, so we can't be sure they'll send an event. *)
+-            ignore (submit uring : int);
+-            Atomic.set st.need_wakeup false;
+-            Lf_queue.push run_q IO;                   (* Re-inject IO job in the run queue *)
+-            schedule st
+-          )
+-        )
+-and handle_complete st ~runnable (result : Uring.Res.t) =
++(* Each fiber returns here when it suspends or ends, and so control goes back to
++   whoever resumed it. [step] picks what runs next. Upstream Eio runs the next
++   fiber from here instead, and only returns when the whole loop has finished. *)
++let schedule (_ : t) : [`Exit_scheduler] = `Exit_scheduler
++
++let handle_complete st ~runnable (result : Uring.Res.t) : [`Exit_scheduler] =
+   submit_pending_io st;                       (* If something was waiting for a slot, submit it now. *)
+   match runnable with
+   | Job k ->
+@@ -270,6 +191,112 @@
+     | None -> f result
+     | Some e -> Suspended.discontinue k e
+ 
++(* Runs one fiber or timer. Never blocks.
++   After [`Wait], [need_wakeup] is set, and so another domain or a GTK callback
++   that makes a fiber ready sends an event. *)
++let step ({run_q; sleep_q; mem_q; uring; _} as st) =
++  let resumed `Exit_scheduler = `Again in
++  match Lf_queue.pop run_q with
++  | None -> assert false    (* We should always have an IO job, at least *)
++  | Some Thread (k, v) ->
++    Fiber_context.clear_cancel_fn k.fiber;
++    resumed (Suspended.continue k v)
++  | Some Failed_thread (k, ex) ->
++    Fiber_context.clear_cancel_fn k.fiber;
++    resumed (Suspended.discontinue k ex)
++  | Some IO ->
++    (* The IO job is always put back before a fiber runs: the fiber can run a
++       nested GLib loop, which calls [step] again. *)
++    match Zzz.pop ~now:(Mtime_clock.now ()) sleep_q with
++    | `Due k ->
++      Lf_queue.push run_q IO;
++      begin match k with
++        | Fiber k -> resumed (Suspended.continue k ())
++        | Fn fn -> fn (); `Again
++      end
++    | `Wait_until _ | `Nothing as next_due ->
++      match Uring.get_cqe_nonblocking uring with
++      | Some { data = runnable; result } ->
++        Lf_queue.push run_q IO;
++        resumed (handle_complete st ~runnable result)
++      | None ->
++        if not (Lf_queue.is_empty run_q) then (
++          ignore (submit uring : int);
++          Lf_queue.push run_q IO;
++          `Again
++        ) else if next_due = `Nothing && Uring.active_ops uring = 0 then (
++          assert (Lwt_dllist.length mem_q = 0);
++          Lf_queue.close run_q;
++          `Finished
++        ) else (
++          Atomic.set st.need_wakeup true;
++          let is_idle = Lf_queue.is_empty run_q in
++          if not is_idle then Atomic.set st.need_wakeup false;
++          Lf_queue.push run_q IO;
++          if is_idle then `Wait next_due else `Again
++        )
++
++let ns_until = function
++  | `Nothing -> None
++  | `Wait_until time ->
++    let now = Mtime_clock.now () in
++    Some (Int64.sub (Mtime.to_uint64_ns time) (Mtime.to_uint64_ns now)
++          |> Int64.max 0L |> Int64.to_int)
++
++(* What a driver needs to run the scheduler. *)
++type driven = {
++  st : t;
++  start : unit -> unit;                 (* Starts the main fiber. Call it once. *)
++  fork_root : (unit -> unit) -> unit;   (* Runs a new fiber until it suspends. *)
++}
++
++(* The normal Eio loop, which waits in io_uring. *)
++let blocking_driver { st; start; _ } =
++  start ();
++  let rec loop () =
++    match step st with
++    | `Again -> loop ()
++    | `Finished -> ()
++    | `Wait next_due ->
++      (* A timeout is always set: see https://github.com/ocaml-multicore/eio/issues/732 *)
++      let timeout =
++        match ns_until next_due with
++        | None -> 1e9
++        | Some ns -> float_of_int ns /. 1e9
++      in
++      let result = Uring.wait ~timeout st.uring in
++      Atomic.set st.need_wakeup false;
++      begin match result with
++        | None -> ()
++        | Some { data = runnable; result } ->
++          let `Exit_scheduler = handle_complete st ~runnable result in ()
++      end;
++      loop ()
++  in
++  loop ()
++
++(* For a driver that waits somewhere else: runs fibers for about [budget_ns] and
++   submits their IO. Afterwards, call it again at once ([`Again]), or when the
++   eventfd of the ring is ready or the time is up ([`Wait]). *)
++let run_ready st ~budget_ns =
++  Atomic.set st.need_wakeup false;
++  let started = Mtime_clock.now () in
++  let rec loop () =
++    match step st with
++    | `Finished -> `Finished
++    | `Again ->
++      let used = Mtime.Span.to_uint64_ns (Mtime.span started (Mtime_clock.now ())) in
++      if Int64.to_int used < budget_ns then loop ()
++      else (ignore (submit st.uring : int); `Again)
++    | `Wait next_due ->
++      if submit st.uring > 0 then (
++        (* Some operations complete at once. *)
++        Atomic.set st.need_wakeup false;
++        loop ()
++      ) else `Wait (ns_until next_due)
++  in
++  loop ()
++
+ let rec enqueue_poll_add fd poll_mask st action =
+   Trace.log "poll_add";
+   let retry = with_cancel_hook ~action st (fun () ->
+@@ -330,7 +357,7 @@
+   done;
+   assert false
+ 
+-let run ~extra_effects st main arg =
++let run ?(driver=blocking_driver) ~extra_effects st main arg =
+   let rec fork ~new_fiber:fiber fn =
+     let open Effect.Deep in
+     Trace.fiber (Fiber_context.tid fiber);
+@@ -403,12 +430,14 @@
+       }
+   in
+   let result = ref None in
+-  let `Exit_scheduler =
+-    let new_fiber = Fiber_context.make_root () in
++  let fork_root fn =
++    let `Exit_scheduler = fork ~new_fiber:(Fiber_context.make_root ()) fn in ()
++  in
++  let () =
+     Domain_local_await.using
+       ~prepare_for_await:Eio_utils.Dla.prepare_for_await
+       ~while_running:(fun () ->
+-        fork ~new_fiber (fun () ->
++        driver { st; fork_root; start = fun () -> fork_root (fun () ->
+             Switch.run_protected ~name:"eio_linux" (fun sw ->
+                 Fiber.fork_daemon ~sw (fun () -> monitor_event_fd st);
+                 Fiber.fork_daemon ~sw (fun () -> monitor_signal_fd st);
+@@ -418,7 +447,7 @@
+                   let bt = Printexc.get_raw_backtrace () in
+                   result := Some (Error (ex, bt))
+               )
+-          )
++          ) }
+       )
+   in
+   match Option.get !result with
+@@ -450,15 +479,18 @@
+     close ();
+     Printexc.raise_with_backtrace ex bt
+ 
+-let uring_create ~queue_depth ?polling_timeout () =
++(* With [defer_taskrun], wake-ups from another domain reached a loop that waits
++   outside io_uring milliseconds late (Linux 6.18). *)
++let uring_create ~is_driven ~queue_depth ?polling_timeout () =
++  if is_driven then Uring.create ~queue_depth ?polling_timeout () else
+   let flags = Uring.Setup_flags.(single_issuer + defer_taskrun + taskrun_flag) in (* Requires Linux >= 6.1 *)
+   match Uring.create ~queue_depth ~flags ?polling_timeout () with
+   | exception Unix.Unix_error(EINVAL, _, _) -> Uring.create ~queue_depth ?polling_timeout ()
+   | x -> x
+ 
+-let with_sched ?(fallback=no_fallback) config fn =
++let with_sched ?(fallback=no_fallback) ?(is_driven=false) config fn =
+   let { queue_depth; fixed_buffer; polling_timeout } = config in
+-  match uring_create ~queue_depth ?polling_timeout () with
++  match uring_create ~is_driven ~queue_depth ?polling_timeout () with
+   | exception Unix.Unix_error(ENOSYS, _, _) -> fallback (`Msg "io_uring is not available on this system")
+   | exception Unix.Unix_error(EPERM, _, _) -> fallback (`Msg "io_uring is not available (permission denied)")
+   | exception Unix.Unix_error(ENOMEM, _, _) -> fallback (`Msg "io_uring is not available (ENOMEM)")
+--- a/lib_eio_linux/eio_linux.ml
++++ b/lib_eio_linux/eio_linux.ml
+@@ -94,8 +94,8 @@
+     method backend_id = "linux"
+   end
+ 
+-let run_event_loop (type a) ?fallback config (main : _ -> a) arg : a =
+-  Sched.with_sched ?fallback config @@ fun st ->
++let run_event_loop (type a) ?fallback ?driver config (main : _ -> a) arg : a =
++  Sched.with_sched ?fallback ~is_driven:(Option.is_some driver) config @@ fun st ->
+   let open Effect.Deep in
+   let extra_effects : _ effect_handler = {
+     effc = fun (type a) (e : a Effect.t) : ((a, Sched.exit) continuation -> Sched.exit) option ->
+@@ -151,7 +151,7 @@
+         )
+       | _ -> None
+   } in
+-  Sched.run ~extra_effects st main arg
++  Sched.run ?driver ~extra_effects st main arg
+ 
+ let build_config =
+   Sched.default_config
+@@ -167,7 +167,7 @@
+   | None -> acc
+   | Some x -> fn acc x
+ 
+-let run ?(config=[]) ?queue_depth ?n_blocks ?block_size ?polling_timeout ?fallback main =
++let run_with ?driver ?(config=[]) ?queue_depth ?n_blocks ?block_size ?polling_timeout ?fallback main =
+   let fixed_buffer =
+     if n_blocks = None && block_size = None then None
+     else (
+@@ -186,4 +186,18 @@
+   let stdenv = stdenv ~run_event_loop:(run_event_loop ?fallback:None config) in
+   (* SIGPIPE makes no sense in a modern application. *)
+   Sys.(set_signal sigpipe Signal_ignore);
+-  run_event_loop ?fallback config main stdenv
++  run_event_loop ?fallback ?driver config main stdenv
++
++let run ?config ?queue_depth ?n_blocks ?block_size ?polling_timeout ?fallback main =
++  run_with ?config ?queue_depth ?n_blocks ?block_size ?polling_timeout ?fallback main
++
++module Driver = struct
++  type t = Sched.driven
++
++  let start (t : t) = t.start ()
++  let fork_root (t : t) fn = t.fork_root fn
++  let run_ready (t : t) ~budget_ns = Sched.run_ready t.st ~budget_ns
++  let set_eventfd (t : t) fd = Uring.register_eventfd t.st.uring fd
++
++  let run ~driver ?config main = run_with ~driver ?config main
++end
+--- a/lib_eio_linux/eio_linux.mli
++++ b/lib_eio_linux/eio_linux.mli
+@@ -54,3 +54,33 @@
+     @param polling_timeout      Deprecated; use [config] instead. *)
+ 
+ module Low_level = Low_level
++
++(** Runs the scheduler from another event loop. This is the only addition to the
++    interface of upstream Eio. *)
++module Driver : sig
++  type t
++
++  val run :
++    driver:(t -> unit) ->
++    ?config:Eio_unix.Backend_config.t ->
++    (stdenv -> 'a) ->
++    'a
++  (** [run ~driver main] is {!val:Eio_linux_driven.run}, except that [driver] does the
++      waiting. [driver] must call {!start} once and {!run_ready} until it returns
++      [`Finished]. *)
++
++  val start : t -> unit
++  (** Starts the main fiber and runs it until it suspends. *)
++
++  val set_eventfd : t -> Unix.file_descr -> unit
++  (** Makes the kernel signal this eventfd when an IO operation completes. *)
++
++  val run_ready :
++    t -> budget_ns:int -> [ `Again | `Wait of int option | `Finished ]
++  (** Runs the fibers that are ready, for about [budget_ns]. Never blocks.
++      [`Again] means that more are ready. [`Wait ns] means that the next timer is
++      due in [ns] nanoseconds. *)
++
++  val fork_root : t -> (unit -> unit) -> unit
++  (** Runs a new fiber until it suspends. Can be called outside a fiber. *)
++end

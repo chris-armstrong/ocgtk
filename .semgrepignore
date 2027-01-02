@@ -9,3 +9,6 @@ _build/
 # in .gitignore, so without this semgrep scans it (1864 stray findings in CI).
 _opam/
 **/_opam/
+
+# Copy of Eio's own source, kept close to upstream.
+prototypes/eio_gtk/eio_linux/
