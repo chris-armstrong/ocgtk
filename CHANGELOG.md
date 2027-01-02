@@ -126,8 +126,9 @@ usable OCaml GTK 4 binding library.
 
 ### Fixed: records that C could not create
 
-- **Using a record whose constructor failed raises `Failure`.** It crashed the
-  program, as after `Gtk.TreePath.new_from_string "x"`.
+- **A record constructor raises `Failure` when C returns `NULL`**, as
+  `Gtk.TreePath.new_from_string "x"` does. It used to return a value that
+  crashed the program when it was used.
 
 ### Fixed: record ownership
 
@@ -264,6 +265,15 @@ usable OCaml GTK 4 binding library.
   your code:
   - Replace `ref x` with `x`.
   - Delete calls to `unref`.
+- Seven functions that made C keep a pointer to a string that OCaml can move or
+  free, which corrupted the string. Use the functions that copy it instead:
+  - `Pango.FontDescription`: replace `set_family_static`, `set_features_static`,
+    `set_variations_static` and `merge_static` with `set_family`,
+    `set_features`, `set_variations` and `merge`. The last three take an option.
+    Instead of `copy_static`, merge the description into a new one:
+    `merge copy (Some description) true`.
+  - `Gtk.EventController` and `Gio.Task`: replace `set_static_name` with
+    `set_name`.
 
 ## [0.1~preview3] — 2026-10-30
 

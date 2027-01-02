@@ -41,7 +41,7 @@ CAMLparam1(arg1);
 
 GdkTextureDownloader *obj = gdk_texture_downloader_new(GdkTexture_val(arg1));
 
-CAMLreturn(GdkTextureDownloader_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GdkTextureDownloader_adopt_to_ml(obj), "gdk_texture_downloader_new"));
 }
 CAMLexport CAMLprim value ml_gdk_texture_downloader_set_texture(value self, value arg1)
 {

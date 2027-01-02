@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 GFileAttributeInfoList *obj = g_file_attribute_info_list_new();
 
-CAMLreturn(GFileAttributeInfoList_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GFileAttributeInfoList_adopt_to_ml(obj), "g_file_attribute_info_list_new"));
 }
 CAMLexport CAMLprim value ml_g_file_attribute_info_list_lookup(value self, value arg1)
 {

@@ -39,7 +39,7 @@ CAMLparam4(arg1, arg2, arg3, arg4);
 
 GSrvTarget *obj = g_srv_target_new(String_val(arg1), UInt16_val(arg2), UInt16_val(arg3), UInt16_val(arg4));
 
-CAMLreturn(GSrvTarget_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GSrvTarget_adopt_to_ml(obj), "g_srv_target_new"));
 }
 #else
 

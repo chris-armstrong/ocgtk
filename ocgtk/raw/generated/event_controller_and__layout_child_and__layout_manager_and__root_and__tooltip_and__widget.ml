@@ -8,10 +8,6 @@ module rec Event_controller : sig
 
   (* Methods *)
 
-  external set_static_name : t -> string option -> unit
-    = "ml_gtk_event_controller_set_static_name"
-  (** Sets a name on the controller that can be used for debugging. *)
-
   external set_propagation_phase : t -> Ocgtk_enums.propagationphase -> unit
     = "ml_gtk_event_controller_set_propagation_phase"
   (** Sets the propagation phase at which a controller handles events.
@@ -86,10 +82,6 @@ end = struct
   external gtype : unit -> Gobject.Type.t = "ml_gtk_event_controller_get_type"
 
   (* Methods *)
-
-  external set_static_name : t -> string option -> unit
-    = "ml_gtk_event_controller_set_static_name"
-  (** Sets a name on the controller that can be used for debugging. *)
 
   external set_propagation_phase : t -> Ocgtk_enums.propagationphase -> unit
     = "ml_gtk_event_controller_set_propagation_phase"

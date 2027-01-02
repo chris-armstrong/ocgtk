@@ -483,16 +483,6 @@ external gtype : unit -> Gobject.Type.t = "ml_gio_task_get_type"
 
 (* Methods *)
 
-external set_static_name : t -> string option -> unit
-  = "ml_g_task_set_static_name"
-(** Sets [task]’s name, used in debugging and profiling.
-
-    This is a variant of {{!Ocgio.Raw.Task.val-set_name}[g_task_set_name ()]}
-    that avoids copying [name].
-
-    This function is called automatically by [Gio.Task.set_source_tag] unless a
-    name is set. *)
-
 external set_return_on_cancel : t -> bool -> bool
   = "ml_g_task_set_return_on_cancel"
 (** Sets or clears [task]'s return-on-cancel flag. This is only meaningful for

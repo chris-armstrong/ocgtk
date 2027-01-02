@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 PangoFontDescription *obj = pango_font_description_new();
 
-CAMLreturn(PangoFontDescription_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(PangoFontDescription_adopt_to_ml(obj), "pango_font_description_new"));
 }
 CAMLexport CAMLprim value ml_pango_font_description_unset_fields(value self, value arg1)
 {
@@ -70,28 +70,6 @@ CAMLparam2(self, arg1);
 pango_font_description_set_weight(PangoFontDescription_val(self), PangoWeight_val(arg1));
 CAMLreturn(Val_unit);
 }
-
-#if PANGO_VERSION_CHECK(1,42,0)
-
-CAMLexport CAMLprim value ml_pango_font_description_set_variations_static(value self, value arg1)
-{
-CAMLparam2(self, arg1);
-
-pango_font_description_set_variations_static(PangoFontDescription_val(self), String_val(arg1));
-CAMLreturn(Val_unit);
-}
-
-#else
-
-CAMLexport CAMLprim value ml_pango_font_description_set_variations_static(value self, value arg1)
-{
-CAMLparam2(self, arg1);
-(void)self;
-(void)arg1;
-caml_failwith("FontDescription requires Pango >= 1.42");
-return Val_unit;
-}
-#endif
 
 #if PANGO_VERSION_CHECK(1,42,0)
 
@@ -171,28 +149,6 @@ return Val_unit;
 
 #if PANGO_VERSION_CHECK(1,56,0)
 
-CAMLexport CAMLprim value ml_pango_font_description_set_features_static(value self, value arg1)
-{
-CAMLparam2(self, arg1);
-
-pango_font_description_set_features_static(PangoFontDescription_val(self), String_val(arg1));
-CAMLreturn(Val_unit);
-}
-
-#else
-
-CAMLexport CAMLprim value ml_pango_font_description_set_features_static(value self, value arg1)
-{
-CAMLparam2(self, arg1);
-(void)self;
-(void)arg1;
-caml_failwith("FontDescription requires Pango >= 1.56");
-return Val_unit;
-}
-#endif
-
-#if PANGO_VERSION_CHECK(1,56,0)
-
 CAMLexport CAMLprim value ml_pango_font_description_set_features(value self, value arg1)
 {
 CAMLparam2(self, arg1);
@@ -212,14 +168,6 @@ caml_failwith("FontDescription requires Pango >= 1.56");
 return Val_unit;
 }
 #endif
-
-CAMLexport CAMLprim value ml_pango_font_description_set_family_static(value self, value arg1)
-{
-CAMLparam2(self, arg1);
-
-pango_font_description_set_family_static(PangoFontDescription_val(self), String_val(arg1));
-CAMLreturn(Val_unit);
-}
 
 CAMLexport CAMLprim value ml_pango_font_description_set_family(value self, value arg1)
 {
@@ -272,14 +220,6 @@ caml_failwith("FontDescription requires Pango >= 1.8");
 return Val_unit;
 }
 #endif
-
-CAMLexport CAMLprim value ml_pango_font_description_merge_static(value self, value arg1, value arg2)
-{
-CAMLparam3(self, arg1, arg2);
-
-pango_font_description_merge_static(PangoFontDescription_val(self), PangoFontDescription_val(arg1), Bool_val(arg2));
-CAMLreturn(Val_unit);
-}
 
 CAMLexport CAMLprim value ml_pango_font_description_merge(value self, value arg1, value arg2)
 {
@@ -464,14 +404,6 @@ CAMLparam2(self, arg1);
 
 gboolean result = pango_font_description_equal(PangoFontDescription_val(self), PangoFontDescription_val(arg1));
 CAMLreturn(Val_bool(result));
-}
-
-CAMLexport CAMLprim value ml_pango_font_description_copy_static(value self)
-{
-CAMLparam1(self);
-
-PangoFontDescription* result = pango_font_description_copy_static(PangoFontDescription_val(self));
-CAMLreturn(Val_option(result, PangoFontDescription_adopt_to_ml));
 }
 
 CAMLexport CAMLprim value ml_pango_font_description_better_match(value self, value arg1, value arg2)

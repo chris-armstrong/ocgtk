@@ -159,6 +159,11 @@ CAMLexport value ml_array_of_strv(char **strv);
  * free. An empty one gives NULL. */
 CAMLexport char **ml_strv_of_array(value array);
 
+/* Returns [record], which a converter made from the result of the C function
+ * [constructor]. Raises Failure if C returned NULL. Converters turn NULL into
+ * None, but a constructor's type in OCaml is not an option. */
+CAMLexport value ml_check_constructed(value record, const char *constructor);
+
 /* Raises Failure: a NULL pointer has no fields to convert. */
 CAMLnoreturn_start
 CAMLexport void ml_raise_null_record(const char *record)

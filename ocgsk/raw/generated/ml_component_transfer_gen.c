@@ -47,7 +47,7 @@ CAMLparam1(arg1);
 GskComponentTransfer *obj = gsk_component_transfer_new_discrete(arg1_length, c_arg1);
 
     g_free(c_arg1);
-CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskComponentTransfer_adopt_to_ml(obj), "gsk_component_transfer_new_discrete"));
 }
 CAMLexport CAMLprim value ml_gsk_component_transfer_new_gamma(value arg1, value arg2, value arg3)
 {
@@ -55,7 +55,7 @@ CAMLparam3(arg1, arg2, arg3);
 
 GskComponentTransfer *obj = gsk_component_transfer_new_gamma(Double_val(arg1), Double_val(arg2), Double_val(arg3));
 
-CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskComponentTransfer_adopt_to_ml(obj), "gsk_component_transfer_new_gamma"));
 }
 CAMLexport CAMLprim value ml_gsk_component_transfer_new_identity(value unit)
 {
@@ -63,7 +63,7 @@ CAMLparam1(unit);
 
 GskComponentTransfer *obj = gsk_component_transfer_new_identity();
 
-CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskComponentTransfer_adopt_to_ml(obj), "gsk_component_transfer_new_identity"));
 }
 CAMLexport CAMLprim value ml_gsk_component_transfer_new_levels(value arg1)
 {
@@ -71,7 +71,7 @@ CAMLparam1(arg1);
 
 GskComponentTransfer *obj = gsk_component_transfer_new_levels(Double_val(arg1));
 
-CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskComponentTransfer_adopt_to_ml(obj), "gsk_component_transfer_new_levels"));
 }
 CAMLexport CAMLprim value ml_gsk_component_transfer_new_linear(value arg1, value arg2)
 {
@@ -79,7 +79,7 @@ CAMLparam2(arg1, arg2);
 
 GskComponentTransfer *obj = gsk_component_transfer_new_linear(Double_val(arg1), Double_val(arg2));
 
-CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskComponentTransfer_adopt_to_ml(obj), "gsk_component_transfer_new_linear"));
 }
 CAMLexport CAMLprim value ml_gsk_component_transfer_new_table(value arg1)
 {
@@ -93,7 +93,7 @@ CAMLparam1(arg1);
 GskComponentTransfer *obj = gsk_component_transfer_new_table(arg1_length, c_arg1);
 
     g_free(c_arg1);
-CAMLreturn(GskComponentTransfer_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskComponentTransfer_adopt_to_ml(obj), "gsk_component_transfer_new_table"));
 }
 GType gsk_component_transfer_get_type (void);
 

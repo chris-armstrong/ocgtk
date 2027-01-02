@@ -38,7 +38,7 @@ CAMLparam2(arg1, arg2);
 
 GtkTreeRowReference *obj = gtk_tree_row_reference_new(GtkTreeModel_val(arg1), GtkTreePath_val(arg2));
 
-CAMLreturn(GtkTreeRowReference_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkTreeRowReference_adopt_to_ml(obj), "gtk_tree_row_reference_new"));
 }
 CAMLexport CAMLprim value ml_gtk_tree_row_reference_new_proxy(value arg1, value arg2, value arg3)
 {
@@ -46,7 +46,7 @@ CAMLparam3(arg1, arg2, arg3);
 
 GtkTreeRowReference *obj = gtk_tree_row_reference_new_proxy(GObject_ext_of_val(arg1), GtkTreeModel_val(arg2), GtkTreePath_val(arg3));
 
-CAMLreturn(GtkTreeRowReference_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkTreeRowReference_adopt_to_ml(obj), "gtk_tree_row_reference_new_proxy"));
 }
 CAMLexport CAMLprim value ml_gtk_tree_row_reference_valid(value self)
 {

@@ -40,7 +40,7 @@ ocgtk_owner *owner = ml_owner_of_copy(arg1);
 
 PangoScriptIter *obj = pango_script_iter_new(ml_owner_ptr(owner), caml_string_length(arg1));
 
-CAMLreturn(ml_hold_owner(PangoScriptIter_adopt_to_ml(obj), owner));
+CAMLreturn(ml_check_constructed(ml_hold_owner(PangoScriptIter_adopt_to_ml(obj), owner), "pango_script_iter_new"));
 }
 #else
 

@@ -292,9 +292,9 @@ CAMLexport value ml_gir_record_val_ptr(const void *src) {
     return ml_gir_record_val_ptr_with_type(0, src);
 }
 
-/* The box of a record. Raises Failure for anything else. A constructor that
- * fails gives NULL, which is None to OCaml, but its type in OCaml is not an
- * option. */
+/* The box of a record. Raises Failure for anything else. That includes None,
+ * which converters make from NULL: a method can return NULL even if the GIR, and
+ * so its type in OCaml, says that it doesn't. */
 static const gir_record_box *gir_record_box_val(value v, const char *function,
                                                 const char *type_name) {
     if (Is_block(v) && Tag_val(v) == Custom_tag &&
@@ -474,6 +474,15 @@ CAMLexport char **ml_strv_of_array(value array) {
     for (mlsize_t i = 0; i < length; i++)
         strv[i] = g_strdup(String_val(Field(array, i)));
     return strv;
+}
+
+CAMLexport value ml_check_constructed(value record, const char *constructor) {
+    if (record == Val_none) {
+        char msg[256];
+        g_snprintf(msg, sizeof(msg), "%s returned NULL", constructor);
+        caml_failwith(msg);
+    }
+    return record;
 }
 
 CAMLexport void ml_raise_null_record(const char *record) {

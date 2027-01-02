@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 PangoGlyphString *obj = pango_glyph_string_new();
 
-CAMLreturn(PangoGlyphString_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(PangoGlyphString_adopt_to_ml(obj), "pango_glyph_string_new"));
 }
 CAMLexport CAMLprim value ml_pango_glyph_string_x_to_index(value self, value arg1, value arg2, value arg3)
 {

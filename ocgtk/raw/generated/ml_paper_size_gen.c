@@ -38,7 +38,7 @@ CAMLparam1(arg1);
 
 GtkPaperSize *obj = gtk_paper_size_new(String_option_val(arg1));
 
-CAMLreturn(GtkPaperSize_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkPaperSize_adopt_to_ml(obj), "gtk_paper_size_new"));
 }
 CAMLexport CAMLprim value ml_gtk_paper_size_new_custom(value arg1, value arg2, value arg3, value arg4, value arg5)
 {
@@ -46,7 +46,7 @@ CAMLparam5(arg1, arg2, arg3, arg4, arg5);
 
 GtkPaperSize *obj = gtk_paper_size_new_custom(String_val(arg1), String_val(arg2), Double_val(arg3), Double_val(arg4), GtkUnit_val(arg5));
 
-CAMLreturn(GtkPaperSize_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkPaperSize_adopt_to_ml(obj), "gtk_paper_size_new_custom"));
 }
 CAMLexport CAMLprim value ml_gtk_paper_size_new_from_gvariant(value arg1)
 {
@@ -54,7 +54,7 @@ CAMLparam1(arg1);
 
 GtkPaperSize *obj = gtk_paper_size_new_from_gvariant(GVariant_val(arg1));
 
-CAMLreturn(GtkPaperSize_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkPaperSize_adopt_to_ml(obj), "gtk_paper_size_new_from_gvariant"));
 }
 CAMLexport CAMLprim value ml_gtk_paper_size_new_from_ipp(value arg1, value arg2, value arg3)
 {
@@ -62,7 +62,7 @@ CAMLparam3(arg1, arg2, arg3);
 
 GtkPaperSize *obj = gtk_paper_size_new_from_ipp(String_val(arg1), Double_val(arg2), Double_val(arg3));
 
-CAMLreturn(GtkPaperSize_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkPaperSize_adopt_to_ml(obj), "gtk_paper_size_new_from_ipp"));
 }
 CAMLexport CAMLprim value ml_gtk_paper_size_new_from_ppd(value arg1, value arg2, value arg3, value arg4)
 {
@@ -70,7 +70,7 @@ CAMLparam4(arg1, arg2, arg3, arg4);
 
 GtkPaperSize *obj = gtk_paper_size_new_from_ppd(String_val(arg1), String_val(arg2), Double_val(arg3), Double_val(arg4));
 
-CAMLreturn(GtkPaperSize_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkPaperSize_adopt_to_ml(obj), "gtk_paper_size_new_from_ppd"));
 }
 CAMLexport CAMLprim value ml_gtk_paper_size_to_gvariant(value self)
 {

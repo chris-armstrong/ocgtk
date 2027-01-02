@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 PangoAttrList *obj = pango_attr_list_new();
 
-CAMLreturn(PangoAttrList_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(PangoAttrList_adopt_to_ml(obj), "pango_attr_list_new"));
 }
 #if PANGO_VERSION_CHECK(1,44,0)
 

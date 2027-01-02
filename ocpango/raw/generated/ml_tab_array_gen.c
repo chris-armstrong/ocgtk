@@ -37,7 +37,7 @@ CAMLparam2(arg1, arg2);
 
 PangoTabArray *obj = pango_tab_array_new(Int_val(arg1), Bool_val(arg2));
 
-CAMLreturn(PangoTabArray_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(PangoTabArray_adopt_to_ml(obj), "pango_tab_array_new"));
 }
 #if PANGO_VERSION_CHECK(1,50,0)
 

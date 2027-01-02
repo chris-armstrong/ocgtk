@@ -41,7 +41,7 @@ CAMLparam1(arg1);
 
 GskPathMeasure *obj = gsk_path_measure_new(GskPath_val(arg1));
 
-CAMLreturn(GskPathMeasure_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskPathMeasure_adopt_to_ml(obj), "gsk_path_measure_new"));
 }
 CAMLexport CAMLprim value ml_gsk_path_measure_new_with_tolerance(value arg1, value arg2)
 {
@@ -49,7 +49,7 @@ CAMLparam2(arg1, arg2);
 
 GskPathMeasure *obj = gsk_path_measure_new_with_tolerance(GskPath_val(arg1), Double_val(arg2));
 
-CAMLreturn(GskPathMeasure_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskPathMeasure_adopt_to_ml(obj), "gsk_path_measure_new_with_tolerance"));
 }
 CAMLexport CAMLprim value ml_gsk_path_measure_get_tolerance(value self)
 {

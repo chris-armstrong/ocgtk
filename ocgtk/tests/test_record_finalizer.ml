@@ -185,13 +185,10 @@ let test_cross_kind_ml_gir_record_ptr_val_rejects_wrong_kind () =
         "expected Failure but got a result — cross-kind check was not enforced"
 
 (* GTK returns NULL for a path it can't parse. *)
-let test_failed_constructor_raises_when_used () =
-  let not_a_path = Raw.Tree_path.new_from_string "x" in
-  match path_get_depth not_a_path with
-  | depth -> failf "expected Failure, got depth %d" depth
-  | exception Failure msg ->
-      check bool "failure message mentions NULL" true
-        (string_contains ~sub:"NULL" msg)
+let test_failed_constructor_raises () =
+  check_raises "new_from_string"
+    (Failure "gtk_tree_path_new_from_string returned NULL") (fun () ->
+      ignore (Raw.Tree_path.new_from_string "x"))
 
 (* ========== Test Suite Registration ========== *)
 
@@ -211,10 +208,13 @@ let () =
           test_case "stress 1000 alloc/drop" `Slow
             (require_gtk test_stress_alloc_drop);
         ] );
+      ( "Constructor",
+        [
+          test_case "raises when C returns NULL" `Quick
+            (require_gtk test_failed_constructor_raises);
+        ] );
       ( "Cross-kind rejection",
         [
-          test_case "rejects the result of a constructor that failed" `Quick
-            (require_gtk test_failed_constructor_raises_when_used);
           test_case
             "rejects non-record kind (GVariant) where gir_record expected"
             `Quick

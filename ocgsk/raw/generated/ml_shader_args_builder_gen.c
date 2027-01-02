@@ -37,7 +37,7 @@ CAMLparam2(arg1, arg2);
 
 GskShaderArgsBuilder *obj = gsk_shader_args_builder_new(GskGLShader_val(arg1), Option_val(arg2, GBytes_val, NULL));
 
-CAMLreturn(GskShaderArgsBuilder_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskShaderArgsBuilder_adopt_to_ml(obj), "gsk_shader_args_builder_new"));
 }
 CAMLexport CAMLprim value ml_gsk_shader_args_builder_to_args(value self)
 {

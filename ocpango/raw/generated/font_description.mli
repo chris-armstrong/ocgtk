@@ -50,17 +50,6 @@ external set_weight : t -> Ocpango_enums.weight -> unit
     to the values of the {{!Ocpango.Enums.type-weight}[Pango.Weight]}
     enumeration, other intermediate numeric values are possible. *)
 
-external set_variations_static : t -> string -> unit
-  = "ml_pango_font_description_set_variations_static"
-(** Sets the variations field of a font description.
-
-    This is like
-    {{!Ocpango.Raw.Font_description.val-set_variations}[Pango.FontDescription.set_variations]},
-    except that no copy of [variations] is made. The caller must make sure that
-    the string passed in stays around until [desc] has been freed or the name is
-    set again. This function can be used if [variations] is a static string such
-    as a C string literal, or if [desc] is only needed temporarily. *)
-
 external set_variations : t -> string option -> unit
   = "ml_pango_font_description_set_variations"
 (** Sets the variations field of a font description.
@@ -129,17 +118,6 @@ external set_gravity : t -> Ocpango_enums.gravity -> unit
     This function is seldom useful to the user. Gravity should normally be set
     on a [PangoContext]. *)
 
-external set_features_static : t -> string -> unit
-  = "ml_pango_font_description_set_features_static"
-(** Sets the features field of a font description.
-
-    This is like
-    {{!Ocpango.Raw.Font_description.val-set_features}[Pango.FontDescription.set_features]},
-    except that no copy of [featuresis] made. The caller must make sure that the
-    string passed in stays around until [desc] has been freed or the name is set
-    again. This function can be used if [features] is a static string such as a
-    C string literal, or if [desc] is only needed temporarily. *)
-
 external set_features : t -> string option -> unit
   = "ml_pango_font_description_set_features"
 (** Sets the features field of a font description.
@@ -167,18 +145,6 @@ external set_features : t -> string option -> unit
 
     Features that are not supported by the font are silently ignored. *)
 
-external set_family_static : t -> string -> unit
-  = "ml_pango_font_description_set_family_static"
-(** Sets the family name field of a font description, without copying the
-    string.
-
-    This is like
-    {{!Ocpango.Raw.Font_description.val-set_family}[Pango.FontDescription.set_family]},
-    except that no copy of [family] is made. The caller must make sure that the
-    string passed in stays around until [desc] has been freed or the name is set
-    again. This function can be used if [family] is a static string such as a C
-    string literal, or if [desc] is only needed temporarily. *)
-
 external set_family : t -> string -> unit
   = "ml_pango_font_description_set_family"
 (** Sets the family name field of a font description.
@@ -202,18 +168,6 @@ external set_absolute_size : t -> float -> unit
     This is mutually exclusive with
     {{!Ocpango.Raw.Font_description.val-set_size}[Pango.FontDescription.set_size]}
     which sets the font size in points. *)
-
-external merge_static : t -> t -> bool -> unit
-  = "ml_pango_font_description_merge_static"
-(** Merges the fields that are set in [desc_to_merge] into the fields in [desc],
-    without copying allocated fields.
-
-    This is like
-    {{!Ocpango.Raw.Font_description.val-merge}[Pango.FontDescription.merge]},
-    but only a shallow copy is made of the family name and other allocated
-    fields. [desc] can only be used until [desc_to_merge] is modified or freed.
-    This is meant to be used when the merged font description is only needed
-    temporarily. *)
 
 external merge : t -> t option -> bool -> unit
   = "ml_pango_font_description_merge"
@@ -331,15 +285,6 @@ external equal : t -> t -> bool = "ml_pango_font_description_equal"
     provably identical. This means that their masks do not have to match, as
     long as other fields are all the same. (Two font descriptions may result in
     identical fonts being loaded, but still compare [false].) *)
-
-external copy_static : t -> t option = "ml_pango_font_description_copy_static"
-(** Make a copy of a [PangoFontDescription], but don't duplicate allocated
-    fields.
-
-    This is like [Pango.FontDescription.copy], but only a shallow copy is made
-    of the family name and other allocated fields. The result can only be used
-    until [desc] is modified or freed. This is meant to be used when the copy is
-    only needed temporarily. *)
 
 external better_match : t -> t option -> t -> bool
   = "ml_pango_font_description_better_match"

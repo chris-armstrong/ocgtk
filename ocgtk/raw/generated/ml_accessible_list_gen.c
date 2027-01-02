@@ -45,7 +45,7 @@ CAMLparam1(arg1);
 GtkAccessibleList *obj = gtk_accessible_list_new_from_list(arg1_list);
 
     g_list_free(arg1_list);
-CAMLreturn(GtkAccessibleList_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkAccessibleList_adopt_to_ml(obj), "gtk_accessible_list_new_from_list"));
 }
 CAMLexport CAMLprim value ml_gtk_accessible_list_get_objects(value self)
 {

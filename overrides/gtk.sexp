@@ -54,6 +54,10 @@
     (property text-transform (version (pango "1.50")))
   )
 
+  ;; It keeps a pointer to the string, which OCaml can move or free. [set_name]
+  ;; copies it.
+  (class EventController (method set_static_name (ignore)))
+
   ;; An iterator points into a tree that belongs to its buffer. The tree is freed
   ;; with the buffer, so the iterator has to keep the buffer alive.
   (record TextIter (keeps_alive get_buffer))

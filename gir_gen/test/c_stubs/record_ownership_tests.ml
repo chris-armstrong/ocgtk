@@ -339,6 +339,32 @@ let test_constructor_follows_transfer () =
       ("full", TransferFull, false);
     ]
 
+let test_record_constructor_checks_for_null () =
+  let constructor ?throws ~c_type ~class_name c_identifier =
+    Gir_gen_lib.Generate.C_stub_constructor.generate_c_constructor ~ctx ~c_type
+      ~class_name
+      (make_gir_constructor ~ctor_name:"new" ~c_identifier ?throws
+         ~ctor_transfer:TransferFull ())
+  in
+  let boxed = constructor ~c_type:"GtkBoxed" ~class_name:"Boxed" in
+  Helpers.check_contains (boxed "gtk_boxed_new")
+    [
+      "CAMLreturn(ml_check_constructed(GtkBoxed_adopt_to_ml(obj), \
+       \"gtk_boxed_new\"));";
+    ];
+  Helpers.check_contains
+    (boxed ~throws:true "gtk_boxed_load")
+    [
+      "if (error == NULL) \
+       CAMLreturn(Res_Ok(ml_check_constructed(GtkBoxed_adopt_to_ml(obj), \
+       \"gtk_boxed_load\")));";
+    ];
+  Alcotest.(check bool)
+    "the converter of a GObject raises by itself" false
+    (Helpers.string_contains
+       (constructor ~c_type:"GtkWidget" ~class_name:"Widget" "gtk_widget_new")
+       "ml_check_constructed")
+
 let array_of ~transfer_ownership element_type =
   make_gir_type ~name:"array" ~c_type:"GtkPlain*" ~transfer_ownership
     ~array:(make_gir_array ~fixed_size:2 ~element_type ())
@@ -464,6 +490,8 @@ let tests =
       test_string_element_is_not_freed;
     Alcotest.test_case "Constructor follows the transfer" `Quick
       test_constructor_follows_transfer;
+    Alcotest.test_case "Record constructor checks for NULL" `Quick
+      test_record_constructor_checks_for_null;
     Alcotest.test_case "Embedded array elements are always copied" `Quick
       test_embedded_array_elements_are_always_copied;
     Alcotest.test_case "Borrowed record that cannot be copied is not generated"
