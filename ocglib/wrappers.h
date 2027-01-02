@@ -489,8 +489,7 @@ typedef gchar utf8;
 
 /* Run the default main context until [loop] quits, or for a single pass. The
  * OCaml runtime lock is released while waiting for events. Raise Failure if
- * another thread is running the main loop and the call would have to wait for
- * it. */
+ * another thread is running the main loop, and still is after a second. */
 CAMLexport void ml_run_main_loop(GMainLoop *loop);
 CAMLexport gboolean ml_run_main_loop_once(gboolean may_block);
 

@@ -77,6 +77,32 @@ let test_second_loop () =
     (Some "another thread is already running the main loop")
     (Atomic.get outcome)
 
+(* The first loop has quit, but the callback that made it quit is still
+   running. *)
+let test_next_loop () =
+  let outcome = Atomic.make None in
+  let first = Glib.Main.create false in
+  let second = Glib.Main.create false in
+  let run_second () =
+    add_timeout 1 (fun () ->
+        Glib.Main.quit second;
+        not (Glib.Main.is_running second));
+    Atomic.set outcome
+      (match Glib.Main.run second with
+      | () -> Some "returned"
+      | exception Failure message -> Some message)
+  in
+  let threads = ref [] in
+  add_timeout 1 (fun () ->
+      Glib.Main.quit first;
+      threads := [ Thread.create run_second () ];
+      Thread.delay 0.05;
+      false);
+  Glib.Main.run first;
+  List.iter Thread.join !threads;
+  check (option string) "the next loop waited for the first" (Some "returned")
+    (Atomic.get outcome)
+
 let test_exception_in_timeout () =
   let calls = ref 0 in
   let has_finished =
@@ -191,6 +217,8 @@ let () =
         [
           test_case "a second loop on another thread fails" `Quick
             test_second_loop;
+          test_case "a loop on another thread can follow one that ends" `Quick
+            test_next_loop;
           test_case "an exception in a timeout removes it" `Quick
             test_exception_in_timeout;
           test_case "an exception in an idle callback is caught" `Quick

@@ -31,6 +31,28 @@ let test_loop_on_second_domain () =
   check bool "the domain finished while the loop was idle" true
     (Domain.join (Domain.spawn run_with_domain))
 
+(* [use_context] owns the main context for a moment each time. *)
+let test_context_in_use use_context () =
+  let is_done = Atomic.make false in
+  let work () =
+    while not (Atomic.get is_done) do
+      ignore (use_context () : bool)
+    done
+  in
+  let domain = Domain.spawn work in
+  (* Either domain can run this, so it has to go on. *)
+  let timeout = Glib.Timeout.add ~ms:1 ~callback:(fun () -> true) () in
+  let failures = ref 0 in
+  for _ = 1 to 200 do
+    match Glib.Main.iteration true with
+    | (_ : bool) -> ()
+    | exception Failure _ -> incr failures
+  done;
+  Atomic.set is_done true;
+  Domain.join domain;
+  Glib.Timeout.remove timeout;
+  check int "passes that failed" 0 !failures
+
 let () =
   run "Main loop with domains"
     [
@@ -40,5 +62,12 @@ let () =
             test_domain_runs;
           test_case "the loop runs on the second domain" `Quick
             test_loop_on_second_domain;
+        ] );
+      ( "Main context in use",
+        [
+          test_case "another domain checks for events" `Quick
+            (test_context_in_use Glib.Main.pending);
+          test_case "another domain runs single passes" `Quick
+            (test_context_in_use (fun () -> Glib.Main.iteration false));
         ] );
     ]

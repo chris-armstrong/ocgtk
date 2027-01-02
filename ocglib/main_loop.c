@@ -53,6 +53,9 @@ static __thread gboolean is_polling = FALSE;
  * would never wait. */
 static __thread gboolean actions_done = FALSE;
 
+/* How long to wait for another thread to give up the main context. */
+#define ACQUIRE_TIMEOUT G_TIME_SPAN_SECOND
+
 /* The poll function that [poll_without_lock] replaced. */
 static GPollFunc wrapped_poll = NULL;
 
@@ -142,12 +145,27 @@ CAMLexport void ml_release_lock_while_polling(void) {
     g_main_context_set_poll_func(NULL, poll_without_lock);
 }
 
+/* Another thread can own the context for only a moment, such as while it calls
+ * g_main_context_pending or returns from a loop that has quit. Returns FALSE if it
+ * keeps the context. That thread can need the lock to go on, so the lock is
+ * released during the wait. */
+static gboolean acquire_context(void) {
+    if (g_main_context_acquire(NULL)) return TRUE;
+    gint64 deadline = g_get_monotonic_time() + ACQUIRE_TIMEOUT;
+    gboolean is_acquired = FALSE;
+    caml_enter_blocking_section_no_pending();
+    while (!is_acquired && g_get_monotonic_time() < deadline) {
+        g_usleep(100);
+        is_acquired = g_main_context_acquire(NULL);
+    }
+    caml_leave_blocking_section();
+    return is_acquired;
+}
+
 /* Returns what end_loop needs. The loop can be a nested one, in a callback that
  * runs while the outer loop polls. */
 static gboolean start_loop(void) {
-    /* GLib would wait for the other thread while holding the lock, which that
-     * thread needs to continue. */
-    if (!g_main_context_acquire(NULL))
+    if (!acquire_context())
         caml_failwith("another thread is already running the main loop");
     ml_release_lock_while_polling();
     gboolean was_polling = is_polling;

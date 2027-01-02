@@ -104,7 +104,8 @@ usable OCaml GTK 4 binding library.
   removed.** It used to leave the main loop, and GLib's state was wrong after
   that. Catch the exception and call `Main.quit` if it has to end the loop.
 - **Running the main loop on a second thread raises `Failure`.** The program used
-  to hang.
+  to hang. The second thread waits for up to a second first, in case the other
+  one only uses the loop for a moment.
 - OCaml handlers for Unix signals run while the main loop waits. They used to wait
   for the next callback. An exception in one is logged.
 

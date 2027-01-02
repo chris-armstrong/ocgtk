@@ -63,7 +63,8 @@ val main : unit -> unit
     Unlike [Ocgtk.Application], nothing quits automatically when the last window
     closes. Call {!quit} yourself, for example from a [close-request] handler.
 
-    @raise Failure if another thread is running a main loop. *)
+    @raise Failure
+      if another thread is running a main loop, and still is after a second. *)
 
 val quit : unit -> unit
 (** Stop the loop started by {!main}, which then returns. Typically called from
@@ -79,4 +80,5 @@ val iteration : bool -> bool
       immediately.
     @return [true] if any events were dispatched.
     @raise Failure
-      if [may_block] is [true] and another thread is running a main loop. *)
+      if [may_block] is [true] and another thread is running a main loop, and
+      still is after a second. *)

@@ -669,7 +669,8 @@ The program needs [threads.posix] in its dune [libraries] to use [Thread].
 - {b Blocking GIO calls stop other threads.} Functions such as
   [call_sync] in {!Ocgio.D_bus_connection} don't let other threads run until they return.
 - {b Only one thread can run the main loop.} {!Ocgtk.Main.main} and
-  {!Ocglib.Glib.Main.run} raise [Failure] if another thread is running it.
+  {!Ocglib.Glib.Main.run} raise [Failure] if another thread is running it, and
+  still is after a second.
 
 An OCaml signal handler for a Unix signal, set with [Sys.signal], also runs while
 the main loop waits. ocgtk logs an exception that the handler raises and carries

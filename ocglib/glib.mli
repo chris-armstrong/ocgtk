@@ -76,7 +76,9 @@ module Main : sig
   (** [run loop] runs the main loop until {!quit} is called on it. Loops can be
       nested: calling [run] from inside a callback runs a new loop, and returns
       to the outer one when it quits.
-      @raise Failure if another thread is running a main loop. *)
+      @raise Failure
+        if another thread is running a main loop, and still is after a second.
+  *)
 
   val iteration : bool -> bool
   (** [iteration may_block] runs a single iteration of the default main context.
@@ -84,7 +86,8 @@ module Main : sig
       Returns [true] if events were dispatched. Identical to
       [Ocgtk.Main.iteration].
       @raise Failure
-        if [may_block] is [true] and another thread is running a main loop. *)
+        if [may_block] is [true] and another thread is running a main loop, and
+        still is after a second. *)
 
   val pending : unit -> bool
   (** Returns [true] if events are pending in the main loop *)
