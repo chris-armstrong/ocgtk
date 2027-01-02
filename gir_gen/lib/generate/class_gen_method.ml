@@ -107,7 +107,7 @@ let generate_method_wrappers ~ctx ~module_name ~class_name ~c_type
           ~gir_type:meth.return_type
     in
     let return_object =
-      Class_gen_type_resolution.class_object_value ~ctx ~current_layer2_module
+      Class_gen_type_resolution.object_value ~ctx ~current_layer2_module
         ~nullable:meth.return_type.nullable meth.return_type
     in
 
@@ -185,7 +185,7 @@ let generate_method_wrappers ~ctx ~module_name ~class_name ~c_type
     generate_method_header param_list;
 
     List.iter param_info ~f:(fun (name, p) ->
-        Class_gen_type_resolution.class_object_value ~ctx ~current_layer2_module
+        Class_gen_type_resolution.object_value ~ctx ~current_layer2_module
           ~nullable:(Gir_type_pred.is_nullable_param p)
           p.param_type
         |> Option.iter (fun value ->

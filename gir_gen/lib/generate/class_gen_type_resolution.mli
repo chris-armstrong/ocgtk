@@ -62,15 +62,6 @@ val object_value :
   object_value option
 (** [None] when the type mentions no class or interface with a layer 2 class. *)
 
-val class_object_value :
-  ctx:Types.generation_context ->
-  current_layer2_module:string ->
-  nullable:bool ->
-  Types.gir_type ->
-  object_value option
-(** Like [object_value], but [None] for an array: the methods and constructors
-    of a class pass arrays of objects as layer 1 values. *)
-
 val object_type : object_value -> string
 (** The value's layer 2 type, such as ["Widget.widget_t list option"]. *)
 

@@ -1380,6 +1380,99 @@ let test_glist_param_unwrapping () =
       "set_children body should call List.map to unwrap L2 list param to L1"
 
 (* ========================================================================= *)
+(* Tests: arrays of objects *)
+(* ========================================================================= *)
+
+let make_array_of_widget ?(nullable = false) () =
+  let element_type = make_gir_type ~name:"Widget" ~c_type:"GtkWidget*" () in
+  make_gir_type ~name:"array" ~c_type:"GtkWidget**" ~nullable
+    ~array:(make_gir_array ~zero_terminated:true ~element_type ())
+    ()
+
+let array_methods =
+  let meth = make_gir_method ~c_identifier:"gtk_container_function" in
+  let widgets ?(nullable = false) () =
+    make_gir_param ~param_name:"widgets" ~nullable
+      ~param_type:(make_array_of_widget ~nullable ())
+      ()
+  in
+  [
+    meth ~method_name:"put" ~return_type:void_type ~parameters:[ widgets () ] ();
+    meth ~method_name:"put_optional" ~return_type:void_type
+      ~parameters:[ widgets ~nullable:true () ]
+      ();
+    meth ~method_name:"all" ~return_type:(make_array_of_widget ()) ();
+    meth ~method_name:"all_optional"
+      ~return_type:(make_array_of_widget ~nullable:true ())
+      ();
+    meth ~method_name:"load" ~throws:true ~return_type:(make_array_of_widget ())
+      ();
+  ]
+
+let test_array_signatures () =
+  let signature =
+    Gir_gen_lib.Generate.Class_gen.generate_class_signature
+      ~ctx:(create_test_context ()) ~class_doc:None ~class_name:"Container"
+      ~c_type:"GtkContainer" ~parent_chain:[ "Widget" ] ~methods:array_methods
+      ~properties:[] ~signals:[] ~constructors:[]
+      ~entity_kind:Gir_gen_lib.Generate.Filtering.Class
+    |> Ml_ast_helpers.parse_interface
+  in
+  List.iter
+    (fun (method_name, expected_type) ->
+      Layer2_helpers.validate_method_type_annotation_sig ~signature
+        ~class_name:"container_t" ~method_name ~expected_type)
+    [
+      ("put", "Widget.widget_t array -> unit");
+      ("put_optional", "Widget.widget_t array option -> unit");
+      ("all", "unit -> Widget.widget_t array");
+      ("all_optional", "unit -> Widget.widget_t array option");
+      ("load", "unit -> (Widget.widget_t array, GError.t) result");
+    ]
+
+(* The methods, compared as syntax trees printed the same way *)
+let test_array_conversions () =
+  let printed structure name =
+    find_method (find_class structure "container") name
+    |> get_method_body
+    |> Fmt.str "%a" Ppxlib.Pprintast.expression
+  in
+  let expected =
+    Ml_ast_helpers.parse_implementation
+      {|
+class container (obj : Raw.Container.t) : container_t = object (self)
+  method put : Widget.widget_t array -> unit = fun widgets ->
+    let widgets = Array.map (fun c -> c#as_widget) widgets in
+    Raw.Container.put obj widgets
+  method put_optional : Widget.widget_t array option -> unit = fun widgets ->
+    let widgets = Option.map (Array.map (fun c -> c#as_widget)) widgets in
+    Raw.Container.put_optional obj widgets
+  method all : unit -> Widget.widget_t array = fun () ->
+    Array.map (fun ret -> new Widget.widget ret) (Raw.Container.all obj)
+  method all_optional : unit -> Widget.widget_t array option = fun () ->
+    Option.map (Array.map (fun ret -> new Widget.widget ret))
+      (Raw.Container.all_optional obj)
+  method load : unit -> (Widget.widget_t array, GError.t) result = fun () ->
+    Result.map (Array.map (fun ret -> new Widget.widget ret))
+      (Raw.Container.load obj)
+end
+|}
+  in
+  let actual =
+    Gir_gen_lib.Generate.Class_gen.generate_class_module
+      ~ctx:(create_test_context ()) ~class_name:"Container"
+      ~c_type:"GtkContainer" ~parent_chain:[ "Widget" ] ~methods:array_methods
+      ~properties:[] ~signals:[] ~constructors:[]
+      ~entity_kind:Gir_gen_lib.Generate.Filtering.Class
+    |> Ml_ast_helpers.parse_implementation
+  in
+  List.iter
+    (fun (meth : Gir_gen_lib.Types.gir_method) ->
+      let name = meth.method_name in
+      Alcotest.(check string) name (printed expected name) (printed actual name))
+    array_methods
+
+(* ========================================================================= *)
 (* Test Suite *)
 (* ========================================================================= *)
 
@@ -1424,4 +1517,8 @@ let tests =
       test_glist_return_throws_wrapping;
     Alcotest.test_case "GList param unwrapping" `Quick
       test_glist_param_unwrapping;
+    Alcotest.test_case "Array signatures use layer 2 objects" `Quick
+      test_array_signatures;
+    Alcotest.test_case "Array methods convert objects" `Quick
+      test_array_conversions;
   ]

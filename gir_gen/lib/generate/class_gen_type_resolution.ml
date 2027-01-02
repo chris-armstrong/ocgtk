@@ -72,11 +72,6 @@ let object_value ~ctx ~current_layer2_module ~nullable (gir_type : gir_type) =
         nullable;
       })
 
-let class_object_value ~ctx ~current_layer2_module ~nullable gir_type =
-  match object_value ~ctx ~current_layer2_module ~nullable gir_type with
-  | Some { container = Array_of; _ } | None -> None
-  | Some { container = Bare | List_of; _ } as value -> value
-
 let object_type { class_type; container; nullable; _ } =
   let contained =
     match container with
@@ -121,7 +116,7 @@ let to_layer2 ~throws value expr =
     mapping exists. *)
 let resolve_ocaml_type ~ctx ~current_layer2_module ~(gir_type : gir_type) =
   match
-    class_object_value ~ctx ~current_layer2_module ~nullable:gir_type.nullable
+    object_value ~ctx ~current_layer2_module ~nullable:gir_type.nullable
       gir_type
   with
   | Some value -> Some (object_type value)

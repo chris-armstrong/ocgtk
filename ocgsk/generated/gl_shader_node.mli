@@ -43,7 +43,7 @@ val new_ :
   Gl_shader.gl_shader_t ->
   Ocgraphene.Raw.Rect.t ->
   Glib_bytes.t ->
-  Raw.Render_node.t array option ->
+  Render_node.render_node_t array option ->
   gl_shader_node_t
 (** Creates a [GskRenderNode] that will render the given [shader] into the area
     given by [bounds].

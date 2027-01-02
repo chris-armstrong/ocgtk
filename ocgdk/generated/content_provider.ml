@@ -67,7 +67,10 @@ let new_for_value (value : Gobject.Value.t) : content_provider_t =
   let obj_ = Raw.Content_provider.new_for_value value in
   new content_provider obj_
 
-let new_union (providers : Raw.Content_provider.t array option) :
-    content_provider_t =
+let new_union (providers : content_provider_t array option) : content_provider_t
+    =
+  let providers =
+    Option.map (Array.map (fun c -> c#as_content_provider)) providers
+  in
   let obj_ = Raw.Content_provider.new_union providers in
   new content_provider obj_

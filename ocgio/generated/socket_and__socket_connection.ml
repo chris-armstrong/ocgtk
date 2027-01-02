@@ -301,7 +301,7 @@ class type socket_t = object
   method send_message :
     Socket_address.socket_address_t option ->
     Raw.Output_vector.t array ->
-    Raw.Socket_control_message.t array option ->
+    Socket_control_message.socket_control_message_t array option ->
     int ->
     Cancellable.cancellable_t option ->
     (int, GError.t) result
@@ -660,12 +660,15 @@ class socket (obj : Raw.Socket.t) : socket_t =
     method send_message :
         Socket_address.socket_address_t option ->
         Raw.Output_vector.t array ->
-        Raw.Socket_control_message.t array option ->
+        Socket_control_message.socket_control_message_t array option ->
         int ->
         Cancellable.cancellable_t option ->
         (int, GError.t) result =
       fun address vectors messages flags cancellable ->
         let address = Option.map (fun c -> c#as_socket_address) address in
+        let messages =
+          Option.map (Array.map (fun c -> c#as_socket_control_message)) messages
+        in
         let cancellable = Option.map (fun c -> c#as_cancellable) cancellable in
         Raw.Socket.send_message obj address vectors messages flags cancellable
 

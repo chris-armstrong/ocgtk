@@ -219,6 +219,53 @@ let test_cyclic_shim_constructors () =
   ()
 
 (* ========================================================================= *)
+(* Test 8: Parameter that is an array of objects                             *)
+(* ========================================================================= *)
+
+let test_object_array_param_constructor () =
+  let ctx = create_test_context () in
+  let element_type = make_gir_type ~name:"Widget" ~c_type:"GtkWidget*" () in
+  let children =
+    make_gir_param ~param_name:"children"
+      ~param_type:
+        (make_gir_type ~name:"array" ~c_type:"GtkWidget**"
+           ~array:(make_gir_array ~zero_terminated:true ~element_type ())
+           ())
+      ()
+  in
+  let constructors =
+    [
+      make_gir_constructor ~ctor_name:"new_with_children"
+        ~c_identifier:"gtk_box_new_with_children" ~ctor_parameters:[ children ]
+        ();
+    ]
+  in
+
+  let structure =
+    Gir_gen_lib.Generate.Class_gen.generate_class_module ~ctx ~class_name:"Box"
+      ~c_type:"GtkBox" ~parent_chain:[ "Widget" ] ~methods:[] ~properties:[]
+      ~signals:[] ~constructors
+      ~entity_kind:Gir_gen_lib.Generate.Filtering.Class
+    |> Ml_ast_helpers.parse_implementation
+  in
+  let signature =
+    Gir_gen_lib.Generate.Class_gen.generate_class_signature ~ctx ~class_doc:None
+      ~class_name:"Box" ~c_type:"GtkBox" ~parent_chain:[ "Widget" ] ~methods:[]
+      ~properties:[] ~signals:[] ~constructors
+      ~entity_kind:Gir_gen_lib.Generate.Filtering.Class
+    |> Ml_ast_helpers.parse_interface
+  in
+
+  let declaration = find_val_or_fail signature "new_with_children" in
+  Alcotest.(check string)
+    "takes layer 2 objects" "Widget.widget_t array -> box_t"
+    (Ml_ast_helpers.core_type_to_string declaration.pval_type);
+  Ml_ast_helpers.assert_let_binding_calls_function structure "Array.map"
+    "new_with_children";
+  Ml_ast_helpers.assert_let_binding_sends_method structure "as_widget"
+    "new_with_children"
+
+(* ========================================================================= *)
 (* Test Registration                                                          *)
 (* ========================================================================= *)
 
@@ -238,4 +285,6 @@ let tests =
       test_combined_module_constructors;
     Alcotest.test_case "Cyclic shim constructors" `Quick
       test_cyclic_shim_constructors;
+    Alcotest.test_case "Object array param unwrapping" `Quick
+      test_object_array_param_constructor;
   ]

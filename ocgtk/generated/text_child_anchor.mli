@@ -24,7 +24,7 @@ class type text_child_anchor_t = object
       [g_object_ref ()]) if you plan to use this function — otherwise all
       deleted child anchors will also be finalized. *)
 
-  method get_widgets : unit -> Raw.Widget.t array
+  method get_widgets : unit -> Widget.widget_t array
   (** Gets a list of all widgets anchored at this child anchor.
 
       The order in which the widgets are returned is not defined. *)

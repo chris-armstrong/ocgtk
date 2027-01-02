@@ -86,7 +86,7 @@ val new_for_bytes : string -> Glib_bytes.t -> content_provider_t
 val new_for_value : Gobject.Value.t -> content_provider_t
 (** Create a content provider that provides the given [value]. *)
 
-val new_union : Raw.Content_provider.t array option -> content_provider_t
+val new_union : content_provider_t array option -> content_provider_t
 (** Creates a content provider that represents all the given [providers].
 
     Whenever data needs to be written, the union provider will try the given

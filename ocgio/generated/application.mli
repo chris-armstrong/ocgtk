@@ -162,7 +162,7 @@ class type application_t = object
 
       The application must be registered before calling this function. *)
 
-  method open_ : Raw.File.t array -> string -> unit
+  method open_ : File.file_t array -> string -> unit
   [@@ocaml.doc
     "Opens the given files.\n\n\
      In essence, this results in the [GApplication::open] signal being emitted\n\
