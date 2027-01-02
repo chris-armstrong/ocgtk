@@ -22,6 +22,16 @@ usable OCaml GTK 4 binding library.
   `Ocgdk.Rectangle.t` and `Ocpango.Rectangle.t` are now different types.
   `Gobject.Value.get_boxed` and `set_boxed` work on `Gobject.record`.
 
+### Breaking: arrays of objects hold layer 2 objects
+
+- **Class methods and constructors take and return arrays of layer 2 objects**,
+  as they already did for single objects and lists. This changes
+  `Gio.Application.open_`, `Gio.Socket.send_message`,
+  `Gdk.ContentProvider.new_union`, `Gsk.ContainerNode.new_` and
+  `Gsk.GLShaderNode.new_`. Replace `app#open_ [| file#as_file |] ""` with
+  `app#open_ [| file |] ""`, and wrap a layer 1 value with its class, as in
+  `new Ocgio.File.file raw`.
+
 ### Breaking: plain data types are OCaml records
 
 - **28 C structs that only hold data are immutable OCaml records**, so their

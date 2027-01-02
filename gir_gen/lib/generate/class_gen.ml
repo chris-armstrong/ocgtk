@@ -34,7 +34,7 @@ let collect_constructor_params ~ctx ~current_layer2_module
   List.map (Length_parameter.filtered_constructor_parameters ctor)
     ~f:(fun param ->
       let cp_object =
-        Class_gen_type_resolution.class_object_value ~ctx ~current_layer2_module
+        Class_gen_type_resolution.object_value ~ctx ~current_layer2_module
           ~nullable:(Gir_type_pred.is_nullable_param param)
           param.param_type
       in

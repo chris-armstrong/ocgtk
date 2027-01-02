@@ -153,7 +153,7 @@ class type application_t = object
 
       The application must be registered before calling this function. *)
 
-  method open_ : Raw.File.t array -> string -> unit
+  method open_ : File.file_t array -> string -> unit
   [@@ocaml.doc
     "Opens the given files.\n\n\
      In essence, this results in the [GApplication::open] signal being emitted\n\
@@ -512,8 +512,10 @@ class application (obj : Raw.Application.t) : application_t =
     method hold : unit -> unit = fun () -> Raw.Application.hold obj
     method mark_busy : unit -> unit = fun () -> Raw.Application.mark_busy obj
 
-    method open_ : Raw.File.t array -> string -> unit =
-      fun files hint -> Raw.Application.open_ obj files hint
+    method open_ : File.file_t array -> string -> unit =
+      fun files hint ->
+        let files = Array.map (fun c -> c#as_file) files in
+        Raw.Application.open_ obj files hint
 
     method quit : unit -> unit = fun () -> Raw.Application.quit obj
 

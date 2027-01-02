@@ -97,6 +97,14 @@
  (libraries ocglib ocgtk alcotest gtk_test_helpers))
 
 (test
+ (name test_layer2_arrays)
+ (package ocgtk)
+ (modules test_layer2_arrays)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgraphene ocgdk ocgsk ocgtk alcotest gtk_test_helpers))
+
+(test
  (name test_tree_path)
  (package ocgtk)
  (modules test_tree_path)
