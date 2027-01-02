@@ -2,7 +2,7 @@
     events.
 
     They cover other OCaml threads, Unix signals, callbacks that GDK runs during
-    the wait on macOS, and exceptions in callbacks.
+    the wait on macOS, exceptions in callbacks, and wrong arguments.
 
     [Test_main_loop_domains] covers other domains, because they need OCaml 5.
     The tests of ocgtk cover the loop of an application. *)
@@ -15,6 +15,7 @@ external poll_like_gdk_on_macos : replaces_ocglib:bool -> unit
 
 external restore_poll : unit -> unit = "ml_test_restore_poll"
 external main_depth : unit -> int = "ml_test_main_depth"
+external raise_sigint : unit -> unit = "ml_test_raise_sigint" [@@noalloc]
 
 exception Callback_failed
 
@@ -33,6 +34,25 @@ let test_thread_runs () =
   in
   List.iter Thread.join !threads;
   check bool "the thread finished while the loop was idle" true has_finished
+
+(* The callback doesn't allocate, so OCaml can't pause it. *)
+let test_busy_loop () =
+  let threads = ref [] in
+  let busy = Glib.Idle.add (fun () -> true) in
+  let has_finished =
+    run_until ~timeout_ms:5000 (fun finish ->
+        let work () =
+          for _ = 1 to 5 do
+            allocate_for_a_while ();
+            Thread.yield ()
+          done;
+          finish ()
+        in
+        threads := [ Thread.create work () ])
+  in
+  Glib.Idle.remove busy;
+  List.iter Thread.join !threads;
+  check bool "the thread finished while the loop was busy" true has_finished
 
 let test_nested_loop () =
   let threads = ref [] in
@@ -128,6 +148,54 @@ let test_exception_in_idle () =
   in
   check bool "the loop went on" true has_finished
 
+(* Both idle callbacks run in the same pass, and the signal arrives as the first
+   one ends. *)
+let test_exception_between_callbacks () =
+  let handler = Sys.Signal_handle (fun _ -> raise Callback_failed) in
+  let previous = Sys.signal Sys.sigint handler in
+  Fun.protect ~finally:(fun () -> Sys.set_signal Sys.sigint previous)
+  @@ fun () ->
+  let calls = ref 0 in
+  let has_finished =
+    run_until ~timeout_ms:1000 (fun finish ->
+        let send () =
+          raise_sigint ();
+          false
+        in
+        let count () =
+          allocate_for_a_while ();
+          incr calls;
+          if !calls = 3 then finish ();
+          !calls < 3
+        in
+        ignore (Glib.Idle.add send : Glib.Idle.id);
+        ignore (Glib.Idle.add count : Glib.Idle.id))
+  in
+  check bool "the second callback stayed" true has_finished
+
+let test_destroyed_loop () =
+  let loop = Glib.Main.create false in
+  Glib.Main.destroy loop;
+  Glib.Main.destroy loop;
+  Gc.full_major ();
+  Glib.Main.quit loop;
+  check bool "is running" false (Glib.Main.is_running loop);
+  check_raises "run"
+    (Invalid_argument "Glib.Main.run: the loop has been destroyed") (fun () ->
+      Glib.Main.run loop)
+
+let test_timeout_range () =
+  let add ms =
+    Glib.Timeout.remove (Glib.Timeout.add ~ms ~callback:(fun () -> false) ())
+  in
+  let message = "Glib.Timeout.add: ms must be between 0 and 4294967295" in
+  check_raises "negative" (Invalid_argument message) (fun () -> add (-1));
+  if Sys.word_size = 64 then (
+    let largest = (Int32.to_int Int32.max_int * 2) + 1 in
+    add largest;
+    check_raises "too large" (Invalid_argument message) (fun () ->
+        add (largest + 1)))
+
 (* Sends SIGUSR1 to an idle main loop, whose thread has to handle it because the
    sending thread blocks the signal. Returns whether [handler] was called before
    the loop had anything else to do, and whether the loop went on. *)
@@ -203,6 +271,8 @@ let () =
             test_thread_runs;
           test_case "another thread runs while a nested loop waits" `Quick
             test_nested_loop;
+          test_case "another thread runs while the loop is busy" `Quick
+            test_busy_loop;
           test_case "a Unix signal is handled while the loop waits" `Quick
             (check_unix_signal ignore);
         ] );
@@ -225,5 +295,9 @@ let () =
             test_exception_in_idle;
           test_case "an exception in a Unix signal handler is caught" `Quick
             (check_unix_signal (fun _ -> raise Callback_failed));
+          test_case "a signal between two callbacks removes neither" `Quick
+            test_exception_between_callbacks;
+          test_case "a destroyed loop can't run" `Quick test_destroyed_loop;
+          test_case "timeout intervals are checked" `Quick test_timeout_range;
         ] );
     ]

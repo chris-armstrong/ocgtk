@@ -43,18 +43,19 @@ CAMLprim value ml_gtk_init(value argv)
  * For testing, we use GLib's main loop directly.
  * Production apps should use GtkApplication. */
 
-static GMainLoop *main_loop = NULL;
+/* Two domains can call this at once. */
+static GMainLoop *get_main_loop(void)
+{
+  static gsize main_loop = 0;
+  if (g_once_init_enter(&main_loop))
+    g_once_init_leave(&main_loop, (gsize)g_main_loop_new(NULL, FALSE));
+  return (GMainLoop *)main_loop;
+}
 
 CAMLprim value ml_gtk_main(value unit)
 {
   CAMLparam1(unit);
-
-  if (main_loop == NULL) {
-    main_loop = g_main_loop_new(NULL, FALSE);
-  }
-
-  ml_run_main_loop(main_loop);
-
+  ml_run_main_loop(get_main_loop());
   CAMLreturn(Val_unit);
 }
 
@@ -64,11 +65,7 @@ CAMLprim value ml_gtk_main(value unit)
 CAMLprim value ml_gtk_main_quit(value unit)
 {
   CAMLparam1(unit);
-
-  if (main_loop != NULL) {
-    g_main_loop_quit(main_loop);
-  }
-
+  g_main_loop_quit(get_main_loop());
   CAMLreturn(Val_unit);
 }
 

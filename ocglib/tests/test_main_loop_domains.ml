@@ -27,6 +27,14 @@ let test_domain_runs () =
   check bool "the domain finished while the loop was idle" true
     (run_with_domain ())
 
+(* The callback doesn't allocate, so this domain doesn't notice that the other one
+   wants to collect garbage. *)
+let test_busy_loop () =
+  let busy = Glib.Idle.add (fun () -> true) in
+  let has_finished = run_with_domain () in
+  Glib.Idle.remove busy;
+  check bool "the domain finished while the loop was busy" true has_finished
+
 let test_loop_on_second_domain () =
   check bool "the domain finished while the loop was idle" true
     (Domain.join (Domain.spawn run_with_domain))
@@ -60,6 +68,8 @@ let () =
         [
           test_case "another domain runs while the loop waits" `Quick
             test_domain_runs;
+          test_case "another domain runs while the loop is busy" `Quick
+            test_busy_loop;
           test_case "the loop runs on the second domain" `Quick
             test_loop_on_second_domain;
         ] );

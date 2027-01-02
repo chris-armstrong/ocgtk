@@ -68,8 +68,9 @@ val main : unit -> unit
 
 val quit : unit -> unit
 (** Stop the loop started by {!main}, which then returns. Typically called from
-    a signal handler or other callback. Does nothing if {!main} has never been
-    called. *)
+    a signal handler or other callback. Does nothing if the loop isn't running
+    yet. A thread that can finish before {!main} starts has to call it in
+    [Glib.Idle.add], which waits until the loop runs. *)
 
 val iteration : bool -> bool
 (** [iteration may_block] runs one pass of the main loop, dispatching any events

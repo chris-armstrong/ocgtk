@@ -52,6 +52,8 @@ static __thread gboolean is_polling = FALSE;
  * stay pending, such as a signal that this thread blocks. Without this, the loop
  * would never wait. */
 static __thread gboolean actions_done = FALSE;
+/* TRUE while [run_pending_actions] waits for its turn. Any thread can run it. */
+static gint is_actions_source_queued = FALSE;
 
 /* How long to wait for another thread to give up the main context. */
 #define ACQUIRE_TIMEOUT G_TIME_SPAN_SECOND
@@ -77,14 +79,18 @@ CAMLexport void ml_leave_callback(gboolean entered) {
     if (entered) release_lock();
 }
 
-/* Runs OCaml signal handlers and other work that the runtime has put off. */
-static gboolean run_pending_actions(gpointer data) {
-    (void)data;
-    gboolean entered = ml_enter_callback();
-    actions_done = TRUE;
+CAMLexport void ml_process_pending_actions(void) {
     value result = caml_process_pending_actions_exn();
     if (Is_exception_result(result))
         ml_log_exception("signal handler", Extract_exception(result));
+}
+
+static gboolean run_pending_actions(gpointer data) {
+    (void)data;
+    gboolean entered = ml_enter_callback();
+    g_atomic_int_set(&is_actions_source_queued, FALSE);
+    actions_done = TRUE;
+    ml_process_pending_actions();
     ml_leave_callback(entered);
     return G_SOURCE_REMOVE;
 }
@@ -109,17 +115,21 @@ static gint poll_without_lock(GPollFD *fds, guint count, gint timeout) {
     /* GDK's poll function on macOS calls the one that it replaced, which can be
      * this one. Calling [wrapped_poll] would then never end. */
     if (!runs_main_loop || is_polling) return g_poll(fds, count, timeout);
-    if (timeout == 0 || !holds_lock())
-        return call_wrapped_poll(fds, count, timeout);
+    if (!holds_lock()) return call_wrapped_poll(fds, count, timeout);
 
     /* Handlers can't run here, because they could run the loop again while GLib
-     * is in the middle of a pass. */
+     * is in the middle of a pass. This is also needed if the loop doesn't wait,
+     * because it may never do so. Other threads then only get a turn, and other
+     * domains only finish a garbage collection, in [run_pending_actions]. */
     gboolean has_actions = caml_check_pending_actions() && !actions_done;
     actions_done = FALSE;
     if (has_actions) {
-        g_idle_add_full(G_PRIORITY_HIGH, run_pending_actions, NULL, NULL);
+        if (g_atomic_int_compare_and_exchange(&is_actions_source_queued, FALSE,
+                                              TRUE))
+            g_idle_add_full(G_MININT, run_pending_actions, NULL, NULL);
         return call_wrapped_poll(fds, count, 0);
     }
+    if (timeout == 0) return call_wrapped_poll(fds, count, 0);
 
     /* Another thread can keep the lock for 50 ms once it has it, so only release
      * it if there is nothing to do. Other poll functions can also remove events
@@ -185,9 +195,9 @@ CAMLexport void ml_run_main_loop(GMainLoop *loop) {
 }
 
 CAMLexport gboolean ml_run_main_loop_once(gboolean may_block) {
-    if (!may_block) return g_main_context_iteration(NULL, FALSE);
-    /* Otherwise this pass could end early to run them. */
+    /* Otherwise this pass could be spent on them. */
     caml_process_pending_actions();
+    if (!may_block) return g_main_context_iteration(NULL, FALSE);
     gboolean was_polling = start_loop();
     gboolean dispatched = g_main_context_iteration(NULL, TRUE);
     end_loop(was_polling);

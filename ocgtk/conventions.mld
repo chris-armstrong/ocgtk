@@ -675,7 +675,12 @@ The program needs [threads.posix] in its dune [libraries] to use [Thread].
 An OCaml signal handler for a Unix signal, set with [Sys.signal], also runs while
 the main loop waits. ocgtk logs an exception that the handler raises and carries
 on. So [Sys.catch_break] doesn't end the main loop; call {!Ocgtk.Main.quit} or
-[app#quit] in a handler for [Sys.sigint] instead.
+[app#quit] in a handler for [Sys.sigint] instead. Two limits come from OCaml:
+
+- A signal that arrives while a callback runs is handled in the middle of it. If
+  the handler raises, the callback ends there, and a timeout is removed.
+- A signal that arrives just as the loop starts to wait is handled at the next
+  event.
 
 {2 Pumping the event loop}
 

@@ -1,6 +1,8 @@
 /* C functions for the main loop tests, which imitate how GDK changes the GLib main
  * loop on macOS.
  *
+ * ml_test_raise_sigint is separate from that. It sends a Unix signal.
+ *
  * A test calls ml_test_poll_like_gdk_on_macos before it runs a loop, and
  * ml_test_restore_poll afterwards.
  *
@@ -9,6 +11,7 @@
  * replaced on a thread of its own. The one in this file does both, so that the
  * tests can run on every system. It doesn't handle window events. */
 
+#include <signal.h>
 #include <glib.h>
 #include <caml/mlvalues.h>
 
@@ -60,6 +63,13 @@ CAMLprim value ml_test_poll_like_gdk_on_macos(value replaces_ocglib)
 CAMLprim value ml_test_restore_poll(value unit)
 {
     g_main_context_set_poll_func(NULL, g_poll);
+    return unit;
+}
+
+/* Unlike Unix.kill, this leaves the OCaml handler waiting. */
+CAMLprim value ml_test_raise_sigint(value unit)
+{
+    raise(SIGINT);
     return unit;
 }
 

@@ -505,6 +505,11 @@ CAMLexport void ml_release_lock_while_polling(void);
 CAMLexport gboolean ml_enter_callback(void);
 CAMLexport void ml_leave_callback(gboolean entered);
 
+/* Runs OCaml signal handlers and other work that the runtime has put off, such as
+ * a garbage collection with other domains or another thread's turn. Logs an
+ * exception from a handler. */
+CAMLexport void ml_process_pending_actions(void);
+
 /* Logs an exception that an OCaml callback raised as a GLib warning. It can't be
  * raised again, because it would jump over GLib's C code. */
 CAMLexport void ml_log_exception(const char *source, value exn);
