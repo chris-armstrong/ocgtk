@@ -123,6 +123,37 @@ let test_next_loop () =
   check (option string) "the next loop waited for the first" (Some "returned")
     (Atomic.get outcome)
 
+(* The first loop runs the timeout that makes the second one quit. *)
+let test_quit_while_waiting () =
+  let second = Glib.Main.create false in
+  let has_returned = Atomic.make false in
+  let run_second () =
+    Glib.Main.run second;
+    Atomic.set has_returned true
+  in
+  let threads = ref [] in
+  let first_finished =
+    run_until (fun finish ->
+        add_timeout 1 (fun () ->
+            threads := [ Thread.create run_second () ];
+            false);
+        add_timeout 50 (fun () ->
+            Glib.Main.quit second;
+            false);
+        add_timeout 200 (fun () ->
+            finish ();
+            false))
+  in
+  let returned = Atomic.get has_returned in
+  (* Ends the second loop if it started after all. *)
+  if not returned then
+    add_timeout 1 (fun () ->
+        Glib.Main.quit second;
+        false);
+  List.iter Thread.join !threads;
+  check bool "the first loop went on" true first_finished;
+  check bool "the second loop returned" true returned
+
 let test_exception_in_timeout () =
   let calls = ref 0 in
   let has_finished =
@@ -289,6 +320,8 @@ let () =
             test_second_loop;
           test_case "a loop on another thread can follow one that ends" `Quick
             test_next_loop;
+          test_case "a loop can quit before it starts" `Quick
+            test_quit_while_waiting;
           test_case "an exception in a timeout removes it" `Quick
             test_exception_in_timeout;
           test_case "an exception in an idle callback is caught" `Quick
