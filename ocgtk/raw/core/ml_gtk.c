@@ -66,7 +66,7 @@ CAMLprim value ml_gtk_main_quit(value unit)
   CAMLparam1(unit);
 
   if (main_loop != NULL) {
-    g_main_loop_quit(main_loop);
+    ml_quit_main_loop(main_loop);
   }
 
   CAMLreturn(Val_unit);

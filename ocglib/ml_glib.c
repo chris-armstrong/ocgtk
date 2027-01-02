@@ -340,7 +340,7 @@ CAMLprim value ml_g_main_is_running(value loop)
 CAMLprim value ml_g_main_quit(value loop)
 {
     CAMLparam1(loop);
-    g_main_loop_quit(GMainLoop_val(loop));
+    ml_quit_main_loop(GMainLoop_val(loop));
     CAMLreturn(Val_unit);
 }
 

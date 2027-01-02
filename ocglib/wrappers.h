@@ -493,6 +493,10 @@ typedef gchar utf8;
 CAMLexport void ml_run_main_loop(GMainLoop *loop);
 CAMLexport gboolean ml_run_main_loop_once(gboolean may_block);
 
+/* Use this instead of g_main_loop_quit, which has no effect on a loop that
+ * ml_run_main_loop can't start yet because of another thread. */
+CAMLexport void ml_quit_main_loop(GMainLoop *loop);
+
 /* Makes the default main context release the lock while it waits. Call it on the
  * thread that runs the loop. GDK replaces the poll function on macOS when it
  * opens the display, so this has to be called again after that. */

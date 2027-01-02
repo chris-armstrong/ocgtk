@@ -145,28 +145,72 @@ CAMLexport void ml_release_lock_while_polling(void) {
     g_main_context_set_poll_func(NULL, poll_without_lock);
 }
 
+/* A loop that [acquire_context] waits for. Another thread can already quit it. */
+typedef struct waiting_loop {
+    GMainLoop *loop;
+    gint has_quit;
+    struct waiting_loop *next;
+} waiting_loop;
+
+static waiting_loop *waiting_loops = NULL;
+static GMutex waiting_loops_lock;
+
+static void add_waiting_loop(waiting_loop *waiting) {
+    g_mutex_lock(&waiting_loops_lock);
+    waiting->next = waiting_loops;
+    waiting_loops = waiting;
+    g_mutex_unlock(&waiting_loops_lock);
+}
+
+/* Returns whether the loop has quit. */
+static gboolean remove_waiting_loop(waiting_loop *waiting) {
+    g_mutex_lock(&waiting_loops_lock);
+    waiting_loop **link = &waiting_loops;
+    while (*link != waiting) link = &(*link)->next;
+    *link = waiting->next;
+    gboolean has_quit = waiting->has_quit;
+    g_mutex_unlock(&waiting_loops_lock);
+    return has_quit;
+}
+
+CAMLexport void ml_quit_main_loop(GMainLoop *loop) {
+    g_mutex_lock(&waiting_loops_lock);
+    for (waiting_loop *w = waiting_loops; w != NULL; w = w->next)
+        if (w->loop == loop) g_atomic_int_set(&w->has_quit, TRUE);
+    g_mutex_unlock(&waiting_loops_lock);
+    g_main_loop_quit(loop);
+}
+
 /* Another thread can own the context for only a moment, such as while it calls
- * g_main_context_pending or returns from a loop that has quit. Returns FALSE if it
- * keeps the context. That thread can need the lock to go on, so the lock is
- * released during the wait. */
-static gboolean acquire_context(void) {
+ * g_main_context_pending or returns from a loop that has quit. Raises Failure if
+ * it keeps the context. That thread can need the lock to go on, so the lock is
+ * released during the wait.
+ *
+ * Returns FALSE if [loop] has quit, and then doesn't own the context. [loop] is
+ * NULL for a single pass. */
+static gboolean acquire_context(GMainLoop *loop) {
     if (g_main_context_acquire(NULL)) return TRUE;
     gint64 deadline = g_get_monotonic_time() + ACQUIRE_TIMEOUT;
     gboolean is_acquired = FALSE;
+    waiting_loop waiting = {loop, FALSE, NULL};
+    add_waiting_loop(&waiting);
     caml_enter_blocking_section_no_pending();
-    while (!is_acquired && g_get_monotonic_time() < deadline) {
+    while (!is_acquired && !g_atomic_int_get(&waiting.has_quit) &&
+           g_get_monotonic_time() < deadline) {
         g_usleep(100);
         is_acquired = g_main_context_acquire(NULL);
     }
     caml_leave_blocking_section();
-    return is_acquired;
+    gboolean has_quit = remove_waiting_loop(&waiting);
+    if (is_acquired && has_quit) g_main_context_release(NULL);
+    if (!is_acquired && !has_quit)
+        caml_failwith("another thread is already running the main loop");
+    return !has_quit;
 }
 
-/* Returns what end_loop needs. The loop can be a nested one, in a callback that
- * runs while the outer loop polls. */
+/* Call this after [acquire_context]. Returns what end_loop needs. The loop can be
+ * a nested one, in a callback that runs while the outer loop polls. */
 static gboolean start_loop(void) {
-    if (!acquire_context())
-        caml_failwith("another thread is already running the main loop");
     ml_release_lock_while_polling();
     gboolean was_polling = is_polling;
     is_polling = FALSE;
@@ -179,6 +223,7 @@ static void end_loop(gboolean was_polling) {
 }
 
 CAMLexport void ml_run_main_loop(GMainLoop *loop) {
+    if (!acquire_context(loop)) return;
     gboolean was_polling = start_loop();
     g_main_loop_run(loop);
     end_loop(was_polling);
@@ -188,6 +233,7 @@ CAMLexport gboolean ml_run_main_loop_once(gboolean may_block) {
     if (!may_block) return g_main_context_iteration(NULL, FALSE);
     /* Otherwise this pass could end early to run them. */
     caml_process_pending_actions();
+    acquire_context(NULL);
     gboolean was_polling = start_loop();
     gboolean dispatched = g_main_context_iteration(NULL, TRUE);
     end_loop(was_polling);
