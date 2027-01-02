@@ -109,6 +109,22 @@ usable OCaml GTK 4 binding library.
 - OCaml handlers for Unix signals run while the main loop waits. They used to wait
   for the next callback. An exception in one is logged.
 
+### Fixed: errors in main loop functions
+
+- **A busy main loop lets other threads and domains run.** An idle callback that
+  always returns `true` could stop them, and delay OCaml signal handlers, until
+  it was removed.
+- **`Glib.Timeout.add` raises `Invalid_argument` for an interval that doesn't fit
+  a C `unsigned int`.** A negative one never ran, and one over 49 days wrapped to
+  a short interval.
+- **`Glib.Main.quit` after `Glib.Main.destroy` is safe.** It used freed memory, and
+  so did a second `destroy`. `Glib.Main.run` raises `Invalid_argument` for a
+  destroyed loop. The garbage collector now frees loops that aren't destroyed.
+- Two domains that call `Ocgtk.Main.main` for the first time at once no longer
+  make `Ocgtk.Main.quit` stop the wrong loop.
+- An exception from a Unix signal handler is less likely to remove a timeout. It
+  still does if the signal arrives while the callback runs.
+
 ### Fixed: arrays of floats
 
 - **`float array` arguments and results are read and built as OCaml stores

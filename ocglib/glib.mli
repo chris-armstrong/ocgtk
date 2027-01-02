@@ -96,11 +96,15 @@ module Main : sig
   (** [is_running loop] returns [true] if the loop is currently running *)
 
   val quit : t -> unit
-  (** [quit loop] stops a running main loop *)
+  (** [quit loop] stops a running main loop. Does nothing if the loop isn't
+      running yet, so a thread that finishes before {!run} starts has no effect.
+      Such a thread can call [quit] in {!Idle.add}, which waits until the loop
+      runs. *)
 
   val destroy : t -> unit
-  (** [destroy loop] decrements the reference count on the loop. When the
-      reference count drops to zero, the loop is freed. *)
+  (** [destroy loop] marks the loop as no longer usable, so that {!run} raises
+      [Invalid_argument]. The other functions still work. You don't have to call
+      this, because the garbage collector frees the loop. *)
 end
 
 (** Priority levels for timeouts and idle callbacks *)
@@ -124,7 +128,8 @@ module Timeout : sig
 
       @param prio Optional priority (default: G_PRIORITY_DEFAULT)
       @param ms Interval in milliseconds
-      @param callback Function to call, returns [true] to continue *)
+      @param callback Function to call, returns [true] to continue
+      @raise Invalid_argument if [ms] is negative or more than 4294967295. *)
 
   val remove : id -> unit
   (** [remove id] removes the timeout with the given ID *)

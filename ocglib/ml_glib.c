@@ -29,6 +29,7 @@
 #include <caml/alloc.h>
 #include <caml/memory.h>
 #include <caml/callback.h>
+#include <caml/custom.h>
 #include <caml/fail.h>
 #include <caml/threads.h>
 
@@ -292,39 +293,48 @@ value copy_string_check(const char *str)
 /* Main Event Loop */
 /* ==================================================================== */
 
-/* Helper: Wrap GMainLoop pointer in OCaml abstract block.
- * Uses a 1-word Abstract block; reader and writer both use Data_abstract_val
- * for consistency (the old reader used Field(val,0) which happened to coincide
- * on 64-bit but was technically incorrect). */
-static value Val_GMainLoop(GMainLoop *loop)
+/* The garbage collector frees the loop, not [Main.destroy], because another
+ * thread can still call [Main.quit] after that. */
+typedef struct {
+    GMainLoop *loop;
+    gint is_destroyed;
+} main_loop;
+
+#define Main_loop_val(val) ((main_loop *)Data_custom_val(val))
+#define GMainLoop_val(val) (Main_loop_val(val)->loop)
+
+static void finalize_main_loop(value val)
 {
-    CAMLparam0();
-    CAMLlocal1(val);
-    val = caml_alloc(1, Abstract_tag);
-    *((GMainLoop **)Data_abstract_val(val)) = loop;
-    CAMLreturn(val);
+    g_main_loop_unref(GMainLoop_val(val));
 }
 
-/* Helper: Extract GMainLoop pointer from OCaml abstract block */
-static GMainLoop *GMainLoop_val(value val)
-{
-    return *((GMainLoop **)Data_abstract_val(val));
-}
+static struct custom_operations main_loop_ops = {
+    "ocgtk.gmainloop",
+    finalize_main_loop,
+    custom_compare_default,
+    custom_hash_default,
+    custom_serialize_default,
+    custom_deserialize_default,
+    custom_compare_ext_default,
+    custom_fixed_length_default
+};
 
 /* Create a new main loop */
 CAMLprim value ml_g_main_new(value is_running)
 {
     CAMLparam1(is_running);
-    GMainLoop *loop = g_main_loop_new(NULL, Bool_val(is_running));
-    if (loop == NULL)
-        caml_failwith("g_main_loop_new: failed to create main loop");
-    CAMLreturn(Val_GMainLoop(loop));
+    value result = caml_alloc_custom(&main_loop_ops, sizeof(main_loop), 0, 1);
+    GMainLoop_val(result) = g_main_loop_new(NULL, Bool_val(is_running));
+    Main_loop_val(result)->is_destroyed = FALSE;
+    CAMLreturn(result);
 }
 
 /* Run a main loop */
 CAMLprim value ml_g_main_run(value loop)
 {
     CAMLparam1(loop);
+    if (g_atomic_int_get(&Main_loop_val(loop)->is_destroyed))
+        caml_invalid_argument("Glib.Main.run: the loop has been destroyed");
     ml_run_main_loop(GMainLoop_val(loop));
     CAMLreturn(Val_unit);
 }
@@ -344,11 +354,10 @@ CAMLprim value ml_g_main_quit(value loop)
     CAMLreturn(Val_unit);
 }
 
-/* Destroy/unref a main loop */
 CAMLprim value ml_g_main_destroy(value loop)
 {
     CAMLparam1(loop);
-    g_main_loop_unref(GMainLoop_val(loop));
+    g_atomic_int_set(&Main_loop_val(loop)->is_destroyed, TRUE);
     CAMLreturn(Val_unit);
 }
 
@@ -382,6 +391,14 @@ static gboolean ml_callback_func(gpointer data)
     gboolean entered = ml_enter_callback();
     gboolean keep = G_SOURCE_REMOVE;
 
+    /* Otherwise they would run in the callback, and an exception from a signal
+     * handler would look like one from the callback. */
+    ml_process_pending_actions();
+    if (g_source_is_destroyed(g_main_current_source())) {
+        ml_leave_callback(entered);
+        return G_SOURCE_REMOVE;
+    }
+
     value result = caml_callback_exn(cbd->closure, Val_unit);
     if (Is_exception_result(result))
         ml_log_exception("timeout or idle callback", Extract_exception(result));
@@ -406,6 +423,10 @@ static void ml_callback_destroy(gpointer data)
 CAMLprim value ml_g_timeout_add(value o_prio, value interval, value clos)
 {
     CAMLparam3(o_prio, interval, clos);
+    intnat ms = Long_val(interval);
+    if (ms < 0 || (guint64)ms > G_MAXUINT)
+        caml_invalid_argument(
+            "Glib.Timeout.add: ms must be between 0 and 4294967295");
     ml_callback_data *cbd = g_new(ml_callback_data, 1);
     guint id;
 
@@ -419,13 +440,13 @@ CAMLprim value ml_g_timeout_add(value o_prio, value interval, value clos)
 
     if (o_prio == Val_none) {
         id = g_timeout_add_full(G_PRIORITY_DEFAULT,
-                                 Int_val(interval),
+                                 (guint)ms,
                                  ml_callback_func,
                                  cbd,
                                  ml_callback_destroy);
     } else {
         id = g_timeout_add_full(Int_val(Some_val(o_prio)),
-                                 Int_val(interval),
+                                 (guint)ms,
                                  ml_callback_func,
                                  cbd,
                                  ml_callback_destroy);
