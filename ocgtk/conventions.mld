@@ -663,6 +663,10 @@ The program needs [threads.posix] in its dune [libraries] to use [Thread].
   and one that computes without a pause keeps its turn for up to 50 ms. The main
   loop waits for that before it can handle an event, so the UI becomes slow. A
   thread made with [Domain.spawn] (OCaml 5) doesn't have to share with it.
+- {b Run Eio in a domain of its own.} A callback can't wait for Eio, because OCaml
+  effects can't pass through GTK's C code. The
+  {{:https://github.com/chris-armstrong/ocgtk/tree/main/ocgtk/examples/eio_domains}line counter example}
+  shows how to pass messages between the two in batches.
 - {b Callbacks still have to be short.} Other threads of the same domain can't run
   while GTK draws or calculates a layout. Other domains pause then too, as soon as
   one of them has to collect garbage.
