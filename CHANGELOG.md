@@ -93,6 +93,22 @@ usable OCaml GTK 4 binding library.
   handler of the last one returns the child's rectangle, or `None` to leave it
   to GTK.
 
+### Fixed: threads and domains next to the main loop
+
+- **Other OCaml threads and domains run while the main loop waits for events.**
+  Threads could not run at all, and domains stopped at their next garbage
+  collection. A timeout that calls `Thread.yield` is no longer needed. Use a
+  domain for long computations, because a busy thread in GTK's domain slows the
+  UI down.
+- **An exception in a timeout or idle callback is logged, and the callback is
+  removed.** It used to leave the main loop, and GLib's state was wrong after
+  that. Catch the exception and call `Main.quit` if it has to end the loop.
+- **Running the main loop on a second thread raises `Failure`.** The program used
+  to hang. The second thread waits for up to a second first, in case the other
+  one only uses the loop for a moment.
+- OCaml handlers for Unix signals run while the main loop waits. They used to wait
+  for the next callback. An exception in one is logged.
+
 ### Fixed: arrays of floats
 
 - **`float array` arguments and results are read and built as OCaml stores

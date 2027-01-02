@@ -53,7 +53,7 @@ CAMLprim value ml_gtk_main(value unit)
     main_loop = g_main_loop_new(NULL, FALSE);
   }
 
-  g_main_loop_run(main_loop);
+  ml_run_main_loop(main_loop);
 
   CAMLreturn(Val_unit);
 }
@@ -66,7 +66,7 @@ CAMLprim value ml_gtk_main_quit(value unit)
   CAMLparam1(unit);
 
   if (main_loop != NULL) {
-    g_main_loop_quit(main_loop);
+    ml_quit_main_loop(main_loop);
   }
 
   CAMLreturn(Val_unit);
@@ -75,9 +75,7 @@ CAMLprim value ml_gtk_main_quit(value unit)
 CAMLprim value ml_gtk_main_iteration_do(value block)
 {
   CAMLparam1(block);
-  GMainContext *context = g_main_context_default();
-  gboolean result = g_main_context_iteration(context, Bool_val(block));
-  CAMLreturn(Val_bool(result));
+  CAMLreturn(Val_bool(ml_run_main_loop_once(Bool_val(block))));
 }
 
 /* ========== Version ========== */

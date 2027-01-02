@@ -605,6 +605,9 @@ The return value in your callback functions controls whether the timeout is
 repeating (rescheduled on the event loop) or just run once. Return [true] from
 your callback to have it repeat, or return [false] to remove it (don't schedule again).
 
+An exception in the callback is logged as a GLib warning, and the callback isn't
+run again.
+
 Both also return an id you can pass to {!Ocglib.Glib.Timeout.remove} or {!Ocglib.Glib.Idle.remove}
 (useful if you need to cancel the timeout/idle based on the result of another process).
 
@@ -635,23 +638,16 @@ running the main loop. GLib's [g_idle_add] can be called from
 any thread, which is why handing results back to the main thread through
 {!Ocglib.Glib.Idle.add} is the recommended pattern (see below).
 
-There is also an OCaml-specific caveat. None of the main loops ([app#run],
-{!Ocgtk.Main.main} or {!Ocglib.Glib.Main.run}) release the OCaml runtime lock while they
-wait for events. Other OCaml threads (from the [Thread] module) are
-therefore {b starved} for as long as the loop is running. This is tracked
-in {{:https://github.com/chris-armstrong/ocgtk/issues/203}issue #203}.
-The workaround below works with all of them.
-
-To let worker threads make progress, give them a chance to run by calling
-[Thread.yield] from a timeout:
+Other OCaml threads and domains run while the main loop waits for events. They
+can compute, or wait for input and output, and then hand the result to the main
+thread:
 
 {[
 let () =
   let _ = Main.init () in
-  let _ = Glib.Timeout.add ~ms:20 ~callback:(fun () -> Thread.yield (); true) () in
   let _ =
     Thread.create (fun () ->
-      let result = (* long computation or blocking I/O *) 42 in
+      let result = (* blocking I/O or a short computation *) 42 in
       (* hand the result back to the main thread *)
       ignore (Glib.Idle.add (fun () ->
         Printf.printf "result: %d\n%!" result;  (* safe to touch widgets here *)
@@ -662,6 +658,24 @@ let () =
 ]}
 
 The program needs [threads.posix] in its dune [libraries] to use [Thread].
+
+- {b Use a domain for long computations.} Threads of the same domain take turns,
+  and one that computes without a pause keeps its turn for up to 50 ms. The main
+  loop waits for that before it can handle an event, so the UI becomes slow. A
+  thread made with [Domain.spawn] (OCaml 5) doesn't have to share with it.
+- {b Callbacks still have to be short.} Other threads of the same domain can't run
+  while GTK draws or calculates a layout. Other domains pause then too, as soon as
+  one of them has to collect garbage.
+- {b Blocking GIO calls stop other threads.} Functions such as
+  [call_sync] in {!Ocgio.D_bus_connection} don't let other threads run until they return.
+- {b Only one thread can run the main loop.} {!Ocgtk.Main.main} and
+  {!Ocglib.Glib.Main.run} raise [Failure] if another thread is running it, and
+  still is after a second.
+
+An OCaml signal handler for a Unix signal, set with [Sys.signal], also runs while
+the main loop waits. ocgtk logs an exception that the handler raises and carries
+on. So [Sys.catch_break] doesn't end the main loop; call {!Ocgtk.Main.quit} or
+[app#quit] in a handler for [Sys.sigint] instead.
 
 {2 Pumping the event loop}
 
@@ -675,9 +689,8 @@ while not !finished do
 done
 ]}
 
-(The delay, or a yield, is what lets other threads run without the lock
-being held. Without doing this, iterating in a tight loop will starve 
-the other threads' OCaml code by giving them no opportunity to run).
+(The delay is what lets other threads run. [Main.iteration true] does the same,
+because it waits for an event.)
 
 {1 Memory management}
 

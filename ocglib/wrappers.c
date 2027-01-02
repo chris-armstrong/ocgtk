@@ -83,11 +83,15 @@ static void release_pending(void) {
 
 static gboolean release_in_main_loop(gpointer data) {
     (void)data;
+    gboolean entered = ml_enter_callback();
+    /* A GtkApplication opens the display after its loop has started. */
+    ml_release_lock_while_polling();
     release_on_this_thread();
     g_mutex_lock(&pending_lock);
     pending_scheduled = FALSE;
     g_mutex_unlock(&pending_lock);
     release_pending();
+    ml_leave_callback(entered);
     return G_SOURCE_REMOVE;
 }
 

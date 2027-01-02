@@ -37,10 +37,10 @@ exception GError of string
     callbacks and signal handlers are dispatched whichever of them is running
     the loop.
 
-    For a GTK program you normally don't need this module. [Ocgtk.Application#run]
-    (or [Ocgtk.Main.main] without an application) runs the loop for you. Use [Main]
-    when you need a loop of your own, for example a nested loop that waits for
-    something while keeping the UI responsive:
+    For a GTK program you normally don't need this module.
+    [Ocgtk.Application#run] (or [Ocgtk.Main.main] without an application) runs
+    the loop for you. Use [Main] when you need a loop of your own, for example a
+    nested loop that waits for something while keeping the UI responsive:
 
     {[
     let wait_until (ready : bool ref) =
@@ -60,8 +60,8 @@ exception GError of string
     This module doesn't initialise GTK. Inside a [Ocgtk.Application] that has
     already happened; otherwise call [Ocgtk.Main.init] before creating widgets.
 
-    [run] does not release the OCaml runtime lock while waiting for events, so
-    other OCaml threads are starved while it runs.
+    Other OCaml threads and domains run while the loop waits for events. Only
+    one thread at a time can run the loop.
 
     @see <https://docs.gtk.org/glib/main-loop.html> GLib Main Loop *)
 module Main : sig
@@ -75,13 +75,19 @@ module Main : sig
   val run : t -> unit
   (** [run loop] runs the main loop until {!quit} is called on it. Loops can be
       nested: calling [run] from inside a callback runs a new loop, and returns
-      to the outer one when it quits. *)
+      to the outer one when it quits.
+      @raise Failure
+        if another thread is running a main loop, and still is after a second.
+  *)
 
   val iteration : bool -> bool
   (** [iteration may_block] runs a single iteration of the default main context.
       If [may_block] is [true], the iteration can block waiting for events.
-      Returns [true] if events were dispatched. Identical to [Ocgtk.Main.iteration].
-  *)
+      Returns [true] if events were dispatched. Identical to
+      [Ocgtk.Main.iteration].
+      @raise Failure
+        if [may_block] is [true] and another thread is running a main loop, and
+        still is after a second. *)
 
   val pending : unit -> bool
   (** Returns [true] if events are pending in the main loop *)
@@ -113,7 +119,8 @@ module Timeout : sig
   val add : ?prio:int -> ms:int -> callback:(unit -> bool) -> unit -> id
   (** [add ~ms ~callback] adds a timeout function that will be called every [ms]
       milliseconds. The [callback] should return [true] to continue being
-      called, or [false] to be removed.
+      called, or [false] to be removed. An exception in the callback is logged
+      as a GLib warning, and the timeout is removed.
 
       @param prio Optional priority (default: G_PRIORITY_DEFAULT)
       @param ms Interval in milliseconds
@@ -134,7 +141,10 @@ module Idle : sig
   val add : ?prio:int -> (unit -> bool) -> id
   (** [add callback] adds a function to be called whenever there are no higher
       priority events pending in the main loop. The [callback] should return
-      [true] to continue being called, or [false] to be removed.
+      [true] to continue being called, or [false] to be removed. An exception in
+      the callback is logged as a GLib warning, and the callback is removed. Any
+      thread or domain can call [add]; the callback runs on the main loop's
+      thread.
 
       @param prio Optional priority (default: G_PRIORITY_DEFAULT_IDLE) *)
 

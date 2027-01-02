@@ -415,6 +415,13 @@ this document.  `Val_pointer`/`Pointer_val` (deleted in phase-0a) and
 - **Protect closures with global roots**: `caml_register_global_root` when
   storing OCaml values in C structures; `caml_remove_global_root` on destroy.
 
+- **Enter and leave every callback**: GLib can call back while the main loop waits
+  without the OCaml runtime lock (GDK on macOS does). Put
+  `ml_enter_callback` and `ml_leave_callback` (`wrappers.h`) around anything that
+  uses the runtime, including `caml_remove_global_root` in a destroy function.
+- **Don't let an exception leave a callback**: it would jump over GLib's C code.
+  Log it with `ml_log_exception`.
+
 ### Integer Safety
 
 - **Validate integer ranges**: check for negative where invalid, maximum values,

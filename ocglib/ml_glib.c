@@ -325,7 +325,7 @@ CAMLprim value ml_g_main_new(value is_running)
 CAMLprim value ml_g_main_run(value loop)
 {
     CAMLparam1(loop);
-    g_main_loop_run(GMainLoop_val(loop));
+    ml_run_main_loop(GMainLoop_val(loop));
     CAMLreturn(Val_unit);
 }
 
@@ -340,7 +340,7 @@ CAMLprim value ml_g_main_is_running(value loop)
 CAMLprim value ml_g_main_quit(value loop)
 {
     CAMLparam1(loop);
-    g_main_loop_quit(GMainLoop_val(loop));
+    ml_quit_main_loop(GMainLoop_val(loop));
     CAMLreturn(Val_unit);
 }
 
@@ -356,10 +356,7 @@ CAMLprim value ml_g_main_destroy(value loop)
 CAMLprim value ml_g_main_iteration(value may_block)
 {
     CAMLparam1(may_block);
-    gboolean result;
-    /* Don't release runtime - callbacks need it, and non-blocking is fast */
-    result = g_main_context_iteration(NULL, Bool_val(may_block));
-    CAMLreturn(Val_bool(result));
+    CAMLreturn(Val_bool(ml_run_main_loop_once(Bool_val(may_block))));
 }
 
 /* Check if events are pending (updated for GTK4/GLib 2.66+) */
@@ -381,20 +378,27 @@ typedef struct {
 /* Generic callback function for timeout/idle */
 static gboolean ml_callback_func(gpointer data)
 {
-    CAMLparam0();
-    CAMLlocal1(ret);
     ml_callback_data *cbd = (ml_callback_data *)data;
+    gboolean entered = ml_enter_callback();
+    gboolean keep = G_SOURCE_REMOVE;
 
-    ret = caml_callback(cbd->closure, Val_unit);
+    value result = caml_callback_exn(cbd->closure, Val_unit);
+    if (Is_exception_result(result))
+        ml_log_exception("timeout or idle callback", Extract_exception(result));
+    else
+        keep = Bool_val(result);
 
-    CAMLreturnT(gboolean, Bool_val(ret));
+    ml_leave_callback(entered);
+    return keep;
 }
 
 /* Destroy notify for callback data */
 static void ml_callback_destroy(gpointer data)
 {
     ml_callback_data *cbd = (ml_callback_data *)data;
+    gboolean entered = ml_enter_callback();
     caml_remove_global_root(&cbd->closure);
+    ml_leave_callback(entered);
     g_free(cbd);
 }
 

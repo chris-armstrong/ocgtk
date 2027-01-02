@@ -72,3 +72,35 @@
  (flags
   (:standard -open Ocglib))
  (libraries ocglib alcotest gobject_test_helpers))
+
+(library
+ (name main_loop_helpers)
+ (wrapped false)
+ (modules main_loop_helpers)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib))
+
+(test
+ (name test_main_loop)
+ (package ocglib)
+ (modules test_main_loop)
+ (foreign_stubs
+  (language c)
+  (names test_main_loop_stubs)
+  (flags
+   -fPIC
+   (:include %{project_root}/ocglib/cflag-glib.sexp)))
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib alcotest main_loop_helpers unix threads.posix))
+
+(test
+ (name test_main_loop_domains)
+ (package ocglib)
+ (modules test_main_loop_domains)
+ (enabled_if
+  (>= %{ocaml_version} 5.0))
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib alcotest main_loop_helpers))

@@ -857,7 +857,9 @@ static value Val_GClosure_sink(GClosure *closure)
 static void ml_closure_invalidate(gpointer data, GClosure *closure)
 {
     /* closure->data contains the OCaml closure value */
+    gboolean entered = ml_enter_callback();
     caml_remove_global_root((value*)&closure->data);
+    ml_leave_callback(entered);
 }
 
 /* Marshaller that invokes OCaml callback.
@@ -917,6 +919,26 @@ static int arg_index(value args, value pos, const char *error)
     if (index < 0 || index >= (int)Wosize_val(args) - EXTRA_ARGS)
         caml_invalid_argument(error);
     return index;
+}
+
+CAMLexport void ml_log_exception(const char *source, value exn)
+{
+    CAMLparam1(exn);
+    CAMLlocal1(message);
+    const value *to_string = caml_named_value("Printexc.to_string");
+
+    if (to_string == NULL) {
+        g_warning("OCaml %s exception (Printexc.to_string not registered)", source);
+        CAMLreturn0;
+    }
+    message = caml_callback_exn(*to_string, exn);
+    if (Is_exception_result(message)) {
+        message = Val_unit;
+        g_warning("OCaml %s exception (could not format)", source);
+    } else {
+        g_warning("OCaml %s exception: %s", source, String_val(message));
+    }
+    CAMLreturn0;
 }
 
 static void call_ocaml_closure(GClosure *closure,
@@ -979,18 +1001,7 @@ static void call_ocaml_closure(GClosure *closure,
            normal OCaml value and could crash it, so replace it first. */
         result = Val_unit;
         ml_closure_exception_flag = 1;
-        /* Format and log the exception so closure failures are visible */
-        const value *exn_to_string = caml_named_value("Printexc.to_string");
-        if (exn_to_string != NULL) {
-            value msg = caml_callback_exn(*exn_to_string, exn);
-            if (!Is_exception_result(msg)) {
-                g_warning("OCaml closure exception: %s", String_val(msg));
-            } else {
-                g_warning("OCaml closure exception (could not format)");
-            }
-        } else {
-            g_warning("OCaml closure exception (Printexc.to_string not registered)");
-        }
+        ml_log_exception("closure", exn);
     }
 
     /* Copy result back if needed */
@@ -1023,8 +1034,10 @@ static GCond waiting_cond;
 static gboolean make_waiting_call(gpointer data)
 {
     waiting_call *call = data;
+    gboolean entered = ml_enter_callback();
     call_ocaml_closure(call->closure, call->return_value, call->n_params,
                        call->param_values);
+    ml_leave_callback(entered);
     /* [call] is on the stack of the waiting thread, so it is gone after this. */
     g_mutex_lock(&waiting_lock);
     call->done = TRUE;
@@ -1052,8 +1065,12 @@ static void ml_closure_marshal(GClosure *closure,
 {
     (void)invocation_hint;
     (void)marshal_data;
+    /* This has to come first. Otherwise the thread that runs the main loop could
+     * pass the call on to itself, and wait for ever. */
+    gboolean entered = ml_enter_callback();
     if (can_run_ocaml()) {
         call_ocaml_closure(closure, return_value, n_params, param_values);
+        ml_leave_callback(entered);
         return;
     }
     waiting_call call = { closure, return_value, n_params, param_values, FALSE };

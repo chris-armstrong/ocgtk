@@ -23,6 +23,7 @@
   (language c)
   (names
    wrappers
+   main_loop
    ml_glib
    ml_gobject
    ml_gvariant

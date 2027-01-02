@@ -326,6 +326,14 @@
  (libraries ocglib ocgtk alcotest gtk_test_helpers))
 
 (test
+ (name test_application_loop)
+ (package ocgtk)
+ (modules test_application_loop)
+ (flags
+  (:standard -open Ocglib))
+ (libraries ocglib ocgtk alcotest gtk_test_helpers threads.posix))
+
+(test
  (name test_release_domains)
  (package ocgtk)
  (modules test_release_domains)
