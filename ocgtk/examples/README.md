@@ -97,6 +97,24 @@ Tests nullable parameters, radio button grouping, and both Layer 1 and Layer 2 A
 
 ---
 
+### 7. Line Counter (`eio_domains/line_counter.ml`)
+**Demonstrates:** GTK and [Eio](https://github.com/ocaml-multicore/eio) in separate domains, with batched messages between them
+
+Counts the lines of every file in a folder. GTK runs in the main domain and Eio reads the files in a second one. `bridge.ml` passes the messages:
+
+- **Few wake-ups.** Messages are collected for 10 ms, or until the queue is full, and then arrive in one callback.
+- **Bounded memory.** An Eio fibre that sends faster than GTK can handle has to wait.
+- **GTK never waits for Eio.** A callback adds a command to a queue and returns.
+
+Needs OCaml 5 and Eio, and is skipped by `dune build` if Eio isn't installed:
+
+```bash
+opam install eio_main
+dune exec ocgtk/examples/eio_domains/line_counter.exe
+```
+
+---
+
 ## Key Features Demonstrated
 
 - **Type coercion** — `(:> widget)` passes any widget subclass to parent-typed methods

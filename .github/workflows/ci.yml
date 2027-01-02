@@ -39,6 +39,10 @@ jobs:
         run: |
           opam install . ./gir_gen --deps-only --with-test
 
+      # Not a dependency of any package. Without it, dune skips the Eio example.
+      - name: Install Eio for its example
+        run: opam install eio_main
+
       # --check exits non-zero if any gir_gen source would be reformatted.
       - name: Check gir_gen formatting
         run: |

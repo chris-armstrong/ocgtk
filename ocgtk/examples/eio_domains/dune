@@ -1,0 +1,27 @@
+; Eio needs OCaml 5 and isn't a dependency of ocgtk, so these are only built
+; when eio_main is installed.
+
+(library
+ (name eio_domains)
+ (modules bridge scanner)
+ (optional)
+ (libraries eio cstruct fmt ocglib))
+
+; A test stanza because [build_if] isn't available for an executable. The empty
+; action stops the tests from opening its window.
+
+(test
+ (name line_counter)
+ (package ocgtk)
+ (modules line_counter)
+ (build_if %{lib-available:eio_main})
+ (action
+  (progn))
+ (libraries eio_domains eio eio_main ocglib ocgtk ocgio))
+
+(test
+ (name test_eio_domains)
+ (package ocgtk)
+ (modules test_eio_domains)
+ (build_if %{lib-available:eio_main})
+ (libraries eio_domains eio eio.unix eio_main ocglib alcotest unix))
