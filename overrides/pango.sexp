@@ -185,6 +185,17 @@
   ;; returns one, so OCaml has no way to get one either.
   (record GlyphItemIter (ignore))
 
+  ;; These keep a pointer to a string that the caller owns. An OCaml string can
+  ;; move or be freed while Pango still uses it. [set_family], [set_features],
+  ;; [set_variations] and [merge] copy the string.
+  (record FontDescription
+    (method set_family_static (ignore))
+    (method set_features_static (ignore))
+    (method set_variations_static (ignore))
+    (method merge_static (ignore))
+    (method copy_static (ignore))
+  )
+
   (record GlyphVisAttr
     (field is_color (version "1.50") (default false))
   )

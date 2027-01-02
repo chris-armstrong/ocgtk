@@ -41,7 +41,7 @@ CAMLparam1(unit);
 
 GskPathBuilder *obj = gsk_path_builder_new();
 
-CAMLreturn(GskPathBuilder_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskPathBuilder_adopt_to_ml(obj), "gsk_path_builder_new"));
 }
 CAMLexport CAMLprim value ml_gsk_path_builder_to_path(value self)
 {

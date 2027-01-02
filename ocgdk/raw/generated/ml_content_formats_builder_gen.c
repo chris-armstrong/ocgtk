@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 GdkContentFormatsBuilder *obj = gdk_content_formats_builder_new();
 
-CAMLreturn(GdkContentFormatsBuilder_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GdkContentFormatsBuilder_adopt_to_ml(obj), "gdk_content_formats_builder_new"));
 }
 CAMLexport CAMLprim value ml_gdk_content_formats_builder_to_formats(value self)
 {

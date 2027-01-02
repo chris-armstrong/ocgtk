@@ -49,7 +49,7 @@ CAMLparam1(arg1);
 GdkFileList *obj = gdk_file_list_new_from_array(c_arg1, arg1_length);
 
     g_free(c_arg1);
-CAMLreturn(GdkFileList_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GdkFileList_adopt_to_ml(obj), "gdk_file_list_new_from_array"));
 }
 #else
 
@@ -73,7 +73,7 @@ CAMLparam1(arg1);
 GdkFileList *obj = gdk_file_list_new_from_list(arg1_list);
 
     g_slist_free(arg1_list);
-CAMLreturn(GdkFileList_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GdkFileList_adopt_to_ml(obj), "gdk_file_list_new_from_list"));
 }
 #else
 

@@ -43,6 +43,10 @@
     (method return_value_with_unix_fd_list (not_os "windows")))
 
 
+  ;; It keeps a pointer to the string, which OCaml can move or free. [set_name]
+  ;; copies it.
+  (class Task (method set_static_name (ignore)))
+
   (enumeration DBusError
     (member unknown_object (version "2.42"))
     (member unknown_interface (version "2.42"))

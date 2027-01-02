@@ -38,7 +38,7 @@ CAMLparam3(arg1, arg2, arg3);
 
 GtkCssSection *obj = gtk_css_section_new(Option_val(arg1, GFile_val, NULL), GtkCssLocation_val(arg2), GtkCssLocation_val(arg3));
 
-CAMLreturn(GtkCssSection_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkCssSection_adopt_to_ml(obj), "gtk_css_section_new"));
 }
 #if GTK_CHECK_VERSION(4,16,0)
 
@@ -48,7 +48,7 @@ CAMLparam4(arg1, arg2, arg3, arg4);
 
 GtkCssSection *obj = gtk_css_section_new_with_bytes(Option_val(arg1, GFile_val, NULL), Option_val(arg2, GBytes_val, NULL), GtkCssLocation_val(arg3), GtkCssLocation_val(arg4));
 
-CAMLreturn(GtkCssSection_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkCssSection_adopt_to_ml(obj), "gtk_css_section_new_with_bytes"));
 }
 #else
 

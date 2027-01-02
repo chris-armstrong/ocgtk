@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 GskTransform *obj = gsk_transform_new();
 
-CAMLreturn(GskTransform_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskTransform_adopt_to_ml(obj), "gsk_transform_new"));
 }
 CAMLexport CAMLprim value ml_gsk_transform_translate_3d(value self, value arg1)
 {

@@ -37,7 +37,7 @@ CAMLparam1(arg1);
 
 GFileAttributeMatcher *obj = g_file_attribute_matcher_new(String_val(arg1));
 
-CAMLreturn(GFileAttributeMatcher_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GFileAttributeMatcher_adopt_to_ml(obj), "g_file_attribute_matcher_new"));
 }
 #if GLIB_CHECK_VERSION(2,32,0)
 

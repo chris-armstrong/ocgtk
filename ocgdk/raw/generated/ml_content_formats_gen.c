@@ -49,7 +49,7 @@ CAMLparam1(arg1);
 GdkContentFormats *obj = gdk_content_formats_new(c_arg1, arg1_length);
 
     if (c_arg1) g_free(c_arg1);
-CAMLreturn(GdkContentFormats_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GdkContentFormats_adopt_to_ml(obj), "gdk_content_formats_new"));
 }
 CAMLexport CAMLprim value ml_gdk_content_formats_new_for_gtype(value arg1)
 {
@@ -57,7 +57,7 @@ CAMLparam1(arg1);
 
 GdkContentFormats *obj = gdk_content_formats_new_for_gtype(GType_val(arg1));
 
-CAMLreturn(GdkContentFormats_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GdkContentFormats_adopt_to_ml(obj), "gdk_content_formats_new_for_gtype"));
 }
 CAMLexport CAMLprim value ml_gdk_content_formats_union_serialize_mime_types(value self)
 {

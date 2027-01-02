@@ -156,14 +156,6 @@ class type task_t = object
       [GTaskThreadFunc] will still be run (for consistency), but the task will
       also be completed right away. *)
 
-  method set_static_name : string option -> unit
-  (** Sets [task]’s name, used in debugging and profiling.
-
-      This is a variant of [g_task_set_name ()] that avoids copying [name].
-
-      This function is called automatically by [Gio.Task.set_source_tag] unless
-      a name is set. *)
-
   (** {2:conversions Conversions} *)
 
   method as_task : Raw.Task.t

@@ -38,7 +38,7 @@ CAMLparam1(unit);
 
 GtkTreePath *obj = gtk_tree_path_new();
 
-CAMLreturn(GtkTreePath_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkTreePath_adopt_to_ml(obj), "gtk_tree_path_new"));
 }
 CAMLexport CAMLprim value ml_gtk_tree_path_new_first(value unit)
 {
@@ -46,7 +46,7 @@ CAMLparam1(unit);
 
 GtkTreePath *obj = gtk_tree_path_new_first();
 
-CAMLreturn(GtkTreePath_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkTreePath_adopt_to_ml(obj), "gtk_tree_path_new_first"));
 }
 CAMLexport CAMLprim value ml_gtk_tree_path_new_from_indicesv(value arg1)
 {
@@ -60,7 +60,7 @@ CAMLparam1(arg1);
 GtkTreePath *obj = gtk_tree_path_new_from_indicesv(c_arg1, arg1_length);
 
     g_free(c_arg1);
-CAMLreturn(GtkTreePath_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkTreePath_adopt_to_ml(obj), "gtk_tree_path_new_from_indicesv"));
 }
 CAMLexport CAMLprim value ml_gtk_tree_path_new_from_string(value arg1)
 {
@@ -68,7 +68,7 @@ CAMLparam1(arg1);
 
 GtkTreePath *obj = gtk_tree_path_new_from_string(String_val(arg1));
 
-CAMLreturn(GtkTreePath_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkTreePath_adopt_to_ml(obj), "gtk_tree_path_new_from_string"));
 }
 CAMLexport CAMLprim value ml_gtk_tree_path_up(value self)
 {

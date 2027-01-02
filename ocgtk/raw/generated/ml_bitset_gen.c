@@ -38,7 +38,7 @@ CAMLparam1(unit);
 
 GtkBitset *obj = gtk_bitset_new_empty();
 
-CAMLreturn(GtkBitset_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkBitset_adopt_to_ml(obj), "gtk_bitset_new_empty"));
 }
 CAMLexport CAMLprim value ml_gtk_bitset_new_range(value arg1, value arg2)
 {
@@ -46,7 +46,7 @@ CAMLparam2(arg1, arg2);
 
 GtkBitset *obj = gtk_bitset_new_range(Int_val(arg1), Int_val(arg2));
 
-CAMLreturn(GtkBitset_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkBitset_adopt_to_ml(obj), "gtk_bitset_new_range"));
 }
 CAMLexport CAMLprim value ml_gtk_bitset_union(value self, value arg1)
 {

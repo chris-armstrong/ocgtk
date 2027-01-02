@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 PangoItem *obj = pango_item_new();
 
-CAMLreturn(PangoItem_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(PangoItem_adopt_to_ml(obj), "pango_item_new"));
 }
 CAMLexport CAMLprim value ml_pango_item_split(value self, value arg1, value arg2)
 {

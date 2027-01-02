@@ -42,7 +42,7 @@ GError *error = NULL;
     
 GDBusNodeInfo *obj = g_dbus_node_info_new_for_xml(String_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(GDBusNodeInfo_adopt_to_ml(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
+if (error == NULL) CAMLreturn(Res_Ok(ml_check_constructed(GDBusNodeInfo_adopt_to_ml(obj), "g_dbus_node_info_new_for_xml"))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_dbus_node_info_lookup_interface(value self, value arg1)
 {

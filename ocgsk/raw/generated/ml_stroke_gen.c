@@ -41,7 +41,7 @@ CAMLparam1(arg1);
 
 GskStroke *obj = gsk_stroke_new(Double_val(arg1));
 
-CAMLreturn(GskStroke_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GskStroke_adopt_to_ml(obj), "gsk_stroke_new"));
 }
 CAMLexport CAMLprim value ml_gsk_stroke_to_cairo(value self, value arg1)
 {

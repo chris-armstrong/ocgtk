@@ -37,7 +37,7 @@ CAMLparam3(arg1, arg2, arg3);
 
 GdkPopupLayout *obj = gdk_popup_layout_new(GdkRectangle_val(arg1), GdkGravity_val(arg2), GdkGravity_val(arg3));
 
-CAMLreturn(GdkPopupLayout_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GdkPopupLayout_adopt_to_ml(obj), "gdk_popup_layout_new"));
 }
 CAMLexport CAMLprim value ml_gdk_popup_layout_set_surface_anchor(value self, value arg1)
 {

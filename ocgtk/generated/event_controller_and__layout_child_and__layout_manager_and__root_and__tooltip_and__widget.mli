@@ -74,9 +74,6 @@ class type event_controller_t = object
       If [phase] is [GTK_PHASE_NONE], no automatic event handling will be
       performed, but other additional gesture maintenance will. *)
 
-  method set_static_name : string option -> unit
-  (** Sets a name on the controller that can be used for debugging. *)
-
   (** {2:conversions Conversions} *)
 
   method as_event_controller : Raw.Event_controller.t

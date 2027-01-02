@@ -37,7 +37,7 @@ CAMLparam1(unit);
 
 GdkToplevelLayout *obj = gdk_toplevel_layout_new();
 
-CAMLreturn(GdkToplevelLayout_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GdkToplevelLayout_adopt_to_ml(obj), "gdk_toplevel_layout_new"));
 }
 CAMLexport CAMLprim value ml_gdk_toplevel_layout_set_resizable(value self, value arg1)
 {

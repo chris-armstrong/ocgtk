@@ -58,9 +58,6 @@ class type event_controller_t = object
       If [phase] is [GTK_PHASE_NONE], no automatic event handling will be
       performed, but other additional gesture maintenance will. *)
 
-  method set_static_name : string option -> unit
-  (** Sets a name on the controller that can be used for debugging. *)
-
   (** {2:conversions Conversions} *)
 
   method as_event_controller : Raw.Event_controller.t
@@ -1678,9 +1675,6 @@ class event_controller (obj : Raw.Event_controller.t) : event_controller_t =
 
     method set_propagation_phase : Enums.propagationphase -> unit =
       fun phase -> Raw.Event_controller.set_propagation_phase obj phase
-
-    method set_static_name : string option -> unit =
-      fun name -> Raw.Event_controller.set_static_name obj name
 
     method as_event_controller = obj
   end

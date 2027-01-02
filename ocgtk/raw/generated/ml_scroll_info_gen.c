@@ -42,7 +42,7 @@ CAMLparam1(unit);
 
 GtkScrollInfo *obj = gtk_scroll_info_new();
 
-CAMLreturn(GtkScrollInfo_adopt_to_ml(obj));
+CAMLreturn(ml_check_constructed(GtkScrollInfo_adopt_to_ml(obj), "gtk_scroll_info_new"));
 }
 CAMLexport CAMLprim value ml_gtk_scroll_info_set_enable_vertical(value self, value arg1)
 {

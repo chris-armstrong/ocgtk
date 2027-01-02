@@ -162,7 +162,8 @@ let test_constructor () =
     [
       "ocgtk_owner *owner = ml_owner_of_copy(arg2);";
       "gtk_cursor_new(Int_val(arg1), ml_owner_ptr(owner))";
-      "CAMLreturn(ml_hold_owner(GtkCursor_adopt_to_ml(obj), owner));";
+      "CAMLreturn(ml_check_constructed(ml_hold_owner(GtkCursor_adopt_to_ml(obj), \
+       owner), \"gtk_cursor_new\"));";
     ]
 
 let test_requires () =

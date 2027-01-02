@@ -14,19 +14,29 @@ module Log =
 let generate_constructor_error_decl ~throws =
   if throws then "GError *error = NULL;\n    " else ""
 
-(* [generate_constructor_return_stmt ~throws ~val_macro ~var_name] generates return statement
+(* The converters of GObjects and value records raise for NULL themselves. *)
+let converts_null_to_none ~ctx c_type =
+  Type_mappings.find_record_by_c_type ~ctx c_type
+  |> Option.exists (fun record ->
+      not
+        (Record_ownership.is_value
+           (Record_ownership.strategy_of_record ~ctx record)))
+
+(* [generate_constructor_return_stmt ~throws ~check_null ~val_macro ~var_name] generates return statement
    based on throws flag. If throws=true, generates conditional return handling error.
    Otherwise generates simple CAMLreturn with converted value. *)
-let generate_constructor_return_stmt ~throws ~borrows_from ~val_macro ~var_name
-    =
+let generate_constructor_return_stmt ~throws ~borrows_from ~check_null
+    ~val_macro ~var_name =
+  let converted = Fmt.str "%s(%s)" val_macro var_name in
   if throws then
     Fmt.str
-      "if (error == NULL) CAMLreturn(Res_Ok(%s(%s))); else \
+      "if (error == NULL) CAMLreturn(Res_Ok(%s)); else \
        CAMLreturn(Res_Error(GError_adopt_to_ml(error)));"
-      val_macro var_name
+      (check_null converted)
   else
+    (* The check goes last, so that the owner is freed before it raises. *)
     Fmt.str "CAMLreturn(%s);"
-      (C_stub_borrow.hold borrows_from (Fmt.str "%s(%s)" val_macro var_name))
+      (check_null (C_stub_borrow.hold borrows_from converted))
 
 (* [build_constructor_call c_args throws] constructs the C function call argument string.
    Combines converted C arguments with optional error parameter for throwing constructors.
@@ -41,13 +51,13 @@ let build_constructor_call c_args throws =
     Returns the complete C function code as a string. *)
 let build_constructor_return ~c_type ~class_name (ctor : gir_constructor)
     param_count params param_names c_call_args ref_sink_stmt val_macro var_name
-    ~array_decls ~cleanup_code =
+    ~array_decls ~cleanup_code ~check_null =
   let c_name = ctor.c_identifier in
   let throws = ctor.throws in
   let error_decl = generate_constructor_error_decl ~throws in
   let return_stmt =
     generate_constructor_return_stmt ~throws ~borrows_from:ctor.borrows_from
-      ~val_macro ~var_name
+      ~check_null ~val_macro ~var_name
   in
   let cleanup_section =
     if List.length cleanup_code > 0 then
@@ -95,6 +105,11 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
   let val_macro =
     if is_record then Record_ownership.adopt_to_ml c_type else "Val_" ^ c_type
   in
+  let check_null result =
+    if converts_null_to_none ~ctx c_type then
+      Fmt.str "ml_check_constructed(%s, %S)" result ctor.c_identifier
+    else result
+  in
   let var_name = "obj" in
 
   let ref_sink_stmt =
@@ -138,7 +153,7 @@ let generate_c_constructor ~ctx ~c_type ~class_name (ctor : gir_constructor) =
         (parameters.declarations
         ^ C_stub_borrow.declaration ~parameters:ctor.ctor_parameters
             ctor.borrows_from)
-      ~cleanup_code:parameters.cleanups
+      ~cleanup_code:parameters.cleanups ~check_null
   in
 
   (* Note: Version guards should only be emitted at the class level in gir_gen.ml

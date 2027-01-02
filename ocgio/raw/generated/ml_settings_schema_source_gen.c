@@ -42,7 +42,7 @@ GError *error = NULL;
     
 GSettingsSchemaSource *obj = g_settings_schema_source_new_from_directory(String_val(arg1), Option_val(arg2, GSettingsSchemaSource_val, NULL), Bool_val(arg3), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(GSettingsSchemaSource_adopt_to_ml(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
+if (error == NULL) CAMLreturn(Res_Ok(ml_check_constructed(GSettingsSchemaSource_adopt_to_ml(obj), "g_settings_schema_source_new_from_directory"))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_settings_schema_source_lookup(value self, value arg1, value arg2)
 {

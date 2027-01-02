@@ -42,7 +42,7 @@ GError *error = NULL;
     
 GResource *obj = g_resource_new_from_data(GBytes_val(arg1), &error);
 
-if (error == NULL) CAMLreturn(Res_Ok(GResource_adopt_to_ml(obj))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
+if (error == NULL) CAMLreturn(Res_Ok(ml_check_constructed(GResource_adopt_to_ml(obj), "g_resource_new_from_data"))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 CAMLexport CAMLprim value ml_g_resource_open_stream(value self, value arg1, value arg2)
 {

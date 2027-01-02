@@ -147,14 +147,6 @@ class type task_t = object
       [GTaskThreadFunc] will still be run (for consistency), but the task will
       also be completed right away. *)
 
-  method set_static_name : string option -> unit
-  (** Sets [task]’s name, used in debugging and profiling.
-
-      This is a variant of [g_task_set_name ()] that avoids copying [name].
-
-      This function is called automatically by [Gio.Task.set_source_tag] unless
-      a name is set. *)
-
   (** {2:conversions Conversions} *)
 
   method as_task : Raw.Task.t
@@ -216,9 +208,6 @@ class task (obj : Raw.Task.t) : task_t =
 
     method set_return_on_cancel : bool -> bool =
       fun return_on_cancel -> Raw.Task.set_return_on_cancel obj return_on_cancel
-
-    method set_static_name : string option -> unit =
-      fun name -> Raw.Task.set_static_name obj name
 
     method as_task = obj
   end

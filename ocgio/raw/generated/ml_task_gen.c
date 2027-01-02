@@ -16,28 +16,6 @@
 #include "gio_decls.h"
 
 
-#if GLIB_CHECK_VERSION(2,76,0)
-
-CAMLexport CAMLprim value ml_g_task_set_static_name(value self, value arg1)
-{
-CAMLparam2(self, arg1);
-
-g_task_set_static_name(GTask_val(self), String_option_val(arg1));
-CAMLreturn(Val_unit);
-}
-
-#else
-
-CAMLexport CAMLprim value ml_g_task_set_static_name(value self, value arg1)
-{
-CAMLparam2(self, arg1);
-(void)self;
-(void)arg1;
-caml_failwith("Task requires GLib >= 2.76");
-return Val_unit;
-}
-#endif
-
 #if GLIB_CHECK_VERSION(2,36,0)
 
 CAMLexport CAMLprim value ml_g_task_set_return_on_cancel(value self, value arg1)
