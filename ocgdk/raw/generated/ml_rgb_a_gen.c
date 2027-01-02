@@ -54,7 +54,7 @@ CAMLexport CAMLprim value ml_gdk_rgba_to_string(value self)
 CAMLparam1(self);
 
 char* result = gdk_rgba_to_string(GdkRGBA_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gdk_rgba_parse(value arg1)

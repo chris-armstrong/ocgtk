@@ -149,7 +149,7 @@ CAMLexport CAMLprim value ml_gtk_icon_theme_get_theme_name(value self)
 CAMLparam1(self);
 
 char* result = gtk_icon_theme_get_theme_name(GtkIconTheme_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_icon_theme_get_search_path(value self)

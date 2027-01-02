@@ -54,7 +54,7 @@ CAMLexport CAMLprim value ml_pango_color_to_string(value self)
 CAMLparam1(self);
 
 char* result = pango_color_to_string(PangoColor_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 #else

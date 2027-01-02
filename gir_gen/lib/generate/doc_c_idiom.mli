@@ -1,8 +1,15 @@
-(* Doc_c_idiom — the C idioms of GIR docs that have a fixed OCaml reading: the
-   literals [TRUE], [FALSE] and [NULL], primitive type sigils such as
-   [#gboolean], and sentences telling C callers how to free a returned value.
-   None of them needs a symbol index, so [Doc_parse] applies them directly.
-   Pure: no I/O, no global state, deterministic. *)
+(** Rewrites or removes the parts of GTK's documentation that only make sense in
+    C.
+
+    [Doc_parse] calls this while it reads the documentation in a GIR file, and
+    [Doc_render] and [Entity_doc] call it to write names as OCaml ones.
+
+    It covers the constants [TRUE], [FALSE] and [NULL], primitive types such as
+    [#gboolean], and sentences that tell C callers how to free a result or keep
+    an argument.
+
+    Names of functions, classes and other symbols are not handled here, because
+    they need an index of every symbol. *)
 
 open Doc_ast
 
@@ -32,9 +39,11 @@ val attach_null_phrases : inline list -> inline list
 
 val strip_ownership : block list -> block list * fallback list
 (** Drops each sentence of a paragraph or list item that tells the caller to
-    free a value (the ownership allowlist: "free(d) … with g_…", "use g_…free"
-    or "use g_…unref", "unref(fed) … with"), one [Ownership_stripped] event per
-    sentence naming the pattern. A sentence that only mentions a free function
-    is kept. A paragraph or item left empty is removed, and a list left empty
-    too. Code blocks and headings are never touched. A block with no matching
-    sentence is returned unchanged. *)
+    free a value, or to keep one that the function consumes (the ownership
+    allowlist: "free(d) … with g_…", "use g_…free" or "use g_…unref",
+    "unref(fed) … with", "this function consumes …", "not individually
+    referenced", "…ref first"), one [Ownership_stripped] event per sentence
+    naming the pattern. A sentence that only mentions a free function is kept. A
+    paragraph or item left empty is removed, and a list left empty too. Code
+    blocks and headings are never touched. A block with no matching sentence is
+    returned unchanged. *)

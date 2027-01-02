@@ -759,7 +759,7 @@ let apply_transfer_none transfer_ownership =
   in
   let cls = hd_exn "Expected one class" result.classes in
   let meth = hd_exn "Expected one method" cls.methods in
-  ( Gir_gen_lib.Record_ownership.is_owned meth.return_type.transfer_ownership,
+  ( Gir_gen_lib.Value_ownership.is_owned meth.return_type.transfer_ownership,
     List.length result.warnings )
 
 let test_transfer_none () =

@@ -11,7 +11,7 @@ let emit_declarations ~buf ~c_type (strategy : transfer_strategy) =
   | Ts_value_pointers ->
       bprintf buf "void %s(%s *ptr);\n" (Record_ownership.clear c_type) c_type
   | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned
-  | Ts_none | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
+  | Ts_none | Ts_string | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       bprintf buf "#define %s_val(val) %s((val), &(%s){0})\n" c_type fill c_type
 
 (* What an error message calls the record *)
@@ -54,7 +54,7 @@ let store_reference_array mapping expr =
     \  item = caml_alloc(length, 0);\n\
     \  for (int i = 0; i < length; i++) Store_field(item, i, %s);\n"
     expr expr
-    (Record_ownership.element_to_ml ~owned:false mapping (expr ^ "[i]"))
+    (Value_ownership.element_to_ml ~owned:false mapping (expr ^ "[i]"))
 
 let store_pointer ~record_label ~store (field : field) pointer expr =
   let optional present =
@@ -68,7 +68,7 @@ let store_pointer ~record_label ~store (field : field) pointer expr =
   match pointer with
   | String -> optional (Fmt.str "caml_copy_string(%s)" expr)
   | Reference mapping ->
-      optional (Record_ownership.element_to_ml ~owned:false mapping expr)
+      optional (Value_ownership.element_to_ml ~owned:false mapping expr)
   | String_array -> store (Fmt.str "ml_array_of_strv(%s)" expr)
   | Reference_array mapping -> store_reference_array mapping expr ^ store "item"
   | Counted_array { length; element } ->
@@ -156,7 +156,7 @@ let pointer_from_ml ~consumed (field : field) pointer source =
         source
   | String_array -> Fmt.str "ml_strv_of_array(%s)" source
   | Reference mapping ->
-      let ml_to_c = Record_ownership.ml_to_c_converter ~consumed mapping in
+      let ml_to_c = Value_ownership.ml_to_c_converter ~consumed mapping in
       if field.is_option then Fmt.str "Option_val(%s, %s, NULL)" source ml_to_c
       else Fmt.str "%s(%s)" ml_to_c source
   | Reference_array _ | Counted_array _ ->
@@ -275,7 +275,7 @@ let emit_converters ~ctx ~buf (record : gir_record) =
   match Record_ownership.strategy_of_record ~ctx record with
   | Ts_value_pointers -> emit_clear ~ctx ~buf record fields
   | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers | Ts_c_owned
-  | Ts_none | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
+  | Ts_none | Ts_string | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       emit_ownership_converters ~buf record
 
 (* ========== GValue stubs ========== *)

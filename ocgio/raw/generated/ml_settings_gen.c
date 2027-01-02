@@ -522,7 +522,7 @@ CAMLexport CAMLprim value ml_g_settings_get_string(value self, value arg1)
 CAMLparam2(self, arg1);
 
 gchar* result = g_settings_get_string(GSettings_val(self), String_val(arg1));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 #else

@@ -229,7 +229,7 @@ CAMLexport CAMLprim value ml_g_dtls_connection_get_ciphersuite_name(value self)
 CAMLparam1(self);
 
 gchar* result = g_dtls_connection_get_ciphersuite_name(GDtlsConnection_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 #else

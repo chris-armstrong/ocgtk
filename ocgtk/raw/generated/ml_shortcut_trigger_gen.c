@@ -38,7 +38,7 @@ CAMLexport CAMLprim value ml_gtk_shortcut_trigger_to_string(value self)
 CAMLparam1(self);
 
 char* result = gtk_shortcut_trigger_to_string(GtkShortcutTrigger_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_shortcut_trigger_to_label(value self, value arg1)
@@ -46,7 +46,7 @@ CAMLexport CAMLprim value ml_gtk_shortcut_trigger_to_label(value self, value arg
 CAMLparam2(self, arg1);
 
 char* result = gtk_shortcut_trigger_to_label(GtkShortcutTrigger_val(self), GdkDisplay_val(arg1));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_shortcut_trigger_hash(value self)

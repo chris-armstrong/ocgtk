@@ -99,6 +99,12 @@ let ownership_patterns =
         {|\b(free|freed|freeing|release|released|delete|deleted)\b[^.;:]{0,60}?\b(with|using|by|through) (calling )?g_\w+|}
       );
       ("use g_*free/unref", {|\b(use|call) g_\w*(free|unref)\w*\b|});
+      (* A binding passes C a copy or a new reference, so the OCaml value can
+         still be used after the call. *)
+      ( "this function consumes ...",
+        {|\bthis function (consumes|takes ownership of) \w+[.]?$|} );
+      ("not individually referenced", {|\bnot individually referenced\b|});
+      ("ref ... first", {|[._]ref\b[^.;:]{0,20}\b(first|beforehand)\b|});
       ("unref ... with", {|\bunref(f?ed)?\b[^.;:]{0,30}?\b(with|using)\b|});
     ]
 

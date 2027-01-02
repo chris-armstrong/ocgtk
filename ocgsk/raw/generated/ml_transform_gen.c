@@ -100,7 +100,7 @@ CAMLexport CAMLprim value ml_gsk_transform_to_string(value self)
 CAMLparam1(self);
 
 char* result = gsk_transform_to_string(GskTransform_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_transform_to_matrix(value self)

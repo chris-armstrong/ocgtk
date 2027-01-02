@@ -986,12 +986,7 @@ and Widget : sig
 
       Typically, these widgets will be labels. See, for example,
       {{!Ocgtk.Raw.Label.val-set_mnemonic_widget}[Gtk.Label.set_mnemonic_widget]}.
-
-      The widgets in the list are not individually referenced. If you want to
-      iterate through the list and perform actions involving callbacks that
-      might destroy the widgets, you must call
-      [g_list_foreach (result, (GFunc)g_object_ref, NULL)] first, and then unref
-      all the widgets afterwards. *)
+  *)
 
   external keynav_failed : t -> Ocgtk_enums.directiontype -> bool
     = "ml_gtk_widget_keynav_failed"

@@ -106,7 +106,7 @@ let handle_scalar_return ~ctx ~(meth : gir_method) ~c_name ~args
       ~gir_type:meth.return_type ~mapping ()
   in
   let ref_sink_stmt =
-    C_stub_helpers.ref_statement ~var:"result"
+    Value_ownership.ref_statement ~var:"result"
       ~transfer:meth.return_type.transfer_ownership mapping
   in
   let c_call_base =
@@ -277,7 +277,7 @@ let instance_converter ~ctx ~c_type (meth : gir_method) =
   | TransferNone | TransferContainer | TransferFloating -> lent
   | TransferFull -> (
       match Type_mappings.find_record_by_c_type ~ctx c_type with
-      | None -> Record_ownership.ref_from_ml
+      | None -> Value_ownership.ref_from_ml
       | Some record ->
           if Record_ownership.(can_copy (strategy_of_record ~ctx record)) then
             Record_ownership.copy_from_ml c_type

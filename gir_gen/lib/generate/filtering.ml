@@ -195,19 +195,17 @@ let returns_uncopyable_record ~ctx (meth : gir_method) =
     Option.map (fun (a : gir_array) -> a.element_type) gir_type.array
   in
   let is_embedded element = not (Gir_type_pred.is_pointer element) in
-  let gives_away_elements (gir_type : gir_type) =
-    match gir_type.transfer_ownership with
-    | TransferFull | TransferFloating -> true
-    | TransferNone | TransferContainer -> false
-  in
   let is_return_uncopyable =
     match element_type meth.return_type with
     | Some element ->
         is_uncopyable element
-        && (is_embedded element || not (gives_away_elements meth.return_type))
+        && (is_embedded element
+           || not
+                (Value_ownership.are_elements_owned
+                   meth.return_type.transfer_ownership))
     | None ->
         is_uncopyable meth.return_type
-        && not (Record_ownership.is_owned meth.return_type.transfer_ownership)
+        && not (Value_ownership.is_owned meth.return_type.transfer_ownership)
   in
   is_return_uncopyable
   || List.exists meth.parameters ~f:(fun p ->

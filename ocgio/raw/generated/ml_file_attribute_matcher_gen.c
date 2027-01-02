@@ -46,7 +46,7 @@ CAMLexport CAMLprim value ml_g_file_attribute_matcher_to_string(value self)
 CAMLparam1(self);
 
 char* result = g_file_attribute_matcher_to_string(GFileAttributeMatcher_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 #else

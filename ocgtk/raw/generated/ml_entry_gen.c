@@ -405,7 +405,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_icon_tooltip_text(value self, value a
 CAMLparam2(self, arg1);
 
 char* result = gtk_entry_get_icon_tooltip_text(GtkEntry_val(self), GtkEntryIconPosition_val(arg1));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_gtk_entry_get_icon_tooltip_markup(value self, value arg1)
@@ -413,7 +413,7 @@ CAMLexport CAMLprim value ml_gtk_entry_get_icon_tooltip_markup(value self, value
 CAMLparam2(self, arg1);
 
 char* result = gtk_entry_get_icon_tooltip_markup(GtkEntry_val(self), GtkEntryIconPosition_val(arg1));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_gtk_entry_get_icon_storage_type(value self, value arg1)

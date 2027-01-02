@@ -56,9 +56,7 @@ class type content_deserializer_t = object
   (** Gets the [GValue] to store the deserialized object in. *)
 
   method return_error : GError.t -> unit
-  (** Indicate that the deserialization has ended with an error.
-
-      This function consumes [error]. *)
+  (** Indicate that the deserialization has ended with an error. *)
 
   method return_success : unit -> unit
   (** Indicate that the deserialization has been successfully completed. *)

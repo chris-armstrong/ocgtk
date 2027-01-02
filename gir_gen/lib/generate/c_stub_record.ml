@@ -58,8 +58,8 @@ let generate_forward_decls ~ctx ~records =
             match strategy with
             | Ts_value_pointers -> false
             | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
-            | Ts_c_owned | Ts_none | Ts_gobject | Ts_gvariant | Ts_gbytes
-            | Ts_gerror ->
+            | Ts_c_owned | Ts_none | Ts_string | Ts_gobject | Ts_gvariant
+            | Ts_gbytes | Ts_gerror ->
                 true
           in
           if is_adoptable then declare_to_ml Record_ownership.adopt_to_ml;
@@ -72,7 +72,8 @@ let generate_forward_decls ~ctx ~records =
           | Ts_c_owned -> declare_to_ml Record_ownership.static_to_ml
           | Ts_value_pointers -> declare_to_ml Record_ownership.copy_to_ml
           | Ts_value _ | Ts_boxed _ | Ts_plain_data | Ts_plain_pointers
-          | Ts_none | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
+          | Ts_none | Ts_string | Ts_gobject | Ts_gvariant | Ts_gbytes
+          | Ts_gerror ->
               ());
       Buffer.add_string buf "\n");
   Buffer.contents buf
@@ -114,8 +115,8 @@ let emit_pointer_converters ~buf ~strategy (record : gir_record) =
       emit_to_ml ~buf
         ~name:(Record_ownership.static_to_ml c_type)
         ~c_type "ml_gir_record_val_static(ptr)"
-  | Ts_value _ | Ts_value_pointers | Ts_plain_pointers | Ts_none | Ts_gobject
-  | Ts_gvariant | Ts_gbytes | Ts_gerror ->
+  | Ts_value _ | Ts_value_pointers | Ts_plain_pointers | Ts_none | Ts_string
+  | Ts_gobject | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       ()
 
 let generate_record_converters ~ctx ~buf (record : gir_record) =

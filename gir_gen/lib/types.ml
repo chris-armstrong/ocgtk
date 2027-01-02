@@ -422,7 +422,7 @@ type type_mapping = {
           ["Val_PangoAlignment"]. Primitives: ["Val_int"], ["caml_copy_double"],
           ["caml_copy_string"]. For records this is the converter for a borrowed
           pointer (["GdkRGBA_copy_to_ml"]); use
-          [Record_ownership.c_to_ml_converter] to pick one by ownership. *)
+          [Value_ownership.c_to_ml_converter] to pick one by ownership. *)
   ml_to_c : string;
       (** C macro/function that converts an OCaml [value] to a C value.
           Same-namespace: ["GtkWidget_val"], ["GtkBitset_val"]. Cross-namespace:
@@ -451,12 +451,12 @@ type type_mapping = {
   transfer_strategy : transfer_strategy;
       (** How values of the type are copied, referenced and freed. Together with
           a value's GIR transfer annotation it selects the converter; see
-          [Record_ownership]. *)
+          [Value_ownership]. *)
 }
 (* Ownership strategy for wrapping a C return value into OCaml.
 
    Combined with the GIR [transfer-ownership] annotation to pick the converter;
-   see [Record_ownership]. *)
+   see [Value_ownership]. *)
 
 (** Maps a GIR type to its C and OCaml representations for code generation.
 
@@ -504,9 +504,12 @@ type type_mapping = {
     - [is_value_type_record = false] *)
 and transfer_strategy =
   | Ts_none
-      (** No special ownership action: primitives, strings, enums, bitfields,
-          and container types. The C value is copied or the OCaml runtime
-          manages the memory. *)
+      (** No special ownership action: primitives, enums, bitfields, and
+          container types. The C value is copied or the OCaml runtime manages
+          the memory. *)
+  | Ts_string
+      (** OCaml always gets a copy of a string. When the caller owns the C
+          string, it is freed after the copy. *)
   | Ts_gobject
       (** GObject class or interface: a borrowed value needs a reference of its
           own ([g_object_ref_sink] for a scalar return, [g_object_ref] for an

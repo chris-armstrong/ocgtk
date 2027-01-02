@@ -40,7 +40,7 @@ CAMLexport CAMLprim value ml_gsk_path_to_string(value self)
 CAMLparam1(self);
 
 char* result = gsk_path_to_string(GskPath_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gsk_path_to_cairo(value self, value arg1)

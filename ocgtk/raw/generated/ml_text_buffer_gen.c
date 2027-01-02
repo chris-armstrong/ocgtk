@@ -244,7 +244,7 @@ CAMLexport CAMLprim value ml_gtk_text_buffer_get_text(value self, value arg1, va
 CAMLparam4(self, arg1, arg2, arg3);
 
 char* result = gtk_text_buffer_get_text(GtkTextBuffer_val(self), GtkTextIter_val(arg1), GtkTextIter_val(arg2), Bool_val(arg3));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_tag_table(value self)
@@ -270,7 +270,7 @@ CAMLexport CAMLprim value ml_gtk_text_buffer_get_slice(value self, value arg1, v
 CAMLparam4(self, arg1, arg2, arg3);
 
 char* result = gtk_text_buffer_get_slice(GtkTextBuffer_val(self), GtkTextIter_val(arg1), GtkTextIter_val(arg2), Bool_val(arg3));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_text_buffer_get_selection_content(value self)

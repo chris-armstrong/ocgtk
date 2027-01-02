@@ -789,7 +789,7 @@ CAMLexport CAMLprim value ml_g_file_get_uri_scheme(value self)
 CAMLparam1(self);
 
 char* result = g_file_get_uri_scheme(GFile_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_get_uri(value self)
@@ -797,7 +797,7 @@ CAMLexport CAMLprim value ml_g_file_get_uri(value self)
 CAMLparam1(self);
 
 char* result = g_file_get_uri(GFile_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_g_file_get_relative_path(value self, value arg1)
@@ -805,7 +805,7 @@ CAMLexport CAMLprim value ml_g_file_get_relative_path(value self, value arg1)
 CAMLparam2(self, arg1);
 
 char* result = g_file_get_relative_path(GFile_val(self), GFile_val(arg1));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_get_path(value self)
@@ -813,7 +813,7 @@ CAMLexport CAMLprim value ml_g_file_get_path(value self)
 CAMLparam1(self);
 
 char* result = g_file_get_path(GFile_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_get_parse_name(value self)
@@ -821,7 +821,7 @@ CAMLexport CAMLprim value ml_g_file_get_parse_name(value self)
 CAMLparam1(self);
 
 char* result = g_file_get_parse_name(GFile_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_g_file_get_parent(value self)
@@ -854,7 +854,7 @@ CAMLexport CAMLprim value ml_g_file_get_basename(value self)
 CAMLparam1(self);
 
 char* result = g_file_get_basename(GFile_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_g_file_find_enclosing_mount_finish(value self, value arg1)
@@ -1064,7 +1064,7 @@ CAMLparam3(self, arg1, arg2);
 GError *error = NULL;
 
 char* result = g_file_build_attribute_list_for_copy(GFile_val(self), GioFileCopyFlags_val(arg1), Option_val(arg2, GCancellable_val, NULL), &error);
-if (error == NULL) CAMLreturn(Res_Ok(caml_copy_string(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
+if (error == NULL) CAMLreturn(Res_Ok(copy_string_g_free(result))); else CAMLreturn(Res_Error(GError_adopt_to_ml(error)));
 }
 
 #else

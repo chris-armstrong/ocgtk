@@ -164,7 +164,7 @@ CAMLexport CAMLprim value ml_gtk_tree_model_get_string_from_iter(value self, val
 CAMLparam2(self, arg1);
 
 char* result = gtk_tree_model_get_string_from_iter(GtkTreeModel_val(self), GtkTreeIter_val(arg1));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 CAMLexport CAMLprim value ml_gtk_tree_model_get_path(value self, value arg1)

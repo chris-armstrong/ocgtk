@@ -10,8 +10,8 @@ let is_boxed ~ctx (gir_type : gir_type) =
       {
         transfer_strategy =
           ( Ts_value _ | Ts_value_pointers | Ts_plain_data | Ts_plain_pointers
-          | Ts_c_owned | Ts_none | Ts_gobject | Ts_gvariant | Ts_gbytes
-          | Ts_gerror );
+          | Ts_c_owned | Ts_none | Ts_string | Ts_gobject | Ts_gvariant
+          | Ts_gbytes | Ts_gerror );
         _;
       }
   | None ->
@@ -104,8 +104,8 @@ let kept_object_error ~ctx ~is_boxed (record : gir_record) =
         {
           transfer_strategy =
             ( Ts_boxed _ | Ts_value _ | Ts_value_pointers | Ts_plain_data
-            | Ts_plain_pointers | Ts_c_owned | Ts_none | Ts_gvariant | Ts_gbytes
-            | Ts_gerror );
+            | Ts_plain_pointers | Ts_c_owned | Ts_none | Ts_string | Ts_gvariant
+            | Ts_gbytes | Ts_gerror );
           _;
         }
     | None ->

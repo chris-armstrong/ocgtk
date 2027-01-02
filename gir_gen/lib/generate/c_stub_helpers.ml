@@ -278,7 +278,7 @@ let may_be_null ~(mapping : type_mapping) gir_type =
   || Gir_type_pred.is_pointer gir_type
   ||
   match mapping.transfer_strategy with
-  | Ts_gobject -> true
+  | Ts_gobject | Ts_string -> true
   | Ts_none | Ts_value _ | Ts_value_pointers | Ts_boxed _ | Ts_plain_data
   | Ts_plain_pointers | Ts_c_owned | Ts_gvariant | Ts_gbytes | Ts_gerror ->
       false
@@ -304,71 +304,38 @@ let nullable_c_to_ml_expr ~ctx ~var ~(gir_type : gir_type)
     | Out | InOut | In -> var
   in
   let owned =
-    match direction with
-    | In -> Record_ownership.is_owned gir_type.transfer_ownership
-    | Out | InOut -> not is_struct_record
+    Value_ownership.is_owned gir_type.transfer_ownership
+    && match direction with In -> true | Out | InOut -> not is_struct_record
   in
-  let converter = Record_ownership.c_to_ml_converter ~owned mapping in
+  let converter = Value_ownership.c_to_ml_converter ~owned mapping in
   if not gir_type.nullable then Fmt.str "%s(%s)" converter var_expr
   else
-    match gir_type with
-    | { c_type; _ } when is_string_type c_type ->
-        Fmt.str "Val_option_string(%s)" var_expr
+    match mapping.transfer_strategy with
+    | Ts_string when not owned -> Fmt.str "Val_option_string(%s)" var_expr
     | _ when may_be_null ~mapping gir_type ->
         Fmt.str "Val_option(%s, %s)" var_expr converter
     | _ -> Fmt.str "%s(%s)" converter var_expr
 
-let ref_statement ~var ~transfer (mapping : type_mapping) =
-  let call name = Fmt.str "\nif (%s) %s(%s);" var name var in
-  match (mapping.transfer_strategy, transfer) with
-  | Ts_gobject, (TransferNone | TransferFloating) -> call "ml_object_ref_sink"
-  | Ts_gvariant, TransferNone -> call "g_variant_ref"
-  | Ts_gbytes, TransferNone -> call "g_bytes_ref"
-  | Ts_gobject, (TransferFull | TransferContainer)
-  | ( (Ts_gvariant | Ts_gbytes),
-      (TransferFull | TransferContainer | TransferFloating) )
-  | ( ( Ts_none | Ts_value _ | Ts_value_pointers | Ts_boxed _ | Ts_plain_data
-      | Ts_plain_pointers | Ts_c_owned | Ts_gerror ),
-      _ ) ->
-      ""
-
 let nullable_ml_to_c_expr ?consumed ~var ~(gir_type : gir_type)
     ~(mapping : type_mapping) () =
-  let is_consumed =
+  let consumed =
     Option.get_lazy
-      (fun () ->
-        match gir_type.transfer_ownership with
-        | TransferFull -> true
-        | TransferNone | TransferContainer | TransferFloating -> false)
+      (fun () -> Value_ownership.is_consumed gir_type.transfer_ownership)
       consumed
   in
-  let ml_to_c =
-    Record_ownership.ml_to_c_converter ~consumed:is_consumed mapping
-  in
+  let ml_to_c = Value_ownership.ml_to_c_converter ~consumed mapping in
   (* Handle LIST_INLINE marker - should not reach here, handled by caller *)
   if String.equal mapping.ml_to_c "LIST_INLINE" then
     failwith
       "nullable_ml_to_c_expr: LIST_INLINE should be handled by caller before \
        reaching here"
+  else if not gir_type.nullable then Fmt.str "%s(%s)" ml_to_c var
   else
-    (* Check for string types with transfer-ownership="full" - need to copy to mutable buffer *)
-    match gir_type.transfer_ownership with
-    | TransferFull when is_string_type gir_type.c_type ->
-        (* String with transfer-full: copy to mutable buffer before passing *)
-        if not gir_type.nullable then Fmt.str "String_copy(%s)" var
-        else Fmt.str "String_option_val(String_copy(%s))" var
-    | TransferNone | TransferContainer | TransferFloating | TransferFull -> (
-        if
-          (* Normal case - no copy needed *)
-          not gir_type.nullable
-        then Fmt.str "%s(%s)" ml_to_c var
-        else
-          match gir_type with
-          | { c_type; _ } when is_string_type c_type ->
-              Fmt.str "String_option_val(%s)" var
-          | _ when may_be_null ~mapping gir_type ->
-              Fmt.str "Option_val(%s, %s, NULL)" var ml_to_c
-          | _ -> Fmt.str "%s(%s)" ml_to_c var)
+    match mapping.transfer_strategy with
+    | Ts_string when not consumed -> Fmt.str "String_option_val(%s)" var
+    | _ when may_be_null ~mapping gir_type ->
+        Fmt.str "Option_val(%s, %s, NULL)" var ml_to_c
+    | _ -> Fmt.str "%s(%s)" ml_to_c var
 
 (* Re-export forward declaration helper *)
 let generate_forward_decl_section = Forward_decl.generate_section

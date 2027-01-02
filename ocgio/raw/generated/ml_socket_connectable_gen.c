@@ -23,7 +23,7 @@ CAMLexport CAMLprim value ml_g_socket_connectable_to_string(value self)
 CAMLparam1(self);
 
 gchar* result = g_socket_connectable_to_string(GSocketConnectable_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 #else

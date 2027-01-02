@@ -202,7 +202,7 @@ CAMLexport CAMLprim value ml_g_mount_get_uuid(value self)
 CAMLparam1(self);
 
 char* result = g_mount_get_uuid(GMount_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 #if GLIB_CHECK_VERSION(2,34,0)
@@ -260,7 +260,7 @@ CAMLexport CAMLprim value ml_g_mount_get_name(value self)
 CAMLparam1(self);
 
 char* result = g_mount_get_name(GMount_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_g_mount_get_icon(value self)

@@ -158,7 +158,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "gchararray";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_string;
       } );
     ( "const gchar*",
       {
@@ -168,7 +168,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "const gchar*";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_string;
       } );
     ( "gchar*",
       {
@@ -178,7 +178,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "gchar*";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_string;
       } );
     ( "utf8",
       {
@@ -188,7 +188,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "utf8";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_string;
       } );
     ( "filename",
       {
@@ -198,7 +198,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "const gchar*";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_string;
       } );
     ( "const char*",
       {
@@ -208,7 +208,7 @@ let type_mappings : (string * Types.type_mapping) list =
         layer2_class = None;
         c_type = "const char*";
         is_value_type_record = false;
-        transfer_strategy = Ts_none;
+        transfer_strategy = Ts_string;
       } );
     ( "gfloat",
       {

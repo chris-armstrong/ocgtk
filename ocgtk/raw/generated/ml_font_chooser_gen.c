@@ -86,7 +86,7 @@ CAMLexport CAMLprim value ml_gtk_font_chooser_get_preview_text(value self)
 CAMLparam1(self);
 
 char* result = gtk_font_chooser_get_preview_text(GtkFontChooser_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_font_chooser_get_level(value self)
@@ -102,7 +102,7 @@ CAMLexport CAMLprim value ml_gtk_font_chooser_get_language(value self)
 CAMLparam1(self);
 
 char* result = gtk_font_chooser_get_language(GtkFontChooser_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_font_chooser_get_font_size(value self)
@@ -126,7 +126,7 @@ CAMLexport CAMLprim value ml_gtk_font_chooser_get_font_features(value self)
 CAMLparam1(self);
 
 char* result = gtk_font_chooser_get_font_features(GtkFontChooser_val(self));
-CAMLreturn(caml_copy_string(result));
+CAMLreturn(copy_string_g_free(result));
 }
 
 CAMLexport CAMLprim value ml_gtk_font_chooser_get_font_family(value self)
@@ -160,7 +160,7 @@ CAMLexport CAMLprim value ml_gtk_font_chooser_get_font(value self)
 CAMLparam1(self);
 
 char* result = gtk_font_chooser_get_font(GtkFontChooser_val(self));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 CAMLexport CAMLprim value ml_gtk_font_chooser_from_gobject(value obj)
 {

@@ -56,7 +56,7 @@ CAMLexport CAMLprim value ml_g_filename_completer_get_completion_suffix(value se
 CAMLparam2(self, arg1);
 
 char* result = g_filename_completer_get_completion_suffix(GFilenameCompleter_val(self), String_val(arg1));
-CAMLreturn(Val_option_string(result));
+CAMLreturn(Val_option(result, copy_string_g_free));
 }
 
 GType g_filename_completer_get_type (void);

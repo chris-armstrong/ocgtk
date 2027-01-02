@@ -262,6 +262,65 @@ let test_untyped_object_may_be_null () =
           ()))
     [ "Option_val(arg1, GObject_ext_of_val, NULL)" ]
 
+(* OCaml copies a string, so a copy that C made for the caller has to be freed. *)
+let test_owned_string_is_freed () =
+  let stub ~c_type ~nullable transfer_ownership =
+    Gir_gen_lib.Generate.C_stub_method.generate_c_method ~ctx
+      ~c_type:"GtkWidget"
+      (make_gir_method ~method_name:"get_name" ~c_identifier:"gtk_get_name"
+         ~return_type:
+           (make_gir_type ~name:"utf8" ~c_type ~nullable ~transfer_ownership ())
+         ())
+      "Widget"
+  in
+  List.iter
+    (fun (c_type, nullable, transfer, expected) ->
+      Helpers.check_contains (stub ~c_type ~nullable transfer) [ expected ])
+    [
+      ("char*", false, TransferFull, "copy_string_g_free(result)");
+      ("char*", true, TransferFull, "Val_option(result, copy_string_g_free)");
+      ("const char*", false, TransferNone, "caml_copy_string(result)");
+      ("const char*", true, TransferNone, "Val_option_string(result)");
+    ]
+
+(* The stub frees the strings of an array itself, after converting them. *)
+let test_string_element_is_not_freed () =
+  let mapping =
+    make_type_mapping ~ocaml_type:"string" ~c_type:"gchar*"
+      ~c_to_ml:"caml_copy_string" ~ml_to_c:"String_val"
+      ~transfer_strategy:Ts_string ()
+  in
+  Alcotest.(check string)
+    "owned element" "caml_copy_string(s)"
+    (Gir_gen_lib.Value_ownership.element_to_ml ~owned:true mapping "s")
+
+let test_string_that_c_takes_over_is_copied () =
+  let stub ~nullable transfer_ownership =
+    Gir_gen_lib.Generate.C_stub_method.generate_c_method ~ctx
+      ~c_type:"GtkWidget"
+      (make_gir_method ~method_name:"set_name" ~c_identifier:"gtk_set_name"
+         ~return_type:(make_gir_type ~name:"none" ~c_type:"void" ())
+         ~parameters:
+           [
+             make_gir_param ~param_name:"name"
+               ~param_type:
+                 (make_gir_type ~name:"utf8" ~c_type:"char*" ~nullable
+                    ~transfer_ownership ())
+               ();
+           ]
+         ())
+      "Widget"
+  in
+  List.iter
+    (fun (nullable, transfer, expected) ->
+      Helpers.check_contains (stub ~nullable transfer) [ expected ])
+    [
+      (false, TransferFull, "String_copy(arg1)");
+      (true, TransferFull, "Option_val(arg1, String_copy, NULL)");
+      (false, TransferNone, "String_val(arg1)");
+      (true, TransferNone, "String_option_val(arg1)");
+    ]
+
 let test_constructor_follows_transfer () =
   let has_reference ctor_transfer =
     Gir_gen_lib.Generate.C_stub_constructor.generate_c_constructor ~ctx
@@ -397,6 +456,12 @@ let tests =
       test_consumed_instance_is_referenced;
     Alcotest.test_case "Untyped object may be NULL" `Quick
       test_untyped_object_may_be_null;
+    Alcotest.test_case "String that C made for the caller is freed" `Quick
+      test_owned_string_is_freed;
+    Alcotest.test_case "String that C takes over is copied" `Quick
+      test_string_that_c_takes_over_is_copied;
+    Alcotest.test_case "String element is not freed" `Quick
+      test_string_element_is_not_freed;
     Alcotest.test_case "Constructor follows the transfer" `Quick
       test_constructor_follows_transfer;
     Alcotest.test_case "Embedded array elements are always copied" `Quick
