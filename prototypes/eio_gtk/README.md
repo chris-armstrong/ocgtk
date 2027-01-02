@@ -23,14 +23,16 @@ Eio_gtk.run (fun env ->
 ## How it works
 
 - GLib's loop does all the waiting. Eio's io_uring scheduler is a GLib source:
-  the kernel signals an eventfd when IO completes, and GLib polls that.
+  GLib polls one file descriptor, which the kernel signals when IO completes.
 - `eio_linux/` is a copy of Eio 1.7's io_uring backend (ISC licence).
   `eio_linux.patch` is the difference: a fiber that suspends returns to whoever
   resumed it, so the scheduler can run in short steps. Upstream, it only returns
   when everything has finished.
+- The patch adds one module, `Embed`, with three functions: `run`, `step` and
+  `fd`. Nothing in it is about GLib. The tests also run Eio inside a `select` loop.
 - A GTK callback can't suspend, because effects can't pass through C code.
-  `Eio_gtk.fork` starts a fiber from a callback. The fiber runs at once, until it
-  first suspends.
+  `Eio_gtk.fork` starts a fiber from a callback. The fiber starts soon after the
+  callback returns.
 - Fibers keep running during `Application#run` and other nested loops.
 
 ## Limits

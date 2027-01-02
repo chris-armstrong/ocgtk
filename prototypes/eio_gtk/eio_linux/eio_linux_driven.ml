@@ -94,8 +94,8 @@ let stdenv ~run_event_loop =
     method backend_id = "linux"
   end
 
-let run_event_loop (type a) ?fallback ?driver config (main : _ -> a) arg : a =
-  Sched.with_sched ?fallback ~is_driven:(Option.is_some driver) config @@ fun st ->
+let run_event_loop (type a) ?fallback ?loop config (main : _ -> a) arg : a =
+  Sched.with_sched ?fallback ~embedded:(Option.is_some loop) config @@ fun st ->
   let open Effect.Deep in
   let extra_effects : _ effect_handler = {
     effc = fun (type a) (e : a Effect.t) : ((a, Sched.exit) continuation -> Sched.exit) option ->
@@ -151,7 +151,7 @@ let run_event_loop (type a) ?fallback ?driver config (main : _ -> a) arg : a =
         )
       | _ -> None
   } in
-  Sched.run ?driver ~extra_effects st main arg
+  Sched.run ?loop ~extra_effects st main arg
 
 let build_config =
   Sched.default_config
@@ -167,7 +167,7 @@ let opt x fn (acc : Sched.config) =
   | None -> acc
   | Some x -> fn acc x
 
-let run_with ?driver ?(config=[]) ?queue_depth ?n_blocks ?block_size ?polling_timeout ?fallback main =
+let run_with ?loop ?(config=[]) ?queue_depth ?n_blocks ?block_size ?polling_timeout ?fallback main =
   let fixed_buffer =
     if n_blocks = None && block_size = None then None
     else (
@@ -186,18 +186,17 @@ let run_with ?driver ?(config=[]) ?queue_depth ?n_blocks ?block_size ?polling_ti
   let stdenv = stdenv ~run_event_loop:(run_event_loop ?fallback:None config) in
   (* SIGPIPE makes no sense in a modern application. *)
   Sys.(set_signal sigpipe Signal_ignore);
-  run_event_loop ?fallback ?driver config main stdenv
+  run_event_loop ?fallback ?loop config main stdenv
 
 let run ?config ?queue_depth ?n_blocks ?block_size ?polling_timeout ?fallback main =
   run_with ?config ?queue_depth ?n_blocks ?block_size ?polling_timeout ?fallback main
 
-module Driver = struct
-  type t = Sched.driven
+module Embed = struct
+  type t = Sched.embedded
 
-  let start (t : t) = t.start ()
-  let fork_root (t : t) fn = t.fork_root fn
-  let run_ready (t : t) ~budget_ns = Sched.run_ready t.st ~budget_ns
-  let set_eventfd (t : t) fd = Uring.register_eventfd t.st.uring fd
+  let run ?config ~host main =
+    run_with ~loop:(Sched.run_embedded ~host) ?config main
 
-  let run ~driver ?config main = run_with ~driver ?config main
+  let fd (t : t) = t.ready
+  let step = Sched.step_embedded
 end

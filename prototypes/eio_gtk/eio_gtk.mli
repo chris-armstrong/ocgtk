@@ -19,6 +19,6 @@ val run : ?priority:int -> ?budget_ns:int -> (Eio_unix.Stdenv.base -> 'a) -> 'a
 
 val fork : sw:Eio.Switch.t -> (unit -> unit) -> unit
 (** [fork ~sw fn] is [Eio.Fiber.fork ~sw fn] for use in a GTK callback, where
-    Eio operations that suspend raise [Effect.Unhandled]. [fn] starts at once,
-    and [fork] returns when it first suspends.
+    Eio operations that suspend raise [Effect.Unhandled]. [fn] starts soon after
+    the callback returns.
     @raise Invalid_argument if {!run} isn't running in this domain. *)

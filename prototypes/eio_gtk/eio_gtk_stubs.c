@@ -1,12 +1,8 @@
-/* A GLib source that runs Eio's scheduler. It is ready when io_uring signals its
- * eventfd, or when the next Eio timer is due. */
+/* A GLib source that runs Eio's scheduler. It is ready when Eio's file
+ * descriptor is readable, or when the next Eio timer is due. */
 
-#include <errno.h>
-#include <sys/eventfd.h>
-#include <unistd.h>
 #include <caml/mlvalues.h>
 #include <caml/callback.h>
-#include <caml/fail.h>
 #include <caml/alloc.h>
 #include <caml/memory.h>
 #include <glib.h>
@@ -16,7 +12,6 @@
 
 typedef struct {
     GSource base;
-    int fd;
     value run_ready; /* unit -> int */
     /* When to run next, on g_get_monotonic_time's clock. 0 is at once and -1 is
      * only for an event. g_source_set_ready_time would do, but each call wakes
@@ -47,9 +42,6 @@ static gboolean eio_dispatch(GSource *base, GSourceFunc f, gpointer data) {
     (void)f;
     (void)data;
     eio_source *source = (eio_source *)base;
-    /* Clear the event first. One that arrives later wakes the loop again. */
-    guint64 count;
-    while (read(source->fd, &count, sizeof count) < 0 && errno == EINTR) {}
     /* A fiber can run a nested loop, which has to run the other fibers. */
     source->due = 0;
     gboolean entered = ml_enter_callback();
@@ -71,7 +63,6 @@ static void eio_finalize(GSource *base) {
     gboolean entered = ml_enter_callback();
     caml_remove_generational_global_root(&source->run_ready);
     ml_leave_callback(entered);
-    close(source->fd);
 }
 
 static GSourceFuncs eio_source_funcs = {
@@ -84,32 +75,19 @@ static GSourceFuncs eio_source_funcs = {
 /* The source stays valid until eio_gtk_source_destroy. */
 #define Source_val(v) ((GSource *)Nativeint_val(v))
 
-CAMLprim value eio_gtk_source_create(value priority, value run_ready) {
-    CAMLparam2(priority, run_ready);
-    int fd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
-    if (fd < 0) caml_failwith("eventfd");
+CAMLprim value eio_gtk_source_create(value priority, value fd, value run_ready) {
+    CAMLparam3(priority, fd, run_ready);
     GSource *base = g_source_new(&eio_source_funcs, sizeof(eio_source));
     eio_source *source = (eio_source *)base;
-    source->fd = fd;
     source->run_ready = run_ready;
     caml_register_generational_global_root(&source->run_ready);
     g_source_set_static_name(base, "Eio");
     g_source_set_priority(base, Int_val(priority));
     g_source_set_can_recurse(base, TRUE);
-    g_source_add_unix_fd(base, fd, G_IO_IN);
+    g_source_add_unix_fd(base, Int_val(fd), G_IO_IN);
     source->due = 0;
     g_source_attach(base, NULL);
     CAMLreturn(caml_copy_nativeint((intnat)base));
-}
-
-CAMLprim value eio_gtk_source_fd(value source) {
-    return Val_int(((eio_source *)Source_val(source))->fd);
-}
-
-/* Only for the loop's own thread, because it doesn't wake the loop. */
-CAMLprim value eio_gtk_source_kick(value source) {
-    ((eio_source *)Source_val(source))->due = 0;
-    return Val_unit;
 }
 
 CAMLprim value eio_gtk_source_destroy(value source) {

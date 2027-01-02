@@ -55,32 +55,30 @@ val run :
 
 module Low_level = Low_level
 
-(** Runs the scheduler from another event loop. This is the only addition to the
-    interface of upstream Eio. *)
-module Driver : sig
+(** Runs Eio inside another event loop, such as a GUI toolkit's. Experimental. *)
+module Embed : sig
   type t
 
   val run :
-    driver:(t -> unit) ->
     ?config:Eio_unix.Backend_config.t ->
+    host:(t -> unit) ->
     (stdenv -> 'a) ->
     'a
-  (** [run ~driver main] is {!val:Eio_linux_driven.run}, except that [driver] does the
-      waiting. [driver] must call {!start} once and {!run_ready} until it returns
-      [`Finished]. *)
+  (** [run ~host main] is like [Eio_linux.run main], except that [host] does the
+      waiting. [host t] must call [step t] until it returns [`Finished].
+      @raise Failure if [host] returns before that. *)
 
-  val start : t -> unit
-  (** Starts the main fiber and runs it until it suspends. *)
+  val step : t -> [ `Ready | `Wait of Mtime.t option | `Finished ]
+  (** Runs at most one fiber, until it suspends. Never blocks.
+      - [`Ready]: call [step] again when convenient.
+      - [`Wait time]: call it again at [time], or when {!fd} becomes readable.
+      - [`Finished]: [main] and all other fibers have ended.
 
-  val set_eventfd : t -> Unix.file_descr -> unit
-  (** Makes the kernel signal this eventfd when an IO operation completes. *)
+      Only call it from the domain that called {!run}. A fiber can run the host's
+      loop itself. The host then has to call [step] again from there, or the other
+      fibers wait until that loop ends. *)
 
-  val run_ready :
-    t -> budget_ns:int -> [ `Again | `Wait of int option | `Finished ]
-  (** Runs the fibers that are ready, for about [budget_ns]. Never blocks.
-      [`Again] means that more are ready. [`Wait ns] means that the next timer is
-      due in [ns] nanoseconds. *)
-
-  val fork_root : t -> (unit -> unit) -> unit
-  (** Runs a new fiber until it suspends. Can be called outside a fiber. *)
+  val fd : t -> Unix.file_descr
+  (** Readable when [step] has something to do after [`Wait]. Only poll it: [step]
+      clears it. *)
 end

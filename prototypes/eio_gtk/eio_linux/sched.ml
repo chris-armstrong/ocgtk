@@ -236,33 +236,22 @@ let step ({run_q; sleep_q; mem_q; uring; _} as st) =
           if is_idle then `Wait next_due else `Again
         )
 
-let ns_until = function
-  | `Nothing -> None
-  | `Wait_until time ->
-    let now = Mtime_clock.now () in
-    Some (Int64.sub (Mtime.to_uint64_ns time) (Mtime.to_uint64_ns now)
-          |> Int64.max 0L |> Int64.to_int)
-
-(* What a driver needs to run the scheduler. *)
-type driven = {
-  st : t;
-  start : unit -> unit;                 (* Starts the main fiber. Call it once. *)
-  fork_root : (unit -> unit) -> unit;   (* Runs a new fiber until it suspends. *)
-}
-
 (* The normal Eio loop, which waits in io_uring. *)
-let blocking_driver { st; start; _ } =
+let wait_in_uring st ~start =
   start ();
   let rec loop () =
     match step st with
     | `Again -> loop ()
     | `Finished -> ()
     | `Wait next_due ->
-      (* A timeout is always set: see https://github.com/ocaml-multicore/eio/issues/732 *)
       let timeout =
-        match ns_until next_due with
-        | None -> 1e9
-        | Some ns -> float_of_int ns /. 1e9
+        match next_due with
+        (* A timeout is always set: see https://github.com/ocaml-multicore/eio/issues/732 *)
+        | `Nothing -> 1e9
+        | `Wait_until time ->
+          let time = Mtime.to_uint64_ns time in
+          let now = Mtime.to_uint64_ns (Mtime_clock.now ()) in
+          Int64.to_float (Int64.sub time now) /. 1e9
       in
       let result = Uring.wait ~timeout st.uring in
       Atomic.set st.need_wakeup false;
@@ -275,27 +264,35 @@ let blocking_driver { st; start; _ } =
   in
   loop ()
 
-(* For a driver that waits somewhere else: runs fibers for about [budget_ns] and
-   submits their IO. Afterwards, call it again at once ([`Again]), or when the
-   eventfd of the ring is ready or the time is up ([`Wait]). *)
-let run_ready st ~budget_ns =
-  Atomic.set st.need_wakeup false;
-  let started = Mtime_clock.now () in
-  let rec loop () =
-    match step st with
+(* Another event loop does the waiting. [ready] is an eventfd that the kernel
+   signals when it adds a completion to the ring. *)
+type embedded = {
+  st : t;
+  ready : Unix.file_descr;
+  mutable start : (unit -> unit) option;     (* Until the first step *)
+}
+
+let was_signalled fd =
+  match Unix.read fd (Bytes.create 8) 0 8 with
+  | _ -> true
+  | exception Unix.Unix_error ((EAGAIN | EWOULDBLOCK), _, _) -> false
+  | exception Unix.Unix_error (EINTR, _, _) -> true
+
+let step_embedded t =
+  Atomic.set t.st.need_wakeup false;
+  match t.start with
+  | Some start -> t.start <- None; start (); `Ready
+  | None ->
+    match step t.st with
+    | `Again -> `Ready
     | `Finished -> `Finished
-    | `Again ->
-      let used = Mtime.Span.to_uint64_ns (Mtime.span started (Mtime_clock.now ())) in
-      if Int64.to_int used < budget_ns then loop ()
-      else (ignore (submit st.uring : int); `Again)
     | `Wait next_due ->
-      if submit st.uring > 0 then (
-        (* Some operations complete at once. *)
-        Atomic.set st.need_wakeup false;
-        loop ()
-      ) else `Wait (ns_until next_due)
-  in
-  loop ()
+      (* Anything that completed since [step] looked makes one of these true. *)
+      let submitted = submit t.st.uring > 0 in
+      if was_signalled t.ready || submitted then `Ready
+      else match next_due with
+        | `Nothing -> `Wait None
+        | `Wait_until time -> `Wait (Some time)
 
 let rec enqueue_poll_add fd poll_mask st action =
   Trace.log "poll_add";
@@ -357,7 +354,7 @@ let monitor_signal_fd t =
   done;
   assert false
 
-let run ?(driver=blocking_driver) ~extra_effects st main arg =
+let run ?(loop=wait_in_uring) ~extra_effects st main arg =
   let rec fork ~new_fiber:fiber fn =
     let open Effect.Deep in
     Trace.fiber (Fiber_context.tid fiber);
@@ -430,14 +427,12 @@ let run ?(driver=blocking_driver) ~extra_effects st main arg =
       }
   in
   let result = ref None in
-  let fork_root fn =
-    let `Exit_scheduler = fork ~new_fiber:(Fiber_context.make_root ()) fn in ()
-  in
   let () =
     Domain_local_await.using
       ~prepare_for_await:Eio_utils.Dla.prepare_for_await
       ~while_running:(fun () ->
-        driver { st; fork_root; start = fun () -> fork_root (fun () ->
+        loop st ~start:(fun () ->
+          let `Exit_scheduler = fork ~new_fiber:(Fiber_context.make_root ()) (fun () ->
             Switch.run_protected ~name:"eio_linux" (fun sw ->
                 Fiber.fork_daemon ~sw (fun () -> monitor_event_fd st);
                 Fiber.fork_daemon ~sw (fun () -> monitor_signal_fd st);
@@ -447,12 +442,13 @@ let run ?(driver=blocking_driver) ~extra_effects st main arg =
                   let bt = Printexc.get_raw_backtrace () in
                   result := Some (Error (ex, bt))
               )
-          ) }
+          ) in ())
       )
   in
-  match Option.get !result with
-  | Ok x -> x
-  | Error (ex, bt) -> Printexc.raise_with_backtrace ex bt
+  match !result with
+  | None -> failwith "The host loop returned before Eio finished"
+  | Some Ok x -> x
+  | Some Error (ex, bt) -> Printexc.raise_with_backtrace ex bt
 
 type config = {
   queue_depth : int;
@@ -466,6 +462,13 @@ let default_config =
 external eio_eventfd : int -> Unix.file_descr = "caml_eio_eventfd"
 
 let no_fallback (`Msg msg) = failwith msg
+
+let run_embedded ~host st ~start =
+  let ready = eio_eventfd 0 in
+  Fun.protect ~finally:(fun () -> Unix.close ready) @@ fun () ->
+  Unix.set_nonblock ready;
+  Uring.register_eventfd st.uring ready;
+  host { st; ready; start = Some start }
 
 let with_eventfd fn =
   let eventfd = Eio_unix.Private.Rcfd.make (eio_eventfd 0) in
@@ -481,16 +484,16 @@ let with_eventfd fn =
 
 (* With [defer_taskrun], wake-ups from another domain reached a loop that waits
    outside io_uring milliseconds late (Linux 6.18). *)
-let uring_create ~is_driven ~queue_depth ?polling_timeout () =
-  if is_driven then Uring.create ~queue_depth ?polling_timeout () else
+let uring_create ~embedded ~queue_depth ?polling_timeout () =
+  if embedded then Uring.create ~queue_depth ?polling_timeout () else
   let flags = Uring.Setup_flags.(single_issuer + defer_taskrun + taskrun_flag) in (* Requires Linux >= 6.1 *)
   match Uring.create ~queue_depth ~flags ?polling_timeout () with
   | exception Unix.Unix_error(EINVAL, _, _) -> Uring.create ~queue_depth ?polling_timeout ()
   | x -> x
 
-let with_sched ?(fallback=no_fallback) ?(is_driven=false) config fn =
+let with_sched ?(fallback=no_fallback) ?(embedded=false) config fn =
   let { queue_depth; fixed_buffer; polling_timeout } = config in
-  match uring_create ~is_driven ~queue_depth ?polling_timeout () with
+  match uring_create ~embedded ~queue_depth ?polling_timeout () with
   | exception Unix.Unix_error(ENOSYS, _, _) -> fallback (`Msg "io_uring is not available on this system")
   | exception Unix.Unix_error(EPERM, _, _) -> fallback (`Msg "io_uring is not available (permission denied)")
   | exception Unix.Unix_error(ENOMEM, _, _) -> fallback (`Msg "io_uring is not available (ENOMEM)")

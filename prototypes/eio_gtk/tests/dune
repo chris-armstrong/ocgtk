@@ -6,6 +6,7 @@
   (:standard -open Ocglib))
  (libraries
   eio_gtk
+  eio_linux_driven
   eio
   eio.unix
   cstruct

@@ -103,6 +103,50 @@ let test_ocaml_signal () =
       Sys.set_signal Sys.sigusr1 previous;
       check bool "the handler ran" true !has_run)
 
+(* -- Hosts other than GLib -- *)
+
+module Embed = Eio_linux_driven.Embed
+
+let rec select_host eio =
+  match Embed.step eio with
+  | `Finished -> ()
+  | `Ready -> select_host eio
+  | `Wait due ->
+      let timeout =
+        match due with
+        | None -> -1.
+        | Some time ->
+            let now = Mtime_clock.now () in
+            if Mtime.is_later now ~than:time then 0.
+            else Mtime.Span.to_float_ns (Mtime.span now time) /. 1e9
+      in
+      ignore (Unix.select [ Embed.fd eio ] [] [] timeout);
+      select_host eio
+
+let test_select_host () =
+  Embed.run ~host:select_host (fun env ->
+      let got =
+        Switch.run @@ fun sw ->
+        let r, w = Eio_unix.pipe sw in
+        Fiber.both
+          (fun () ->
+            Eio.Time.sleep env#clock 0.02;
+            Eio.Flow.copy_string "hello" w;
+            Eio.Flow.close w)
+          (fun () -> check string "pipe" "hello" (Eio.Flow.read_all r));
+        Eio.Domain_manager.run env#domain_mgr (fun () -> 5)
+      in
+      check int "other domain" 5 got)
+
+let test_host_stops_early () =
+  let host eio = ignore (Embed.step eio) in
+  let outcome =
+    match Embed.run ~host (fun _ -> Fiber.yield ()) with
+    | () -> "returned"
+    | exception _ -> "raised"
+  in
+  check string "the host's mistake is reported" "raised" outcome
+
 (* -- Callbacks -- *)
 
 let test_glib_runs_too () =
@@ -175,7 +219,7 @@ let test_fork_in_callback () =
       ignore (Glib.Idle.add callback : Glib.Idle.id);
       Promise.await finished;
       check (list string) "order"
-        [ "fiber starts"; "callback returns"; "fiber ends" ]
+        [ "callback returns"; "fiber starts"; "fiber ends" ]
         (List.rev !log))
 
 let test_fork_failure () =
@@ -341,6 +385,11 @@ let () =
           quick "network, files, processes, threads and domains" test_io;
           quick "another domain wakes a fiber" test_other_domain_wakes;
           quick "OCaml signal handlers" test_ocaml_signal;
+        ] );
+      ( "Other hosts",
+        [
+          quick "select" test_select_host;
+          quick "a host that stops early" test_host_stops_early;
         ] );
       ( "Callbacks",
         [

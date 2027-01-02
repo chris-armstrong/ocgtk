@@ -13,4 +13,4 @@
     -Wextra
     -I%{project_root}/ocglib
     (:include %{project_root}/ocglib/cflag-glib.sexp))))
- (libraries eio eio.unix eio_linux_driven ocglib unix))
+ (libraries eio eio.unix eio_linux_driven mtime mtime.clock.os ocglib unix))
